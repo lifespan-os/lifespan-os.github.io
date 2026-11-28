@@ -2923,13 +2923,10 @@ var HYROX_EXERCISE_IDS = /* @__PURE__ */ new Set([
 // src/domain/cardio.ts
 var cardio_exports = {};
 __export(cardio_exports, {
-  CARDIO_EFFORT_INFO: () => CARDIO_EFFORT_INFO,
-  CARDIO_EFFORT_LEVELS: () => CARDIO_EFFORT_LEVELS,
   CARDIO_FIELD_INFO: () => CARDIO_FIELD_INFO,
   CARDIO_KCAL_INFO: () => CARDIO_KCAL_INFO,
   CARDIO_KINDS: () => CARDIO_KINDS,
-  cardioEffortLevel: () => cardioEffortLevel,
-  cardioEffortText: () => cardioEffortText,
+  CARDIO_RPE_INFO: () => CARDIO_RPE_INFO,
   cardioFieldLabel: () => cardioFieldLabel,
   cardioFields: () => cardioFields,
   cardioKindLabel: () => cardioKindLabel,
@@ -3103,28 +3100,7 @@ function sameCardioDevice(a, b) {
   const norm6 = (k) => k === "walk" ? "run" : k;
   return norm6(a) === norm6(b);
 }
-var CARDIO_EFFORT_LEVELS = [
-  { rpe: 2, label: "sehr leicht", hint: "Unterhaltung m\xFChelos" },
-  { rpe: 4, label: "leicht", hint: "ganze S\xE4tze sprechen geht" },
-  { rpe: 6, label: "mittel", hint: "nur noch kurze S\xE4tze" },
-  { rpe: 8, label: "hart", hint: "nur noch einzelne W\xF6rter" },
-  { rpe: 10, label: "maximal", hint: "Sprechen geht nicht mehr" }
-];
-function cardioEffortLevel(rpe) {
-  if (rpe === null || rpe === void 0 || !Number.isFinite(rpe) || rpe <= 0) return null;
-  if (rpe <= 3) return 1;
-  if (rpe <= 5) return 2;
-  if (rpe <= 6) return 3;
-  if (rpe <= 8) return 4;
-  return 5;
-}
-function cardioEffortText(rpe) {
-  const level = cardioEffortLevel(rpe);
-  if (level === null) return "\u2013";
-  const l = CARDIO_EFFORT_LEVELS[level - 1];
-  return l.rpe === rpe ? `${level} \xB7 ${l.label}` : `${level} \xB7 ${l.label} (RPE ${String(rpe).replace(".", ",")})`;
-}
-var CARDIO_EFFORT_INFO = "Wie anstrengend war der Block? Ohne Puls bestimmt die Stufe die Trainingszone (1 = Zone 1 \u2026 5 = Zone 5), f\xFCr Kalorien, Zeit in Zonen und die Muskel-K\xF6rperkarte. Ohne Puls und ohne Stufe z\xE4hlt der Block als Zone 2. Gespeichert wird die Stufe als RPE (2, 4, 6, 8 oder 10).";
+var CARDIO_RPE_INFO = "RPE = wahrgenommene Anstrengung von 1 (sehr leicht) bis 10 (maximal). Ohne Puls bestimmt sie die Herzfrequenzzone f\xFCr die Muskel-K\xF6rperkarte und die Trainingshinweise: bis 3 = Zone 1, 4\u20135 = Zone 2, 6 = Zone 3, 7\u20138 = Zone 4, 9\u201310 = Zone 5. Ein gemessener \xD8 Puls hat Vorrang. Ohne Puls und ohne RPE z\xE4hlt der Block als Zone 1 (gesch\xE4tzt).";
 
 // src/domain/inputLimits.ts
 var SET_LIMITS = {
@@ -19319,6 +19295,7 @@ __export(cardioMuscles_exports, {
   CARDIO_MUSCLE_SETTINGS_KEY: () => CARDIO_MUSCLE_SETTINGS_KEY,
   DEFAULT_CARDIO_MUSCLE_SETTINGS: () => DEFAULT_CARDIO_MUSCLE_SETTINGS,
   NO_CARDIO_CONTEXT: () => NO_CARDIO_CONTEXT,
+  RPE_ZONE_TABLE: () => RPE_ZONE_TABLE,
   ZONE_INTENSITY_LABELS: () => ZONE_INTENSITY_LABELS,
   addMuscleValues: () => addMuscleValues,
   blockIntensity: () => blockIntensity,
@@ -19327,13 +19304,16 @@ __export(cardioMuscles_exports, {
   compileCardioProfile: () => compileCardioProfile,
   emptyCardioLoad: () => emptyCardioLoad,
   parseCardioMuscleSettings: () => parseCardioMuscleSettings,
+  partOfPulse: () => partOfPulse,
+  partOfRpe: () => partOfRpe,
   serializeCardioMuscleSettings: () => serializeCardioMuscleSettings,
   setEquivalents: () => setEquivalents,
   sharesForKind: () => sharesForKind,
   sharesForMachine: () => sharesForMachine,
   sharesForSport: () => sharesForSport,
   zoneOfPulse: () => zoneOfPulse,
-  zoneOfRpe: () => zoneOfRpe
+  zoneOfRpe: () => zoneOfRpe,
+  zonePartFactor: () => zonePartFactor
 });
 var CARDIO_MUSCLE_SETTINGS_KEY = "ui.cardio_muscles";
 var DEFAULT_CARDIO_MUSCLE_SETTINGS = {
@@ -19343,7 +19323,7 @@ var DEFAULT_CARDIO_MUSCLE_SETTINGS = {
   minutesPerSet: 3,
   zoneFactors: [0.05, 0.1, 0.3, 0.7, 1]
 };
-var ASSUMED_ZONE = 2;
+var ASSUMED_ZONE = 1;
 var ZONE_INTENSITY_LABELS = [
   "Zone 1 \xB7 sehr leicht",
   "Zone 2 \xB7 leicht",
@@ -19389,17 +19369,58 @@ function zoneOfRpe(rpe) {
   if (rpe <= 8) return 4;
   return 5;
 }
+var RPE_ZONE_TABLE = [
+  { rpe: 1, zone: 1, part: "unten" },
+  { rpe: 2, zone: 1, part: "Mitte" },
+  { rpe: 3, zone: 1, part: "oben" },
+  { rpe: 4, zone: 2, part: "unten" },
+  { rpe: 5, zone: 2, part: "oben" },
+  { rpe: 6, zone: 3, part: "Mitte" },
+  { rpe: 7, zone: 4, part: "unten" },
+  { rpe: 8, zone: 4, part: "oben" },
+  { rpe: 9, zone: 5, part: "unten" },
+  { rpe: 10, zone: 5, part: "oben" }
+];
+function partOfRpe(rpe) {
+  const zone = zoneOfRpe(rpe);
+  let best = null;
+  for (const row2 of RPE_ZONE_TABLE) {
+    if (row2.zone !== zone) continue;
+    if (!best || Math.abs(row2.rpe - rpe) < Math.abs(best.rpe - rpe)) best = row2;
+  }
+  return best?.part ?? "Mitte";
+}
+function partOfPulse(hr, range) {
+  if (!range || !(range.to > range.from)) return "Mitte";
+  const share2 = (hr - range.from) / (range.to - range.from);
+  if (share2 < 1 / 3) return "unten";
+  if (share2 < 2 / 3) return "Mitte";
+  return "oben";
+}
+function zonePartFactor(zone, part, s) {
+  if (zone < 1) return 0;
+  const z = Math.min(zone, 5);
+  const f = (n3) => n3 < 1 ? 0 : s.zoneFactors[Math.min(n3, 5) - 1] ?? 0;
+  const mid = f(z);
+  if (part === "unten") return mid - (mid - f(z - 1)) / 3;
+  if (part === "oben") return mid + (f(z + 1) - mid) / 3;
+  return mid;
+}
 function blockIntensity(block, zones) {
   const hasZones = zones.some((z) => z !== null);
   if (hasZones && block.hrAvg != null && block.hrAvg > 0) {
-    return { zone: zoneOfPulse(block.hrAvg, zones), source: "pulse" };
+    const zone = zoneOfPulse(block.hrAvg, zones);
+    const part = zone >= 1 ? partOfPulse(block.hrAvg, zones[zone - 1]) : "Mitte";
+    return { zone, source: "pulse", part };
   }
-  if (block.rpe != null && block.rpe > 0) return { zone: zoneOfRpe(block.rpe), source: "rpe" };
-  return { zone: ASSUMED_ZONE, source: "assumed" };
+  if (block.rpe != null && block.rpe > 0) {
+    return { zone: zoneOfRpe(block.rpe), source: "rpe", part: partOfRpe(block.rpe) };
+  }
+  return { zone: ASSUMED_ZONE, source: "assumed", part: "Mitte" };
 }
-function setEquivalents(minutes, zone, s) {
+function setEquivalents(minutes, zone, s, part = "Mitte") {
   if (zone < 1 || !(minutes > 0) || !(s.minutesPerSet > 0)) return 0;
-  return minutes * (s.zoneFactors[Math.min(zone, 5) - 1] ?? 0) / s.minutesPerSet;
+  return minutes * zonePartFactor(zone, part, s) / s.minutesPerSet;
 }
 var RUN = [
   ["Quadrizeps", 100],
@@ -19853,8 +19874,8 @@ function cardioMuscleLoad(log, ctx, include) {
       skipped.set(name, (skipped.get(name) ?? 0) + 1);
       continue;
     }
-    const { zone, source } = blockIntensity(s, ctx.zones);
-    const eq = setEquivalents(minutes, zone, ctx.settings);
+    const { zone, source, part } = blockIntensity(s, ctx.zones);
+    const eq = setEquivalents(minutes, zone, ctx.settings, part);
     out.blocks += 1;
     out.minutes += minutes;
     out.minutesBySource[source] += minutes;
@@ -33416,9 +33437,9 @@ var APP_FAQ = [
     id: "cardio-anstrengung",
     area: "Training",
     device: "beide",
-    question: "Wozu dient \u201EWie anstrengend?\u201C beim Cardio?",
-    answer: "Je Block w\xE4hlst du eine von f\xFCnf Stufen (sehr leicht bis maximal). Ohne Puls bestimmt die Stufe die Trainingszone (Stufe 1 = Zone 1 \u2026 Stufe 5 = Zone 5) \u2013 f\xFCr Kalorien, Zeit in Zonen und die Muskel-K\xF6rperkarte. Ohne Puls und ohne Stufe z\xE4hlt ein Block als Zone 2; darauf weist ein Hinweis \xFCber der Tabelle hin. Gespeichert wird die Stufe als RPE (2, 4, 6, 8, 10).",
-    keywords: ["cardio", "anstrengung", "rpe", "zone", "stufe", "puls"]
+    question: "Wozu dient die RPE beim Cardio?",
+    answer: "Je Block tr\xE4gst du die wahrgenommene Anstrengung (RPE) von 1 bis 10 ein. Ohne Puls bestimmt sie die Herzfrequenzzone und die Lage darin \u2013 f\xFCr die Muskel-K\xF6rperkarte und die Trainingshinweise: RPE 1/2/3 = Zone 1 unten/Mitte/oben, 4/5 = Zone 2 unten/oben, 6 = Zone 3, 7/8 = Zone 4 unten/oben, 9/10 = Zone 5 unten/oben. Ein gemessener \xD8 Puls hat Vorrang und z\xE4hlt nach dem Drittel seiner Zone. Ohne Puls und ohne RPE z\xE4hlt ein Block als Zone 1 (gesch\xE4tzt). Die \xDCbersicht \xF6ffnet das \u24D8 an der Spalte RPE.",
+    keywords: ["cardio", "anstrengung", "anstrengend", "rpe", "zone", "lage", "puls"]
   },
   {
     id: "geraeteeinstellungen",
@@ -45927,6 +45948,83 @@ var STRAP_LITERATURE = [
   "Esco MR, Flatt AA. Ultra-short-term heart rate variability indexes at rest and post-exercise in athletes: evaluating the agreement with accepted recommendations. J Sports Sci Med 2014;13:535\u2013541 (lnRMSSD aus 60 Sekunden stimmt in Ruhe gut mit 5 Minuten \xFCberein; 30 und 10 Sekunden schlechter).",
   "Nakamura FY et al. 2017 (PMID 28469745): lnRMSSD aus 1 Minute nach 1 Minute Einpendeln im Vergleich zur l\xE4ngeren Messung."
 ];
+
+// src/lib/unitSpaces.ts
+var UNIT_WORDS = [
+  "kcal",
+  "kj",
+  "g",
+  "mg",
+  "\xB5g",
+  "kg",
+  "ml",
+  "l",
+  "min",
+  "h",
+  "s",
+  "ms",
+  "km",
+  "m",
+  "cm",
+  "mm",
+  "%",
+  "bpm",
+  "w",
+  "e",
+  "kh",
+  "f",
+  "s\xE4tze",
+  "satz",
+  "wdh.",
+  "wdh",
+  "tage",
+  "tag",
+  "wochen",
+  "woche",
+  "x",
+  "\xD7",
+  "\u20AC"
+];
+var escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+var UNIT_ALT = [...UNIT_WORDS].sort((a, b) => b.length - a.length).map(escape).join("|");
+var PAIR = new RegExp(`(\\d) (?=(?:${UNIT_ALT})(?![\\p{L}\\d]))`, "giu");
+function keepUnits(text3) {
+  if (!/\d /.test(text3)) return text3;
+  return text3.replace(PAIR, "$1\xA0");
+}
+var SKIP2 = /* @__PURE__ */ new Set(["INPUT", "TEXTAREA", "SCRIPT", "STYLE", "CODE", "PRE"]);
+function fixText(node) {
+  const parent = node.parentElement;
+  if (!parent || SKIP2.has(parent.tagName) || parent.isContentEditable) return;
+  const next = keepUnits(node.data);
+  if (next !== node.data) node.data = next;
+}
+function fixTree(node) {
+  if (node.nodeType === 3) {
+    fixText(node);
+    return;
+  }
+  if (node.nodeType !== 1 && node.nodeType !== 11) return;
+  const doc = node.ownerDocument ?? node;
+  const walker = doc.createTreeWalker(
+    node,
+    4
+    /* NodeFilter.SHOW_TEXT */
+  );
+  for (let t = walker.nextNode(); t; t = walker.nextNode()) fixText(t);
+}
+function watchUnitSpaces(root) {
+  fixTree(root);
+  if (typeof MutationObserver === "undefined") return () => void 0;
+  const obs = new MutationObserver((records) => {
+    for (const r2 of records) {
+      if (r2.type === "characterData") fixTree(r2.target);
+      else r2.addedNodes.forEach(fixTree);
+    }
+  });
+  obs.observe(root, { childList: true, subtree: true, characterData: true });
+  return () => obs.disconnect();
+}
 export {
   AKH_REFERENCES,
   ANS_INFO,
@@ -46106,6 +46204,7 @@ export {
   insights_exports as insights,
   insightsDaily_exports as insightsDaily,
   insightsLoad_exports as insightsLoad,
+  keepUnits,
   lab_exports as lab,
   labDoseContext_exports as labDoseContext,
   labImport_exports as labImport,
@@ -46246,6 +46345,7 @@ export {
   trends_exports as trends,
   validTime,
   validateProfile,
+  watchUnitSpaces,
   waterForGoal,
   waterGlasses,
   waterPercent,

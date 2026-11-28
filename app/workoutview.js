@@ -11,6 +11,7 @@ import * as HX from "./hyrox.js";
 import * as GY from "./gymsui.js";
 import { esc, exById, fmtDate, fmtSec, go, header, machineById, S, saveNow, saveSoon, toast } from "./appbase.js";
 import { wakeLock } from "./resttimer.js";
+import { rpeInfoHtml, rpeZoneText } from "./rpeinfo.js";
 import { effectiveKind } from "./pcdb.js";
 import { viewHome } from "./homeview.js";
 
@@ -310,6 +311,7 @@ export function exerciseCard(we, i, exs, machines) {
       <textarea id="note-${we.id}" rows="2" maxlength="500" placeholder="z. B. Sitz zu tief, nächstes Mal mehr Gewicht" data-we="${we.id}" data-field="notes">${esc(we.notes ?? "")}</textarea>
     </details>
     <div class="set-head${cardio ? " cardio" : ""}${weighted ? " kg" : ""}"><span>#</span>${cardio ? `<span>Minuten</span><span>km</span>${weighted ? "<span>kg</span>" : ""}` : "<span>kg</span><span>Wdh.</span><span>RPE</span>"}<span>✓</span></div>
+    ${cardio ? rpeInfoHtml() : ""}
     <div class="sets">
       ${we.sets.map((s, si) => setRow(we, s, si, cardio, cardio ? [] : C.visibleProfiles(we, ex), weighted)).join("")}
     </div>
@@ -444,18 +446,19 @@ export function setRow(we, s, si, cardio, profiles = [], weighted = false) {
 }
 
 /**
- * „Wie anstrengend?“ je Cardio-Block (PC 1.0.234): fünf Stufen, gespeichert als RPE 2/4/6/8/10.
- * Ohne Puls bestimmt die Stufe die Zone; ohne Puls und Stufe zählt der Block als Zone 2.
+ * RPE 1–10 je Cardio-Block (28.11.2026, wie PC): zehn Knöpfe, daneben Zone und Lage. Ohne Puls
+ * bestimmt die RPE die Zone; ohne Puls und RPE zählt der Block als Zone 1 (geschätzt).
+ * Nochmal tippen hebt die Wahl auf. Werte vom PC mit Komma (z. B. 4,5) bleiben erhalten.
  */
 export function effortRow(we, s) {
-  const level = PDOM.cardio.cardioEffortLevel(s.rpe);
-  const exact = level !== null && PDOM.cardio.CARDIO_EFFORT_LEVELS[level - 1].rpe === s.rpe;
-  return `<div class="set-opts effort" role="group" aria-label="Wie anstrengend?"><span class="effort-label">Wie anstrengend?</span>${PDOM.cardio.CARDIO_EFFORT_LEVELS.map(
-    (l, i) => `<button class="chip${level === i + 1 ? " on" : ""}" data-act="cardio-effort" data-we="${we.id}" data-set="${s.id}" data-arg="${l.rpe}" title="${esc(l.hint)}" aria-pressed="${level === i + 1}">${i + 1} · ${esc(l.label)}</button>`,
-  ).join("")}${
-    level === null
-      ? `<span class="effort-hint">Ohne Puls und Angabe zählt der Block als Zone 2.</span>`
-      : exact
+  const zone = rpeZoneText(s.rpe);
+  const whole = s.rpe !== null && s.rpe !== undefined && Number.isInteger(s.rpe);
+  return `<div class="set-opts effort" role="group" aria-label="RPE 1 bis 10"><span class="effort-label">RPE 1–10${zone ? ` · <b>${zone}</b>` : ""}</span><div class="rpe-row">${Array.from({ length: 10 }, (_, i) => i + 1)
+    .map((n) => `<button data-act="cardio-effort" data-we="${we.id}" data-set="${s.id}" data-arg="${n}" class="${s.rpe === n ? "on" : ""}" aria-pressed="${s.rpe === n}">${n}</button>`)
+    .join("")}</div>${
+    s.rpe === null || s.rpe === undefined
+      ? `<span class="effort-hint">Ohne Puls und RPE zählt der Block als Zone 1 (geschätzt).</span>`
+      : whole
         ? ""
         : `<span class="muted small">eingetragen: RPE ${C.fmtNum(s.rpe, 1)}</span>`
   }</div>`;

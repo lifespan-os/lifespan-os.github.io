@@ -104,7 +104,7 @@ export function cardioSummaryHtml(load, settings) {
   const notes = [];
   if (load.blocks > 0 && load.equivalents < 0.05) notes.push(`nur sehr leichte Intensität – unter Zone 1 zählt nicht, Zone 1 mit Faktor ${F(settings.zoneFactors[0], 2)}`);
   if (load.capped) notes.push(`Obergrenze von ${F(settings.cap, 1)} je Einheit und Muskel erreicht`);
-  if (load.minutesBySource.assumed > 0) notes.push(`${minutesText(load.minutesBySource.assumed)} ohne Puls und Anstrengung als leicht gezählt`);
+  if (load.minutesBySource.assumed > 0) notes.push(`${minutesText(load.minutesBySource.assumed)} ohne Puls und RPE als Zone 1 gezählt (geschätzt)`);
   if (load.withoutProfile.length > 0) notes.push(`zählt nicht: ${load.withoutProfile.map((w) => w.name).join(", ")}`);
   const zones =
     load.minutesByZone

@@ -635,6 +635,8 @@ const BOOT_KEYS = ["catalog", "train", "localExercises", "workouts", "active", "
 
 async function boot() {
   fixSafeTop();
+  // Zahl und Einheit nie getrennt umbrechen (1.187.0, wie PC 1.0.256) – gilt für jede Ansicht und jedes Blatt
+  D.watchUnitSpaces(document.body);
   try {
     // Konten (1.25.0): aktives Konto wählt den Speicherbereich
     S.accounts = (await store.getGlobal("accounts")) || [];

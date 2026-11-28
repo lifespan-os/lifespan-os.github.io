@@ -572,7 +572,7 @@ button.water-glass:active { background: var(--c-sunken); border-color: var(--lin
 .phase-nights li { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 3px 10px; font-size: .84rem; }
 .phase-nights li .muted { text-align: right; }
 .phase-nights li .phase-bar { grid-column: 1 / -1; grid-row: 2; }
-.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; position: relative; } /* Bezugsrahmen: Absolutes bleibt im Bildlauf (1.187.0, wie PC) */
 .table-scroll .data-table td, .table-scroll .data-table th { white-space: nowrap; }
 .phase-nights .phase-bar { height: 12px; }
 .data-table .sub { display: block; color: var(--muted); font-size: .74rem; }
@@ -762,7 +762,7 @@ button.water-glass:active { background: var(--c-sunken); border-color: var(--lin
 
 /* iCoach.me 1.16.0 */
 .icoach__brand { margin: 0 0 4px; font-weight: 800; letter-spacing: .04em; color: var(--orange-text); text-transform: uppercase; font-size: .78rem; }
-.icoach-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.icoach-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 8px; margin-top: 8px; }
 .icoach-tile { display: grid; align-content: start; gap: 4px; min-width: 0; text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: inherit; font: inherit; }
 .icoach-tile.is-active { border-color: var(--orange); background: rgba(242, 138, 26, .08); }
 .faq-groups, .faq-parts, .faq-chapters, .faq-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
@@ -2172,7 +2172,7 @@ a.btn { color: var(--fg); text-decoration: none; }
 .confirm-box { margin: 12px 0; display: grid; gap: 8px; }
 
 /* Tagesverlauf der Mahlzeiten (1.100.0): senkrechte Zeitachse mit ziehbarem Knopf */
-.mtl-wrap { display: grid; gap: 8px; margin-top: 6px; }
+.mtl-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 6px; }
 .mtl { position: relative; user-select: none; -webkit-user-select: none; }
 .mtl-card { flex: 1; min-width: 0; display: grid; gap: 4px; padding: 8px 10px; text-align: left; font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
 .mtl-card--planned { border: 1.5px dashed var(--orange); background: var(--surface-2); }
@@ -2194,8 +2194,10 @@ a.btn { color: var(--fg); text-decoration: none; }
 [data-mswipe].is-swiping { transition: none; }
 .mtl [data-swipe].is-swiping { transition: none; z-index: 2; }
 /* Tagesverlauf mit festen Spalten (1.104.0): Mahlzeiten | 💊 | 💧 | ☕ */
-.mtl-tools { display: flex; align-items: center; gap: 6px; }
+.mtl-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .mtl-tools .spacer { flex: 1; }
+/* Zoom bleibt beisammen und rutscht bei schmaler Breite als Ganzes nach rechts in die nächste Zeile */
+.mtl-zoom { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
 .mtl-heads { position: relative; height: 26px; max-width: 100%; border-bottom: 1px solid var(--line); }
 .mtl-head { position: absolute; top: 0; height: 26px; display: inline-flex; align-items: center; font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 .mtl-head--icon { justify-content: center; font-size: .95rem; }
@@ -2893,3 +2895,53 @@ body.is-searching #quick-meal .plt-mini { display: flex; }
 .fit-rest__list { padding-left: 0; list-style: none; }
 .fit-rest__list li { padding: 8px 0; border-top: 1px solid var(--line); }
 .fit-rest__name { grid-column: 1 / -1; }
+/* RPE 1–10 und Herzfrequenzzone beim Cardio (28.11.2026, wie PC RpeZoneInfo) */
+.rpe-info { margin: 4px 0 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.rpe-info > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; font-size: .9rem; font-weight: 600; color: var(--blue); cursor: pointer; }
+.rpe-info > summary svg { width: 18px; height: 18px; flex: none; }
+.rpe-info__body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; padding: 0 12px 12px; }
+.rpe-info__table { width: 100%; border-collapse: collapse; }
+.rpe-info__table th { padding: 4px 6px; text-align: left; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); }
+.rpe-info__table td { padding: 4px 6px; vertical-align: middle; }
+.rpe-info__zone-start td { border-top: 1px solid var(--line); }
+.rpe-info__rpe { width: 36px; font-size: 1.15rem; font-weight: 800; font-style: italic; font-variant-numeric: tabular-nums; }
+.rpe-info__zone { display: inline-flex; justify-content: center; min-width: 64px; padding: 2px 8px; border-radius: 999px; font-size: .85rem; font-weight: 800; font-style: italic; white-space: nowrap; }
+.rpe-info__part { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.rpe-info__bar { display: inline-flex; gap: 3px; width: 60px; }
+.rpe-info__seg { flex: 1; height: 8px; border-radius: 4px; background: var(--line); }
+.rpe-info .z1 { background: #0d47a1; color: #fff; }
+.rpe-info .z2 { background: #1e88e5; color: #fff; }
+.rpe-info .z3 { background: #f7b65e; color: #0b2a4a; }
+.rpe-info .z4 { background: #f39a22; color: #2a1500; }
+.rpe-info .z5 { background: #f15a24; color: #fff; }
+.rpe-info__notes { display: flex; flex-direction: column; gap: 8px; }
+.rpe-info__note { padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.rpe-info__note h4 { margin: 0 0 4px; font-size: .9rem; font-weight: 800; font-style: italic; text-transform: uppercase; }
+.rpe-info__note h4::before { content: "/ "; color: var(--orange); }
+.rpe-info__note p, .rpe-info__foot { margin: 0; font-size: .85rem; line-height: 1.45; color: var(--muted); }
+.rpe-info__note.dark { background: var(--navy, #0b2a4a); border-color: var(--navy, #0b2a4a); }
+.rpe-info__note.dark h4 { color: #fff; }
+.rpe-info__note.dark p { color: #c9dceb; }
+.set-opts.effort .rpe-row { width: 100%; }
+.set-opts.effort .rpe-row { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+.set-opts.effort .rpe-row button { min-height: 44px; min-width: 0; padding: 0; }
+
+/* Layout-Regel (28.11.2026, CLAUDE.md § 5a): keine Tabellen nebeneinander in schmalen Karten.
+   Wertetabellen stehen am Handy untereinander – Name über die volle Breite, Wert darunter –
+   statt über die Karte hinauszuragen oder den Namen ein Wort je Zeile zu quetschen. */
+.advice-list > * { min-width: 0; }
+@media (max-width: 520px) {
+  .insights-table, .insights-table tbody, .insights-table tr, .insights-table td,
+  .pr-kpis, .pr-kpis tbody, .pr-kpis tr, .pr-kpis td { display: block; width: auto; }
+  .pr-kpis thead { display: none; }
+  .insights-table tr, .pr-kpis tr { padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .data-table.insights-table td, .data-table.pr-kpis td { display: block; border-bottom: 0; padding: 1px 6px; text-align: left; white-space: normal; }
+  .insights-table td:first-child, .pr-kpis td:first-child { font-weight: 600; }
+}
+/* Layout-Regel § 5a: Übungsname über die volle Breite – bei schmalen Handys oben Nummer/Bild und Fortschritt,
+   darunter der Name (vorher bei 320 px ein Wort je Zeile zwischen Nummer und „0/3“) */
+@media (max-width: 400px) {
+  .ex-toggle { flex-wrap: wrap; row-gap: 6px; }
+  .ex-toggle .main { order: 5; flex-basis: 100%; }
+  .ex-toggle .ex-progress { margin-left: auto; }
+}

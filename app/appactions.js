@@ -177,7 +177,7 @@ export const actions = {
     saveSoon();
     rerenderKeepScroll();
   },
-  // „Wie anstrengend?“ beim Cardio: Stufe als RPE, nochmal tippen hebt sie auf
+  // RPE 1–10 beim Cardio (28.11.2026), nochmal tippen hebt sie auf
   "cardio-effort": (el) => {
     const s = findSet(el.dataset.we, el.dataset.set);
     if (!s) return;

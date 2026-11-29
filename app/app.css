@@ -1689,7 +1689,8 @@ body.is-searching main.wrap:has(.food-search) { padding-bottom: 100vh; }
 .gym-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .gym-photo--large { width: 96px; height: 96px; font-size: 40px; }
 .gym-head { display: flex; gap: 12px; align-items: flex-start; margin: 8px 0 12px; }
-.gym-head > div { min-width: 0; display: grid; gap: 4px; }
+.gym-head > div { flex: 1 1 0; min-width: 0; display: grid; gap: 4px; justify-items: start; }
+.gym-head .btn { white-space: normal; max-width: 100%; }
 /* Prüfliste fremder Maschinen aus geteilten Gyms (1.138.0) */
 .gym-review { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line); }
 .gym-review__img { flex: 0 0 auto; width: 56px; height: 56px; border-radius: 10px; object-fit: cover; }
@@ -2945,3 +2946,18 @@ body.is-searching #quick-meal .plt-mini { display: flex; }
   .ex-toggle .main { order: 5; flex-basis: 100%; }
   .ex-toggle .ex-progress { margin-left: auto; }
 }
+
+/* Gym-Ausstattung (1.188.0, wie PC 1.0.257): eingeklappt mit Anzahl, Gruppen als Kästen, Häkchen in einer Spalte */
+.gym-amen { margin: 12px 0; border-top: 1px solid var(--line); padding-top: 10px; }
+.gym-amen > summary { cursor: pointer; padding: 4px 0; }
+.gym-amen__group { min-width: 0; margin: 10px 0; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; }
+.gym-amen__group legend { padding: 0 4px; font-weight: 600; font-size: .9rem; }
+.gym-amen__item { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 8px; padding: 6px 0; }
+.gym-amen-view { display: grid; gap: 6px; margin-top: 10px; }
+.gym-amen-view__group { display: grid; gap: 4px; }
+.gym-amen-view__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.gym-amen-filter { margin: 8px 0; }
+.gym-amen-filter > summary { cursor: pointer; padding: 4px 0; }
+.gym-amen-filter .gym-amen-view__chips { margin-top: 6px; }
+
+.gym-amen__item input { width: 20px; height: 20px; margin: 0; }

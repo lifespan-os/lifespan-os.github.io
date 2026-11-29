@@ -6,7 +6,7 @@
 // PC. Prüfregeln wie im Rust-Kern (`repo/gym.rs`). Das gewählte Gym am Handy bleibt am Handy
 // (`local.active`). Referenz-Studio „dasGym Wien“ (Paket-ID `dasgym-wien`) lässt sich nicht löschen.
 
-export const GYM_COLUMNS = ["id", "name", "address", "contact", "member_number", "website", "photo", "package_id", "sort_order", "archived", "created_at", "updated_at", "phone", "email", "social", "access_code", "access_code_back"];
+export const GYM_COLUMNS = ["id", "name", "address", "contact", "member_number", "website", "photo", "package_id", "sort_order", "archived", "created_at", "updated_at", "phone", "email", "social", "access_code", "access_code_back", "amenities", "amenities_note"];
 export const ENTRY_COLUMNS = ["id", "gym_id", "machine_id", "number", "note", "created_at", "updated_at"];
 export const REFERENCE_PACKAGE = "dasgym-wien";
 export const MAX_PHOTO_CHARS = 600000;
@@ -269,6 +269,34 @@ export function gymCatalog(catalog, entries, { all = false } = {}) {
   return { ...catalog, machines };
 }
 
+// ------------------------------------------------------------------ Ausstattung (1.189.0, wie PC 1.0.257 Migration 0087)
+
+/** Höchstens so viele Punkte (wie `gym::MAX_AMENITIES`). */
+export const MAX_AMENITIES = 80;
+
+/** Ausstattung eines Gyms als Liste von Schlüsseln (in der Tabelle als JSON-Text gespeichert). */
+export function amenitiesOf(g) {
+  const v = g?.amenities;
+  if (Array.isArray(v)) return v.map(String);
+  try {
+    const list = JSON.parse(String(v ?? "[]"));
+    return Array.isArray(list) ? list.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Ausstattung prüfen wie `gym::check_amenities`: Schlüssel a–z, 0–9, _, ohne Doppelte. Ergebnis JSON-Text oder null bei Fehler. */
+export function checkAmenities(list) {
+  const out = [];
+  for (const raw of list ?? []) {
+    const key = String(raw ?? "").trim();
+    if (!/^[a-z0-9_]{1,40}$/.test(key)) return null;
+    if (!out.includes(key)) out.push(key);
+  }
+  return out.length > MAX_AMENITIES ? null : JSON.stringify(out);
+}
+
 function text(errors, field, value, max) {
   const t = String(value ?? "").trim();
   if (t === "") return null;
@@ -332,6 +360,10 @@ export function saveGym(catalog, local, input, uuid, now = new Date()) {
   const accessBack = input.access_code_back ? String(input.access_code_back).trim() || null : null;
   if (accessBack && !accessBack.startsWith("data:image/")) errors.access_code_back = "Die Rückseite muss ein Bild sein.";
   if (accessBack && accessBack.length > MAX_ACCESS_CODE_CHARS) errors.access_code_back = "Das Bild der Rückseite ist zu groß – bitte ein kleineres Bild wählen.";
+  // Ausstattung (1.189.0): ohne Angabe bleibt die bisherige
+  const amenities = input.amenities === undefined ? null : checkAmenities(amenitiesOf(input));
+  if (input.amenities !== undefined && amenities === null) errors.amenities = "Die Ausstattung enthält einen ungültigen Eintrag.";
+  const amenitiesNote = text(errors, "amenities_note", input.amenities_note, 500);
   if (Object.keys(errors).length) return { errors };
   const iso = now.toISOString();
   const prev = input.id ? gymList(catalog, local).find((g) => g.id === input.id) : null;
@@ -349,6 +381,8 @@ export function saveGym(catalog, local, input, uuid, now = new Date()) {
     photo,
     access_code: accessCode,
     access_code_back: accessBack,
+    amenities: amenities ?? prev?.amenities ?? "[]",
+    amenities_note: input.amenities === undefined ? (prev?.amenities_note ?? null) : amenitiesNote,
     package_id: prev?.package_id ?? null,
     sort_order: prev?.sort_order ?? 0,
     archived: 0,
@@ -607,6 +641,9 @@ export function installPackage(catalog, local, pkg, now = new Date(), aliases = 
     email: prev?.email ?? sharedEmail(pkg.email),
     social: prev?.social ?? short(pkg.social, 300),
     photo: prev?.photo ?? sharedPhoto(pkg.photo),
+    // Ausstattung (1.189.0): ergänzt nur, wenn hier noch nichts abgehakt bzw. eingetragen ist
+    amenities: amenitiesOf(prev).length ? prev.amenities : (checkAmenities(Array.isArray(pkg.amenities) ? pkg.amenities : []) ?? "[]"),
+    amenities_note: prev?.amenities_note ?? short(pkg.amenities_note, 500),
     package_id: pkg.id,
     archived: 0,
     updated_at: iso,
@@ -696,7 +733,9 @@ export function shareBundle(catalog, local, gymIds, now = new Date()) {
         return out;
       });
     const pkg = { format: PACKAGE_FORMAT, version: 1, id: packageIdOf(g), name: g.name, address: g.address ?? null, website: g.website ?? null, created: day };
-    for (const k of ["contact", "phone", "email", "social", "photo"]) if (g[k]) pkg[k] = g[k];
+    for (const k of ["contact", "phone", "email", "social", "photo", "amenities_note"]) if (g[k]) pkg[k] = g[k];
+    const amenities = amenitiesOf(g);
+    if (amenities.length) pkg.amenities = amenities;
     pkg.machines = machines;
     studios.push(pkg);
   }

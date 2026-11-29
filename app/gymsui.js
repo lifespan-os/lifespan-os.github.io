@@ -171,7 +171,13 @@ export function viewGymsTab() {
     <div class="wo-head"><h3>Meine Gyms</h3><button class="btn sm primary" data-act="gym-new">+ Neues Gym</button></div>
     <p class="card__note">Im Training wählst du unter „Einheiten“ das Gym – dann stehen nur dessen Maschinen mit der Nummer im Studio zur Auswahl.</p>
     ${open ? `<p class="muted small">${open} ${open === 1 ? "Änderung" : "Änderungen"} noch nicht am PC · <button class="linkbtn" data-go="send">An den PC senden</button></p>` : ""}
+    ${amenityFilterHtml(list)}
+    ${(() => {
+      const wanted = S.gymAmenWanted ?? [];
+      return wanted.length && !list.some((g) => D.gymAmenities.hasAmenities(G.amenitiesOf(g), wanted)) ? '<p class="muted small">Kein Gym hat alles Gewählte.</p>' : "";
+    })()}
     <div class="list">${list
+      .filter((g) => D.gymAmenities.hasAmenities(G.amenitiesOf(g), S.gymAmenWanted ?? []))
       .map(
         (g) => `<button class="item gym-item" data-act="gym-open" data-arg="${esc(g.id)}">${photoHtml(g)}<span class="main"><b>${esc(g.name)}</b>
           <span class="muted small">${G.gymEntries(S.catalog, S.gyms, g.id).length} Maschinen${g.address ? ` · ${esc(g.address)}` : ""}</span>
@@ -420,6 +426,7 @@ function detailHtml(g, active) {
       ${g.member_number ? fact("Mitgliedsnummer", esc(g.member_number)) : ""}
       ${g.website ? fact("Website", href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(g.website)}</a>` : esc(g.website)) : ""}
     </div></div>
+    ${amenitiesViewHtml(g)}
     <div class="row-actions">
       ${g.id !== active ? `<button class="btn sm primary" data-act="gym-activate" data-arg="${esc(g.id)}">Aktiv setzen</button>` : '<span class="tag">Aktiv</span>'}
       <button class="btn sm" data-act="gym-edit" data-arg="${esc(g.id)}">Bearbeiten</button>
@@ -706,11 +713,55 @@ function editorHtml(d) {
       <p class="muted small">Du wählst den Ausschnitt; das Bild wird verkleinert gespeichert.</p>
       ${err.photo ? `<p class="warn small">${esc(err.photo)}</p>` : ""}
     </div></div>
+    ${amenitiesEditorHtml(d, err)}
     ${autoSaveHtml("gym-save", { mode: d.id ? "edit" : "new", note: d.id ? "Änderungen werden automatisch gespeichert." : "Wird automatisch gespeichert, sobald ein Name eingetragen ist." })}
     <div class="row-actions">
       <button class="btn" data-act="gym-cancel">${d.id ? "Fertig" : "Abbrechen"}</button>
     </div>
   </section>`;
+}
+
+// ------------------------------------------------------------------ Ausstattung (1.189.0, wie PC 1.0.257)
+
+/** Formularteil „Ausstattung“: Gruppen mit Häkchen (eingeklappt, mit Anzahl) und „Sonstiges“. */
+function amenitiesEditorHtml(d, err) {
+  const A = D.gymAmenities;
+  const value = d.amenities ?? [];
+  const known = new Set(A.AMENITY_GROUPS.flatMap((g) => g.items.map((i) => i.key)));
+  const box = (key, label) => `<label class="gym-amen__item"><input type="checkbox" data-gymam="${esc(key)}" ${value.includes(key) ? "checked" : ""}><span>${esc(label)}</span></label>`;
+  const groups = A.AMENITY_GROUPS.map((g) => `<fieldset class="gym-amen__group"><legend>${esc(g.label)}</legend>${g.items.map((i) => box(i.key, i.label)).join("")}</fieldset>`);
+  const unknown = value.filter((k) => !known.has(k));
+  if (unknown.length) groups.push(`<fieldset class="gym-amen__group"><legend>Weitere</legend>${unknown.map((k) => box(k, A.amenityLabel(k))).join("")}</fieldset>`);
+  const open = value.length > 0 || String(d.amenities_note ?? "").trim() !== "";
+  return `<details class="gym-amen"${open ? " open" : ""}>
+    <summary><b>Ausstattung</b> <span class="muted small">${value.length ? `${value.length} abgehakt` : "noch nichts abgehakt"}</span></summary>
+    ${err.amenities ? `<p class="warn small">${esc(err.amenities)}</p>` : ""}
+    ${groups.join("")}
+    <div class="field"><label for="ge-amenities_note">Sonstiges</label>
+      <textarea id="ge-amenities_note" data-gymf="amenities_note" maxlength="500" rows="2" placeholder="z. B. Sauna nur bis 21 Uhr">${esc(d.amenities_note ?? "")}</textarea>
+      ${err.amenities_note ? `<p class="warn small">${esc(err.amenities_note)}</p>` : ""}</div>
+  </details>`;
+}
+
+/** Abgehakte Ausstattung in der Gym-Ansicht (nichts, wenn nichts abgehakt ist). */
+function amenitiesViewHtml(g) {
+  const groups = D.gymAmenities.amenitiesByGroup(G.amenitiesOf(g));
+  if (!groups.length && !g.amenities_note) return "";
+  return `<div class="gym-amen-view"><b>Ausstattung</b>${groups
+    .map((x) => `<div class="gym-amen-view__group"><span class="muted small">${esc(x.label)}</span><div class="gym-amen-view__chips">${x.items.map((i) => `<span class="tag">${esc(i.label)}</span>`).join("")}</div></div>`)
+    .join("")}${g.amenities_note ? `<p class="small">Sonstiges: ${esc(g.amenities_note)}</p>` : ""}</div>`;
+}
+
+/** Filter der Gym-Liste nach Ausstattung (Punkte, die bei mindestens einem Gym abgehakt sind). */
+function amenityFilterHtml(list) {
+  const A = D.gymAmenities;
+  const choices = A.amenityChoices(list.map((g) => ({ amenities: G.amenitiesOf(g) })));
+  if (!choices.length) return "";
+  const wanted = X.S.gymAmenWanted ?? [];
+  return `<details class="gym-amen-filter"${wanted.length ? " open" : ""}><summary>Nach Ausstattung filtern${wanted.length ? ` <span class="muted small">(${wanted.length} gewählt)</span>` : ""}</summary>
+    <div class="gym-amen-view__chips">${choices
+      .map((c) => `<button class="chip${wanted.includes(c.key) ? " on" : ""}" data-act="gym-amen-filter" data-arg="${esc(c.key)}" aria-pressed="${wanted.includes(c.key)}">${esc(c.label)}</button>`)
+      .join("")}${wanted.length ? `<button class="linkbtn small" data-act="gym-amen-filter-reset">Filter zurücksetzen</button>` : ""}</div></details>`;
 }
 
 /** Ausschnitt wählen (Datei oder vorhandenes Foto) und ins Formular übernehmen. */
@@ -743,6 +794,9 @@ const toDraft = (g) => ({
   access_code: g?.access_code ?? null,
   // Rückseite (1.82.0): bleibt beim Bearbeiten ebenfalls erhalten
   access_code_back: g?.access_code_back ?? null,
+  // Ausstattung (1.189.0, wie PC 1.0.257)
+  amenities: G.amenitiesOf(g),
+  amenities_note: g?.amenities_note ?? "",
 });
 
 export const gymsActions = {
@@ -790,6 +844,14 @@ export const gymsActions = {
   },
   "gym-back": () => {
     X.S.gymSel = null;
+    X.rerender();
+  },
+  "gym-amen-filter": (el) => {
+    X.S.gymAmenWanted = D.gymAmenities.toggleAmenity(X.S.gymAmenWanted ?? [], el.dataset.arg);
+    X.rerender();
+  },
+  "gym-amen-filter-reset": () => {
+    X.S.gymAmenWanted = [];
     X.rerender();
   },
   "gym-filter-reset": () => {
@@ -925,6 +987,13 @@ export function gymsInput(el) {
   const S = X.S;
   if (el.dataset?.gymf && S.gymEdit) {
     S.gymEdit[el.dataset.gymf] = el.value;
+    return true;
+  }
+  // Ausstattung abhaken (1.189.0): gespeichert wird beim „change“ (Sofort speichern)
+  if (el.dataset?.gymam && S.gymEdit) {
+    const key = el.dataset.gymam;
+    const list = (S.gymEdit.amenities ?? []).filter((k) => k !== key);
+    S.gymEdit.amenities = el.checked ? D.gymAmenities.sortAmenities([...list, key]) : list;
     return true;
   }
   // Filter (Hersteller/Muskelgruppe seit 1.146.0; Art, Bauart, Muster, Nutzung seit 1.188.0)

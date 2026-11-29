@@ -8,6 +8,7 @@
   --fg: #0f1b2d;
   --muted: #5b6880;
   --blue: #1f6fd1;
+  --body: #a8415f;
   --orange: #f28a1a;
   --orange-ink: #1d0f00;
   /* Orange als Schrift auf Weiß (ausreichender Kontrast) */
@@ -2961,3 +2962,24 @@ body.is-searching #quick-meal .plt-mini { display: flex; }
 .gym-amen-filter .gym-amen-view__chips { margin-top: 6px; }
 
 .gym-amen__item input { width: 20px; height: 20px; margin: 0; }
+
+/* Body & Longevity → Dashboard (1.191.0): Kacheln mit letztem Wert und kleinem Verlauf */
+.dash-range { display: flex; flex-wrap: wrap; margin: 0 0 12px; }
+.dash-tile__cat { font-size: .66rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); hyphens: auto; overflow-wrap: anywhere; }
+.dash-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); gap: 10px; }
+.dash-tile { display: grid; gap: 4px; min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface); color: var(--fg); text-align: left; font: inherit; cursor: pointer; }
+.dash-tile:active { background: var(--surface-2); }
+.dash-tile--old { background: var(--surface-2); }
+.dash-tile--old .dash-tile__value { color: var(--muted); }
+.dash-tile__name { font-size: .84rem; font-weight: 600; hyphens: auto; overflow-wrap: anywhere; }
+.dash-tile__value { font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dash-tile__meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; font-size: .72rem; font-variant-numeric: tabular-nums; }
+.dash-tile__change { font-weight: 650; }
+.dash-tile__change--flat { color: var(--muted); }
+.dash-tile__spark { display: block; width: 100%; height: 36px; }
+.dash-tile__spark--empty { display: grid; place-items: center; font-size: .72rem; color: var(--muted); }
+.dash-tile__area { fill: var(--body); opacity: .12; }
+.dash-tile__line { fill: none; stroke: var(--body); stroke-width: 2; }
+.dash-tile__dot { fill: var(--body); }
+.dash-tile__range { font-size: .72rem; font-variant-numeric: tabular-nums; }

@@ -4018,8 +4018,8 @@ function dgeReference(key, group, age = null) {
   }
   if (entry2.note) notes.push(entry2.note);
   if (key === "zinc") {
-    const [low, , high] = ZINC_BY_PHYTATE[group];
-    notes.push(`bei mittlerer Phytatzufuhr; niedrige ${fmt(low)} mg, hohe ${fmt(high)} mg`);
+    const [low2, , high] = ZINC_BY_PHYTATE[group];
+    notes.push(`bei mittlerer Phytatzufuhr; niedrige ${fmt(low2)} mg, hohe ${fmt(high)} mg`);
   }
   if (key === "iron" && group === "f25") {
     notes.push("vor der Menopause; nach der Menopause 14 mg");
@@ -10556,8 +10556,8 @@ function describeAcwr(a) {
   if (a.ratio === null) {
     return `F\xFCr das Verh\xE4ltnis braucht es mindestens ${MIN_ACWR_SESSIONS} Einheiten mit Dauer und Anstrengung in den letzten ${CHRONIC_DAYS} Tagen (vorhanden: ${a.sessions}).${missing}`;
   }
-  const { low, high, steep } = ACWR_COMMON_RANGE;
-  const where = a.ratio > steep ? `\xFCber ${formatNumber(steep, 1)}: Die Belastung der letzten 7 Tage liegt deutlich \xFCber deinem Wochenmittel` : a.ratio > high ? `\xFCber dem h\xE4ufig genannten Bereich von ${formatNumber(low, 1)}\u2013${formatNumber(high, 1)}` : a.ratio < low ? `unter dem h\xE4ufig genannten Bereich von ${formatNumber(low, 1)}\u2013${formatNumber(high, 1)}: Die letzten 7 Tage waren leichter als dein Wochenmittel` : `im h\xE4ufig genannten Bereich von ${formatNumber(low, 1)}\u2013${formatNumber(high, 1)}`;
+  const { low: low2, high, steep } = ACWR_COMMON_RANGE;
+  const where = a.ratio > steep ? `\xFCber ${formatNumber(steep, 1)}: Die Belastung der letzten 7 Tage liegt deutlich \xFCber deinem Wochenmittel` : a.ratio > high ? `\xFCber dem h\xE4ufig genannten Bereich von ${formatNumber(low2, 1)}\u2013${formatNumber(high, 1)}` : a.ratio < low2 ? `unter dem h\xE4ufig genannten Bereich von ${formatNumber(low2, 1)}\u2013${formatNumber(high, 1)}: Die letzten 7 Tage waren leichter als dein Wochenmittel` : `im h\xE4ufig genannten Bereich von ${formatNumber(low2, 1)}\u2013${formatNumber(high, 1)}`;
   return `Belastung der letzten 7 Tage im Verh\xE4ltnis zur mittleren Woche der letzten ${CHRONIC_DAYS} Tage: ${formatNumber(a.ratio, 2)} (${formatNumber(a.acute)} zu ${formatNumber(a.chronic)} Punkten, ${a.sessions} Einheiten). Das liegt ${where}.${missing}`;
 }
 function acwrWeeks(workouts, to, weeks) {
@@ -12735,19 +12735,19 @@ function rangeFor(result, analyte) {
   return { low: d.low, high: d.high };
 }
 function flagOf(value2, comparator, range) {
-  const { low, high } = range;
-  if (low === null && high === null) return "none";
+  const { low: low2, high } = range;
+  if (low2 === null && high === null) return "none";
   if (comparator === "<") {
-    if (low !== null && value2 <= low) return "low";
-    if (high !== null && value2 <= high && low === null) return "normal";
+    if (low2 !== null && value2 <= low2) return "low";
+    if (high !== null && value2 <= high && low2 === null) return "normal";
     return "none";
   }
   if (comparator === ">") {
     if (high !== null && value2 >= high) return "high";
-    if (low !== null && value2 >= low && high === null) return "normal";
+    if (low2 !== null && value2 >= low2 && high === null) return "normal";
     return "none";
   }
-  if (low !== null && value2 < low) return "low";
+  if (low2 !== null && value2 < low2) return "low";
   if (high !== null && value2 > high) return "high";
   return "normal";
 }
@@ -12764,10 +12764,10 @@ function formatLabValue(value2, comparator) {
   return `${comparator ? `${comparator} ` : ""}${formatLabNumber(value2)}`;
 }
 function formatRange2(range) {
-  const { low, high } = range;
-  if (low !== null && high !== null) return `${formatLabNumber(low)}\u2013${formatLabNumber(high)}`;
+  const { low: low2, high } = range;
+  if (low2 !== null && high !== null) return `${formatLabNumber(low2)}\u2013${formatLabNumber(high)}`;
   if (high !== null) return `< ${formatLabNumber(high)}`;
-  if (low !== null) return `> ${formatLabNumber(low)}`;
+  if (low2 !== null) return `> ${formatLabNumber(low2)}`;
   return "";
 }
 var NUMBER = String.raw`-?\d+(?:[.,]\d+)?`;
@@ -12793,9 +12793,9 @@ function parseRange(text3) {
   if (t === "") return { low: null, high: null };
   const both = new RegExp(`^(${NUMBER})\\s*(?:-|bis)\\s*(${NUMBER})$`, "i").exec(t);
   if (both) {
-    const low = toNumber(both[1] ?? "");
+    const low2 = toNumber(both[1] ?? "");
     const high = toNumber(both[2] ?? "");
-    if (low !== null && high !== null && low < high) return { low, high };
+    if (low2 !== null && high !== null && low2 < high) return { low: low2, high };
     return null;
   }
   const upper = new RegExp(`^(?:<|bis|unter)\\s*(${NUMBER})$`, "i").exec(t);
@@ -12805,8 +12805,8 @@ function parseRange(text3) {
   }
   const lower = new RegExp(`^(?:>|ab|\xFCber)\\s*(${NUMBER})$`, "i").exec(t);
   if (lower) {
-    const low = toNumber(lower[1] ?? "");
-    return low === null ? null : { low, high: null };
+    const low2 = toNumber(lower[1] ?? "");
+    return low2 === null ? null : { low: low2, high: null };
   }
   return null;
 }
@@ -12966,21 +12966,21 @@ function draftToInput2(draft) {
     if (r2.analyteId === "") errors[`${k}.analyteId`] = "Bitte einen Parameter w\xE4hlen.";
     const parsed = parseLabValue(r2.value);
     if (!parsed) errors[`${k}.value`] = "Bitte eine Zahl eintragen (z. B. 6,2 oder < 0,5).";
-    const low = optNumber(r2.refLow);
+    const low2 = optNumber(r2.refLow);
     const high = optNumber(r2.refHigh);
-    if (low === "invalid") errors[`${k}.refLow`] = "Bitte eine Zahl eintragen.";
+    if (low2 === "invalid") errors[`${k}.refLow`] = "Bitte eine Zahl eintragen.";
     if (high === "invalid") errors[`${k}.refHigh`] = "Bitte eine Zahl eintragen.";
-    if (typeof low === "number" && typeof high === "number" && low >= high) {
+    if (typeof low2 === "number" && typeof high === "number" && low2 >= high) {
       errors[`${k}.refHigh`] = "Muss gr\xF6\xDFer als der untere Wert sein.";
     }
-    if (parsed && r2.analyteId !== "" && low !== "invalid" && high !== "invalid") {
+    if (parsed && r2.analyteId !== "" && low2 !== "invalid" && high !== "invalid") {
       results.push({
         id: r2.id,
         analyteId: r2.analyteId,
         value: parsed.value,
         comparator: parsed.comparator,
         unit: r2.unit.trim(),
-        refLow: low,
+        refLow: low2,
         refHigh: high,
         notes: r2.notes.trim() || null
       });
@@ -17154,11 +17154,11 @@ function intlMissingText(analyte) {
 var BAR_RANGE_START = 20;
 var BAR_RANGE_END = 80;
 function placeOnBar(value2, comparator, range) {
-  const low = range.low ?? 0;
+  const low2 = range.low ?? 0;
   const high = range.high;
-  if (high === null || !(high > low)) return null;
+  if (high === null || !(high > low2)) return null;
   const span2 = BAR_RANGE_END - BAR_RANGE_START;
-  const raw = BAR_RANGE_START + (value2 - low) / (high - low) * span2;
+  const raw = BAR_RANGE_START + (value2 - low2) / (high - low2) * span2;
   const position = Math.min(100, Math.max(0, raw));
   return {
     position: Math.round(position * 10) / 10,
@@ -20606,7 +20606,47 @@ var SYNONYM_GROUPS = [
   ["skiergometer", "skierg", "ski erg", "langlauf"],
   ["airbike", "air bike", "assault bike", "fan bike"],
   ["schlitten", "sled", "prowler"],
-  ["shrugs", "shrug", "schulterheben", "nackenheben"]
+  ["shrugs", "shrug", "schulterheben", "nackenheben"],
+  // Muskeln und Muskelgruppen (1.0.257, Wunsch des Nutzers 29.11.2026: Synonyme grundsätzlich beachten –
+  // Abkürzungen, Englisch ↔ Deutsch und Umgangssprache wie „Po“ oder „Booty“)
+  [
+    "ges\xE4\xDF",
+    "gluteus",
+    "glutes",
+    "glute",
+    "po",
+    "booty",
+    "hintern",
+    "ges\xE4\xDFmuskel",
+    "ges\xE4\xDFmuskulatur",
+    "gluteal",
+    "gluteus maximus",
+    "gluteus medius"
+  ],
+  ["latissimus", "lat", "lats", "latissimus dorsi", "breiter r\xFCckenmuskel"],
+  ["bizeps", "biceps", "bicep", "oberarmbeuger"],
+  ["trizeps", "triceps", "tricep", "oberarmstrecker"],
+  ["brust", "chest", "pecs", "pec", "pectoralis", "brustmuskel", "brustmuskulatur"],
+  ["schulter", "schultern", "shoulder", "shoulders", "delts", "delt", "deltoid", "deltamuskel"],
+  ["r\xFCcken", "back", "r\xFCckenmuskulatur", "oberer r\xFCcken", "upper back"],
+  ["trapez", "trapezius", "traps", "kapuzenmuskel"],
+  ["quadrizeps", "quadriceps", "quads", "quad", "vorderer oberschenkel", "rectus femoris"],
+  ["hamstrings", "hamstring", "ischiocrurale", "hintere oberschenkel", "oberschenkelr\xFCckseite"],
+  [
+    "bauchmuskulatur",
+    "bauchmuskeln",
+    "abs",
+    "sixpack",
+    "six pack",
+    "abdominals",
+    "rectus abdominis"
+  ],
+  ["seitliche bauchmuskulatur", "obliques", "oblique", "schr\xE4ge bauchmuskeln", "taille"],
+  ["unterer r\xFCcken", "lower back", "erector spinae", "lendenmuskulatur", "lumbar"],
+  ["h\xFCftbeuger", "hip flexor", "hip flexors", "iliopsoas", "psoas"],
+  ["tibialis", "tibialis anterior", "schienbein", "shin"],
+  ["rotatorenmanschette", "rotator cuff", "rotatoren"],
+  ["beine", "bein", "legs", "oberschenkel", "thigh", "thighs"]
 ];
 var RELATED = {
   brustpresse: ["bankdr\xFCcken", "schr\xE4gbankdr\xFCcken", "butterfly", "dips"],
@@ -20664,12 +20704,22 @@ function editDistance2(a, b, max = 2) {
 }
 var typoBudget = (len) => len < 4 ? 0 : len < 8 ? 1 : 2;
 var COMPACT_GROUPS = SYNONYM_GROUPS.map((g2) => g2.map(compactSearch));
+var SHORT_TERMS = new Set(COMPACT_GROUPS.flat().filter((t) => t.length <= 3));
+var FIRST_MUSCLE_GROUP = SYNONYM_GROUPS.findIndex((g2) => g2[0] === "ges\xE4\xDF");
 function matchingGroups(query) {
   const q = compactSearch(query);
-  if (q.length < 3) return [];
+  if (q.length < 2) return [];
   const out = [];
   COMPACT_GROUPS.forEach((terms, i) => {
-    const hit2 = terms.some(
+    const hit2 = i >= FIRST_MUSCLE_GROUP ? (
+      // Muskeln: die ganze Eingabe ist der Begriff oder dessen Anfang ab 4 Buchstaben,
+      // Tippfehler ab 5 Buchstaben („Bizpes“); zweistellige Begriffe („Po“) nur genau
+      [q].some(
+        (w) => terms.some(
+          (t) => t === w || w.length >= 4 && t.startsWith(w) || t.length >= 5 && w.length >= 4 && editDistance2(w, t, typoBudget(t.length)) <= typoBudget(t.length)
+        )
+      )
+    ) : q.length >= 3 && terms.some(
       (t) => t === q || q.length >= 4 && t.startsWith(q) || t.length >= 4 && q.includes(t) || editDistance2(q, t, typoBudget(t.length)) <= typoBudget(t.length)
     );
     if (hit2) out.push(i);
@@ -20710,18 +20760,20 @@ function smartFilter(options, query, limit = 8) {
   const q = compactSearch(query);
   const prepared = options.map(prepare);
   const kinds = /* @__PURE__ */ new Map();
+  let synonyms = [];
   if (words.length === 0) {
     for (const p of prepared) kinds.set(p, "exact");
   } else {
     for (const p of prepared) {
       const hay = p.words.join(" ");
-      if (words.every((w) => hay.includes(w)) || q.length >= 4 && p.compact.includes(q)) {
+      const wordOk = (w) => w.length <= 2 || SHORT_TERMS.has(w) ? p.words.includes(w) : hay.includes(w);
+      if (words.every(wordOk) || q.length >= 4 && p.compact.includes(q)) {
         kinds.set(p, "exact");
       }
     }
     const groups = matchingGroups(query);
     const terms = (idx) => idx.flatMap((i) => COMPACT_GROUPS[i]);
-    const synonyms = terms(groups);
+    synonyms = terms(groups);
     const related = terms(relatedGroups(groups));
     const has3 = (p, t) => t.length >= 4 ? p.compact.includes(t) : p.words.includes(t);
     for (const p of prepared) {
@@ -20749,7 +20801,8 @@ function smartFilter(options, query, limit = 8) {
     p,
     kind,
     hit: words.some((w) => p.exact.includes(w)) ? 0 : 1,
-    rank: first === "" ? 2 : p.label.startsWith(first) ? 0 : p.label.includes(` ${first}`) ? 1 : 2
+    rank: first === "" ? 2 : p.label.startsWith(first) || // Übersetzung im Namen („Po“ → „Gluteus Kick“) vor Geräten, die den Muskel nur nebenbei nennen
+    kind === "synonym" && synonyms.some((t) => t.length >= 4 && compactSearch(p.label).includes(t)) ? 0 : p.label.includes(` ${first}`) ? 1 : 2
   })).sort(
     (a, b) => a.hit - b.hit || KIND_ORDER2[a.kind] - KIND_ORDER2[b.kind] || (a.p.o.priority ?? 0) - (b.p.o.priority ?? 0) || (b.p.o.usage ?? 0) - (a.p.o.usage ?? 0) || a.rank - b.rank || a.p.label.localeCompare(b.p.label, "de")
   ).slice(0, limit).map((x) => ({ option: x.p.o, kind: x.kind }));
@@ -28122,11 +28175,235 @@ var LEVEL_BOUNDS_MATCH = CATEGORY_BOUNDS.every(
 // src/domain/gymMachinePick.ts
 var gymMachinePick_exports = {};
 __export(gymMachinePick_exports, {
+  BUILDS: () => BUILDS,
+  KIND_LABELS: () => KIND_LABELS,
   MUSCLE_RUBRICS: () => MUSCLE_RUBRICS,
+  PATTERNS: () => PATTERNS,
+  hasFilter: () => hasFilter,
+  machineBuild: () => machineBuild,
+  machineKind: () => machineKind,
+  matchesFilter: () => matchesFilter,
+  movementPattern: () => movementPattern,
   muscleRubric: () => muscleRubric,
   pickChoices: () => pickChoices,
   pickList: () => pickList
 });
+var KIND_LABELS = {
+  cardio: "Cardio",
+  strength: "Kraft"
+};
+var BUILDS = [
+  "Steckgewicht",
+  "Scheibengewicht",
+  "Kabelzug",
+  "K\xF6rpergewicht",
+  "B\xE4nke & Racks",
+  "Elektronischer Widerstand",
+  "Outdoor",
+  "Funktional / Sonstiges",
+  "Cardio"
+];
+var PATTERNS = [
+  "Dr\xFCcken",
+  "Ziehen",
+  "Kniebeuge / Beinpresse",
+  "H\xFCftstreckung",
+  "Isolation",
+  "Cardio",
+  "Sonstiges"
+];
+var low = (s) => (s ?? "").toLocaleLowerCase("de-DE");
+var hasAny = (text3, words) => words.some((w) => text3.includes(w));
+var nameOf2 = (m) => low(m.name?.trim() || m.displayName);
+function machineKind(m) {
+  return low(m.category) === "cardio" || low(m.machineType) === "cardio" ? "cardio" : "strength";
+}
+var CABLE = [
+  "kabel",
+  "cable",
+  "crossover",
+  "cross over",
+  "functional trainer",
+  "zugturm",
+  "seilzug"
+];
+var BODYWEIGHT = [
+  "dip",
+  "klimmzug",
+  "pull up",
+  "pull-up",
+  "pullup",
+  "chin up",
+  "roman chair",
+  "ghd",
+  "glute ham",
+  "back raise",
+  "hyperext",
+  "barren",
+  "beinheben",
+  "leg raise",
+  "knee raise",
+  "captain"
+];
+var BENCH_RACK = [
+  "bank",
+  "bench",
+  "rack",
+  "cage",
+  "rig",
+  "smith",
+  "multipresse",
+  "ablage",
+  "hantelst\xE4nder",
+  "stand"
+];
+function machineBuild(m) {
+  if (machineKind(m) === "cardio") return "Cardio";
+  const cat = low(m.category);
+  const type = low(m.machineType);
+  const name = nameOf2(m);
+  if (hasAny(name, CABLE)) return "Kabelzug";
+  if (cat === "weight stack" || type === "selektorisiert") return "Steckgewicht";
+  if (cat === "plate loaded" || type === "scheibengeladen") return "Scheibengewicht";
+  if (cat === "elektronisch" || type.startsWith("elektronisch")) return "Elektronischer Widerstand";
+  if (cat === "outdoor" || type === "outdoor") return "Outdoor";
+  if (hasAny(name, BODYWEIGHT)) return "K\xF6rpergewicht";
+  if (hasAny(name, BENCH_RACK)) return "B\xE4nke & Racks";
+  return "Funktional / Sonstiges";
+}
+var SQUAT = [
+  "squat",
+  "kniebeug",
+  "leg press",
+  "legpress",
+  "beinpress",
+  "bein press",
+  "hack",
+  "pendulum",
+  "lunge",
+  "ausfallschritt",
+  "v-squat",
+  "belt squat"
+];
+var HIP = [
+  "hip thrust",
+  "glute",
+  "gluteus",
+  "ges\xE4\xDF",
+  "kick",
+  "back extension",
+  "r\xFCckenstreck",
+  "hyperext",
+  "deadlift",
+  "kreuzheb",
+  "roman chair",
+  "ghd",
+  "back raise",
+  "hip extension",
+  "h\xFCftstreck",
+  "multi hip",
+  "multi-hip",
+  "beckenheb",
+  "glute ham",
+  "lower back",
+  "low back",
+  "booty",
+  "reverse hyper",
+  "hip press",
+  "lumbar",
+  "ghr"
+];
+var ISOLATION = [
+  "curl",
+  "extension",
+  "strecker",
+  "beuger",
+  "raise",
+  "heben",
+  "fly",
+  "flies",
+  "butterfly",
+  "pec deck",
+  "adduct",
+  "abduct",
+  "adduktor",
+  "abduktor",
+  "pushdown",
+  "crunch",
+  "bauch",
+  "abdominal",
+  "rotation",
+  "rotary",
+  "shrug",
+  "calf",
+  "wade",
+  "pullover",
+  "bizeps",
+  "biceps",
+  "trizeps",
+  "triceps",
+  "seithebe",
+  "lateral raise",
+  "side raise",
+  "crossover",
+  "cross over",
+  "preacher",
+  "rotator",
+  "twist",
+  "pec fly",
+  "multi pec",
+  "squeezer",
+  "unterarm",
+  "forearm",
+  "wrist",
+  "nacken",
+  "neck",
+  "flight",
+  "french press",
+  "rear delt",
+  "abduktion",
+  "adduktion",
+  "thigh",
+  "bicep",
+  "tricep",
+  "lateral deltoid"
+];
+var PUSH = ["press", "dr\xFCck", "push", "schulterpresse"];
+var PUSH_WEAK = ["brust", "chest", "pectoral"];
+var PULL = [
+  "row",
+  "rudern",
+  "pull",
+  "zug",
+  "klimm",
+  " chin",
+  " lat ",
+  "lats",
+  "latissimus",
+  "t-bar",
+  "r\xFCcken",
+  "traction"
+];
+function movementPattern(m) {
+  if (machineKind(m) === "cardio") return "Cardio";
+  const name = ` ${nameOf2(m)} `;
+  if (hasAny(name, ["abdukt", "addukt", "abduct", "adduct"])) return "Isolation";
+  if (hasAny(name, ["kick", "glute", "gluteus", "hip thrust", "hip press"])) return "H\xFCftstreckung";
+  if (hasAny(name, SQUAT)) return "Kniebeuge / Beinpresse";
+  if (hasAny(name, HIP)) return "H\xFCftstreckung";
+  if (name.includes("dip")) return "Dr\xFCcken";
+  if (hasAny(name, ISOLATION)) return "Isolation";
+  if (hasAny(name, PUSH)) return "Dr\xFCcken";
+  if (hasAny(name, PULL)) return "Ziehen";
+  if (hasAny(name, PUSH_WEAK)) return "Dr\xFCcken";
+  if (machineBuild(m) === "B\xE4nke & Racks" || hasAny(name, ["station", "multi-gym", "multigym", "home gym", "rack", "rig", "turm"]))
+    return "Sonstiges";
+  const muscles = low(m.muscleGroups.join(" "));
+  if (hasAny(muscles, ["brust", "chest", "schulter", "trizeps"])) return "Dr\xFCcken";
+  if (hasAny(muscles, ["r\xFCcken", "latissimus", "trapez"])) return "Ziehen";
+  if (hasAny(muscles, ["gluteus", "ges\xE4\xDF"])) return "H\xFCftstreckung";
+  return "Sonstiges";
+}
 var MUSCLE_RUBRICS = [
   {
     label: "Schultern",
@@ -28165,12 +28442,33 @@ function pickChoices(machines) {
     if (m.manufacturer.trim()) makers.add(m.manufacturer.trim());
     for (const g2 of m.muscleGroups) if (g2.trim()) muscles.add(muscleRubric(g2));
   }
-  return { manufacturers: sort(makers), muscles: sort(muscles) };
+  const builds = new Set(machines.map(machineBuild));
+  const patterns = new Set(machines.map(movementPattern));
+  return {
+    manufacturers: sort(makers),
+    muscles: sort(muscles),
+    builds: BUILDS.filter((b) => builds.has(b)),
+    patterns: PATTERNS.filter((p) => patterns.has(p))
+  };
+}
+function hasFilter(f) {
+  return Boolean(f.manufacturer || f.muscle || f.kind || f.build || f.pattern || f.usage);
+}
+function matchesFilter(m, f, trained) {
+  if (f.manufacturer && m.manufacturer.trim() !== f.manufacturer) return false;
+  if (f.muscle && !m.muscleGroups.some((g2) => muscleRubric(g2) === f.muscle)) return false;
+  if (f.kind && machineKind(m) !== f.kind) return false;
+  if (f.build && machineBuild(m) !== f.build) return false;
+  if (f.pattern && movementPattern(m) !== f.pattern) return false;
+  const used = (trained.get(m.id) ?? 0) > 0;
+  if (f.usage === "used" && !used) return false;
+  if (f.usage === "unused" && used) return false;
+  return true;
 }
 function pickList(machines, filter, trained, inGym) {
   const query = filter.query.trim();
-  if (!query && !filter.manufacturer && !filter.muscle) return [];
-  const options = machines.filter((m) => !filter.manufacturer || m.manufacturer.trim() === filter.manufacturer).filter((m) => !filter.muscle || m.muscleGroups.some((g2) => muscleRubric(g2) === filter.muscle)).map((m) => {
+  if (!query && !hasFilter(filter)) return [];
+  const options = machines.filter((m) => matchesFilter(m, filter, trained)).map((m) => {
     const count = trained.get(m.id) ?? 0;
     return {
       id: m.id,
@@ -34538,14 +34836,14 @@ function extraLevel(key, grams, energyKcal) {
   const caution = key === "sugar" ? 15 : 13;
   return pct2 <= 10 ? "good" : pct2 <= caution ? "caution" : "low";
 }
-var nameOf2 = (i) => i.foodBrand ? `${i.foodName} (${i.foodBrand})` : i.foodName;
+var nameOf3 = (i) => i.foodBrand ? `${i.foodName} (${i.foodBrand})` : i.foodName;
 function extraSources(day, key) {
   const byFood = /* @__PURE__ */ new Map();
   const missing = /* @__PURE__ */ new Set();
   for (const i of itemsOf2(day)) {
     const g2 = i[FIELD[key]];
     if (g2 === null) {
-      missing.add(nameOf2(i));
+      missing.add(nameOf3(i));
       continue;
     }
     const s = byFood.get(i.foodId);
@@ -34555,7 +34853,7 @@ function extraSources(day, key) {
     } else {
       byFood.set(i.foodId, {
         foodId: i.foodId,
-        name: nameOf2(i),
+        name: nameOf3(i),
         amount: i.amount,
         unit: i.basisUnit,
         grams: g2,
@@ -34920,8 +35218,8 @@ function sampleSd2(values) {
   const sq = values.reduce((a, v) => a + (v - mean12) ** 2, 0);
   return Math.sqrt(sq / (values.length - 1));
 }
-function positionOf(value2, low, high) {
-  return value2 < low ? "below" : value2 > high ? "above" : "within";
+function positionOf(value2, low2, high) {
+  return value2 < low2 ? "below" : value2 > high ? "above" : "within";
 }
 function normalRange(points2, today, days3 = NORMAL_DAYS) {
   const from = shiftDays(today, -(days3 - 1));
@@ -34939,12 +35237,12 @@ function normalRange(points2, today, days3 = NORMAL_DAYS) {
   const values = same2.map((p) => p.value);
   const med2 = median(values);
   const sd2 = sampleSd2(values);
-  const low = med2 - sd2;
+  const low2 = med2 - sd2;
   const high = med2 + sd2;
   let run = 0;
   let runSide = null;
   for (let i = same2.length - 1; i >= 0; i -= 1) {
-    const pos = positionOf(same2[i].value, low, high);
+    const pos = positionOf(same2[i].value, low2, high);
     if (pos === "within" || runSide !== null && pos !== runSide) break;
     runSide = pos;
     run += 1;
@@ -34955,11 +35253,11 @@ function normalRange(points2, today, days3 = NORMAL_DAYS) {
     to: same2[same2.length - 1].date,
     median: med2,
     sd: sd2,
-    low,
+    low: low2,
     high,
     condition,
     latest,
-    position: positionOf(latest.value, low, high),
+    position: positionOf(latest.value, low2, high),
     latestOther: otherCondition(latest, condition),
     run,
     runSide: run > 0 ? runSide : null
@@ -36158,7 +36456,7 @@ var SPLIT_AREA_LABELS = {
   legs: "Beine und Ges\xE4\xDF",
   core: "Bauch und Rumpf"
 };
-var PUSH = /* @__PURE__ */ new Set([
+var PUSH2 = /* @__PURE__ */ new Set([
   "chest_upper",
   "chest_lower",
   "front_delts",
@@ -36167,7 +36465,7 @@ var PUSH = /* @__PURE__ */ new Set([
   "triceps_lateral",
   "triceps_medial"
 ]);
-var PULL = /* @__PURE__ */ new Set([
+var PULL2 = /* @__PURE__ */ new Set([
   "neck",
   "traps_upper",
   "traps_middle",
@@ -36185,8 +36483,8 @@ var PULL = /* @__PURE__ */ new Set([
 ]);
 var CORE = /* @__PURE__ */ new Set(["abs_upper", "abs_lower", "obliques", "serratus"]);
 function areaOfMuscle(m) {
-  if (PUSH.has(m)) return "push";
-  if (PULL.has(m)) return "pull";
+  if (PUSH2.has(m)) return "push";
+  if (PULL2.has(m)) return "pull";
   if (CORE.has(m)) return "core";
   return "legs";
 }
@@ -40952,7 +41250,7 @@ var ADVISOR_MORE = {
   /** TR-FA-007: Ausgangswerte aus den 14 Tagen vor Diätbeginn (eigene Abgrenzung: Hinweis bis 14 Tage danach) */
   baselineDays: 14
 };
-var ISOLATION = new Set(
+var ISOLATION2 = new Set(
   TRAINING_CATALOG.patterns.filter((p) => (p.joints ?? "").startsWith("eingelenkig")).map((p) => p.pattern)
 );
 var clock5 = (sec2) => `${Math.floor(sec2 / 60)}:${String(Math.round(sec2 % 60)).padStart(2, "0")} min`;
@@ -41044,7 +41342,7 @@ function restHits(m) {
   }
   const r2 = approvedRule("TR-PA-002");
   if (r2 && hasGoal(c, "muscle") && !hasModel(c, "KA")) {
-    const items = short(ISOLATION, A.isolationRestSec);
+    const items = short(ISOLATION2, A.isolationRestSec);
     if (items.length)
       m.out.push(
         hit(
@@ -41255,14 +41553,14 @@ function planHits(m) {
       const order = [...new Map(s.sets.map((x) => [x.exerciseId, x])).values()];
       for (let i = 0; i < order.length; i += 1) {
         const iso2 = order[i];
-        if (!iso2.pattern || !ISOLATION.has(iso2.pattern)) continue;
+        if (!iso2.pattern || !ISOLATION2.has(iso2.pattern)) continue;
         const group = m.mainGroup(iso2);
         const comp = order.slice(i + 1).find((x) => x.pattern && COMPOUND.has(x.pattern) && m.mainGroup(x) === group);
         if (comp)
           return `${formatDate(s.date)}: ${iso2.exerciseName} vor ${comp.exerciseName} (${groupLabel(group)})`;
       }
       const both = order.some(
-        (x) => x.pattern && ISOLATION.has(x.pattern) && order.some(
+        (x) => x.pattern && ISOLATION2.has(x.pattern) && order.some(
           (y) => y.pattern && COMPOUND.has(y.pattern) && m.mainGroup(y) === m.mainGroup(x)
         )
       );
@@ -42066,12 +42364,12 @@ function volumeHits(c) {
   const rule002 = approvedRule("TR-VO-002");
   if (rule002 && hasGoal(c, "muscle") && c.inp.profile.experience !== "beginner" && !c.inDiet && !hasModel(c, "HIT")) {
     const mean12 = (id4) => weeks.slice(0, A.growthWeeks).reduce((a, w) => a + (w.sets[id4] ?? 0), 0) / A.growthWeeks;
-    const low = trained.filter((g2) => !hit001.has(g2.id) && mean12(g2.id) < A.growthMin);
-    if (low.length)
+    const low2 = trained.filter((g2) => !hit001.has(g2.id) && mean12(g2.id) < A.growthMin);
+    if (low2.length)
       hit2(
         rule002,
         `Im Mittel der letzten ${A.growthWeeks} vollen Wochen lagen die harten S\xE4tze unter ${A.growthMin} je Woche.`,
-        low.map((g2) => `${g2.label}: \xD8 ${F3(mean12(g2.id), 1)} S\xE4tze je Woche`)
+        low2.map((g2) => `${g2.label}: \xD8 ${F3(mean12(g2.id), 1)} S\xE4tze je Woche`)
       );
   }
   const rule003 = approvedRule("TR-VO-003");
@@ -42200,12 +42498,12 @@ function intensityHits(c) {
   if (r12 && hasGoal(c, "muscle")) {
     const from = shiftDays(c.inp.today, -(A.lowRpeDays - 1));
     const rated = c.sessions.filter((s) => s.date >= from).flatMap((s) => s.sets.filter((x) => x.rpe !== null && x.rpe !== void 0));
-    const low = rated.filter((x) => (x.rpe ?? 10) <= A.lowRpe).length;
-    if (rated.length >= A.lowRpeMinSets && low / rated.length > A.lowRpeShare)
+    const low2 = rated.filter((x) => (x.rpe ?? 10) <= A.lowRpe).length;
+    if (rated.length >= A.lowRpeMinSets && low2 / rated.length > A.lowRpeShare)
       out.push(
         hit(
           r12,
-          `In den letzten ${A.lowRpeDays} Tagen hatten ${low} von ${rated.length} Arbeitss\xE4tzen mit RPE-Angabe h\xF6chstens RPE ${A.lowRpe} (${F3(low / rated.length * 100)} %).`
+          `In den letzten ${A.lowRpeDays} Tagen hatten ${low2} von ${rated.length} Arbeitss\xE4tzen mit RPE-Angabe h\xF6chstens RPE ${A.lowRpe} (${F3(low2 / rated.length * 100)} %).`
         )
       );
   }
@@ -44388,19 +44686,19 @@ function bloodPressure(inp) {
     inp.intake.flatMap((d) => d.saltG === null ? [] : [[d.date, d.saltG]])
   );
   const high = [];
-  const low = [];
+  const low2 = [];
   for (const p of sys) {
     const s = salt.get(shiftDays(p.date, -1));
     if (s === void 0) continue;
-    (s >= BP.saltG ? high : low).push(p.value);
+    (s >= BP.saltG ? high : low2).push(p.value);
   }
   let saltDiff = null;
-  if (high.length >= BP.minDays && low.length >= BP.minDays) {
-    saltDiff = (avg(high) ?? 0) - (avg(low) ?? 0);
+  if (high.length >= BP.minDays && low2.length >= BP.minDays) {
+    saltDiff = (avg(high) ?? 0) - (avg(low2) ?? 0);
     rows2.push({
       label: `Systolisch nach Tagen ab ${BP.saltG} g Salz`,
-      value: `${F6(avg(high) ?? 0)} gegen ${F6(avg(low) ?? 0)} mmHg`,
-      note: `${high.length} und ${low.length} Tage \xB7 ${formatSigned(saltDiff, 0)} mmHg`
+      value: `${F6(avg(high) ?? 0)} gegen ${F6(avg(low2) ?? 0)} mmHg`,
+      note: `${high.length} und ${low2.length} Tage \xB7 ${formatSigned(saltDiff, 0)} mmHg`
     });
     if (Math.abs(saltDiff) >= BP.diffMmHg)
       parts2.push(`nach salzreichen Tagen ${formatSigned(saltDiff, 0)} mmHg systolisch`);
@@ -45353,10 +45651,10 @@ function trainingTiming(inp) {
   const parts2 = [];
   const sorted = [...slots].sort((a, b) => (b.mean ?? 0) - (a.mean ?? 0));
   const top = sorted[0];
-  const low = sorted[sorted.length - 1];
-  if (top && low && top !== low && (top.mean ?? 0) - (low.mean ?? 0) >= TIMING.diffPct)
+  const low2 = sorted[sorted.length - 1];
+  if (top && low2 && top !== low2 && (top.mean ?? 0) - (low2.mean ?? 0) >= TIMING.diffPct)
     parts2.push(
-      `Start ${top.label}: ${formatSigned(top.mean ?? 0, 1)} %, Start ${low.label}: ${formatSigned(low.mean ?? 0, 1)} %`
+      `Start ${top.label}: ${formatSigned(top.mean ?? 0, 1)} %, Start ${low2.label}: ${formatSigned(low2.mean ?? 0, 1)} %`
     );
   if (cWith !== null && cWithout !== null && Math.abs(cWith - cWithout) >= TIMING.diffPct)
     parts2.push(

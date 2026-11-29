@@ -2683,7 +2683,7 @@ html[data-theme="dark"] .plt-tag--caffeine { color: #c8956a; background: #3a2a1c
 .gym-pick__filters select { width: 100%; min-width: 0; }
 .gym-pick__search { scroll-margin-top: 8px; }
 #gym-q { border: 2px solid var(--orange); }
-.gym-pick__bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; background: var(--surface); border-bottom: 1px solid var(--line); }
+.gym-pick__bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 8px 0; background: var(--surface); border-bottom: 1px solid var(--line); }
 .gym-pick__list { max-height: calc(100dvh - 190px); overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .gym-pick__row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .gym-pick__img:empty { display: none; }

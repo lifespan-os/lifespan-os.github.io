@@ -405,11 +405,6 @@ function reviewHtml() {
 function detailHtml(g, active) {
   const S = X.S;
   const href = G.websiteHref(g.website);
-  const byId = new Map(S.catalog.machines.map((m) => [m.id, m]));
-  const rows = G.gymEntries(S.catalog, S.gyms, g.id)
-    .map((e) => ({ e, m: byId.get(e.machine_id) }))
-    .filter((r) => r.m && !r.m.archived)
-    .sort((a, b) => G.numberCompare(a.e.number, b.e.number) || String(a.m.display_name).localeCompare(String(b.m.display_name), "de"));
   const hits = machineHits(S, S.gymQuery);
   const fact = (label, value) => `<p class="small"><span class="muted">${label}:</span> ${value}</p>`;
   const link = (text, url, external = false) =>
@@ -433,27 +428,12 @@ function detailHtml(g, active) {
   </section>
   ${accessHtml(g)}
   <section class="card">
-    <div class="wo-head"><h3>Maschinen (${rows.length})</h3></div>
     ${filtersHtml(S)}
     <div class="field gym-pick__search"><label for="gym-q">Maschine hinzufügen</label>
       <input id="gym-q" type="search" data-gym="query" placeholder="Name, Hersteller, Muskel oder Nummer …" value="${esc(S.gymQuery ?? "")}" autocomplete="off">
       <p class="muted small">Bereits trainierte Maschinen stehen oben. Bild antippen = Großansicht, Zeile antippen = auswählen.</p></div>
     <div id="gym-hits">${hitsHtml(hits)}</div>
-    ${
-      rows.length
-        ? `<div class="gym-rows">${rows
-            .map(
-              ({ e, m }) => `<div class="gym-row">
-            <input class="gym-row__no" aria-label="Nummer ${esc(m.display_name)}" data-gym="number" data-arg="${esc(m.id)}" value="${esc(e.number ?? "")}" maxlength="40" placeholder="Nr.">
-            <span class="gym-row__name"><b>${esc(m.display_name)}</b><span class="muted small">${esc([m.manufacturer, m.series].filter(Boolean).join(" · "))}</span>
-              <input aria-label="Notiz ${esc(m.display_name)}" data-gym="note" data-arg="${esc(m.id)}" value="${esc(e.note ?? "")}" maxlength="500" placeholder="Notiz, z. B. OG hinten links"></span>
-            <span class="gym-row__img">${thumbButton(m.id, m.display_name)}</span>
-            <button class="linkbtn" data-act="gym-remove" data-arg="${esc(m.id)}" aria-label="${esc(m.display_name)} aus dem Gym nehmen">✕</button>
-          </div>`,
-            )
-            .join("")}</div>`
-        : `<p class="empty">Noch keine Maschinen – oben suchen und antippen.</p>`
-    }
+    <div id="gym-rows">${gymRowsHtml(S, g)}</div>
   </section>`;
 }
 
@@ -567,39 +547,127 @@ function pickData(S) {
   const pick = active.map((m) => ({
     id: m.id,
     displayName: String(m.display_name ?? ""),
+    name: String(m.name ?? ""),
     manufacturer: String(m.manufacturer ?? ""),
     series: String(m.series ?? ""),
     muscleGroups: machineMuscles(m).map(String),
     keywords: [],
     exact: [m.gym_number, m.article_number].map((x) => String(x ?? "").trim()).filter(Boolean),
+    // für die Filter Art, Bauart und Bewegungsmuster (1.188.0, wie PC 1.0.257)
+    category: String(m.category ?? ""),
+    machineType: String(m.machine_type ?? ""),
   }));
   pickCache = { catalog: S.catalog, workouts: S.workouts, local: S.localExercises, pick, trained };
   return pickCache;
 }
 
+/** Filter der Maschinenauswahl: Kennung im Feld → Schlüssel im Zustand (1.146.0; Art, Bauart, Muster, Nutzung seit 1.188.0). */
+const FILTER_KEYS = { maker: "gymMaker", muscle: "gymMuscle", kind: "gymKind", build: "gymBuild", pattern: "gymPattern", usage: "gymUsage" };
+
+/** Gesetzte Filter (ohne Suchtext) im Format von `D.gymMachinePick.PickFilter`. */
+function currentFilter(S, query = "") {
+  return {
+    query,
+    manufacturer: S.gymMaker ?? "",
+    muscle: S.gymMuscle ?? "",
+    kind: S.gymKind ?? "",
+    build: S.gymBuild ?? "",
+    pattern: S.gymPattern ?? "",
+    usage: S.gymUsage ?? "",
+  };
+}
+
 function filtersHtml(S) {
   const P = D.gymMachinePick;
-  const { manufacturers, muscles } = P.pickChoices(pickData(S).pick);
+  const { manufacturers, muscles, builds, patterns } = P.pickChoices(pickData(S).pick);
+  const opt = (x, value) => (typeof x === "string" ? [x, x] : x);
   const sel = (key, label, all, list, value) => `<label class="field"><span class="muted small">${label}</span><select data-gym="${key}">
-    <option value="">${all}</option>${list.map((x) => `<option value="${esc(x)}" ${x === value ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></label>`;
-  return `<div class="grid2 gym-pick__filters">${sel("maker", "Hersteller", "Alle Hersteller", manufacturers, S.gymMaker ?? "")}${sel("muscle", "Muskelgruppe", "Alle Muskelgruppen", muscles, S.gymMuscle ?? "")}</div>`;
+    <option value="">${all}</option>${list
+      .map((x) => {
+        const [v, text] = opt(x, value);
+        return `<option value="${esc(v)}" ${v === value ? "selected" : ""}>${esc(text)}</option>`;
+      })
+      .join("")}</select></label>`;
+  const kinds = Object.entries(P.KIND_LABELS);
+  const usage = [
+    ["used", "Schon trainiert"],
+    ["unused", "Noch nie trainiert"],
+  ];
+  const any = P.hasFilter(currentFilter(S));
+  return `<div class="grid2 gym-pick__filters">
+    ${sel("kind", "Cardio / Kraft", "Cardio und Kraft", kinds, S.gymKind ?? "")}
+    ${sel("build", "Bauart", "Alle Bauarten", builds, S.gymBuild ?? "")}
+    ${sel("muscle", "Muskelgruppe", "Alle Muskelgruppen", muscles, S.gymMuscle ?? "")}
+    ${sel("pattern", "Bewegungsmuster", "Alle Bewegungen", patterns, S.gymPattern ?? "")}
+    ${sel("maker", "Hersteller", "Alle Hersteller", manufacturers, S.gymMaker ?? "")}
+    ${sel("usage", "Nutzung", "Alle", usage, S.gymUsage ?? "")}
+  </div><div id="gym-filter-reset">${resetHtml(any)}</div>`;
+}
+
+const resetHtml = (any) => (any ? `<button class="linkbtn small" data-act="gym-filter-reset">Filter zurücksetzen</button>` : "");
+
+/** Nach einer Änderung von Suche oder Filter: Treffer, Liste des Gyms und „Filter zurücksetzen“ neu zeichnen. */
+function refreshPick(S) {
+  const set = (id, html) => {
+    const box = document.getElementById(id);
+    if (box) box.innerHTML = html;
+  };
+  set("gym-hits", hitsHtml(machineHits(S, S.gymQuery)));
+  const g = G.gymList(S.catalog, S.gyms).find((x) => x.id === S.gymSel);
+  if (g) set("gym-rows", gymRowsHtml(S, g));
+  set("gym-filter-reset", resetHtml(D.gymMachinePick.hasFilter(currentFilter(S))));
 }
 
 function machineHits(S, query) {
   const q = String(query ?? "").trim();
-  const maker = S.gymMaker ?? "";
-  const muscle = S.gymMuscle ?? "";
-  // ein einzelnes Zeichen (außer Ziffern) wäre fast die ganze Datenbank
-  if (!maker && !muscle && q.length < 2 && !/^\d+$/.test(q)) return [];
+  const filter = currentFilter(S, q);
+  // ein einzelnes Zeichen (außer Ziffern) wäre fast die ganze Datenbank – „Po“ (zwei Zeichen) geht
+  if (!D.gymMachinePick.hasFilter(filter) && q.length < 2 && !/^\d+$/.test(q)) return [];
   const numbers = new Map(G.gymEntries(S.catalog, S.gyms, S.gymSel).map((e) => [e.machine_id, String(e.number ?? "").trim() || null]));
   const { pick, trained } = pickData(S);
   const byId = new Map(S.catalog.machines.map((m) => [m.id, m]));
-  return D.gymMachinePick.pickList(pick, { query: q, manufacturer: maker, muscle }, trained, numbers).map((o) => ({ ...o, m: byId.get(o.id), here: o.inGym }));
+  return D.gymMachinePick.pickList(pick, filter, trained, numbers).map((o) => ({ ...o, m: byId.get(o.id), here: o.inGym }));
+}
+
+/** Maschinen des Gyms, mit denselben Filtern wie die Auswahl (1.188.0). */
+function gymRows(S, g) {
+  const byId = new Map(S.catalog.machines.map((m) => [m.id, m]));
+  const all = G.gymEntries(S.catalog, S.gyms, g.id)
+    .map((e) => ({ e, m: byId.get(e.machine_id) }))
+    .filter((r) => r.m && !r.m.archived)
+    .sort((a, b) => G.numberCompare(a.e.number, b.e.number) || String(a.m.display_name).localeCompare(String(b.m.display_name), "de"));
+  const filter = currentFilter(S);
+  if (!D.gymMachinePick.hasFilter(filter)) return { all, rows: all };
+  const { pick, trained } = pickData(S);
+  const pickById = new Map(pick.map((p) => [p.id, p]));
+  const rows = all.filter((r) => {
+    const p = pickById.get(r.m.id);
+    return p && D.gymMachinePick.matchesFilter(p, filter, trained);
+  });
+  return { all, rows };
+}
+
+function gymRowsHtml(S, g) {
+  const { all, rows } = gymRows(S, g);
+  const head = `<div class="wo-head"><h3>Maschinen (${rows.length === all.length ? all.length : `${rows.length} von ${all.length}`})</h3></div>`;
+  if (!all.length) return `${head}<p class="empty">Noch keine Maschinen – unten suchen und antippen.</p>`;
+  if (!rows.length) return `${head}<p class="muted small">Keine Maschine dieses Gyms passt zu den Filtern.</p>`;
+  return `${head}<div class="gym-rows">${rows
+    .map(
+      ({ e, m }) => `<div class="gym-row">
+            <input class="gym-row__no" aria-label="Nummer ${esc(m.display_name)}" data-gym="number" data-arg="${esc(m.id)}" value="${esc(e.number ?? "")}" maxlength="40" placeholder="Nr.">
+            <span class="gym-row__name"><b>${esc(m.display_name)}</b><span class="muted small">${esc([m.manufacturer, m.series].filter(Boolean).join(" · "))}</span>
+              <input aria-label="Notiz ${esc(m.display_name)}" data-gym="note" data-arg="${esc(m.id)}" value="${esc(e.note ?? "")}" maxlength="500" placeholder="Notiz, z. B. OG hinten links"></span>
+            <span class="gym-row__img">${thumbButton(m.id, m.display_name)}</span>
+            <button class="linkbtn" data-act="gym-remove" data-arg="${esc(m.id)}" aria-label="${esc(m.display_name)} aus dem Gym nehmen">✕</button>
+          </div>`,
+    )
+    .join("")}</div>`;
 }
 
 function hitsHtml(hits) {
   const S = X.S;
-  if (!hits.length) return String(S.gymQuery ?? "").trim() || S.gymMaker || S.gymMuscle ? `<p class="muted small">Keine Treffer.</p>` : "";
+  if (!hits.length) return String(S.gymQuery ?? "").trim() || D.gymMachinePick.hasFilter(currentFilter(S)) ? `<p class="muted small">Keine Treffer.</p>` : "";
   const picked = new Set(S.gymPicked ?? []);
   const bar = `<div class="gym-pick__bar"><span class="muted small">${hits.length} Treffer${picked.size ? ` · ${picked.size} ausgewählt` : ""}</span>
     <button class="btn sm primary" data-act="gym-add-picked" ${picked.size ? "" : "disabled"}>${picked.size ? `${picked.size} hinzufügen` : "Antippen zum Auswählen"}</button></div>`;
@@ -722,6 +790,10 @@ export const gymsActions = {
   },
   "gym-back": () => {
     X.S.gymSel = null;
+    X.rerender();
+  },
+  "gym-filter-reset": () => {
+    for (const k of Object.values(FILTER_KEYS)) X.S[k] = "";
     X.rerender();
   },
   "gym-edit": (el) => {
@@ -855,17 +927,16 @@ export function gymsInput(el) {
     S.gymEdit[el.dataset.gymf] = el.value;
     return true;
   }
-  // Filter Hersteller/Muskelgruppe (1.146.0)
-  if (el.dataset?.gym === "maker" || el.dataset?.gym === "muscle") {
-    S[el.dataset.gym === "maker" ? "gymMaker" : "gymMuscle"] = el.value;
-    const box = document.getElementById("gym-hits");
-    if (box) box.innerHTML = hitsHtml(machineHits(S, S.gymQuery));
+  // Filter (Hersteller/Muskelgruppe seit 1.146.0; Art, Bauart, Muster, Nutzung seit 1.188.0)
+  const key = FILTER_KEYS[el.dataset?.gym];
+  if (key) {
+    S[key] = el.value;
+    refreshPick(S);
     return true;
   }
   if (el.dataset?.gym === "query") {
     S.gymQuery = el.value;
-    const box = document.getElementById("gym-hits");
-    if (box) box.innerHTML = hitsHtml(machineHits(S, el.value));
+    refreshPick(S);
     return true;
   }
   return false;

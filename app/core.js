@@ -11,7 +11,7 @@ import { appDay } from "./appday.js";
 
 export const FORMAT_NAME = "performance-os-export";
 export const FORMAT_VERSION = 2;
-export const MOBILE_VERSION = "1.187.0";
+export const MOBILE_VERSION = "1.187.1";
 
 // ------------------------------------------------------------------ IDs und Zeit
 
@@ -1082,6 +1082,28 @@ export function buildReturnFile(catalog, localExercises, workouts, now = new Dat
   // Ernährung vom Handy (Lebensmittel, Strichcodes, Mahlzeiten, Rezepte; siehe nutrition.js)
   for (const [name, list] of Object.entries(extraTables)) {
     if (list.length) tables[name] = [...(tables[name] ?? []), ...list.map((r) => fit(name, r))];
+  }
+  // Verweise weiterer Tabellen (z. B. Ziel mit Übung, 1.187.1): Übung samt Maschine und Sportart mitsenden, sonst
+  // meldet die Desktop-App „verweist auf einen Eintrag, der in der Datei fehlt“ (sie prüft die Datei für sich allein)
+  const addRef = (name, id, byId) => {
+    if (!id || !byId.has(id)) return;
+    const list = (tables[name] ??= []);
+    if (!list.some((r) => r.id === id)) list.push(fit(name, byId.get(id)));
+  };
+  for (const [name, list] of Object.entries(tables)) {
+    if (name === "deleted_record") continue;
+    for (const r of list) {
+      const ex = r.exercise_id ? exById.get(r.exercise_id) : null;
+      if (ex) {
+        addRef("exercise", ex.id, exById);
+        addRef("machine", ex.machine_id, machineById);
+        addRef("sport", ex.sport_id, sportById);
+      }
+      if (name !== "exercise") {
+        addRef("machine", r.machine_id, machineById);
+        addRef("sport", r.sport_id, sportById);
+      }
+    }
   }
   if (!Object.keys(tables).length) throw new Error("Es gibt nichts zu senden.");
   const stale = staleSchemaMessage(catalog.schemaVersion, Object.keys(tables));

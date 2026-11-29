@@ -43565,7 +43565,11 @@ var JUMP_LIMITS = {
   compMinValues: 3,
   /** Körperwasser bzw. Fettmasse laut Waage werden ab dieser Abweichung genannt */
   compWaterL: 0.3,
-  compMassKg: 0.3
+  compMassKg: 0.3,
+  /** Training am Vortag erklärt höchstens so viel (Wasser und Glykogen im Muskel, Nutzer 29.11.2026) */
+  trainingMaxKg: 1,
+  /** Mehr als das ist mit Essen, Trinken und Training eines Tages nicht zu erklären → Messung prüfen */
+  plausibleDayKg: 3
 };
 var JUMP_METRICS = {
   waterPct: builtinMetricId(32),
@@ -43639,7 +43643,7 @@ function weightJump(inp) {
     id: "V2",
     area: "diet",
     title: "Gewichtssprung erkl\xE4ren",
-    method: `Letzte Wiegung (heute oder gestern) gegen den Verlauf davor: Aus den letzten ${lim.trendWeighIns} Wiegungen (h\xF6chstens ${lim.trendMaxDays} Tage zur\xFCck) entsteht eine Ausgleichsgerade \u2013 ihre Steigung ist die Tendenz (unter \xB1${F4(lim.trendFlatKgWeek, 1)} kg je Woche \u201Egleichbleibend\u201C), ihre Fortsetzung der erwartete Wert. Ab \xB1${F4(lim.jumpKg, 1)} kg Abweichung vom erwarteten Wert gilt die Wiegung als Sprung; ohne Tendenz z\xE4hlt das Mittel der 7 Tage davor (mind. ${lim.meanMinWeighIns} Wiegungen). Werte der Waage (K\xF6rperwasser, intra- und extrazellul\xE4res Wasser, Fett- und Muskelmasse) vom Wiegetag stehen gegen das Mittel ihrer 7 Tage davor (mind. ${lim.compMinValues} Werte), mit eigener Tendenz ab ${lim.trendWeighIns} Werten; sie sind Sch\xE4tzwerte der Bioimpedanz. Der Vortag wird mit deinen \xFCblichen Werten verglichen (Mittel bzw. Median der 14 Tage davor, mind. 5 Tage): Kohlenhydrate (\xB1${lim.carbsG} g und \xB125 %), Salz (\xB1${lim.saltG} g und \xB125 %), Essensmenge (\xB120 %), Trinkmenge (\xB1${lim.waterMl} ml und \xB125 %), Uhrzeit der letzten Mahlzeit (ab ${lim.lastMealMin} Minuten sp\xE4ter oder ab ${clockOf(lim.veryLateMealMin)} Uhr), Trinken ab 20 Uhr (ab ${lim.lateWaterMl} ml mehr), Training am Vortag. Bei auff\xE4lligen Kohlenhydraten, Salz oder Essensmenge stehen die Lebensmittel mit den gr\xF6\xDFten Beitr\xE4gen dabei. \u201EN\xFCchtern gewogen\u201C hei\xDFt: vor der Uhrzeit der Wiegung ist am selben Tag nichts gegessen oder getrunken eingetragen. Salz und Essensmenge nur aus Lebensmitteln mit Angabe.`,
+    method: `Letzte Wiegung (heute oder gestern) gegen den Verlauf davor: Aus den letzten ${lim.trendWeighIns} Wiegungen (h\xF6chstens ${lim.trendMaxDays} Tage zur\xFCck) entsteht eine Ausgleichsgerade \u2013 ihre Steigung ist die Tendenz (unter \xB1${F4(lim.trendFlatKgWeek, 1)} kg je Woche \u201Egleichbleibend\u201C), ihre Fortsetzung der erwartete Wert. Ab \xB1${F4(lim.jumpKg, 1)} kg Abweichung vom erwarteten Wert gilt die Wiegung als Sprung; ohne Tendenz z\xE4hlt das Mittel der 7 Tage davor (mind. ${lim.meanMinWeighIns} Wiegungen). Werte der Waage (K\xF6rperwasser, intra- und extrazellul\xE4res Wasser, Fett- und Muskelmasse) vom Wiegetag stehen gegen das Mittel ihrer 7 Tage davor (mind. ${lim.compMinValues} Werte), mit eigener Tendenz ab ${lim.trendWeighIns} Werten; sie sind Sch\xE4tzwerte der Bioimpedanz. Der Vortag wird mit deinen \xFCblichen Werten verglichen (Mittel bzw. Median der 14 Tage davor, mind. 5 Tage): Kohlenhydrate (\xB1${lim.carbsG} g und \xB125 %), Salz (\xB1${lim.saltG} g und \xB125 %), Essensmenge (\xB120 %), Trinkmenge (\xB1${lim.waterMl} ml und \xB125 %), Uhrzeit der letzten Mahlzeit (ab ${lim.lastMealMin} Minuten sp\xE4ter oder ab ${clockOf(lim.veryLateMealMin)} Uhr), Trinken ab 20 Uhr (ab ${lim.lateWaterMl} ml mehr), Training am Vortag (nur bis ${F4(lim.trainingMaxKg, 1)} kg Abweichung als Erkl\xE4rung). Ab ${F4(lim.plausibleDayKg, 1)} kg Abweichung wird nichts davon als Erkl\xE4rung genannt \u2013 so viel ist mit einem Tag Essen, Trinken und Training nicht zu erkl\xE4ren; dann ist die Messung zu pr\xFCfen. Bei auff\xE4lligen Kohlenhydraten, Salz oder Essensmenge stehen die Lebensmittel mit den gr\xF6\xDFten Beitr\xE4gen dabei. \u201EN\xFCchtern gewogen\u201C hei\xDFt: vor der Uhrzeit der Wiegung ist am selben Tag nichts gegessen oder getrunken eingetragen. Salz und Essensmenge nur aus Lebensmitteln mit Angabe.`,
     sources: [CONN_SOURCES.weightSwing]
   };
   const weights = metricByDay(inp.measurements, WEIGHT_METRIC_ID);
@@ -43832,7 +43836,8 @@ function weightJump(inp) {
       value: trained.map((w) => w.title).join(", "),
       note: "kann Wasser im Muskel binden"
     });
-    if (sign > 0) flagged.push(`Training am Vortag (${trained.map((w) => w.title).join(", ")})`);
+    if (sign > 0 && Math.abs(diff) <= lim.trainingMaxKg)
+      flagged.push(`Training am Vortag (${trained.map((w) => w.title).join(", ")})`);
   }
   const weighDay = inp.intake.find((d) => d.date === last.date) ?? null;
   let fastedNote = "";
@@ -43873,8 +43878,18 @@ function weightJump(inp) {
     }
   }
   const out = trend ? " Die Wiegung f\xE4llt aus der Tendenz heraus." : "";
+  const toWhat = trend ? "erwarteten Wert aus dem Verlauf" : "Mittel der 7 Tage davor";
+  if (Math.abs(diff) > lim.plausibleDayKg)
+    return {
+      ...base,
+      status: "info",
+      summary: `${head2}${out}${compText} ${formatSigned(diff, 1)} kg an einem Tag sind mit Essen, Trinken oder Training nicht zu erkl\xE4ren \u2013 wahrscheinlich eine Messabweichung (Tippfehler, andere Waage oder Unterlage, Kleidung).${fastedNote}`,
+      short: `${formatSigned(diff, 1)} kg zum ${toWhat} (${F4(reference, 1)} kg). Zu viel f\xFCr einen Tag Essen, Trinken oder Training \u2013 bitte die Messung pr\xFCfen (Tippfehler, andere Waage, Kleidung).`,
+      advice: "Wiege dich unter gleichen Bedingungen noch einmal (gleiche Waage, fester Boden, n\xFCchtern, ohne Kleidung) und korrigiere den Wert, falls er falsch eingetragen ist.",
+      rows: rows2
+    };
   const more = flagged.length - SHORT_MAX;
-  const short = `${formatSigned(diff, 1)} kg zum ${trend ? "erwarteten Wert aus dem Verlauf" : "Mittel der 7 Tage davor"} (${F4(reference, 1)} kg). ${flagged.length ? `Auff\xE4llig: ${flagged.slice(0, SHORT_MAX).join("; ")}${more > 0 ? ` und ${more} ${more === 1 ? "weiterer Punkt" : "weitere Punkte"}` : ""}.` : !day || day.energyKcal <= 0 ? "F\xFCr den Vortag ist keine Ern\xE4hrung erfasst." : "Am Vortag war nichts Erfasstes auff\xE4llig anders."}`;
+  const short = `${formatSigned(diff, 1)} kg zum ${toWhat} (${F4(reference, 1)} kg). ${flagged.length ? `Auff\xE4llig: ${flagged.slice(0, SHORT_MAX).join("; ")}${more > 0 ? ` und ${more} ${more === 1 ? "weiterer Punkt" : "weitere Punkte"}` : ""}.` : !day || day.energyKcal <= 0 ? "F\xFCr den Vortag ist keine Ern\xE4hrung erfasst." : "Am Vortag war nichts Erfasstes auff\xE4llig anders."}`;
   const foodsSentence = foods.length ? ` ${foods.join(". ")}.` : "";
   if (!day || day.energyKcal <= 0)
     return {

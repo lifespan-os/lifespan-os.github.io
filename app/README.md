@@ -2813,3 +2813,12 @@ Maschinendatenbank“ zeigte 65 ähnliche Maschinen statt genau dieser.
   und werden auch über die Übungen an ihnen, Serie, Nummern, Schlagworte und Muskeln gefunden (`machineLabel`,
   `machineKeywords` in `domain/searchInfo.ts`); im Training benutzte Maschinen stehen weiter oben.
 - PC: Der Direktlink zeigt nur noch diese eine Maschine mit offenen Details („Filter zurücksetzen“ zeigt alle).
+
+## Version 1.203.0 (30.11.2026): Einflüsse auf Schlaf und Erholung (wie PC 1.0.269)
+
+Plan „Auswertungs-Lücken“ Schritt 1 (`claude/plan-auswertungsluecken-2026-11-30.md`): neue Karte in Insights und
+Sleep. Einflussgrößen des Vorabends (Koffein ab 14 Uhr, mehr Koffein als üblich, Alkohol ab 10 g, späte
+Mahlzeit, spätes Training, viel getrunken ab 20 Uhr, hohe Trainingsbelastung, Hormongabe bei eingeblendetem
+Superhuman) gegen Schlafdauer, Einschlafdauer, Wachzeit, Tiefschlaf, HRV und Ruhepuls am Morgen – Rechnung
+`domain/connMatrix.ts` (pcdomain `connMatrix`), je Gruppe mindestens 5 Nächte. Zahlen immer; Färbung und
+„Auffällig“ nur mit Einwilligung. Am Handy je Einflussgröße eine aufklappbare Zeile mit Kacheln statt Tabelle.

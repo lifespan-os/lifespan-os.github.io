@@ -20,7 +20,7 @@ import { dataQualityCard, goalAdviceCard } from "./extras.js";
 import { targetGoalsCard } from "./goalsparity.js";
 import { periodReviewCard } from "./reviewparity.js";
 import { reportCard } from "./pdfparity.js";
-import { connData, connectionsCard, verdictData, verdictLineHtml } from "./connections.js";
+import { connData, connectionsCard, influenceCard, verdictData, verdictLineHtml } from "./connections.js";
 import { legacyHits, trainingAdviceHtml } from "./trainingadvice.js";
 
 let X = null; // { S, esc, header, rerender }
@@ -397,6 +397,8 @@ export function viewInsights() {
   // Verbindungen (1.185.0, wie PC 1.0.254): Diät und Körper, Training, Schlaf, Gesundheit
   const conn = connData(db, t);
   for (const area of D.connections.CONN_AREAS) cards.push({ id: `connections-${area}`, node: connectionsCard(card, area, conn, t) });
+  // Einflüsse auf Schlaf und Erholung (1.203.0, wie PC 1.0.269)
+  cards.push({ id: "influence-matrix", node: influenceCard(card, conn, t) });
   cards.push({ id: "data-quality", node: dataQualityCard(db, card, t) });
   if (hasAny) {
     cards.push({

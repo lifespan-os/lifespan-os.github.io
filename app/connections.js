@@ -12,6 +12,8 @@ import * as N from "./nutrition.js";
 import * as QM from "./quickmeal.js";
 import { CATALOG } from "./nutrientcatalog.js";
 import { buildDb, connMicro, today } from "./diary.js";
+import { hrtEntriesOf } from "./superdata.js";
+import { sectionHidden } from "./nav.js";
 
 let X = null; // { S, esc, machinesOf, focusIndex }
 
@@ -148,6 +150,54 @@ export function connectionsCard(card, area, data, t = today()) {
     <div class="card-info"><p>Jede Verbindung rechnet nur mit erfassten Werten und nennt eine Aussage erst ab genug Tagen. Beobachtungen sind keine Ursachen. Ersetzt keine ärztliche Beratung.</p>
       <ul>${list.map((f) => `<li><strong>${esc(f.title)}:</strong> ${esc(f.method)}</li>`).join("")}</ul></div>`;
   return card(`connections-${area}`, K.CONN_AREA_TITLES[area], `bis ${D.formatDate(t)}`, body, { area: AREA_OF[area], wide: true });
+}
+
+// ------------------------------------------------------------------ Einflussmatrix (1.203.0)
+
+/**
+ * Einflüsse auf Schlaf und Erholung (wie PC 1.0.269, `InfluenceMatrixCard.tsx`): Einflussgrößen des Vorabends
+ * gegen Schlaf, HRV und Ruhepuls; Zahlen immer, Färbung und „Auffällig“ nur mit Einwilligung.
+ */
+export function influenceCard(card, data, t = today()) {
+  const M = D.connMatrix;
+  const S = X.S;
+  let hrtDays;
+  if (!sectionHidden("superhuman")) {
+    try {
+      hrtDays = hrtEntriesOf(S.catalog, S.super)
+        .filter((e) => e.status === "taken")
+        .map((e) => e.date);
+    } catch {
+      hrtDays = undefined;
+    }
+  }
+  const mx = M.influenceMatrix(data.input, hrtDays ? { hrtDays } : {});
+  const rated = data.consent !== null;
+  const out = (id) => mx.outcomes.find((o) => o.id === id);
+  const fac = (id) => mx.factors.find((f) => f.id === id);
+  const notable = rated && mx.notable.length
+    ? `<ul class="plain-list influence-notable">${mx.notable
+        .slice(0, 5)
+        .map((c) => `<li class="${c.worse ? "is-worse" : "is-better"}"><strong>${esc(fac(c.factor).label)}</strong> → ${esc(out(c.outcome).label)} ${esc(M.cellText(c, out(c.outcome)))} <span class="muted small">(${c.withN} gegen ${c.withoutN} Nächte)</span></li>`)
+        .join("")}</ul>`
+    : "";
+  // Am Handy je Einflussgröße eine Zeile mit den Werten untereinander (keine breite Tabelle, CLAUDE.md § 5a)
+  const rows = mx.factors
+    .map((f, fi) => {
+      const cells = mx.outcomes
+        .map((o, oi) => {
+          const c = mx.cells[fi][oi];
+          const tone = rated && c.notable ? (c.worse ? " is-worse" : " is-better") : "";
+          return `<div class="influence-cell${tone}" title="${esc(M.cellDetail(c, o, f))}"><span class="muted small">${esc(o.label)}</span><span class="tnum">${esc(M.cellText(c, o))}</span></div>`;
+        })
+        .join("");
+      return `<details class="ov-more influence-row"><summary>${esc(f.label)}${mx.cells[fi].some((c) => c.notable) ? ` <span class="tag">auffällig</span>` : ""}</summary><p class="muted small">${esc(f.detail)}</p><div class="influence-cells">${cells}</div></details>`;
+    })
+    .join("");
+  const body = `<p class="muted small">Unterschied der Nächte nach einem Vorabend mit der Einflussgröße gegenüber den übrigen (${mx.nights} Nächte). „–“ = weniger als ${M.MATRIX.minNights} Nächte je Gruppe.${rated ? "" : " Einordnung (günstig/ungünstig) mit Einwilligung unter Settings → Hauptziele."}</p>
+    ${notable}${rows}
+    <div class="card-info"><p>${esc(M.MATRIX_METHOD)}</p>${M.MATRIX_SOURCES.map(link).join("")}</div>`;
+  return card("influence-matrix", "Einflüsse auf Schlaf und Erholung", `${D.formatDate(mx.from)} – ${D.formatDate(mx.to)}`, body, { area: "sleep", wide: true });
 }
 
 // ------------------------------------------------------------------ „Was passt noch?“ (Tagessumme)

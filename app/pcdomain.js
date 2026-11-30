@@ -46535,6 +46535,252 @@ function allFindings(inp) {
 var ORDER3 = { act: 0, info: 1, ok: 2, nodata: 3 };
 var sortFindings = (list3) => [...list3].sort((a2, b) => ORDER3[a2.status] - ORDER3[b.status]);
 
+// src/domain/connMatrix.ts
+var connMatrix_exports = {};
+__export(connMatrix_exports, {
+  MATRIX: () => MATRIX,
+  MATRIX_METHOD: () => MATRIX_METHOD,
+  MATRIX_SOURCES: () => MATRIX_SOURCES,
+  OUTCOMES: () => OUTCOMES,
+  cellDetail: () => cellDetail,
+  cellText: () => cellText,
+  influenceMatrix: () => influenceMatrix
+});
+var MATRIX = {
+  /** Ausgewertete Nächte bis einschließlich heute */
+  days: 56,
+  /** Mindestzahl Nächte je Gruppe */
+  minNights: 5,
+  /** Koffein „spät“ ab dieser Uhrzeit (Minuten seit Mitternacht) */
+  lateCaffeineFromMin: 14 * 60,
+  /** Alkohol am Vorabend ab so vielen Gramm (ein kleines Glas Wein ≈ 10 g) */
+  alcoholMinG: 10,
+  /** Letzte größere Mahlzeit bzw. Trainingsende näher als so viele Minuten am Zubettgehen */
+  gapMin: 120,
+  /** Getrunken ab 20 Uhr: ab so vielen ml */
+  lateWaterMl: 500
+};
+var OUTCOMES = [
+  { id: "sleep", label: "Schlafdauer", unit: "min", better: "higher", notable: 15 },
+  { id: "latency", label: "Einschlafdauer", unit: "min", better: "lower", notable: 5 },
+  { id: "awake", label: "Wachzeit in der Nacht", unit: "min", better: "lower", notable: 5 },
+  { id: "deep", label: "Tiefschlaf", unit: "min", better: "higher", notable: 10 },
+  { id: "hrv", label: "HRV am Morgen", unit: "ms", better: "higher", notable: 3 },
+  { id: "rhr", label: "Ruhepuls am Morgen", unit: "/min", better: "lower", notable: 2 }
+];
+function nightsOf2(inp, from) {
+  const hrv2 = new Map(metricByDay(inp.measurements, HRV_METRIC_ID).map((p) => [p.date, p.value]));
+  const rhr = new Map(
+    metricByDay(inp.measurements, RESTING_HR_METRIC_ID).map((p) => [p.date, p.value])
+  );
+  const byDate3 = /* @__PURE__ */ new Map();
+  const get = (date) => {
+    const n3 = byDate3.get(date) ?? { date, bed: null, values: {} };
+    byDate3.set(date, n3);
+    return n3;
+  };
+  for (const s of inp.sleep) {
+    if (s.date < from || s.date > inp.today) continue;
+    const n3 = get(s.date);
+    const b = minutesOf5(s.bedTime);
+    n3.bed = b === null ? null : b < 12 * 60 ? b + 1440 : b;
+    if (s.sleepMin > 0) n3.values.sleep = s.sleepMin;
+    if (s.sleepLatencyMin !== null) n3.values.latency = s.sleepLatencyMin;
+    if (s.awakeMin !== null) n3.values.awake = s.awakeMin;
+    if (s.deepMin !== null && s.deepMin > 0) n3.values.deep = s.deepMin;
+  }
+  for (const [date, v] of hrv2) if (date >= from && date <= inp.today) get(date).values.hrv = v;
+  for (const [date, v] of rhr) if (date >= from && date <= inp.today) get(date).values.rhr = v;
+  return [...byDate3.values()].sort((a2, b) => a2.date < b.date ? -1 : 1);
+}
+var F0 = (v) => String(Math.round(v)).replace(".", ",");
+function factorsOf(inp, nights, extra) {
+  const intake = new Map(inp.intake.map((d) => [d.date, d]));
+  const micro = new Map((inp.micro ?? []).map((d) => [d.date, d]));
+  const caffeineByDay = /* @__PURE__ */ new Map();
+  for (const c of inp.caffeine ?? []) {
+    const e = caffeineByDay.get(c.date) ?? { total: 0, late: 0 };
+    e.total += c.mg;
+    if (c.min >= MATRIX.lateCaffeineFromMin) e.late += c.mg;
+    caffeineByDay.set(c.date, e);
+  }
+  const logged = (day2) => intake.has(day2) || caffeineByDay.has(day2);
+  const eveDays = nights.map((n3) => shiftDays(n3.date, -1)).filter(logged);
+  const caffeineMedian = med(eveDays.map((d) => caffeineByDay.get(d)?.total ?? 0)) ?? 0;
+  const endOf = /* @__PURE__ */ new Map();
+  const loadOf = /* @__PURE__ */ new Map();
+  for (const w of inp.workouts) {
+    if (w.status !== "done") continue;
+    const start = minutesOf5(w.startTime);
+    if (start !== null)
+      endOf.set(w.date, Math.max(endOf.get(w.date) ?? 0, start + (w.durationMin ?? 60)));
+    const l = sessionLoad(w);
+    if (l !== null) loadOf.set(w.date, (loadOf.get(w.date) ?? 0) + l);
+  }
+  const loads = nights.map((n3) => loadOf.get(shiftDays(n3.date, -1)) ?? 0).filter((l) => l > 0);
+  const loadMedian = med(loads);
+  const flags = /* @__PURE__ */ new Map();
+  const factors = [];
+  const add = (f, fn) => {
+    factors.push(f);
+    flags.set(
+      f.id,
+      nights.map((n3) => fn(n3, shiftDays(n3.date, -1)))
+    );
+  };
+  add(
+    {
+      id: "caffeine-late",
+      label: "Koffein ab 14 Uhr",
+      detail: "Vorabend mit Koffein ab 14 Uhr gegen ohne (nur Tage mit erfasster Ern\xE4hrung oder Koffein)"
+    },
+    (_n, eve) => logged(eve) ? (caffeineByDay.get(eve)?.late ?? 0) > 0 : null
+  );
+  add(
+    {
+      id: "caffeine-high",
+      label: "Mehr Koffein als \xFCblich",
+      detail: `Tagesmenge \xFCber deinem Median (${F0(caffeineMedian)} mg) gegen bis zum Median`
+    },
+    (_n, eve) => logged(eve) ? (caffeineByDay.get(eve)?.total ?? 0) > caffeineMedian : null
+  );
+  add(
+    {
+      id: "alcohol",
+      label: "Alkohol am Vorabend",
+      detail: `Ab ${MATRIX.alcoholMinG} g Alkohol (aus Lebensmitteln mit BLS-Bezug) gegen weniger`
+    },
+    (_n, eve) => {
+      const m = micro.get(eve);
+      if (!m || m.alcoholG === null || m.alcoholG === void 0) return null;
+      return m.alcoholG >= MATRIX.alcoholMinG;
+    }
+  );
+  add(
+    {
+      id: "late-meal",
+      label: "Sp\xE4te Mahlzeit",
+      detail: "Letzte gr\xF6\xDFere Mahlzeit (ab 200 kcal) weniger als 2 Stunden vor dem Zubettgehen gegen fr\xFCher"
+    },
+    (n3, eve) => {
+      const d = intake.get(eve);
+      if (!d || d.lastMealMin === null || n3.bed === null) return null;
+      return n3.bed - d.lastMealMin < MATRIX.gapMin;
+    }
+  );
+  add(
+    {
+      id: "late-training",
+      label: "Sp\xE4tes Training",
+      detail: "Trainingsende weniger als 2 Stunden vor dem Zubettgehen gegen fr\xFCher oder kein Training"
+    },
+    (n3, eve) => {
+      if (n3.bed === null) return null;
+      const end = endOf.get(eve);
+      return end !== void 0 && n3.bed - end < MATRIX.gapMin;
+    }
+  );
+  add(
+    {
+      id: "late-water",
+      label: "Viel getrunken ab 20 Uhr",
+      detail: `Ab 20 Uhr mindestens ${MATRIX.lateWaterMl} ml gegen weniger (nur Tage mit Uhrzeit am Glas)`
+    },
+    (_n, eve) => {
+      const d = intake.get(eve);
+      return d?.waterTimed ? d.waterLateMl >= MATRIX.lateWaterMl : null;
+    }
+  );
+  add(
+    {
+      id: "load-high",
+      label: "Hohe Trainingsbelastung",
+      detail: loadMedian === null ? "Belastung (Dauer \xD7 Anstrengung) \xFCber deinem Median gegen Ruhetage und leichtere Tage" : `Belastung (Dauer \xD7 Anstrengung) \xFCber deinem Median (${F0(loadMedian)}) gegen Ruhetage und leichtere Tage`
+    },
+    (_n, eve) => loadMedian === null ? null : (loadOf.get(eve) ?? 0) > loadMedian
+  );
+  if (extra.hrtDays) {
+    const hrt = new Set(extra.hrtDays);
+    add(
+      {
+        id: "hrt",
+        label: "Hormongabe (HRT)",
+        detail: "Tag mit eingenommener Gabe gegen Tage ohne"
+      },
+      (_n, eve) => hrt.has(eve)
+    );
+  }
+  return { factors, flags };
+}
+function influenceMatrix(inp, extra = {}) {
+  const to = inp.today;
+  const from = shiftDays(to, -(MATRIX.days - 1));
+  const nights = nightsOf2(inp, from);
+  const { factors, flags } = factorsOf(inp, nights, extra);
+  const cells = factors.map(
+    (f) => OUTCOMES.map((o) => {
+      const fl = flags.get(f.id) ?? [];
+      const a2 = [];
+      const b = [];
+      nights.forEach((n3, i) => {
+        const v = n3.values[o.id];
+        const has3 = fl[i];
+        if (v === void 0 || has3 === null || has3 === void 0) return;
+        (has3 ? a2 : b).push(v);
+      });
+      const ma = avg(a2);
+      const mb = avg(b);
+      const ok = a2.length >= MATRIX.minNights && b.length >= MATRIX.minNights;
+      const diff = ok && ma !== null && mb !== null ? ma - mb : null;
+      const notable = diff !== null && Math.abs(diff) >= o.notable;
+      return {
+        factor: f.id,
+        outcome: o.id,
+        withN: a2.length,
+        withoutN: b.length,
+        meanWith: ma,
+        meanWithout: mb,
+        diff,
+        notable,
+        worse: notable && diff !== null ? o.better === "higher" ? diff < 0 : diff > 0 : null
+      };
+    })
+  );
+  const notableCells = cells.flat().filter((c) => c.notable).sort((x, y) => {
+    const sx = Math.abs(x.diff ?? 0) / (OUTCOMES.find((o) => o.id === x.outcome)?.notable ?? 1);
+    const sy = Math.abs(y.diff ?? 0) / (OUTCOMES.find((o) => o.id === y.outcome)?.notable ?? 1);
+    return sy - sx;
+  });
+  return {
+    from,
+    to,
+    nights: nights.filter((n3) => Object.keys(n3.values).length > 0).length,
+    factors,
+    outcomes: OUTCOMES,
+    cells,
+    notable: notableCells
+  };
+}
+function cellText(c, o) {
+  if (c.diff === null) return "\u2013";
+  const r2 = Math.round(c.diff);
+  const sign = r2 > 0 ? "+" : r2 < 0 ? "\u2212" : "\xB1";
+  return `${sign}${Math.abs(r2)} ${o.unit}`;
+}
+function cellDetail(c, o, f) {
+  const m = (v) => v === null ? "\u2013" : `${F0(v)} ${o.unit}`;
+  return `${f.label} \u2192 ${o.label}: mit ${m(c.meanWith)} (${c.withN} N\xE4chte), ohne ${m(c.meanWithout)} (${c.withoutN} N\xE4chte)${c.diff === null ? ` \u2013 mindestens ${MATRIX.minNights} N\xE4chte je Gruppe n\xF6tig` : ""}`;
+}
+var MATRIX_METHOD = "Letzte 8 Wochen. Eine Nacht tr\xE4gt das Datum des Aufwachtags; verglichen werden die N\xE4chte nach einem Vorabend mit der Einflussgr\xF6\xDFe gegen die \xFCbrigen (HRV und Ruhepuls am Morgen danach). Je Gruppe mindestens 5 N\xE4chte; auff\xE4llig ab 15 min Schlafdauer, 5 min Einschlaf- bzw. Wachzeit, 10 min Tiefschlaf, 3 ms HRV, 2 Schl\xE4gen Ruhepuls. Tage ohne Angabe (z. B. keine Ern\xE4hrung erfasst) z\xE4hlen f\xFCr diese Einflussgr\xF6\xDFe nicht. Beobachtung, keine Ursache \u2013 Abende mit Alkohol oder sp\xE4tem Essen sind oft auch sonst anders.";
+var MATRIX_SOURCES = [
+  CONN_SOURCES.lastMeal,
+  CONN_SOURCES.eveningSport,
+  CONN_SOURCES.eveningAll,
+  CONN_SOURCES.alcoholNight,
+  CONN_SOURCES.hrvOwn,
+  CONN_SOURCES.awake
+];
+
 // src/domain/connIntake.ts
 var connIntake_exports = {};
 __export(connIntake_exports, {
@@ -48722,6 +48968,7 @@ export {
   connDiet_exports as connDiet,
   connFit_exports as connFit,
   connIntake_exports as connIntake,
+  connMatrix_exports as connMatrix,
   connWeightJump_exports as connWeightJump,
   connections_exports as connections,
   countAfterClick,

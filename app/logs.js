@@ -5,7 +5,7 @@
 // Logik: logsdata.js (wie der Rust-Kern), Rechenregeln aus pcdomain.js (= src/domain).
 // Änderungen gehen mit „Körperwerte senden“ an den PC.
 
-import { connData, connectionsCard, verdictCardBody, verdictData } from "./connections.js";
+import { connData, connectionsCard, influenceCard, verdictCardBody, verdictData } from "./connections.js";
 import { arrangeCards } from "./layoutedit.js";
 import * as P from "./pcdb.js";
 import * as O from "./pcoverview.js";
@@ -251,6 +251,7 @@ export function viewSleep() {
   cards.push({ id: "caffeine", node: sleepCaffeineHtml(logs, t) });
   // Verbindungen: Schlaf-Hebel am Vorabend und Alkohol (1.185.0, wie PC 1.0.254; auch in Insights)
   if (logs.length) cards.push({ id: "connections-sleep", node: connectionsCard((id, title, meta, body, o = {}) => card(title, meta, body, o.area ?? ""), "sleep", connData(db, t), t) });
+  if (logs.length) cards.push({ id: "influence-matrix", node: influenceCard((id, title, meta, body, o = {}) => card(title, meta, body, o.area ?? ""), connData(db, t), t) });
   if (logs.length || naps.length) cards.push({ id: "entries", node: entriesCard(logs, naps, napMin) });
   out += arranged(db, "ui.sleep_layout", cards);
   return `${out}</main>`;
@@ -493,8 +494,88 @@ function editRecoveryView(f) {
       ${field("date", "Datum", d.date, { type: "date", error: e.date, req: true })}
       ${D.recovery.RECOVERY_SCALES.map((s) => selectField(s.key, s.question, d[s.key], scaleOptions(s), { error: e[s.key], hint: D.recovery.scaleHint(s.key) })).join("")}
       <div class="field"><label for="lf-notes">Notizen</label><textarea id="lf-notes" data-lf="notes" rows="2">${esc(d.notes)}</textarea>${e.notes ? `<p class="field-error">${esc(e.notes)}</p>` : ""}</div>
+      <div id="lf-sore">${sorenessHtml(d, e)}</div>
       ${formButtons(Boolean(d.id), "Eintrag löschen")}
     </section></main>`;
+}
+
+/** Gesamtwert Muskelkater des Entwurfs als Zahl (leer = null) */
+const draftSoreness = (d) => (String(d.soreness ?? "").trim() === "" ? null : Number(d.soreness));
+
+/**
+ * Muskelkater je Region (1.197.0, wie PC 1.0.264 SorenessRegions.tsx): offen ab Muskelkater 1 oder
+ * bei Begriffen wie „Muskelkater“/„soreness“ in den Notizen. Je Region Wert 1–10, Art und optional
+ * „nur eine Seite“ mit links/rechts.
+ */
+function sorenessHtml(d, e) {
+  const SR = D.soreness;
+  const regions = d.regions ?? [];
+  if (!SR.sorenessFieldOpen(draftSoreness(d), d.notes, regions)) return "";
+  const byId = new Map(regions.map((r) => [r.region, r]));
+  const opt = (v, l, cur) => `<option value="${esc(v)}" ${String(v) === String(cur) ? "selected" : ""}>${esc(l)}</option>`;
+  const R = SR.SORENESS_RULES;
+  const rows = SR.SORENESS_REGIONS.map((reg) => {
+    const cur = byId.get(reg.id);
+    const id = `sore-${reg.id}`;
+    const more = cur
+      ? `<div class="soreness__more">
+          <select aria-label="Art bei ${esc(reg.label)}" data-sore="${reg.id}" data-sore-k="kind">${Object.entries(SR.SORENESS_KIND_LABELS).map(([k, l]) => opt(k, l, cur.kind)).join("")}</select>
+          <label class="soreness__side"><input type="checkbox" data-sore="${reg.id}" data-sore-k="one" ${cur.side ? "checked" : ""}> nur eine Seite</label>
+          ${cur.side ? `<select aria-label="Seite bei ${esc(reg.label)}" data-sore="${reg.id}" data-sore-k="side">${Object.entries(SR.SORENESS_SIDE_LABELS).map(([k, l]) => opt(k, l, cur.side)).join("")}</select>` : ""}
+        </div>`
+      : "";
+    return `<div class="soreness__row${cur ? " is-set" : ""}"><label for="${id}" class="soreness__name">${esc(reg.label)}</label>
+      <select id="${id}" data-sore="${reg.id}" data-sore-k="value">${opt("", "–", cur ? cur.value : "")}${Array.from({ length: 10 }, (_, i) => opt(i + 1, String(i + 1), cur ? cur.value : "")).join("")}</select>${more}</div>`;
+  }).join("");
+  return `<fieldset class="soreness"><legend class="soreness__legend">Muskelkater je Region</legend>
+    <details class="ov-more"><summary>ⓘ Erklärung</summary><p class="muted small">Wähle nur die Regionen, die du spürst (1 = kaum, 10 = sehr stark). „Art“ trennt Muskelkater von Schmerz: Schmerz (Gelenk, stechend, Zerrung) zählt nicht als Trainingsreiz, sondern als Warnhinweis. Für die nächste Einheit gilt: Muskelkater ab ${R.avoid} → Region nicht direkt belasten, ab ${R.reduce} → weniger Volumen. Sind mehrere große Regionen ab ${R.avoid} und deine Erholung höchstens ${R.lowReadiness}, schlägt die App einen Restday vor.</p></details>
+    ${e.sorenessRegions ? `<p class="field-error" role="alert">${esc(e.sorenessRegions)}</p>` : ""}
+    <div class="soreness__grid">${rows}</div></fieldset>`;
+}
+
+/**
+ * Muskelkater je Region für die nächste Einheit (wie der Block im Recovery-Cockpit am PC):
+ * jüngster Eintrag von heute oder gestern; leer, wenn es nichts zu sagen gibt.
+ */
+function sorenessAdviceCard(db, t) {
+  const SR = D.soreness;
+  const logs = (db.recovery ?? []).map((r) => ({ date: r.date, readiness: r.readiness ?? null, sorenessRegions: SR.parseRegions(r.soreness_regions) }));
+  const sore = SR.currentSoreness(logs, t, shift(t, -1));
+  if (!sore) return "";
+  const a = SR.sorenessAdvice(sore.regions, sore.readiness);
+  if (!SR.hasAdvice(a)) return "";
+  const list = (label, items, withKind = false) =>
+    items.length ? `<p class="rc-sore__label">${label}</p><ul class="rc-sore__list">${items.map((r) => `<li>${esc(SR.regionText(r))}${withKind ? ` · ${esc(SR.SORENESS_KIND_LABELS[r.kind])}` : ""}</li>`).join("")}</ul>` : "";
+  return `<section class="card card--recovery rc-sore" role="note">
+      <h3 class="rc-sore__head">Muskelkater vom ${esc(D.formatDate(sore.date))}</h3>
+      <p class="muted small">${esc(a.basis)}</p>
+      ${a.restDay ? `<p class="rc-sore__rest"><strong>Restday-Vorschlag:</strong> mehrere große Regionen mit starkem Muskelkater und niedrige Erholung.</p>` : ""}
+      ${list("Nicht direkt belasten", a.avoid)}${list("Weniger Volumen", a.reduce)}${list("Schmerz – Warnhinweis, kein Trainingsreiz", a.warn, true)}
+    </section>`;
+}
+
+/** Änderung einer Region im Formular „Tag einschätzen“ übernehmen */
+function sorenessChange(f, el) {
+  const SR = D.soreness;
+  const region = el.dataset.sore;
+  const k = el.dataset.soreK;
+  const list = f.draft.regions ?? [];
+  const rest = list.filter((r) => r.region !== region);
+  const old = list.find((r) => r.region === region) ?? { region, value: 1, kind: "doms", side: null };
+  let next;
+  if (k === "value") next = el.value === "" ? null : { ...old, value: Number(el.value) };
+  else if (k === "kind") next = { ...old, kind: el.value };
+  else if (k === "one") next = { ...old, side: el.checked ? "left" : null };
+  else next = { ...old, side: el.value };
+  f.draft.regions = SR.sortRegions(next ? [...rest, next] : rest);
+  // Gesamtwert vorschlagen, solange er leer ist (wie am PC)
+  if (draftSoreness(f.draft) === null) {
+    const t = SR.suggestedTotal(f.draft.regions);
+    if (t !== null) f.draft.soreness = String(t);
+  }
+  delete f.errors.sorenessRegions;
+  delete f.errors.soreness;
+  X.rerender();
 }
 
 function ansBar(value, previous) {
@@ -529,7 +610,7 @@ function editVitalsView(f) {
       : "";
   return `${X.header("ANS-Werte erfassen", { back: "recovery", sub: D.ANS_TITLE })}<main class="wrap">
     <section class="card card--recovery ov-card logs-form" ${autoAttrs("log")}>
-      <p class="muted small">Manuell übertragene Messwerte, z. B. von Uhr, Brustgurt oder App. Sie werden unter Body &amp; Longevity gespeichert. Alle Werte sind freiwillig. Werte vom PC entfernst du am PC; ein geleertes Feld entfernt einen hier erfassten, noch nicht gesendeten Wert.</p>
+      <p class="muted small">Manuell übertragene Messwerte, z. B. von Uhr, Brustgurt oder App. Sie werden unter Body &amp; Longevity gespeichert. Alle Werte sind freiwillig. Ein geleertes Feld entfernt den Wert dieses Tages (auch einen vom PC).</p>
       ${strapPanelHtml()}
       ${field("date", "Messdatum", d.date, { type: "date", error: e.date })}
       ${selectField("method", "Messmethode", d.method, [["", "Keine Angabe"], ...methods.map((m) => [m, m])], {
@@ -582,7 +663,7 @@ export function viewRecovery() {
         <button class="btn" data-act="vitals-new">ANS-Werte erfassen</button>
       </div>
       ${open ? `<p class="muted small">${open} ${open === 1 ? "Änderung" : "Änderungen"} noch nicht am PC · <button class="linkbtn" data-go="send">An den PC senden</button></p>` : ""}
-    </section>`;
+    </section>${sorenessAdviceCard(db, t)}`;
   const cards = [];
   // Tagesaussage (1.185.0, wie PC 1.0.254): dieselbe Aussage wie Overview und Insights
   cards.push({ id: "verdict", node: card("Tagesaussage", "Heute", verdictCardBody(verdictData(db, t)), "recovery") });
@@ -813,8 +894,8 @@ export const logsActions = {
 
 function recDraft(r, date) {
   return r
-    ? { id: r.id, date: r.date, readiness: str(r.readiness), fatigue: str(r.fatigue), soreness: str(r.soreness), stress: str(r.stress), notes: r.notes ?? "" }
-    : { id: null, date, readiness: "", fatigue: "", soreness: "", stress: "", notes: "" };
+    ? { id: r.id, date: r.date, readiness: str(r.readiness), fatigue: str(r.fatigue), soreness: str(r.soreness), stress: str(r.stress), notes: r.notes ?? "", regions: D.soreness.parseRegions(r.soreness_regions) }
+    : { id: null, date, readiness: "", fatigue: "", soreness: "", stress: "", notes: "", regions: [] };
 }
 
 /**
@@ -892,6 +973,11 @@ export function logsInput(el) {
     const d = f.draft;
     const T = /^\d{2}:\d{2}$/;
     if (p) p.innerHTML = T.test(d.startTime) && T.test(d.endTime) && d.startTime !== d.endTime ? `Dauer: <strong>${dur(D.sleep.sleepMinutes(d.startTime, d.endTime))}</strong> – wird zur Schlafdauer dieses Tages addiert.` : "";
+  } else if (f.kind === "recovery" && (k === "soreness" || k === "notes")) {
+    // Feld „Muskelkater je Region“ öffnen/schließen, ohne das Formular neu zu zeichnen
+    const box = document.getElementById("lf-sore");
+    const open = D.soreness.sorenessFieldOpen(draftSoreness(f.draft), f.draft.notes, f.draft.regions ?? []);
+    if (box && open !== Boolean(box.firstElementChild)) box.innerHTML = sorenessHtml(f.draft, f.errors);
   } else if (f.kind === "vitals" && k === `v-${ANS_STATUS}`) {
     const a = document.getElementById("lf-ans");
     const n = el.value.trim() === "" ? null : Number(el.value.replace(",", "."));
@@ -915,6 +1001,10 @@ export function logsChange(el) {
     return true;
   }
   const f = S.logEdit;
+  if (f && f.kind === "recovery" && el.dataset?.sore) {
+    sorenessChange(f, el);
+    return true;
+  }
   if (f && el.dataset?.lf === "date" && f.kind === "vitals") {
     if (/^\d{4}-\d{2}-\d{2}$/.test(el.value) && el.value <= today()) {
       S.logEdit = { ...f, draft: vitalsDraft(el.value), errors: {} };

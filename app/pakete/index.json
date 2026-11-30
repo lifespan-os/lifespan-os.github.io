@@ -102,6 +102,16 @@
    "bytes": 292630
   },
   {
+   "key": "lidl-backwaren",
+   "manufacturer": "Lidl",
+   "title": "Lebensmittel Backwaren – Lidl Österreich (backfrisch)",
+   "version": "2026.11.30",
+   "file": "LidlBackwaren.json",
+   "foods": 51,
+   "supplements": 0,
+   "bytes": 29572
+  },
+  {
    "key": "more-nutrition",
    "manufacturer": "More Nutrition",
    "title": "More Nutrition – Lebensmittel und Supplements",

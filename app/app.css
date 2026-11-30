@@ -3017,3 +3017,12 @@ html { hyphenate-limit-chars: 6 2 2; }
 .rc-sore__label { margin-top: 4px; font-size: .9em; font-weight: 600; }
 .rc-sore__list { margin: 0; padding-left: 1.2em; }
 .start-hero__sore { color: var(--orange-text); }
+
+/* Ebene „Muskelkater“ der Muskelkarte (1.198.0, wie PC 1.0.265): Rand je Stärke, Schmerz gestrichelt */
+.muscle-map__sore { pointer-events: none; }
+.muscle-map__sore-line, .muscle-map__pain-line { fill: none; stroke-linejoin: round; }
+.muscle-map__sore-line { stroke: var(--ci-longevity-blue); }
+.muscle-map__pain-line { stroke: var(--danger); stroke-dasharray: 6 4; }
+.muscle-map__swatch--sore { background: transparent; border: 3px solid var(--ci-longevity-blue); }
+.muscle-map__swatch--pain { background: transparent; border: 3px dashed var(--danger); }
+.muscle-map__sore-switch { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: .9rem; min-height: 40px; }

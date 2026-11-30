@@ -203,7 +203,7 @@ function syncExercise() {
 
 // ------------------------------------------------------------------ Maschinen (MachinesCard.tsx)
 
-function machineModels(catalog) {
+export function machineModels(catalog) {
   const list = (v) => {
     if (Array.isArray(v)) return v.map(String);
     try {

@@ -2,18 +2,28 @@
 // Bereiche und Reiter, Übungen, Lebensmittel, Laborwerte, Einheiten, Lebensstil-Notizen, Ziele und
 // Termine – dazu Tage („17.11.“, „heute“, „gestern“). Rechnung aus pcdomain.js (`globalSearch`).
 // Die Sprungziele sind die Ansichten am Handy (statt der Hash-Adressen des PCs).
+// Seit 1.201.0 (wie PC 1.0.267): auch Messwerte, Nährstoffe, Supplemente, Substanzen/Medikamente
+// und Maschinen – mit Infokarte (`domain/searchInfo.ts`) und Direktlink zum Eintragen.
 
 import * as D from "./pcdomain.js";
 import * as N from "./nutrition.js";
+import * as SP from "./supplements.js";
 import * as O from "./pcoverview.js";
 import { SECTIONS, sectionHidden } from "./nav.js";
 import { TRAINING_TABS } from "./training.js";
-import { BODY_TABS } from "./body.js";
-import { TABS as SUPER_TABS } from "./super.js";
-import { TABS as NUTRITION_TABS, X, buildDb, today } from "./diary.js";
+import { BODY_TABS, bodyActions } from "./body.js";
+import { TABS as SUPER_TABS, substances } from "./super.js";
+import { TABS as NUTRITION_TABS, X, buildDb, nutrientCatalog, today } from "./diary.js";
+import * as B from "./bodydata.js";
+import * as H from "./healthdata.js";
+import { machineModels } from "./trainingdb.js";
+import { diaryActions } from "./diaryactions.js";
+import { healthActions } from "./health.js";
+import { superActions } from "./superactions.js";
 
 const esc = (v) => X.esc(v);
 const G = () => D.globalSearch;
+const I = () => D.searchInfo;
 
 const HEALTH_TABS = [
   ["draws", "Blutabnahmen"],
@@ -45,13 +55,205 @@ export function searchEntries(db) {
 
   const used = new Map();
   for (const s of O.setLog(db)) used.set(s.exerciseId, (used.get(s.exerciseId) ?? 0) + 1);
+  const t = today();
+  const profileRow = db.profile;
+  const profile = profileRow ? { sex: profileRow.sex, birthDate: profileRow.birth_date, birthYear: profileRow.birth_year, lifePhase: profileRow.life_phase } : null;
+  const cat = nutrientCatalog(db);
+  const groupLabel = new Map(cat.groups.map((g) => [g.key, g.label]));
+
+  // Messwerte (1.201.0, wie PC 1.0.267): Infokarte und „Eintragen“
+  const values = S.body?.local ? B.allValues(S.catalog, S.body.local) : new Map();
+  for (const m of S.catalog?.body?.metrics ?? []) {
+    if (m.archived) continue;
+    const list = values.get(m.id) ?? [];
+    const last = list[0]?.row ?? null;
+    const metric = {
+      name: m.name,
+      unit: m.unit ?? "",
+      minValue: m.min_value ?? 0,
+      maxValue: m.max_value ?? 0,
+      decimals: m.decimals ?? 1,
+      measurementCount: list.length,
+      latestValue: last ? Number(last.value) : null,
+      latestDate: last?.date ?? null,
+    };
+    out.push(
+      e("metric", m.id, m.name, `metric|${m.id}`, m.unit ?? null, list.length, {
+        info: I().metricInfo(metric, D.metricHelpText(m.id, m.description ?? null)),
+        actions: [
+          { label: "Eintragen", href: `metric|${m.id}` },
+          { label: "Verlauf", href: "tab|body|history" },
+        ],
+      }),
+    );
+  }
+
+  // Laborwerte mit Referenzbereich und letztem Ergebnis
+  let latest = new Map();
+  try {
+    latest = D.lab.latestResults(H.drawsOf(S.catalog, S.health));
+  } catch {
+    latest = new Map();
+  }
+  let analytes = [];
+  try {
+    analytes = H.analytesOf(S.catalog, S.health, t);
+  } catch {
+    analytes = [];
+  }
+  for (const a of analytes) {
+    if (a.archived) continue;
+    const l = latest.get(a.id);
+    out.push(
+      e("analyte", a.id, a.name, `lab|${a.id}`, a.unit || null, a.resultCount, {
+        info: I().analyteInfo(a, l ? { value: l.result.value, date: l.draw.date, comparator: l.result.comparator } : null),
+        actions: [
+          { label: "Eintragen", href: `lab-new|${a.id}` },
+          { label: "Verlauf", href: `lab|${a.id}` },
+        ],
+      }),
+    );
+  }
+
+  // Nährstoffe und Stoffe aus dem Fasttracking-Katalog
+  for (const n of cat.nutrients) {
+    const g = groupLabel.get(n.group) ?? null;
+    out.push(
+      e("nutrient", n.key, n.label, `nut|${n.key}`, g, 0, {
+        info: I().nutrientInfo({ key: n.key, label: n.label, unit: n.unit, groupLabel: g }, profile, t),
+        actions: [{ label: "Heute eintragen (Fasttracking)", href: `nut|${n.key}` }],
+        keywords: n.sub ? [n.sub] : undefined,
+      }),
+    );
+  }
+
+  // Supplemente mit Inhalt je Portion
+  const intakeCount = new Map();
+  const lastUsed = new Map();
+  for (const [date, list] of db.intakesByDate ?? new Map()) {
+    for (const intake of list) {
+      for (const it of db.intakeItems?.get(intake.id) ?? []) {
+        intakeCount.set(it.supplement_id, (intakeCount.get(it.supplement_id) ?? 0) + 1);
+        if (!lastUsed.has(it.supplement_id) || date > lastUsed.get(it.supplement_id)) lastUsed.set(it.supplement_id, date);
+      }
+    }
+  }
+  for (const s of db.supplements?.values?.() ?? []) {
+    if (s.archived) continue;
+    const vals = {};
+    for (const v of db.supValues?.get(s.id) ?? []) vals[v.nutrient] = Number(v.amount);
+    const model = {
+      name: s.name,
+      manufacturer: s.manufacturer ?? null,
+      unit: s.unit ?? "",
+      servingAmount: Number(s.serving_amount) > 0 ? Number(s.serving_amount) : 1,
+      dailyDose: Boolean(s.daily_dose),
+      notes: s.notes ?? null,
+      intakeCount: intakeCount.get(s.id) ?? 0,
+      lastUsed: lastUsed.get(s.id) ?? null,
+      values: vals,
+    };
+    out.push(
+      e("supplement", s.id, s.name, `supp-db|${s.id}`, s.manufacturer ?? null, model.intakeCount, {
+        info: I().supplementInfo(model, cat.nutrients),
+        actions: [
+          { label: "Einnahme eintragen", href: `supp-in|${s.id}` },
+          { label: "In der Supplementdatenbank", href: `supp-db|${s.id}` },
+        ],
+      }),
+    );
+  }
+
+  // Substanzen und Medikamente (Superhuman, nur wenn eingeblendet)
+  if (!sectionHidden("superhuman")) {
+    let subs = [];
+    try {
+      subs = substances(false);
+    } catch {
+      subs = [];
+    }
+    for (const s of subs) {
+      const label = D.protocol.CATEGORY_LABELS[s.category] ?? s.category;
+      out.push(
+        e("substance", s.id, s.name, `sub|${s.id}`, label, s.entryCount, {
+          info: I().substanceInfo({ ...s, categoryLabel: label, routeLabel: s.defaultRoute ? (D.ROUTE_LABELS[s.defaultRoute] ?? s.defaultRoute) : null }),
+          actions: [
+            { label: "Eintragen", href: `sub|${s.id}` },
+            { label: "Substanzen", href: "tab|superhuman|substances" },
+          ],
+        }),
+      );
+    }
+  }
+
+  let machines = [];
+  try {
+    machines = machineModels(S.catalog ?? {}).filter((m) => !m.archived);
+  } catch {
+    machines = [];
+  }
+  const machineName = new Map(machines.map((m) => [m.id, m.displayName || m.name]));
+  // In wie vielen Einheiten eine Übung vorkommt (wie `usage_count` am PC)
+  const inWorkouts = new Map();
+  for (const list of db.wexByWorkout?.values?.() ?? []) {
+    for (const id of new Set(list.map((w) => w.exercise_id))) inWorkouts.set(id, (inWorkouts.get(id) ?? 0) + 1);
+  }
   for (const x of db.exercises.values()) {
     if (x.archived) continue;
-    out.push(e("exercise", x.id, x.name, `ex|${x.id}`, [x.muscle_group, x.equipment].filter(Boolean).join(" · ") || null, used.get(x.id) ?? 0));
+    const mName = x.machine_id ? (machineName.get(x.machine_id) ?? null) : null;
+    out.push(
+      e("exercise", x.id, x.name, `ex|${x.id}`, [x.muscle_group, x.equipment].filter(Boolean).join(" · ") || null, used.get(x.id) ?? 0, {
+        info: I().exerciseInfo({
+          name: x.name,
+          muscleGroup: x.muscle_group ?? null,
+          equipment: x.equipment ?? null,
+          discipline: x.discipline ?? null,
+          notes: x.notes ?? null,
+          usageCount: inWorkouts.get(x.id) ?? 0,
+          machineName: mName,
+        }),
+        actions: [
+          { label: "Verlauf", href: `ex|${x.id}` },
+          x.machine_id ? { label: "In der Maschinendatenbank", href: `mach|${x.machine_id}` } : { label: "In der Übungsdatenbank", href: `ex-db|${x.id}` },
+        ],
+      }),
+    );
   }
+  for (const m of machines) {
+    const name = m.displayName || m.name;
+    out.push(
+      e("machine", m.id, name, `mach|${m.id}`, m.manufacturer || null, 0, {
+        info: I().machineInfo(m),
+        actions: [{ label: "In der Maschinendatenbank", href: `mach|${m.id}` }],
+        keywords: m.muscleGroups,
+      }),
+    );
+  }
+
   const foods = S.food?.local ? N.allFoods(S.catalog, S.food.local) : new Map((S.catalog?.nutrition?.foods ?? []).map((f) => [f.id, f]));
-  for (const f of foods.values()) if (!f.archived) out.push(e("food", f.id, f.name, `food|${f.id}`, f.brand ?? null));
-  for (const a of db.pc.lab_analyte ?? []) if (!a.archived) out.push(e("analyte", a.id, a.name, `lab|${a.id}`, a.short_name ?? a.unit ?? null));
+  for (const f of foods.values()) {
+    if (f.archived) continue;
+    out.push(
+      e("food", f.id, f.name, `food|${f.id}`, f.brand ?? null, 0, {
+        info: I().foodInfo({
+          brand: f.brand ?? null,
+          basisUnit: f.basis_unit ?? "g",
+          energyKcal: Number(f.energy_kcal ?? 0),
+          proteinG: Number(f.protein_g ?? 0),
+          carbsG: Number(f.carbs_g ?? 0),
+          fatG: Number(f.fat_g ?? 0),
+          fiberG: f.fiber_g ?? null,
+          portionName: f.portion_name ?? null,
+          portionAmount: f.portion_amount ?? null,
+          notes: f.notes ?? null,
+        }),
+        actions: [
+          { label: "In der Lebensmitteldatenbank", href: `food|${f.id}` },
+          { label: "Zum Tagebuch", href: `day|${t}|nutrition` },
+        ],
+      }),
+    );
+  }
   for (const w of db.workouts ?? []) {
     if ((w.status ?? "done") !== "done") continue;
     out.push(e("workout", w.id, w.title || "Einheit", `wo|${w.id}`, D.formatDate(w.date)));
@@ -75,9 +277,9 @@ export function viewSearch() {
   return `${X.header("Suchen")}<main class="wrap">
     <section class="card gs-card">
       <label class="sr-only" for="gs-q">Suchen</label>
-      <input id="gs-q" type="search" placeholder="Übung, Lebensmittel, Laborwert, Datum …" value="${esc(q)}" autocomplete="off" enterkeyhint="search">
+      <input id="gs-q" type="search" placeholder="Wert, Nährstoff, Supplement, Übung, Datum …" value="${esc(q)}" autocomplete="off" enterkeyhint="search">
       <div id="gs-results">${resultsHtml(q)}</div>
-      <p class="muted small card-info">Sucht in Bereichen und Reitern, Übungen, Lebensmitteln, Laborwerten, Einheiten, Notizen, Zielen und Terminen. Ein Datum („17.11.“, „heute“, „gestern“) führt zu Ernährung, Schlaf, Körperwerten und Alltagsbewegung dieses Tages.</p>
+      <p class="muted small card-info">Sucht in Bereichen und Reitern, Messwerten, Laborwerten, Nährstoffen, Supplementen, Substanzen und Medikamenten, Übungen, Maschinen, Lebensmitteln, Einheiten, Notizen, Zielen und Terminen. Ein Treffer zeigt seine Angaben und führt mit „Eintragen“ direkt zum Feld. Ein Datum („17.11.“, „heute“, „gestern“) führt zu Ernährung, Schlaf, Körperwerten und Alltagsbewegung dieses Tages.</p>
     </section>
   </main>`;
 }
@@ -98,15 +300,31 @@ function resultsHtml(q) {
   const hits = G().searchAll(cache ?? [], q, today(), 20);
   const faq = String(q).trim().length >= 3 ? D.appFaq.searchFaq(q, undefined, 3).map((h) => h.item) : [];
   const answers = faq.length
-    ? `<div class="gs-faq"><b class="small">Antwort aus den FAQ</b>${faqHtml(faq)}<button class="linkbtn small" data-act="faq-open" data-arg="${esc(String(q).trim())}">Alle passenden Antworten unter Settings → FAQ</button></div>`
+    ? `<div class="gs-faq"><b class="small">Antwort aus den FAQ</b>${faqHtml(faq, !hits[0]?.info)}<button class="linkbtn small" data-act="faq-open" data-arg="${esc(String(q).trim())}">Alle passenden Antworten unter Settings → FAQ</button></div>`
     : "";
   if (!hits.length) return answers || `<p class="muted">Keine Treffer.</p>`;
+  // Infokarte (1.201.0, wie PC 1.0.267): angetippter Treffer, sonst der erste mit Angaben
+  const open = hits.find((h) => h.id === X.S.gsOpen && h.info) ?? (hits[0]?.info ? hits[0] : null);
   return `${answers}<ul class="plain-list gs-list">${hits
-    .map(
-      (h) =>
-        `<li><button class="gs-hit" data-act="gs-go" data-arg="${esc(h.kind === "day" ? `day|${h.id.slice(4)}` : h.href)}"><span class="tag">${esc(G().HIT_KIND_LABELS[h.kind])}</span><span class="gs-hit__text"><strong>${esc(h.label)}</strong>${h.detail ? `<span class="muted small">${esc(h.detail)}</span>` : ""}</span></button></li>`,
-    )
+    .map((h) => {
+      const go = h.kind === "day" ? `day|${h.id.slice(4)}` : h.href;
+      const isOpen = open && h.id === open.id;
+      const act = h.info ? `data-act="gs-info" data-arg="${esc(h.id)}" aria-expanded="${isOpen ? "true" : "false"}"` : `data-act="gs-go" data-arg="${esc(go)}"`;
+      return `<li><button class="gs-hit${isOpen ? " is-open" : ""}" ${act}><span class="tag">${esc(G().HIT_KIND_LABELS[h.kind])}</span><span class="gs-hit__text"><strong>${esc(h.label)}</strong>${h.detail ? `<span class="muted small">${esc(h.detail)}</span>` : ""}</span></button>${isOpen ? infoHtml(h) : ""}</li>`;
+    })
     .join("")}</ul>`;
+}
+
+/** Infokarte eines Treffers: Angaben (Name über dem Wert) und Direktlinks. */
+function infoHtml(h) {
+  const info = h.info;
+  const rows = info.rows.length ? `<dl class="gs-info__rows">${info.rows.map((r) => `<div><dt>${esc(r.label)}</dt><dd>${esc(r.value)}</dd></div>`).join("")}</dl>` : "";
+  const text = info.text ? `<p class="muted small gs-info__text">${esc(info.text)}</p>` : "";
+  const actions = (h.actions ?? []).length
+    ? `<div class="gs-info__actions">${h.actions.map((a, i) => `<button class="btn sm${i === 0 ? " primary" : ""}" data-act="gs-go" data-arg="${esc(a.href)}">${esc(a.label)}</button>`).join("")}</div>`
+    : "";
+  const mc = info.masterclass ? `<button class="linkbtn small" data-act="mc-search" data-arg="${esc(info.masterclass)}">Masterclass: Fragen und Antworten zu ${esc(info.masterclass)}</button>` : "";
+  return `<div class="gs-info">${rows}${text}${actions}${mc}</div>`;
 }
 
 /** Eingabe in der Suche; true = behandelt. */
@@ -119,9 +337,29 @@ export function searchInput(el) {
   }
   if (el.id !== "gs-q") return false;
   X.S.gsQuery = el.value;
+  X.S.gsOpen = null;
   const box = document.getElementById("gs-results");
   if (box) box.innerHTML = resultsHtml(el.value);
   return true;
+}
+
+/** CSS-sichere ID (für querySelector). */
+const cssId = (v) => (typeof CSS !== "undefined" && CSS.escape ? CSS.escape(String(v)) : String(v).replace(/[^A-Za-z0-9_-]/g, "\\$&"));
+
+/** Nach dem Zeichnen zum Feld springen: zugeklappte Abschnitte öffnen, Feld fokussieren. */
+function focusLater(selector) {
+  let tries = 0;
+  const run = () => {
+    const el = document.querySelector(selector);
+    if (!el) {
+      if ((tries += 1) < 6) setTimeout(run, 80);
+      return;
+    }
+    for (let p = el.parentElement; p; p = p.parentElement) if (p.tagName === "DETAILS" && !p.open) p.open = true;
+    el.scrollIntoView({ block: "center" });
+    if (el.matches("input, select, textarea")) el.focus({ preventScroll: true });
+  };
+  setTimeout(run, 60);
 }
 
 function openSection(id) {
@@ -142,6 +380,68 @@ export function goTarget(target) {
     else if (a === "superhuman") S.superTab = b;
     else if (a === "nutrition") return X.go(b);
     return openSection(a);
+  }
+  if (kind === "metric") {
+    // Wie „Werte erfassen“: alle Messgrößen von heute, Cursor im Feld dieses Werts
+    S.bodyTab = "entry";
+    bodyActions["body-day-open"]();
+    return focusLater(`input[data-bd="value"][data-id="${cssId(a)}"]`);
+  }
+  if (kind === "lab-new") {
+    healthActions["lab-new"]();
+    const an = (S.catalog?.pc?.lab_analyte ?? []).find((x) => x.id === a) ?? H.analytesOf(S.catalog, S.health, today()).find((x) => x.id === a);
+    const f = S.labEdit;
+    if (f && an) {
+      const r = D.lab.emptyResultDraft({ id: an.id, unit: an.unit ?? "", refLow: an.refLow ?? an.ref_low ?? null, refHigh: an.refHigh ?? an.ref_high ?? null });
+      f.draft.results = [r];
+      X.rerender();
+      return focusLater(`#labr-${cssId(r.key)}-value`);
+    }
+    return undefined;
+  }
+  if (kind === "nut") {
+    diaryActions["fast-open"]({ dataset: { arg: "", date: today() } });
+    return focusLater(`#fe-${cssId(a)}`);
+  }
+  if (kind === "supp-in") {
+    S.diaryDate = today();
+    diaryActions["supp-new"]();
+    const sup = buildDb().supplements.get(a);
+    const st = S.suppEdit;
+    if (st && sup && !st.draft.items.some((i) => i.supplementId === sup.id)) {
+      st.draft.items.push({ id: null, supplementId: sup.id, amount: SP.fmtAmount(SP.startAmount(sup)) });
+      X.rerender();
+    }
+    return undefined;
+  }
+  if (kind === "supp-db") {
+    const sup = buildDb().supplements.get(a);
+    S.suppDb = { ...(S.suppDb ?? {}), query: sup?.name ?? "", archived: false };
+    return X.go("supp-db");
+  }
+  if (kind === "sub") {
+    superActions["proto-new"]();
+    const sub = substances(true).find((x) => x.id === a);
+    const f = S.protoEdit;
+    if (f && sub) {
+      f.draft.substanceId = sub.id;
+      if (!f.draft.route && sub.defaultRoute) f.draft.route = sub.defaultRoute;
+      X.rerender();
+    }
+    return focusLater("#pf-amount");
+  }
+  if (kind === "mach") {
+    S.trainTab = "exercises";
+    S.trainMachine = a;
+    X.go("training");
+    window.scrollTo(0, 0);
+    return undefined;
+  }
+  if (kind === "ex-db") {
+    S.trainTab = "exercises";
+    S.trainExQuery = buildDb().exercises.get(a)?.name ?? "";
+    X.go("training");
+    return focusLater("#exercises-title");
   }
   if (kind === "ex") {
     const db = buildDb();
@@ -211,6 +511,14 @@ export const searchActions = {
     setTimeout(() => document.getElementById("gs-q")?.focus(), 60);
   },
   "gs-go": (el) => goTarget(el.dataset.arg ?? ""),
+  // Treffer antippen: Infokarte auf- bzw. zuklappen (1.201.0)
+  "gs-info": (el) => {
+    const id = el.dataset.arg ?? "";
+    X.S.gsOpen = X.S.gsOpen === id ? "-" : id;
+    const box = document.getElementById("gs-results");
+    if (box) box.innerHTML = resultsHtml(X.S.gsQuery ?? "");
+  },
+
   // Aus der Suche zu Settings → FAQ mit derselben Frage (1.103.0)
   "faq-open": (el) => {
     X.S.faqQuery = el.dataset.arg ?? "";

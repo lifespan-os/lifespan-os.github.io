@@ -11,7 +11,7 @@ import { appDay } from "./appday.js";
 
 export const FORMAT_NAME = "performance-os-export";
 export const FORMAT_VERSION = 2;
-export const MOBILE_VERSION = "1.189.0";
+export const MOBILE_VERSION = "1.201.0";
 
 // ------------------------------------------------------------------ IDs und Zeit
 
@@ -555,22 +555,36 @@ export function exerciseForMachine(catalog, localExercises, machineId, now = new
 
 /**
  * Weitere Übung an einer Maschine mit eigenem Namen. Gibt es den Namen an dieser Maschine schon,
- * wird diese Übung genommen; gehört er zu einer anderen Übung, gibt es einen Fehler (Übungsnamen
- * sind in der Desktop-App eindeutig).
+ * wird diese Übung genommen. Seit PC Schema 88 (1.0.259) darf derselbe Name an einer anderen Maschine
+ * stehen (z. B. „Rear Delt Pull“ an zwei Kabeltürmen, jede mit eigenem Verlauf): Die neue Übung
+ * übernimmt dann Muskelgruppe, Widerstandsprofile und Bereich der vorhandenen (`source`, deren
+ * Muskelfokus überträgt `copyExerciseFocus` in trainingdata.js) – wie `create_exercise_for_machine`.
+ * Mit älteren PC-Daten bleibt der Name überall eindeutig.
  */
 export function newMachineExercise(catalog, localExercises, machineId, name, now = new Date()) {
   const m = catalog.machines.find((x) => x.id === machineId);
   if (!m) throw new Error("Maschine nicht gefunden.");
   const clean = [...String(name ?? "").trim().replace(/\s+/g, " ")].slice(0, 80).join("").trim();
   if (!clean) throw new Error("Bitte einen Namen für die Übung eingeben.");
-  const same = allExercises(catalog, localExercises).find(
-    (e) => String(e.name).toLowerCase() === clean.toLowerCase(),
-  );
-  if (same) {
-    if (same.machine_id === machineId && !same.archived) return { exercise: same, created: false };
-    throw new Error(`Den Namen „${same.name}“ hat schon eine andere Übung. Bitte einen anderen wählen.`);
+  const lower = clean.toLowerCase();
+  const same = allExercises(catalog, localExercises).filter((e) => String(e.name).toLowerCase() === lower);
+  const here = same.find((e) => e.machine_id === machineId);
+  if (here) {
+    if (!here.archived) return { exercise: here, created: false, source: null };
+    throw new Error(`„${here.name}“ gibt es an dieser Maschine schon (archiviert). Bitte am PC wieder aktivieren oder einen anderen Namen wählen.`);
   }
-  return { exercise: buildMachineExercise(m, clean, now), created: true };
+  const exercise = buildMachineExercise(m, clean, now);
+  if (!same.length) return { exercise, created: true, source: null };
+  if (!(Number(catalog.schemaVersion) >= 88)) {
+    throw new Error(`Den Namen „${same[0].name}“ hat schon eine andere Übung. Bitte einen anderen wählen – oder die Desktop-App auf 1.0.259 aktualisieren und die Daten neu laden, dann geht dieselbe Übung an mehreren Maschinen.`);
+  }
+  // Vorlage: bevorzugt eine Übung mit Muskelfokus, sonst eine nicht archivierte
+  const focus = catalog.focus?.exercises ?? {};
+  const source = [...same].sort((a, b) => Number(!(focus[a.id] ?? []).length) - Number(!(focus[b.id] ?? []).length) || Number(!!a.archived) - Number(!!b.archived))[0];
+  if (source.muscle_group) exercise.muscle_group = source.muscle_group;
+  exercise.resistance_profiles = source.resistance_profiles ?? null;
+  exercise.discipline = source.discipline ?? null;
+  return { exercise, created: true, source };
 }
 
 /** Suche über Maschinen (Nummern, Name, Hersteller) und freie Übungen. */

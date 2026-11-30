@@ -2563,3 +2563,244 @@ Wie PC 1.0.177 (Wünsche des Nutzers vom 22.11.2026):
   Gewicht mit Sprung eingetragen → Hinweis erscheint; Insights → Training zeigt die Trainingsregeln (10 Treffer in
   der Testdatei, mit Stufe 2: 19), Sprung zum Trainingsprofil, Profil ändern → Zeile in Insights folgt; Recovery →
   Notiz „Knie links tut weh“ → Frage erscheint, Stufe 4 gewählt → „… – Schmerz 4/10“ steht im Feld; nicht am iPhone.
+
+## Version 1.187.0 (28.11.2026): RPE beim Cardio, Layout-Regeln (wie PC 1.0.256)
+
+- Laufendes Training, Cardio-Block (`workoutview.js`): „Wie anstrengend?“ ist jetzt die RPE 1–10 (zehn Knöpfe,
+  `data-act="cardio-effort"`), daneben die gewählte Zone und Lage („Z4 unten“). Die Info-Tafel RPE → Zone
+  (`rpeinfo.js`, `<details class="rpe-info">`) steht über den Blöcken. Ohne Puls und ohne RPE zählt ein Block als
+  Zone 1 (geschätzt). Rechnung aus `D.cardioMuscles` (Lage unten/Mitte/oben, siehe `docs/claude/muskelkarte.md`).
+- Zahl und Einheit brechen nie mehr um: `D.watchUnitSpaces(document.body)` beim Start (`app.js`, Regel
+  `src/lib/unitSpaces.ts`).
+- Layout-Regeln (CLAUDE.md § 5a): Wertetabellen (`.insights-table`, `.pr-kpis`) stehen unter 520 px untereinander,
+  `.advice-list > * { min-width: 0 }`, Zeitachse der Mahlzeiten (`.mtl-wrap` mit `minmax(0, 1fr)`, Zoom als
+  Gruppe `.mtl-zoom`), iCoach-Kacheln nach Platz (`auto-fill`, mindestens 170 px), Übungskopf im laufenden Training
+  unter 400 px mit dem Namen über die volle Breite (`.ex-toggle` mit `flex-wrap`).
+- Prüfung: `scripts/26-layout-pruefen.cmd` (auch Schritt 5 von `21-schnelltest`) geht bei 320, 390 und 430 px
+  alle Bereiche, Reiter und ein laufendes Training mit der Demo-Datei `scripts/tools/layout/demo-lang.json`
+  (lange Namen, große Mengen) durch; muss 0 Funde melden. Neue Reiter mit `data-act="…-tab"` und `data-arg`.
+
+## Version 1.187.1 (29.11.2026): Gewichtssprung plausibel (wie PC, Regel in `pcdomain.js`)
+
+- Training am Vortag wird nur bis ±1 kg Abweichung als Erklärung genannt; ab mehr als ±3 kg nennt der Hinweis keine
+  Erklärung, sondern bittet, die Messung zu prüfen (`JUMP_LIMITS.trainingMaxKg`, `plausibleDayKg` in
+  `src/domain/connWeightJump.ts`). Geprüft mit Vitest; am iPhone nicht geprüft.
+- Rückgabedatei (`core.js` `buildReturnFile`): Zeilen weiterer Tabellen mit `exercise_id` (z. B. ein Ziel „1RM“ einer
+  Übung) schicken die Übung samt Maschine und Sportart mit, ebenso `machine_id`/`sport_id`. Vorher lehnte der PC die
+  Datei ab („Ziele, Eintrag 2: verweist auf einen Eintrag, der in der Datei fehlt“, Meldung des Nutzers 29.11.2026).
+
+## Version 1.188.0 (29.11.2026): Gym-Filter und Synonyme (wie PC 1.0.257, Regeln in `pcdomain.js`)
+
+- Meine Gyms (`gymsui.js`): Filter Cardio / Kraft, Bauart, Muskelgruppe, Bewegungsmuster, Hersteller und Nutzung
+  (schon / noch nie trainiert) über der Suche, „Filter zurücksetzen“. Die Filter gelten für die Auswahl
+  „Maschine hinzufügen“ und für die Liste der Maschinen des Gyms („Maschinen (3 von 70)“). Regeln
+  `src/domain/gymMachinePick.ts` (`matchesFilter`, `machineKind`, `machineBuild`, `movementPattern`).
+- Suche mit Synonymen für Muskeln (`src/domain/smartSearch.ts`): „Lat“, „Biceps“/„Bizeps“, „Row“/„Rudern“,
+  „Po“/„Booty“/„Glutes“ = Gesäß. Gilt überall, wo die Handy-App `smartFilter` nutzt.
+- Trefferleiste der Auswahl bricht bei 320 px um (`.gym-pick__bar` `flex-wrap`).
+- Geprüft im Testbrowser (Chrome, 320 und 390 px, Testdaten mit 400 Maschinen aus dem Startpaket): Filter, Suche
+  „Po“/„Lat“/„Biceps“, Layout-Prüfung 0 Funde. Am iPhone nicht geprüft.
+
+## Version 1.189.0 (29.11.2026): Gym-Ausstattung zum Abhaken (wie PC 1.0.257, Schema 87)
+
+- Gym-Ausstattung zum Abhaken: `gymsdata.js` `GYM_COLUMNS` + `amenities`,
+  `amenities_note`; `saveGym` prüft wie der Kern (`checkAmenities`), ohne Angabe bleibt die bisherige Ausstattung
+  (z. B. beim Zutrittscode). Formular: „Ausstattung“ eingeklappt mit Anzahl, Gruppen mit Häkchen, „Sonstiges“;
+  Gym-Ansicht zeigt die Punkte nach Gruppen; Gym-Liste „Nach Ausstattung filtern“. Teilen und Studio-Pakete nehmen
+  die Ausstattung mit, beim Installieren wird nur Leeres ergänzt. Solange der PC Schema 87 nicht kennt, schickt die
+  Rückgabedatei die beiden Spalten nicht mit (`fit` nach den Spalten der PC-Datei).
+- Gym-Formular: Fotoknopf und Hinweis brechen bei 320 px um (`.gym-head`), Häkchen 20 px.
+
+
+## Version 1.190.0 (29.11.2026): Mahlzeiten immer löschbar, der letzte Stand zählt
+
+- Wunsch des Nutzers: eine doppelt eingetragene Mahlzeit soll sich am Handy löschen lassen, auch wenn sie schon am PC
+  ist. `nutrition.js`: `deleteMealItems` löscht Einträge vom Handy, schon gesendete und solche, die nur der PC hat;
+  für alles, was der PC kennt, entsteht ein Löschvermerk (`local.mealDeletions`, `deleted_record` in der
+  Rückgabedatei). Eine leer gewordene Mahlzeit wird mit gelöscht. Der PC wendet die Vermerke beim Einlesen an wie bei
+  allen Tabellen: gelöscht wird nur, wenn die Zeile am PC nicht neuer ist als die Löschung (letzter Stand zählt).
+- Am Handy verschwinden gelöschte PC-Einträge sofort (`pcdb.js` blendet sie aus). Neu Eintragen in eine gelöschte
+  PC-Mahlzeit nimmt deren Vermerk zurück. Nach dem Senden fällt ein Vermerk weg, sobald der PC die Zeile nicht mehr
+  mitbringt (`pruneLocal`).
+- Tagesverlauf: „Löschen“ einer Mahlzeit statt „schon am PC – dort löschen“; Liste und Ernährung: ✕ auch bei
+  gesendeten Einträgen, mit „Rückgängig“.
+- Geprüft: Handy-Tests (neu: PC-Mahlzeit löschen, Senden, Rückgängig, Aufräumen; gesendeter und ungesendeter Eintrag)
+  und im Testbrowser (390 px): Löschen im Tagesverlauf, ✕ in der Liste, Rückgängig. Das Löschen einer echten
+  PC-Mahlzeit bis zum Einlesen am PC ist nur in den Tests geprüft, am iPhone nicht.
+
+## Version 1.200.0 (30.11.2026): Uhrzeit erst speichern, wenn sie fertig eingegeben ist
+
+- Meldung des Nutzers (Bildschirmaufnahme 16:55): Beim Ändern der Uhrzeit eines Wasserglases im Tagesverlauf
+  speicherte die APP schon beim Drehen des Zeitrads (19:12 statt der gewünschten Zeit). Das Zeitrad am iPhone meldet
+  jede Zwischenstellung als Änderung.
+- Wasserglas: Die Uhrzeit wird erst mit „Fertig“ gespeichert (unverändert: nur schließen).
+- Alle Formulare mit Sofort-Speichern (`autosave.js`): Uhrzeit- und Datumsfelder speichern erst, wenn das Feld
+  verlassen ist (✓ am Zeitrad), nicht schon beim Drehen (`waitForBlur`, mit Test).
+- Geprüft: Handy-Tests, Testbrowser 390 px (Änderung bei aktivem Feld speichert nicht, „Fertig“ speichert 12:29).
+  Am iPhone nicht geprüft.
+
+## Version 1.199.0 (30.11.2026): Polar-Nachtwerte, Meersalz → Salz, Paket „Beck a Beck“ (wie PC 1.0.266)
+
+- Polar-Nachtwerte: Atemfrequenz, Ø Schlag-zu-Schlag-Intervall und ANS-Status legt der PC jetzt als Körperwerte an
+  (Abruf und Datenexport, dazu Migration 90 für vorhandene Nächte). Die APP bekommt sie mit der nächsten PC-Datei;
+  „ANS-Werte erfassen“ zeigt sie vorausgefüllt (Werte des Tages aus Body & Longevity). Einen eigenen Polar-Abruf hat
+  die APP noch nicht. Bericht nach dem Abruf (`wearabledata.js` `describeSync`) nennt die neuen Nachtwerte.
+- Meersalz → Salz: Der PC führt die eigenen Felder zusammen (Migration 91) und vereint künftig gleichnamige Felder
+  nach jedem Abgleich. Die APP bekommt den bereinigten Katalog mit der nächsten PC-Datei. Vorher am Handy noch nicht
+  gesendete Werte zu „Meersalz“ zuerst an den PC senden.
+- Neues Herstellerpaket „Beck a Beck“ (`pakete/BeckaBeck.json`, 66 Lebensmittel, Stückgewicht als Portion bei
+  Lebkuchen und Weckle).
+- Geprüft: Handy-Tests, Paket mit der Installationslogik der APP (66 neu, nichts übersprungen). Am iPhone nicht
+  geprüft.
+
+## Version 1.198.0 (30.11.2026): Ebene „Muskelkater“ in der Muskelkarte (wie PC 1.0.265)
+
+- Gibt es einen Eintrag „Muskelkater je Region“ von heute oder gestern, zeigt jede Muskelkarte (Overview, Training →
+  Auswertung, laufendes Training) die Regionen als Umriss: Muskelkater durchgezogen blau, Schmerz gestrichelt rot,
+  dicker je stärker. „Nur eine Seite“ zeigt nur diese Körperseite. Schalter „Muskelkater vom …“ über der Karte
+  blendet die Ebene aus; Antippen eines Muskels nennt den Wert.
+- Geprüft: Handy-Tests, Layout-Prüfung (neu: Overview mit Ebene), Testbrowser 390 px (Oberschenkel blau, linke Wade
+  gestrichelt, vorne und hinten richtig gespiegelt). Am iPhone nicht geprüft.
+
+## Version 1.197.0 (30.11.2026): Muskelkater je Muskelregion (wie PC 1.0.264)
+
+- Recovery → Tag einschätzen: ab Muskelkater 1 oder bei Begriffen wie „Muskelkater“/„soreness“ in den Notizen öffnet
+  sich „Muskelkater je Region“ (16 Regionen, Wert 1–10, Art Muskelkater oder Schmerz, optional „nur eine Seite“ mit
+  links/rechts; Erklärung hinter ⓘ). Sind nur Regionen gewählt, schlägt die App den Gesamtwert vor (höchster
+  Muskelkater-Wert). Regeln und Regionen aus `src/domain/soreness.ts` über `pcdomain.js` (`D.soreness`).
+- Speicherung in `recovery_log.soreness_regions` (JSON-Text wie PC Schema 89, `logsdata.js` `saveRecovery`); in der
+  Rückgabedatei nur, wenn gesetzt.
+- Recovery: neue Karte „Muskelkater vom …“ mit „Nicht direkt belasten“ (ab 7), „Weniger Volumen“ (4–6), Schmerz als
+  Warnhinweis und ggf. Restday-Vorschlag. Training → Start: Hinweis zu den Regionen der geplanten Einheit.
+- Layout-Prüfung prüft zusätzlich das offene Feld mit zwei Regionen (jetzt 51 Ansichten).
+- Geprüft: Handy-Tests (neu: Regionen speichern, Prüfregeln, Rückgabe nur mit gesetzter Spalte), Layout-Prüfung 51
+  Ansichten 0 Funde, Testbrowser 390 px (Feld, Karte). Hinweis beim Trainingsstart nur in den Tests der Domäne, im
+  Testbrowser nicht sichtbar (Demo hat ein laufendes Training). Am iPhone nicht geprüft.
+
+## Version 1.196.0 (30.11.2026): Kein Wort bricht mit einem einzelnen Buchstaben um (wie PC 1.0.263)
+
+- Meldung des Nutzers: „KÖRPERZUSAMMENSETZUN / G“ in der Dashboard-Kachel. Kachel-Bereich und -Name bekommen weiche
+  Trennstellen an Wortfugen (`src/domain/softHyphen.ts` über `pcdomain.js`, „KÖRPERZUSAMMEN-SETZUNG“).
+- Überall, wo `overflow-wrap: anywhere` gilt, trennt die App zuerst nach Silben (`hyphens: auto`, 27 Regeln in
+  `app.css`), dazu `hyphenate-limit-chars: 6 2 2`.
+- Layout-Prüfung kennt den neuen Fund „wort-getrennt“ (einzelner Buchstabe allein auf einer Zeile; Adressen, DOIs
+  und Wörter mit Ziffern ausgenommen). Vorher 4 echte Funde (u. a. „Fettabba/u“ bei Zielvorschlägen,
+  „aussagekräftigste/n“ bei Quellen), jetzt 0.
+- Geprüft: Handy-Tests, Layout-Prüfung 48 Ansichten 0 Funde. Am iPhone nicht geprüft.
+
+## Version 1.195.0 (30.11.2026): Dashboard-Kacheln in den CI-Farben (wie PC 1.0.261)
+
+- Body & Longevity → Dashboard: kleiner Verlauf (Linie, Fläche, Punkt) in LongevityBlue (`--ci-longevity-blue`
+  #004893, Dark Mode PulseBlue #02a5dd), alle Schrift der Kachel in Recovery (`--ci-recovery` #0a2640, Dark Mode hell
+  #e6eef6); nur der veraltete Wert bleibt grau. Farben aus der CI-Farbkarte vom 30.11.2026 (`claude/ci-farben.md`).
+- Geprüft: Handy-Tests, Testbrowser mit Demodaten bei 320 und 390 px (Linien blau, Schrift navy), Layout-Prüfung 48
+  Ansichten 0 Funde. Am iPhone nicht geprüft.
+
+## Version 1.194.0 (30.11.2026): APP eigenständig, Schritt 3 – Werte von Uhr, Ring oder Waage am Handy
+
+- Import/Export → **„Werte von Uhr, Ring oder Waage“**: Exportdatei wählen (auch als ZIP) – Apple Health, Garmin,
+  Samsung Health, Huawei, Xiaomi, Fitbit/Google, Withings, Oura, WHOOP oder eigene CSV. Dieselben Leser wie am PC
+  (`src/domain/wearables`, im geteilten Rechenkern `pcdomain.js`: `parseWearableFiles`, `countValues`,
+  `VENDOR_LABELS`, `VENDOR_METHOD`). Vorschau je Hersteller (Zeitraum, Anzahl), dann „Werte übernehmen“.
+- Übernahme `wearableimport.js` `applyVendor` nach den Regeln von `repo/wearable.rs::run` (ohne Überschreiben):
+  Nächte ins Schlafprotokoll (`logsdata.saveSleep`, Herkunft als Methode), Ruhepuls und HRV (Messbedingung
+  „nachts“), Gewicht, Blutdruck und Körperfettanteil in Body & Longevity (gerundet auf die Nachkommastellen der
+  Messgröße), Schritte in die Alltagsbewegung (`saveNeat`, übrige Angaben des Tages bleiben), Blutzucker
+  (`glucosedata.importReadings`). Vorhandene Einträge bleiben, ungültige werden mit Grund übersprungen.
+  Oberfläche `wearableui.js`.
+- Noch nicht am Handy: der **Polar-Datenexport** (ZIP von account.polar.com) – den liest am PC der Rust-Kern
+  (`polar/export.rs`, `repo/wearable_data.rs`); Portierung folgt als eigener Schritt. Tagesverläufe (Puls je
+  Minute) aus Apple Health werden am Handy noch nicht übernommen.
+- Geprüft: Handy-Tests (neu `wearableimport.test.mjs`: neue und vorhandene Nächte/Werte/Schritte, ungültige Nacht,
+  Rundung, Messbedingung, zweiter Durchlauf ohne Doppelte), Testbrowser 390 px mit einer CSV in einer ZIP-Datei
+  (Vorschau, Übernahme, Nächte danach unter Sleep), Layout-Prüfung. Mit echten Herstellerdateien am iPhone nicht
+  geprüft.
+
+## Version 1.193.0 (30.11.2026): APP eigenständig, Schritt 1 und 2 – „der letzte Stand zählt“ und Datensicherung
+
+Wunsch des Nutzers 30.11.2026 01:20: „Die APP soll vollkommen eigenständig laufen, der PC ist eine optionale
+Möglichkeit.“ Entscheidungen 01:40: Sicherungsdatei mit Erinnerung, Uhr-Dateien am Handy einlesen, überall „der
+letzte Stand zählt“.
+
+- **Alles am Handy änderbar und löschbar, auch was schon am PC ist** (Löschvermerk `deleted_record`, der PC
+  übernimmt beim Abgleich; Änderungen tragen ein neues `updated_at` und gewinnen dort):
+  - Körperwerte: Werte vom PC und gesendete ändern, auf einen anderen Tag verschieben, löschen
+    (`bodydata.js` `local.deleted`, `removeValue(local, id, now, catalog)`, Tageserfassung leert auch PC-Werte);
+    makeDb blendet gelöschte aus (`deletedBody`). Knöpfe „Ändern“/„Löschen“ an jedem Wert.
+  - Supplemente vom PC löschen, wenn unbenutzt (`deleteSupplement`, Löschvermerk `supplement`).
+  - Koffein aus der PC-Schnellerfassung ändern und löschen: wie am PC entfällt der verknüpfte Supplement-
+    Eintrag (`updateIntake`/`deleteIntake` mit `dropLinked`, `diarysupp.js` `linkedSuppDropper`).
+  - Gesendete Lebensmittel-Einträge ändern (`updateItem`).
+  - Abgeschlossene Einheiten vom PC bzw. gesendete löschen (`trainingdata.js` `markWorkoutDeleted`, makeDb
+    `deletedWorkouts`). Bekannte Grenze: die Vorschläge „Letztes Mal“ beim Training lesen die Einheiten der
+    PC-Datei direkt und sehen eine gelöschte PC-Einheit bis zur nächsten PC-Datei noch.
+- **Datensicherung mit Erinnerung**: Overview „Daten sichern“ nach 7 Tagen ohne Sicherung (Settings → Import/Export:
+  aus, täglich, alle 3, wöchentlich, alle 14 oder 30 Tage), Knopf „Sichern“ direkt dort, Stand „Letzte Sicherung“
+  in der Sicherungskarte (`devprefs.js` `backupReminder`, `prefs.lastBackupAt`, `prefs.firstUseAt`).
+- **Startseite und Hilfe: Handy zuerst.** „Konto anlegen“ als Hauptweg, „Sicherung wiederherstellen“ direkt auf
+  dem Startbildschirm, die Desktop-App als optionaler Weg. „Pläne“ ohne Plan: „Neuen Plan anlegen“ statt
+  „Lege sie am PC an“.
+- Geprüft: Handy-Tests (neu: Körperwerte löschen/verschieben vom PC, Supplement vom PC, Koffein verknüpft,
+  gesendeter Eintrag, Einheit vom PC, Sicherungs-Erinnerung), Testbrowser 390 px (Startbildschirm, Erinnerung in der
+  Overview, „Sichern“ führt zur Sicherung, Erinnerung danach weg), Layout-Prüfung. Am iPhone nicht geprüft.
+
+## Version 1.192.2 (30.11.2026): Fokusrahmen um das ganze Feld
+
+- Fehler (Screenshot des Nutzers, Schnelleintrag „Kohlenhydrate“): Der orange Fokusrahmen lag nur um das innere
+  Eingabefeld, nicht um den Kasten mit der Einheit „g“. Jetzt `:focus-within` am Kasten (`.plt-q__box`, ebenso die
+  Mengenfelder `.plt-step` am Teller), das innere Feld ohne eigenen Rahmen.
+- Geprüft: Testbrowser 390 px (Schnelleintrag, Feld fokussiert), Handy-Tests, Layout-Prüfung. Am iPhone nicht geprüft.
+
+## Version 1.192.1 (29.11.2026): Gelöschte Mahlzeit verschwindet sofort
+
+- Fehler (Meldung des Nutzers 21:13, Screenshot zweimal „Meal 1“ mit „Fasttracking-Werte“): Eine Mahlzeit ohne
+  Lebensmittel (nur Fasttracking-Werte) ließ sich im Tagesverlauf nicht löschen – gelöscht wurden nur ihre Einträge,
+  und das waren keine. Bei zwei Mahlzeiten derselben Art traf das Löschen zudem immer die erste.
+- Jetzt löscht das Handy die Mahlzeit über ihre ID (`nutrition.js` `deleteMeal`): alle Einträge (auch mit am Handy
+  unbekanntem Lebensmittel), die Mahlzeit selbst (Löschvermerk, wenn sie am PC ist oder gesendet wurde) und ihre
+  Fasttracking-Werte am Handy (`fastdata.js` `dropMealValues`; am PC löscht die Mahlzeit sie mit). Tagesverlauf:
+  Wischen und Menü tragen die Mahlzeit-ID. Liste: neuer Knopf „Mahlzeit löschen“ mit „Rückgängig“.
+- Geprüft: Handy-Tests (neu: Mahlzeit ohne Einträge, PC-Mahlzeit mit Einträgen, Handy-Mahlzeit, Werte verwerfen),
+  Testbrowser 390 px (Fasttracking-Mahlzeit in Liste löschen und zurückholen, im Tagesverlauf löschen, nach Neuladen
+  weg), Layout-Prüfung 48 Ansichten 0 Funde. Am iPhone nicht geprüft.
+
+## Version 1.192.0 (29.11.2026): Dieselbe Übung an mehreren Maschinen (wie PC 1.0.259, Schema 88)
+
+- An einer Maschine „Weitere Übung“ mit dem Namen einer Übung an einer anderen Maschine (z. B. „Rear Delt Pull“ am
+  zweiten Kabelturm): neue Übung mit eigenem Verlauf, gleicher Name ohne Zusatz. Sie übernimmt Muskelgruppe,
+  Widerstandsprofile, Bereich und Muskelfokus (`core.js` `newMachineExercise` liefert `source`,
+  `trainingdata.js` `copyExerciseFocus`; Tabelle `exercise_muscle_focus` neu in `TRAIN_TABLES`/`TRAIN_REFERENCES`,
+  `overlayCatalog` legt den Fokus vom Handy über den vom PC – auch der Maschinenfokus vom PC bleibt jetzt erhalten).
+- Übungsname je Maschine eindeutig (`saveExercise`, `sameNamePerMachine`) – nur mit PC-Daten ab Schema 88; ältere
+  Daten: Name überall eindeutig mit Hinweis, die Desktop-App zu aktualisieren.
+- Training → Fortschritt: gleiche Namen zeigen die Maschine (Auswahl „Name · Maschine“, Bestenliste klein darunter).
+- Geprüft: Handy-Tests (neu: Anlegen ab/vor Schema 88, Fokus übertragen, Name je Maschine), Layout-Prüfung 48
+  Ansichten 0 Funde. Am iPhone nicht geprüft.
+
+## Version 1.191.0 (29.11.2026): Body & Longevity → Dashboard (wie PC 1.0.258)
+
+- Neuer Reiter „Dashboard“ (zweiter Reiter nach „Überblick“, `bodydash.js`): alle eingetragenen Körperwerte als
+  Kacheln mit Bereich, letztem Wert, Veränderung im Zeitraum (Pfeil), Datum, kleinem Verlauf und Min/Max/Anzahl.
+  Zeitraum 30 Tage / 90 Tage (Standard) / 12 Monate / Alles. Ohne Wert im Zeitraum zeigt die Kachel grau den letzten
+  bekannten. Tippen öffnet den Verlauf der Messgröße (großes Diagramm, alle Werte). Rechenregeln aus
+  `src/domain/bodyDashboard.ts` über `pcdomain.js` (`dashboardTile`, `sparkline`), am PC dieselben.
+- Hinweistext hinter dem ⓘ (`card__note`). Neue Farbe `--body` in `app.css`.
+- Geprüft: Domain-Tests (7), Testbrowser mit Demodaten bei 320 und 390 px (7 Kacheln, Zeitraumwahl, Tippen öffnet
+  den Verlauf), Layout-Prüfung 48 Ansichten 0 Funde. Am iPhone nicht geprüft.
+
+## Version 1.201.0 (30.11.2026): Suche mit Infokarte und Direktlink zum Eintragen (wie PC 1.0.267)
+
+Wunsch des Nutzers: In der Suche jeden Wert, jedes Supplement, jeden Stoff, jede Maschine, Übung und
+jedes Medikament eingeben können, genau dazu eine Information sehen und – wenn es sich in LIFESPAN
+eintragen lässt – per Direktlink dorthin gelangen.
+
+- Neue Trefferarten: Messwert, Nährstoff (Fasttracking-Katalog), Supplement, Substanz/Medikament
+  (nur bei eingeblendetem Superhuman) und Maschine; Laborwerte, Übungen und Lebensmittel bekommen
+  ebenfalls eine Infokarte.
+- Antippen eines Treffers klappt die Infokarte auf (der erste Treffer ist offen): Einheit,
+  Bereich, letzter Wert, Referenz (DGE/EFSA bzw. AKH Wien), Inhalt je Portion usw. – Rechnung in
+  `domain/searchInfo.ts` (pcdomain.js `searchInfo`), am PC dieselbe.
+- Knöpfe: „Eintragen“ springt direkt ins Feld – Messwert in Body → Eintragen, Laborwert in eine
+  neue Blutabnahme mit diesem Parameter, Nährstoff ins Fasttracking von heute, Supplement in eine
+  neue Einnahme, Substanz in „Einnahme erfassen“; dazu „Verlauf“ bzw. die passende Datenbank.
+- Masterclass-Verweis, wenn es zum Treffer Fragen in den Büchern gibt.

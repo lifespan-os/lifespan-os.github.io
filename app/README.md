@@ -2804,3 +2804,12 @@ eintragen lässt – per Direktlink dorthin gelangen.
   neue Blutabnahme mit diesem Parameter, Nährstoff ins Fasttracking von heute, Supplement in eine
   neue Einnahme, Substanz in „Einnahme erfassen“; dazu „Verlauf“ bzw. die passende Datenbank.
 - Masterclass-Verweis, wenn es zum Treffer Fragen in den Büchern gibt.
+
+## Version 1.202.0 (30.11.2026): Maschinen in der Suche (wie PC 1.0.268)
+
+Meldung des Nutzers (Video): Nach „Prime Butterfly“ erschien nur die Übung, nicht die Maschine; „In der
+Maschinendatenbank“ zeigte 65 ähnliche Maschinen statt genau dieser.
+- Maschinen stehen in der Suche mit Hersteller vor dem Namen („Prime Hybrid | Pec/Rear Delt“), wenn er im Namen fehlt,
+  und werden auch über die Übungen an ihnen, Serie, Nummern, Schlagworte und Muskeln gefunden (`machineLabel`,
+  `machineKeywords` in `domain/searchInfo.ts`); im Training benutzte Maschinen stehen weiter oben.
+- PC: Der Direktlink zeigt nur noch diese eine Maschine mit offenen Details („Filter zurücksetzen“ zeigt alle).

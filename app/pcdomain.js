@@ -31909,6 +31909,8 @@ __export(searchInfo_exports, {
   fmtNum: () => fmtNum,
   foodInfo: () => foodInfo,
   machineInfo: () => machineInfo,
+  machineKeywords: () => machineKeywords2,
+  machineLabel: () => machineLabel,
   metricInfo: () => metricInfo2,
   nutrientInfo: () => nutrientInfo,
   rangeText: () => rangeText3,
@@ -32034,6 +32036,23 @@ function exerciseInfo(e) {
     text: e.notes,
     masterclass: masterclassTopic(e.name)
   };
+}
+function machineLabel(m) {
+  const name = (m.displayName || m.name).trim();
+  const maker2 = m.manufacturer.trim();
+  if (!maker2 || name.toLowerCase().includes(maker2.toLowerCase())) return name;
+  return `${maker2} ${name}`;
+}
+function machineKeywords2(m, exerciseNames) {
+  return [
+    ...m.muscleGroups,
+    m.series,
+    m.articleNumber ?? "",
+    m.ownNumber ?? "",
+    m.gymNumber ?? "",
+    ...m.tags ?? [],
+    ...exerciseNames
+  ].filter((x) => x && x.trim() !== "");
 }
 function machineInfo(m) {
   return {

@@ -192,12 +192,17 @@ export function searchEntries(db) {
   } catch {
     machines = [];
   }
-  const machineName = new Map(machines.map((m) => [m.id, m.displayName || m.name]));
+  const machineName = new Map(machines.map((m) => [m.id, I().machineLabel(m)]));
+  // Übungen je Maschine (wie PC): „Prime Butterfly“ findet auch die Maschine dazu
+  const exercisesOf = new Map();
+  for (const x of db.exercises.values()) if (x.machine_id && !x.archived) exercisesOf.set(x.machine_id, [...(exercisesOf.get(x.machine_id) ?? []), x.name]);
   // In wie vielen Einheiten eine Übung vorkommt (wie `usage_count` am PC)
   const inWorkouts = new Map();
   for (const list of db.wexByWorkout?.values?.() ?? []) {
     for (const id of new Set(list.map((w) => w.exercise_id))) inWorkouts.set(id, (inWorkouts.get(id) ?? 0) + 1);
   }
+  const machineUses = new Map();
+  for (const x of db.exercises.values()) if (x.machine_id) machineUses.set(x.machine_id, (machineUses.get(x.machine_id) ?? 0) + (inWorkouts.get(x.id) ?? 0));
   for (const x of db.exercises.values()) {
     if (x.archived) continue;
     const mName = x.machine_id ? (machineName.get(x.machine_id) ?? null) : null;
@@ -220,12 +225,13 @@ export function searchEntries(db) {
     );
   }
   for (const m of machines) {
-    const name = m.displayName || m.name;
+    const linked = exercisesOf.get(m.id) ?? [];
+    const uses = machineUses.get(m.id) ?? 0;
     out.push(
-      e("machine", m.id, name, `mach|${m.id}`, m.manufacturer || null, 0, {
+      e("machine", m.id, I().machineLabel(m), `mach|${m.id}`, m.manufacturer || null, uses, {
         info: I().machineInfo(m),
         actions: [{ label: "In der Maschinendatenbank", href: `mach|${m.id}` }],
-        keywords: m.muscleGroups,
+        keywords: I().machineKeywords(m, linked),
       }),
     );
   }

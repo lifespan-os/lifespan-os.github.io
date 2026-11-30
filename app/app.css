@@ -3000,3 +3000,20 @@ body.is-searching #quick-meal .plt-mini { display: flex; }
 /* 1.196.0 (Wunsch des Nutzers 30.11.2026): Wörter nie so umbrechen, dass ein einzelner Buchstabe allein steht –
    wo `overflow-wrap: anywhere` gilt, zuerst nach Silben trennen (hyphens: auto oben), Reste mindestens 2 Buchstaben */
 html { hyphenate-limit-chars: 6 2 2; }
+
+/* Muskelkater je Region (1.197.0, wie PC 1.0.264): Name links, Wert in fester Spalte, Art/Seite darunter */
+.soreness { margin: 12px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+.soreness__legend { padding: 0 4px; font-weight: 600; }
+.soreness__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 4px 16px; }
+.soreness__row { display: grid; grid-template-columns: minmax(0, 1fr) 76px; align-items: center; gap: 4px 8px; min-width: 0; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.soreness__row.is-set .soreness__name { font-weight: 600; }
+.soreness__name { min-width: 0; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
+.soreness__row select { min-height: 40px; min-width: 0; }
+.soreness__more { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.soreness__more > select { flex: 1 1 190px; min-width: 0; }
+.soreness__side { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.rc-sore { display: grid; gap: 4px; }
+.rc-sore__head, .rc-sore__rest, .rc-sore__label { margin: 0; }
+.rc-sore__label { margin-top: 4px; font-size: .9em; font-weight: 600; }
+.rc-sore__list { margin: 0; padding-left: 1.2em; }
+.start-hero__sore { color: var(--orange-text); }

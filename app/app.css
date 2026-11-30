@@ -9,6 +9,9 @@
   --muted: #5b6880;
   --blue: #1f6fd1;
   --body: #a8415f;
+  /* CI-Farben (30.11.2026): LongevityBlue für Verlaufslinien, Recovery für Schrift */
+  --ci-longevity-blue: #004893;
+  --ci-recovery: #0a2640;
   --orange: #f28a1a;
   --orange-ink: #1d0f00;
   /* Orange als Schrift auf Weiß (ausreichender Kontrast) */
@@ -1366,6 +1369,8 @@ html[data-theme="dark"] {
   --c-protein: #7f9ff0; --c-carbs: #e0a54a; --c-fat: #49b8ad; --c-nutrition: #e0a54a;
   --c-water: #5db4e6; --c-water-soft: #12344c; --c-success: #46c486; --c-danger: #ff7b72;
   --c-sunken: #0b1a29;
+  --ci-longevity-blue: #02a5dd;
+  --ci-recovery: #e6eef6;
 }
 html[data-theme="dark"] .card, html[data-theme="dark"] .item, html[data-theme="dark"] .quick-sheet__item { border-color: var(--line); }
 html[data-theme="dark"] .card > h3::before, html[data-theme="dark"] .card .wo-head > h3::before, html[data-theme="dark"] .card__head > h3::before { color: var(--orange); }
@@ -2984,7 +2989,10 @@ body.is-searching #quick-meal .plt-mini { display: flex; }
 .dash-tile__change--flat { color: var(--muted); }
 .dash-tile__spark { display: block; width: 100%; height: 36px; }
 .dash-tile__spark--empty { display: grid; place-items: center; font-size: .72rem; color: var(--muted); }
-.dash-tile__area { fill: var(--body); opacity: .12; }
-.dash-tile__line { fill: none; stroke: var(--body); stroke-width: 2; }
-.dash-tile__dot { fill: var(--body); }
+.dash-tile__area { fill: var(--ci-longevity-blue); opacity: .12; }
+.dash-tile__line { fill: none; stroke: var(--ci-longevity-blue); stroke-width: 2; }
+.dash-tile__dot { fill: var(--ci-longevity-blue); }
 .dash-tile__range { font-size: .72rem; font-variant-numeric: tabular-nums; }
+/* CI (1.195.0): alle Schrift der Kachel in Recovery; nur der veraltete Wert bleibt grau */
+.dash-tile, .dash-tile .muted, .dash-tile__cat, .dash-tile__change--flat { color: var(--ci-recovery); }
+.dash-tile.dash-tile--old .dash-tile__value { color: var(--muted); }

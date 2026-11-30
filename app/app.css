@@ -2570,6 +2570,9 @@ button.sum-card__more { display: inline-flex; align-items: center; gap: 4px; mar
 .plt-q__box.is-err { border: 2px solid var(--orange); background: color-mix(in srgb, var(--orange) 10%, var(--surface)); }
 .plt-q__box input { width: 100%; min-width: 0; height: 100%; padding: 0 10px; border: 0; background: transparent; font-size: 1rem; }
 .plt-q__box span { font-size: .8rem; color: var(--muted); }
+/* Fokus (1.192.2): Rahmen um den ganzen Kasten mit Einheit, nicht nur um das innere Feld */
+.plt-q__box input:focus, .plt-q__box input:focus-visible { outline: none; }
+.plt-q__box:focus-within { outline: 2px solid var(--orange); outline-offset: 2px; }
 .plt-head { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
 .plt-list { margin: 6px 0; padding: 0; list-style: none; }
 .plt-empty { padding: 8px 0; }
@@ -2584,6 +2587,8 @@ button.sum-card__more { display: inline-flex; align-items: center; gap: 4px; mar
 .plt-step { display: grid; grid-template-columns: 30px 3.2rem 2.4rem 30px; align-items: center; width: 8.6rem; height: 36px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .plt-step button { height: 100%; border: 0; background: color-mix(in srgb, var(--line) 50%, var(--surface)); color: var(--fg); font-size: 1rem; }
 .plt-step input { width: 100%; min-width: 0; height: 100%; padding: 0 2px; border: 0; background: transparent; text-align: right; font-weight: 600; font-size: .9rem; }
+.plt-step input:focus, .plt-step input:focus-visible { outline: none; }
+.plt-step:focus-within { outline: 2px solid var(--orange); outline-offset: 2px; }
 .plt-step span { overflow: hidden; padding-left: 3px; font-size: .7rem; color: var(--muted); white-space: nowrap; text-overflow: ellipsis; }
 .plt-sum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
 .plt-sum span { display: block; font-size: .68rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }

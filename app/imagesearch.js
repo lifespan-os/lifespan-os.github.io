@@ -4,33 +4,41 @@
 // → Begriffe und passende Maschinen aus der eigenen Datenbank. Auswertung in pcdomain `imageSearch`.
 // Seit 1.207.0 zwei Orte (wie PC 1.0.274): globale Suche („search“) und Gym → Maschine hinzufügen
 // („gym“). Im Gym zeigt die Trefferliste des Gyms die Vorschläge mit Bild und „Zum Gym“.
+// Seit 1.210.0 (wie PC 1.0.276): zusätzlich Gemini mit Google-Suche (kommt Google Lens am nächsten,
+// eigener Schlüssel „lifespan.gemini.key“) und der Knopf „In Google Lens öffnen“.
 import * as D from "./pcdomain.js";
 import { X } from "./diary.js";
 
 const esc = (v) => X.esc(v);
 const IS = () => D.imageSearch;
+const GS = () => D.geminiSearch;
 /** Schlüssel nur auf diesem Gerät (nicht in IndexedDB-Sicherungen, nicht in Rückgabedateien) */
 const KEY_STORE = "lifespan.vision.key";
+const GEMINI_STORE = "lifespan.gemini.key";
 
-export function visionKey() {
+function readKey(store) {
   try {
-    return localStorage.getItem(KEY_STORE) ?? "";
+    return localStorage.getItem(store) ?? "";
   } catch {
     return "";
   }
 }
 
-function setVisionKey(v) {
+function writeKey(store, v) {
   try {
-    if (v) localStorage.setItem(KEY_STORE, v);
-    else localStorage.removeItem(KEY_STORE);
+    if (v) localStorage.setItem(store, v);
+    else localStorage.removeItem(store);
     return true;
   } catch {
     return false;
   }
 }
 
-const blank = () => ({ open: false, image: null, busy: false, error: null, result: null });
+export const visionKey = () => readKey(KEY_STORE);
+export const geminiKey = () => readKey(GEMINI_STORE);
+const anyKey = () => Boolean(visionKey() || geminiKey());
+
+const blank = () => ({ open: false, image: null, busy: false, error: null, result: null, gemini: null, notes: [] });
 /** Zustand je Ort: „search“ (globale Suche) oder „gym“ (Maschine hinzufügen) */
 const state = (ctx = "search") => {
   X.S.imgSearchBy ??= {};
@@ -82,15 +90,20 @@ export function imageSearchHtml(ctx = "search") {
   const c = `data-ctx="${ctx}"`;
   const toggle = `<button class="btn sm${st.open ? " is-on" : ""} gs-camera" data-act="is-toggle" ${c} aria-expanded="${st.open}" aria-label="Bildersuche: Maschine per Foto finden">📷 Bildersuche</button>`;
   if (!st.open) return toggle;
-  const key = visionKey();
+  const key = anyKey();
   const res = st.result;
+  const g = st.gemini;
   let results = "";
   if (res) {
     const terms = IS().searchTerms(res);
     const hits = ctx === "search" ? IS().matchMachines(res, matchList()) : [];
     const I = D.searchInfo;
-    results = `<div class="is-result" aria-live="polite">
-      ${terms.length ? `<p class="small">Google vermutet: <b>${esc(res.bestGuess[0] ?? terms[0])}</b></p><div class="is-terms">${terms.map((t) => `<button class="chip" data-act="is-term" ${c} data-arg="${esc(t)}">${esc(t)}</button>`).join("")}</div>` : `<p class="muted small">Google hat zu diesem Foto keine Begriffe gefunden.</p>`}
+    const gem =
+      g && (g.label || g.machine.summary)
+        ? `<div class="is-gemini">${g.label ? `<p class="small">Gemini erkennt: <b>${esc(g.label)}</b>${g.machine.confidence !== null ? ` (Sicherheit ${Math.round(g.machine.confidence * 100)} %)` : ""}</p>` : ""}${g.machine.summary ? `<p class="small">${esc(g.machine.summary)}</p>` : ""}${g.machine.movement || g.machine.muscles.length ? `<p class="muted small">${esc([g.machine.movement, g.machine.muscles.join(", ")].filter(Boolean).join(" · "))}</p>` : ""}</div>`
+        : "";
+    results = `<div class="is-result" aria-live="polite">${gem}
+      ${terms.length ? `<p class="small">${g?.label ? "Begriffe zum Suchen:" : `Google vermutet: <b>${esc(res.bestGuess[0] ?? terms[0])}</b>`}</p><div class="is-terms">${terms.map((t) => `<button class="chip" data-act="is-term" ${c} data-arg="${esc(t)}">${esc(t)}</button>`).join("")}</div>` : `<p class="muted small">Google hat zu diesem Foto keine Begriffe gefunden.</p>`}
       ${
         ctx !== "search"
           ? `<p class="muted small">Passende Maschinen stehen unten mit Bild – „Zum Gym“ nimmt sie sofort auf.</p>`
@@ -99,16 +112,18 @@ export function imageSearchHtml(ctx = "search") {
           : `<b class="small">Passende Maschinen in deiner Datenbank</b><p class="muted small">Keine Maschine passt sicher. Tippe einen der Begriffe an, um danach zu suchen.</p>`
       }
 
-      ${res.pages.length ? `<details class="is-pages"><summary class="small">Seiten mit diesem Bild (${res.pages.length})</summary><ul class="plain-list">${res.pages.slice(0, 10).map((p) => `<li><a class="small" href="${esc(p.url)}" target="_blank" rel="noreferrer noopener">↗ ${esc(p.title || p.url)}</a></li>`).join("")}</ul></details>` : ""}
-      <p class="muted small">Vorschläge aus der Google-Bildersuche, keine sichere Erkennung.</p>
+      ${res.pages.length ? `<details class="is-pages"><summary class="small">Quellen und Seiten mit diesem Bild (${res.pages.length})</summary><ul class="plain-list">${res.pages.slice(0, 10).map((p) => `<li><a class="small" href="${esc(p.url)}" target="_blank" rel="noreferrer noopener">↗ ${esc(p.title || p.url)}</a></li>`).join("")}</ul></details>` : ""}
+      <p class="muted small">Vorschläge von Google (Gemini bzw. Cloud Vision), keine sichere Erkennung.</p>
     </div>`;
   }
   return `${toggle}<div class="is-panel">
-    <p class="muted small">${esc(IS().VISION_PRIVACY)}</p>
-    ${key ? "" : `<p class="small">Für die Bildersuche fehlt noch dein Google-Schlüssel. <button class="linkbtn" data-act="is-settings" ${c}>In Settings → Bildersuche eintragen</button></p>`}
+    <p class="muted small">${esc(geminiKey() ? GS().GEMINI_PRIVACY : IS().VISION_PRIVACY)}</p>
+    ${key ? "" : `<p class="small">Für die Bildersuche fehlt noch dein Google-Schlüssel (Gemini oder Cloud Vision). <button class="linkbtn" data-act="is-settings" ${c}>In Settings → Bildersuche eintragen</button></p>`}
     <label class="btn block">📷 Foto aufnehmen oder wählen<input type="file" accept="image/*" data-is-file="${ctx}" hidden></label>
-    ${st.image ? `<div class="is-preview"><img src="${st.image}" alt="Gewähltes Foto"><div class="is-send"><button class="btn primary" data-act="is-send" ${c} ${st.busy || !key ? "disabled" : ""}>${st.busy ? "Google sucht …" : "Bei Google suchen"}</button><span class="muted small">${esc(IS().VISION_COST)}</span></div></div>` : ""}
+    <a class="btn block ghost" href="${esc(GS().LENS_URL)}" target="_blank" rel="noreferrer noopener">↗ In Google Lens öffnen</a>
+    ${st.image ? `<div class="is-preview"><img src="${st.image}" alt="Gewähltes Foto"><div class="is-send"><button class="btn primary" data-act="is-send" ${c} ${st.busy || !key ? "disabled" : ""}>${st.busy ? "Google sucht …" : "Bei Google suchen"}</button><span class="muted small">${esc([geminiKey() ? GS().GEMINI_COST : "", visionKey() ? IS().VISION_COST : ""].filter(Boolean).join(" ") || IS().VISION_COST)}</span></div></div>` : ""}
     ${st.error ? `<p class="warn" role="alert">${esc(st.error)}</p>` : ""}
+    ${(st.notes ?? []).map((n) => `<p class="muted small">${esc(n)}</p>`).join("")}
     ${results}
   </div>`;
 }
@@ -132,6 +147,8 @@ export function imageSearchChange(el) {
   const st = state(ctx);
   st.error = null;
   st.result = null;
+  st.gemini = null;
+  st.notes = [];
   if (!String(file.type).startsWith("image/")) {
     st.error = "Bitte ein Bild wählen.";
     redraw(ctx);
@@ -151,37 +168,53 @@ export function imageSearchChange(el) {
 
 async function send(ctx = "search") {
   const st = state(ctx);
-  const key = visionKey();
-  if (!st.image || !key) return;
+  if (!st.image || !anyKey()) return;
   st.busy = true;
   st.error = null;
+  st.notes = [];
   redraw(ctx);
+  const vKey = visionKey();
+  const gKey = geminiKey();
+  const [gem, vis] = await Promise.allSettled([gKey ? askGemini(st.image, gKey) : Promise.resolve(null), vKey ? askVision(st.image, vKey) : Promise.resolve(null)]);
+  const g = gem.status === "fulfilled" ? gem.value : null;
+  const v = vis.status === "fulfilled" ? vis.value : null;
+  const failed = [gem, vis].filter((r) => r.status === "rejected").map((r) => (r.reason instanceof TypeError ? "Keine Verbindung zu Google. Bitte die Internetverbindung prüfen." : r.reason?.message ?? String(r.reason)));
+  st.gemini = g;
+  st.result = GS().mergeDetections(g ? GS().geminiDetection(g) : null, v);
+  if (!st.result && failed.length) st.error = failed.join(" ");
+  else st.notes = failed;
+  st.busy = false;
+  redraw(ctx);
+}
+
+const fetchOpts = { referrerPolicy: "no-referrer", credentials: "omit", cache: "no-store" };
+const errDetail = (text) => {
   try {
-    const resp = await fetch(`${IS().VISION_URL}?key=${encodeURIComponent(key)}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: IS().visionRequestBody(st.image),
-      referrerPolicy: "no-referrer",
-      credentials: "omit",
-      cache: "no-store",
-    });
-    const text = await resp.text();
-    if (!resp.ok) {
-      let detail = "";
-      try {
-        detail = JSON.parse(text)?.error?.message ?? "";
-      } catch {
-        /* kein JSON */
-      }
-      throw new Error(`Google hat die Bildersuche abgelehnt (Fehler ${resp.status}${detail ? `: ${detail}` : ""}). Bitte den Schlüssel in Settings → Bildersuche prüfen und ob die Cloud Vision API aktiviert ist.`);
-    }
-    st.result = IS().parseWebDetection(text);
-  } catch (e) {
-    st.error = e instanceof TypeError ? "Keine Verbindung zu Google. Bitte die Internetverbindung prüfen." : e.message;
-  } finally {
-    st.busy = false;
-    redraw(ctx);
+    return JSON.parse(text)?.error?.message ?? "";
+  } catch {
+    return "";
   }
+};
+
+async function askVision(image, key) {
+  const resp = await fetch(`${IS().VISION_URL}?key=${encodeURIComponent(key)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: IS().visionRequestBody(image), ...fetchOpts });
+  const text = await resp.text();
+  if (!resp.ok) {
+    const d = errDetail(text);
+    throw new Error(`Cloud Vision hat die Bildersuche abgelehnt (Fehler ${resp.status}${d ? `: ${d}` : ""}). Bitte den Schlüssel in Settings → Bildersuche prüfen und ob die Cloud Vision API aktiviert ist.`);
+  }
+  return IS().parseWebDetection(text);
+}
+
+// Gemini mit Google-Suche (1.210.0): Schlüssel im Kopf, nicht in der Adresse
+async function askGemini(image, key) {
+  const resp = await fetch(GS().GEMINI_URL, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: GS().geminiRequestBody(image), ...fetchOpts });
+  const text = await resp.text();
+  if (!resp.ok) {
+    const d = errDetail(text);
+    throw new Error(`Gemini hat die Bildersuche abgelehnt (Fehler ${resp.status}${d ? `: ${d}` : ""}). Bitte den Gemini-Schlüssel in Settings → Bildersuche prüfen.`);
+  }
+  return GS().parseGemini(text);
 }
 
 export const imageSearchActions = {
@@ -218,28 +251,36 @@ export const imageSearchActions = {
     X.go("settings");
     setTimeout(() => document.getElementById("set-vision")?.scrollIntoView({ block: "start" }), 80);
   },
-  "vision-key-save": () => {
-    const v = String(document.getElementById("vision-key")?.value ?? "").trim();
+  // data-arg „gemini“ = Gemini-Schlüssel, sonst Cloud Vision
+  "vision-key-save": (el) => {
+    const gem = el?.dataset?.arg === "gemini";
+    const v = String(document.getElementById(gem ? "gemini-key" : "vision-key")?.value ?? "").trim();
     if (!IS().validVisionKey(v)) return X.toast("Das sieht nicht wie ein Google-API-Schlüssel aus (20–200 Zeichen, nur Buchstaben, Ziffern, „-“ und „_“).", true);
-    if (!setVisionKey(v)) return X.toast("Speichern auf diesem Gerät nicht möglich.", true);
+    if (!writeKey(gem ? GEMINI_STORE : KEY_STORE, v)) return X.toast("Speichern auf diesem Gerät nicht möglich.", true);
     X.toast("Schlüssel gespeichert.");
     X.rerender();
   },
-  "vision-key-delete": () => {
-    setVisionKey("");
+  "vision-key-delete": (el) => {
+    writeKey(el?.dataset?.arg === "gemini" ? GEMINI_STORE : KEY_STORE, "");
     X.toast("Schlüssel gelöscht.");
     X.rerender();
   },
 };
 
-/** Settings → Daten und Datenschutz → Bildersuche */
+/** Settings → Daten und Datenschutz → Bildersuche (Gemini seit 1.210.0) */
 export function visionSettingsCard() {
-  const has = Boolean(visionKey());
+  const block = (arg, id, title, note, has, hint) => `<div class="vision-key">
+    <b class="small">${title}</b>
+    <p class="muted small">${esc(note)}</p>
+    <p class="small">Stand: <b>${has ? "Schlüssel hinterlegt" : "kein Schlüssel"}</b></p>
+    <label class="field"><span class="muted small">${has ? "Neuen Schlüssel eintragen (ersetzt den alten)" : "API-Schlüssel"}</span><input id="${id}" type="password" autocomplete="off" placeholder="AIza…"></label>
+    <p class="muted small">${esc(hint)}</p>
+    <div class="row-actions"><button class="btn primary" data-act="vision-key-save" data-arg="${arg}">Speichern</button>${has ? `<button class="btn" data-act="vision-key-delete" data-arg="${arg}">Schlüssel löschen</button>` : ""}</div>
+  </div>`;
   return `<section class="card" id="set-vision">
     <h3>Bildersuche (Google)</h3>
-    <p class="muted small card-info">In der Suche öffnet „📷 Bildersuche“ die Suche per Foto. ${esc(IS().VISION_PRIVACY)} ${esc(IS().VISION_COST)} Der Schlüssel bleibt nur auf diesem Handy und geht in keine Exportdatei.</p>
-    <p class="small">Stand: <b>${has ? "Schlüssel hinterlegt" : "kein Schlüssel"}</b></p>
-    <label class="field"><span class="muted small">${has ? "Neuen Schlüssel eintragen (ersetzt den alten)" : "Google-API-Schlüssel"}</span><input id="vision-key" type="password" autocomplete="off" placeholder="AIza…"></label>
-    <div class="row-actions"><button class="btn primary" data-act="vision-key-save">Speichern</button>${has ? `<button class="btn" data-act="vision-key-delete">Schlüssel löschen</button>` : ""}</div>
+    <p class="muted small card-info">In der Suche und im Gym unter „Maschine hinzufügen“ öffnet „📷 Bildersuche“ die Suche per Foto. Ein Schlüssel reicht; mit beiden ist das Ergebnis am besten. „In Google Lens öffnen“ geht ohne Schlüssel. Die Schlüssel bleiben nur auf diesem Handy und gehen in keine Exportdatei.</p>
+    ${block("gemini", "gemini-key", "Gemini mit Google-Suche (empfohlen, ähnlich wie Google Lens)", `${GS().GEMINI_PRIVACY} ${GS().GEMINI_COST}`, Boolean(geminiKey()), "Google AI Studio (aistudio.google.com) → Get API key → Schlüssel erstellen.")}
+    ${block("vision", "vision-key", "Cloud Vision (Seiten mit dem gleichen Bild)", `${IS().VISION_PRIVACY} ${IS().VISION_COST}`, Boolean(visionKey()), "Google Cloud Console → Cloud Vision API aktivieren → API-Schlüssel erstellen.")}
   </section>`;
 }

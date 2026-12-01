@@ -32354,6 +32354,153 @@ function validVisionKey(key) {
   return /^[A-Za-z0-9_-]{20,200}$/.test(key.trim());
 }
 
+// src/domain/geminiSearch.ts
+var geminiSearch_exports = {};
+__export(geminiSearch_exports, {
+  GEMINI_COST: () => GEMINI_COST,
+  GEMINI_MODEL: () => GEMINI_MODEL,
+  GEMINI_PRIVACY: () => GEMINI_PRIVACY,
+  GEMINI_PROMPT: () => GEMINI_PROMPT,
+  GEMINI_URL: () => GEMINI_URL,
+  LENS_URL: () => LENS_URL,
+  geminiDetection: () => geminiDetection,
+  geminiRequestBody: () => geminiRequestBody,
+  labelOf: () => labelOf2,
+  mergeDetections: () => mergeDetections,
+  parseGemini: () => parseGemini
+});
+var GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
+var GEMINI_MODEL = "gemini-3.8-flash";
+var LENS_URL = "https://lens.google.com/";
+var GEMINI_PRIVACY = "Das Foto und eine feste Frage (\u201EWelche Trainingsmaschine ist das?\u201C) gehen an Google Gemini; Gemini sucht dazu selbst bei Google. Keine weiteren Daten aus LIFESPAN OS.";
+var GEMINI_COST = "Gemini mit Google-Suche: laut Google-Preisseite 5.000 Suchanfragen im Monat kostenlos, danach 14 USD je 1.000; dazu geringe Kosten f\xFCr das Bild (Stand 01.12.2026).";
+var GEMINI_PROMPT = [
+  "Identify the gym or fitness machine in this photo as precisely as possible (manufacturer, product line/series, exact model name, article number if visible or known).",
+  "Use Google Search to verify, like Google Lens would.",
+  "Answer ONLY with one JSON object, no other text, with these keys:",
+  '{"manufacturer": string, "series": string, "model": string, "article_number": string, "names": [alternative names of this exact machine, in English and German], "movement": string (e.g. "chest press", "leg curl"), "muscles": [main muscles in German], "summary": "one German sentence describing the machine", "confidence": number between 0 and 1}.',
+  'Use "" or [] when unknown. If it is not a gym machine, set "model" to "" and explain in "summary".'
+].join("\n");
+var str3 = (v) => typeof v === "string" ? v.trim() : "";
+var strList = (v) => Array.isArray(v) ? [...new Set(v.map(str3).filter(Boolean))].slice(0, 12) : [];
+function textAndPages(doc) {
+  const parts2 = [];
+  const pages = [];
+  const addPage = (url, title) => {
+    const u = str3(url);
+    if (/^https?:\/\//.test(u) && !pages.some((p) => p.url === u))
+      pages.push({ url: u, title: str3(title) });
+  };
+  const readContent = (content) => {
+    if (!Array.isArray(content)) return;
+    for (const c of content) {
+      if (c?.type === "text" || typeof c?.text === "string") parts2.push(str3(c.text));
+      for (const a2 of Array.isArray(c?.annotations) ? c.annotations : [])
+        addPage(a2?.url, a2?.title);
+    }
+  };
+  for (const s of Array.isArray(doc.steps) ? doc.steps : []) {
+    if (s?.type === "model_output") readContent(s.content);
+  }
+  if (!parts2.length) readContent(doc.outputs);
+  const cand = Array.isArray(doc.candidates) ? doc.candidates[0] : null;
+  if (cand) {
+    const content = cand.content;
+    for (const p of content?.parts ?? []) parts2.push(str3(p.text));
+    const chunks = cand.groundingMetadata?.groundingChunks;
+    for (const ch of Array.isArray(chunks) ? chunks : [])
+      addPage(ch.web?.uri, ch.web?.title);
+  }
+  return { text: parts2.filter(Boolean).join("\n"), pages: pages.slice(0, 10) };
+}
+function firstJson(text3) {
+  const start = text3.indexOf("{");
+  const end = text3.lastIndexOf("}");
+  if (start < 0 || end <= start) return null;
+  try {
+    const v = JSON.parse(text3.slice(start, end + 1));
+    return v && typeof v === "object" && !Array.isArray(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+function parseGemini(text3) {
+  let doc;
+  try {
+    doc = JSON.parse(text3);
+  } catch {
+    throw new Error("Unerwartete Antwort von Gemini.");
+  }
+  const err = doc?.error;
+  if (err) throw new Error(`Gemini: ${err.message ?? "Fehler"}`);
+  const { text: answer, pages } = textAndPages(doc ?? {});
+  const j = firstJson(answer) ?? {};
+  const conf = typeof j.confidence === "number" && Number.isFinite(j.confidence) ? j.confidence : null;
+  const machine = {
+    manufacturer: str3(j.manufacturer),
+    series: str3(j.series),
+    model: str3(j.model),
+    articleNumber: str3(j.article_number),
+    names: strList(j.names),
+    movement: str3(j.movement),
+    muscles: strList(j.muscles),
+    // ohne JSON: der Text selbst als Beschreibung
+    summary: str3(j.summary) || (Object.keys(j).length ? "" : answer.slice(0, 400)),
+    confidence: conf === null ? null : Math.max(0, Math.min(1, conf))
+  };
+  const label = labelOf2(machine);
+  return { machine, label, pages };
+}
+function labelOf2(m) {
+  const parts2 = [];
+  for (const p of [m.manufacturer, m.series, m.model]) {
+    if (!p) continue;
+    const joined = parts2.join(" ").toLowerCase();
+    if (joined && p.toLowerCase().includes(joined)) parts2.splice(0, parts2.length, p);
+    else if (!joined.includes(p.toLowerCase())) parts2.push(p);
+  }
+  return parts2.join(" ").trim();
+}
+function geminiDetection(g2) {
+  const m = g2.machine;
+  const bestGuess = [g2.label, ...m.articleNumber ? [`${m.manufacturer} ${m.articleNumber}`] : []].map((s) => s.trim()).filter(Boolean);
+  const entities = [
+    ...m.names.map((d) => ({ description: d, score: 0.9 })),
+    ...m.movement ? [{ description: `${m.manufacturer} ${m.movement}`.trim(), score: 0.6 }] : []
+  ];
+  return { bestGuess, entities, pages: g2.pages, images: [] };
+}
+function mergeDetections(a2, b) {
+  if (!a2) return b;
+  if (!b) return a2;
+  const uniq = (list3, key) => {
+    const seen = /* @__PURE__ */ new Set();
+    return list3.filter((x) => {
+      const k = key(x).toLowerCase();
+      if (!k || seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+  };
+  return {
+    bestGuess: uniq([...a2.bestGuess, ...b.bestGuess], (s) => s),
+    entities: uniq([...a2.entities, ...b.entities], (e) => e.description),
+    pages: uniq([...a2.pages, ...b.pages], (p) => p.url),
+    images: uniq([...a2.images, ...b.images], (s) => s)
+  };
+}
+function geminiRequestBody(image, model = GEMINI_MODEL, prompt = GEMINI_PROMPT) {
+  const data = image.includes("base64,") ? image.split("base64,")[1] : image;
+  return JSON.stringify({
+    model,
+    input: [
+      { type: "text", text: prompt },
+      { type: "image", data, mime_type: "image/jpeg" }
+    ],
+    tools: [{ type: "google_search" }]
+  });
+}
+
 // src/domain/onboarding.ts
 var onboarding_exports = {};
 __export(onboarding_exports, {
@@ -36983,7 +37130,7 @@ function uniqueKeys(titles) {
     return n3 === 1 ? k : `${k}-${n3}`;
   });
 }
-var strList = (v) => Array.isArray(v) ? [
+var strList2 = (v) => Array.isArray(v) ? [
   ...new Set(
     v.filter((x) => typeof x === "string" && x.length > 0 && x.length <= 80)
   )
@@ -36997,7 +37144,7 @@ function parseArrange(json2) {
     for (const [page, v] of Object.entries(raw).slice(0, MAX_PAGES)) {
       if (!v || typeof v !== "object") continue;
       const e = v;
-      const entry2 = { order: strList(e.order), hidden: strList(e.hidden) };
+      const entry2 = { order: strList2(e.order), hidden: strList2(e.hidden) };
       if (entry2.order.length || entry2.hidden.length) out[page] = entry2;
     }
     return out;
@@ -44058,34 +44205,34 @@ var DATED_NOTE_TABLES = [
 ];
 function noteSourcesFromTables(tables, from, to) {
   const out = [];
-  const str3 = (v) => typeof v === "string" ? v : "";
+  const str4 = (v) => typeof v === "string" ? v : "";
   const rows3 = (name) => tables[name] ?? [];
   const add = (date, source, text3, more = {}) => {
     const t = text3.trim();
     if (t && date >= from && date <= to) out.push({ date, source, text: t, ...more });
   };
   for (const [table2, column, label, atRest] of DATED_NOTE_TABLES)
-    for (const r2 of rows3(table2)) add(str3(r2.date), label, str3(r2[column]), atRest ? { atRest } : {});
-  const metrics = new Map(rows3("body_metric").map((m) => [str3(m.id), str3(m.name)]));
+    for (const r2 of rows3(table2)) add(str4(r2.date), label, str4(r2[column]), atRest ? { atRest } : {});
+  const metrics = new Map(rows3("body_metric").map((m) => [str4(m.id), str4(m.name)]));
   for (const r2 of rows3("body_measurement"))
-    add(str3(r2.date), `K\xF6rperwert: ${metrics.get(str3(r2.metric_id)) ?? ""}`.trim(), str3(r2.notes));
-  const draws = new Map(rows3("lab_draw").map((d) => [str3(d.id), str3(d.date)]));
-  for (const r2 of rows3("lab_result")) add(draws.get(str3(r2.draw_id)) ?? "", "Labor", str3(r2.notes));
-  const workouts = new Map(rows3("workout").map((w) => [str3(w.id), w]));
-  for (const w of workouts.values()) add(str3(w.date), `Training: ${str3(w.title)}`, str3(w.notes));
-  const exercises = new Map(rows3("exercise").map((e) => [str3(e.id), e]));
-  const wex = new Map(rows3("workout_exercise").map((x) => [str3(x.id), x]));
+    add(str4(r2.date), `K\xF6rperwert: ${metrics.get(str4(r2.metric_id)) ?? ""}`.trim(), str4(r2.notes));
+  const draws = new Map(rows3("lab_draw").map((d) => [str4(d.id), str4(d.date)]));
+  for (const r2 of rows3("lab_result")) add(draws.get(str4(r2.draw_id)) ?? "", "Labor", str4(r2.notes));
+  const workouts = new Map(rows3("workout").map((w) => [str4(w.id), w]));
+  for (const w of workouts.values()) add(str4(w.date), `Training: ${str4(w.title)}`, str4(w.notes));
+  const exercises = new Map(rows3("exercise").map((e) => [str4(e.id), e]));
+  const wex = new Map(rows3("workout_exercise").map((x) => [str4(x.id), x]));
   const exerciseNote = (x, text3) => {
-    const w = x ? workouts.get(str3(x.workout_id)) : void 0;
-    const e = x ? exercises.get(str3(x.exercise_id)) : void 0;
+    const w = x ? workouts.get(str4(x.workout_id)) : void 0;
+    const e = x ? exercises.get(str4(x.exercise_id)) : void 0;
     if (!w || !e) return;
-    const name = str3(e.name);
-    const kind = str3(e.category) === "cardio" ? "Cardio" : "Training";
-    add(str3(w.date), `${kind}: ${name}`, text3, { exercise: name });
+    const name = str4(e.name);
+    const kind = str4(e.category) === "cardio" ? "Cardio" : "Training";
+    add(str4(w.date), `${kind}: ${name}`, text3, { exercise: name });
   };
-  for (const x of wex.values()) exerciseNote(x, str3(x.notes));
+  for (const x of wex.values()) exerciseNote(x, str4(x.notes));
   for (const s of rows3("workout_set"))
-    exerciseNote(wex.get(str3(s.workout_exercise_id)), str3(s.notes));
+    exerciseNote(wex.get(str4(s.workout_exercise_id)), str4(s.notes));
   return out.sort((a2, b) => a2.date.localeCompare(b.date) || a2.source.localeCompare(b.source));
 }
 function painSourcesOf(inp) {
@@ -49367,6 +49514,7 @@ export {
   formatSigned,
   formatSupplementAmount,
   formatWeekdayDate,
+  geminiSearch_exports as geminiSearch,
   getChoiceOnlyMealNames,
   getDiaryExtraNames,
   glassOptions,

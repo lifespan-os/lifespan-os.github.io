@@ -2814,6 +2814,14 @@ Maschinendatenbank“ zeigte 65 ähnliche Maschinen statt genau dieser.
   `machineKeywords` in `domain/searchInfo.ts`); im Training benutzte Maschinen stehen weiter oben.
 - PC: Der Direktlink zeigt nur noch diese eine Maschine mit offenen Details („Filter zurücksetzen“ zeigt alle).
 
+## Version 1.204.0 (01.12.2026): Blutwerte und Zufuhr im Verlauf (wie PC 1.0.271)
+
+Plan „Auswertungs-Lücken“ Schritt 2: Health → Verlauf → „Blutwerte und Zufuhr“ zeigt je Blutwert bis zu 10
+Abnahmen mit Diagramm (Blutwert, darunter Ø Zufuhr der 90 Tage davor, wenn erfasst), Veränderung seit der ersten
+Abnahme und einer schmalen Tabelle (Wert fett, Zufuhr und erfasste Tage darunter). Neu verknüpft: Omega-3-Index ↔
+EPA + DHA, auch für einen selbst angelegten Parameter dieses Namens (`labIntakeCourse`, `linkFor` aus pcdomain
+`labNutrition`). Die neuen mitgelieferten Parameter des PC (Migration 0092) kommen mit dem nächsten PC-Export.
+
 ## Version 1.203.0 (30.11.2026): Einflüsse auf Schlaf und Erholung (wie PC 1.0.269)
 
 Plan „Auswertungs-Lücken“ Schritt 1 (`claude/plan-auswertungsluecken-2026-11-30.md`): neue Karte in Insights und

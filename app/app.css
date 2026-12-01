@@ -662,6 +662,13 @@ button.water-glass:active { background: var(--c-sunken); border-color: var(--lin
 .lab-chart .lab-band { fill: rgba(31, 157, 92, .14); }
 .lab-chart .lab-dot { fill: var(--blue); }
 .lab-chart .lab-dot--out { fill: var(--danger); }
+.lab-course-list { display: grid; gap: 10px; }
+.lab-course { border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; min-width: 0; }
+.lab-course__head { cursor: pointer; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
+.lab-course__change { margin: 6px 0; overflow-wrap: anywhere; }
+.lab-course .data-table td.tnum strong { white-space: normal; }
+.lab-course__table { width: 100%; }
+.lab-course__table td.tnum .sub { display: block; white-space: normal; overflow-wrap: anywhere; }
 .lab-row { border: 1px solid var(--line); border-radius: 12px; padding: 10px; margin: 10px 0; display: grid; gap: 6px; }
 .lab-row__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
 .lab-row .btn { justify-self: start; }

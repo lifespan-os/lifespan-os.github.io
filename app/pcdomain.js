@@ -3097,8 +3097,8 @@ function machineCardioKind(m) {
   return "other";
 }
 function sameCardioDevice(a2, b) {
-  const norm6 = (k) => k === "walk" ? "run" : k;
-  return norm6(a2) === norm6(b);
+  const norm7 = (k) => k === "walk" ? "run" : k;
+  return norm7(a2) === norm7(b);
 }
 var CARDIO_RPE_INFO = "RPE = wahrgenommene Anstrengung von 1 (sehr leicht) bis 10 (maximal). Ohne Puls bestimmt sie die Herzfrequenzzone f\xFCr die Muskel-K\xF6rperkarte und die Trainingshinweise: bis 3 = Zone 1, 4\u20135 = Zone 2, 6 = Zone 3, 7\u20138 = Zone 4, 9\u201310 = Zone 5. Ein gemessener \xD8 Puls hat Vorrang. Ohne Puls und ohne RPE z\xE4hlt der Block als Zone 1 (gesch\xE4tzt).";
 
@@ -15043,9 +15043,9 @@ function fieldOfRow(row2) {
   const text3 = normalizeLabel(row2);
   if (text3.length < 3) return null;
   let best = null;
-  for (const { field, norm: norm6 } of NORMALIZED) {
-    if (text3.length > norm6.length + 4) continue;
-    const score = 1 - editDistance(text3, norm6) / Math.max(text3.length, norm6.length);
+  for (const { field, norm: norm7 } of NORMALIZED) {
+    if (text3.length > norm7.length + 4) continue;
+    const score = 1 - editDistance(text3, norm7) / Math.max(text3.length, norm7.length);
     if (!best || score > best.score) best = { field, score };
   }
   return best && best.score >= 0.7 ? best.field : null;
@@ -25956,31 +25956,31 @@ function findNorm(norms, sex, ageYears, heightCm) {
   const first = group[0];
   const last = group[group.length - 1];
   if (!first || !last) return null;
-  const norm6 = heightCm < first.height_min_cm ? first : last;
-  return { norm: norm6, heightClamped: true };
+  const norm7 = heightCm < first.height_min_cm ? first : last;
+  return { norm: norm7, heightClamped: true };
 }
 function evaluateGrip(norms, input) {
   const found = findNorm(norms, input.sex, input.ageYears, input.heightCm);
   if (!found) return null;
-  const { norm: norm6, heightClamped } = found;
+  const { norm: norm7, heightClamped } = found;
   const averageKg2 = round13((input.leftKg + input.rightKg) / 2);
-  const zScore = (averageKg2 - norm6.mean_kg) / norm6.sd_kg;
+  const zScore = (averageKg2 - norm7.mean_kg) / norm7.sd_kg;
   const percentile = round13(normalCdf(zScore) * 100);
   const category = CATEGORY_BOUNDS.find((b) => percentile >= b.minPercentile).category;
   const nextBound = [...CATEGORY_BOUNDS].reverse().find((b) => b.minPercentile > percentile);
   let kgToNextLevel = null;
   if (nextBound) {
-    const target = nextBound.minPercentile === 10 ? norm6.p10_kg : nextBound.minPercentile === 90 ? norm6.p90_kg : norm6.mean_kg + (Z[nextBound.minPercentile] ?? 0) * norm6.sd_kg;
+    const target = nextBound.minPercentile === 10 ? norm7.p10_kg : nextBound.minPercentile === 90 ? norm7.p90_kg : norm7.mean_kg + (Z[nextBound.minPercentile] ?? 0) * norm7.sd_kg;
     kgToNextLevel = round13(Math.max(0, target - averageKg2));
   }
   return {
     averageKg: averageKg2,
-    norm: norm6,
+    norm: norm7,
     percentile,
     zScore: Math.round(zScore * 100) / 100,
     category,
-    diffToMeanKg: round13(averageKg2 - norm6.mean_kg),
-    percentOfMean: Math.round(averageKg2 / norm6.mean_kg * 100),
+    diffToMeanKg: round13(averageKg2 - norm7.mean_kg),
+    percentOfMean: Math.round(averageKg2 / norm7.mean_kg * 100),
     kgToNextLevel,
     heightClamped,
     asymmetry: evaluateAsymmetry(input.leftKg, input.rightKg, input.dominantHand)
@@ -28547,20 +28547,20 @@ function evaluateFor(leftKg, rightKg, dominantHand, person) {
   return { ok: true, result, person };
 }
 var evaluateMeasurement = (m, profile) => evaluateFor(m.leftKg, m.rightKg, m.dominantHand, personFor(m, profile));
-function describeNorm(norm6) {
-  const sex = norm6.sex === "male" ? "M\xE4nner" : "Frauen";
-  const height = norm6.height_max_cm === null ? `ab ${norm6.height_min_cm} cm` : `${norm6.height_min_cm}\u2013${norm6.height_max_cm} cm`;
-  return `${sex}, ${norm6.age_min}\u2013${norm6.age_max} Jahre, ${height}`;
+function describeNorm(norm7) {
+  const sex = norm7.sex === "male" ? "M\xE4nner" : "Frauen";
+  const height = norm7.height_max_cm === null ? `ab ${norm7.height_min_cm} cm` : `${norm7.height_min_cm}\u2013${norm7.height_max_cm} cm`;
+  return `${sex}, ${norm7.age_min}\u2013${norm7.age_max} Jahre, ${height}`;
 }
 var averageKg = (leftKg, rightKg) => Math.round((leftKg + rightKg) / 2 * 10) / 10;
 var markerPosition = (percentile) => Math.min(99, Math.max(1, percentile));
-function levelLimitsKg(norm6) {
+function levelLimitsKg(norm7) {
   const round8 = (n3) => Math.round(n3 * 10) / 10;
   return {
-    p10: norm6.p10_kg,
-    p25: round8(norm6.mean_kg - 0.6745 * norm6.sd_kg),
-    p75: round8(norm6.mean_kg + 0.6745 * norm6.sd_kg),
-    p90: norm6.p90_kg
+    p10: norm7.p10_kg,
+    p25: round8(norm7.mean_kg - 0.6745 * norm7.sd_kg),
+    p75: round8(norm7.mean_kg + 0.6745 * norm7.sd_kg),
+    p90: norm7.p90_kg
   };
 }
 function gripChartPoints(measurements, profile) {
@@ -43896,10 +43896,13 @@ __export(labNutrition_exports, {
   LAB_INTAKE_DRAWS: () => LAB_INTAKE_DRAWS,
   LAB_NUTRIENT_LINKS: () => LAB_NUTRIENT_LINKS,
   intakeDatesFor: () => intakeDatesFor,
-  labIntakeRows: () => labIntakeRows
+  labIntakeCourse: () => labIntakeCourse,
+  labIntakeRows: () => labIntakeRows,
+  linkAmount: () => linkAmount,
+  linkFor: () => linkFor
 });
 var LAB_INTAKE_DAYS = 90;
-var LAB_INTAKE_DRAWS = 4;
+var LAB_INTAKE_DRAWS = 10;
 var id3 = (n3) => `00000000-0000-7000-8000-000000000${n3}`;
 var LAB_NUTRIENT_LINKS = [
   {
@@ -43917,17 +43920,49 @@ var LAB_NUTRIENT_LINKS = [
   { analyteId: id3(146), nutrient: "magnesium", nutrientLabel: "Magnesium", unit: "mg" },
   { analyteId: id3(147), nutrient: "sodium", nutrientLabel: "Natrium", unit: "mg" },
   { analyteId: id3(148), nutrient: "potassium", nutrientLabel: "Kalium", unit: "mg" },
-  { analyteId: id3(149), nutrient: "calcium", nutrientLabel: "Calcium", unit: "mg" }
+  { analyteId: id3(149), nutrient: "calcium", nutrientLabel: "Calcium", unit: "mg" },
+  {
+    analyteId: id3(152),
+    nutrient: "epa",
+    parts: ["epa", "dha"],
+    nutrientLabel: "EPA + DHA",
+    unit: "mg",
+    note: "Spiegelt etwa die letzten 3\u20134 Monate (Lebensdauer der roten Blutk\xF6rperchen). ALA z\xE4hlt nicht.",
+    names: ["omega-3-index", "omega 3 index", "omega-3 index"]
+  }
 ];
+var BUILTIN_NAMES = {
+  [id3(140)]: "25-oh-vitamin d",
+  [id3(141)]: "vitamin b12",
+  [id3(142)]: "fols\xE4ure",
+  [id3(143)]: "ferritin",
+  [id3(144)]: "eisen",
+  [id3(145)]: "zink",
+  [id3(146)]: "magnesium",
+  [id3(147)]: "natrium",
+  [id3(148)]: "kalium",
+  [id3(149)]: "calcium",
+  [id3(152)]: "omega-3-index"
+};
+var norm5 = (name) => name.trim().toLowerCase().replace(/\s+/g, " ");
+function linkFor(analyteId, analyteName) {
+  const byId = LAB_NUTRIENT_LINKS.find((l) => l.analyteId === analyteId);
+  if (byId) return byId;
+  const n3 = norm5(analyteName);
+  return LAB_NUTRIENT_LINKS.find(
+    (l) => BUILTIN_NAMES[l.analyteId] === n3 || (l.names ?? []).includes(n3)
+  ) ?? null;
+}
+function linkAmount(values, link) {
+  return (link.parts ?? [link.nutrient]).reduce((a2, k) => a2 + (values[k] ?? 0), 0);
+}
 function intakeDatesFor(draws, max = LAB_INTAKE_DRAWS) {
   const out = /* @__PURE__ */ new Set();
   for (const d of recentDraws(draws, max))
     for (let i = 1; i <= LAB_INTAKE_DAYS; i += 1) out.add(shiftDays(d.date, -i));
   return [...out].sort();
 }
-var recentDraws = (draws, max) => [...draws].filter(
-  (d) => d.results.some((r2) => LAB_NUTRIENT_LINKS.some((l) => l.analyteId === r2.analyteId))
-).sort((a2, b) => b.date.localeCompare(a2.date)).slice(0, max);
+var recentDraws = (draws, max) => [...draws].filter((d) => d.results.some((r2) => linkFor(r2.analyteId, r2.analyteName) !== null)).sort((a2, b) => b.date.localeCompare(a2.date)).slice(0, max);
 function labIntakeRows(draws, intake, max = LAB_INTAKE_DRAWS) {
   const byDate3 = new Map(intake.map((d) => [d.date, d.values]));
   const rows3 = [];
@@ -43939,9 +43974,9 @@ function labIntakeRows(draws, intake, max = LAB_INTAKE_DRAWS) {
       if (v) days3.push(v);
     }
     for (const r2 of draw.results) {
-      const link = LAB_NUTRIENT_LINKS.find((l) => l.analyteId === r2.analyteId);
+      const link = linkFor(r2.analyteId, r2.analyteName);
       if (!link) continue;
-      const sum = days3.reduce((a2, v) => a2 + (v[link.nutrient] ?? 0), 0);
+      const sum = days3.reduce((a2, v) => a2 + linkAmount(v, link), 0);
       rows3.push({
         drawId: draw.id,
         date: draw.date,
@@ -43957,6 +43992,33 @@ function labIntakeRows(draws, intake, max = LAB_INTAKE_DRAWS) {
     }
   }
   return rows3;
+}
+function labIntakeCourse(rows3) {
+  const groups = /* @__PURE__ */ new Map();
+  for (const r2 of rows3) {
+    const g2 = groups.get(r2.analyteId);
+    if (g2) g2.push(r2);
+    else groups.set(r2.analyteId, [r2]);
+  }
+  const out = [];
+  for (const [analyteId, list3] of groups) {
+    const points2 = [...list3].sort((a2, b) => a2.date.localeCompare(b.date));
+    const first = points2[0];
+    const last = points2[points2.length - 1];
+    if (!first || !last) continue;
+    const comparable = points2.length > 1 && first.unit === last.unit;
+    out.push({
+      analyteId,
+      analyteName: last.analyteName,
+      unit: last.unit,
+      link: last.link,
+      points: points2,
+      valueChange: comparable ? last.value - first.value : null,
+      intakeChange: points2.length > 1 && first.intakeMean !== null && last.intakeMean !== null ? last.intakeMean - first.intakeMean : null
+    });
+  }
+  const order = (c) => LAB_NUTRIENT_LINKS.indexOf(c.link);
+  return out.sort((a2, b) => order(a2) - order(b) || a2.analyteName.localeCompare(b.analyteName));
 }
 
 // src/domain/activityFile.ts
@@ -44251,16 +44313,16 @@ __export(todayStart_exports, {
   todayStart: () => todayStart
 });
 var ROTATION_DAYS = 28;
-var norm5 = (t) => t.trim().toLowerCase();
+var norm6 = (t) => t.trim().toLowerCase();
 var usableDays = (plan) => plan.days.filter((d) => d.exercises.length > 0);
 function dayLabel3(plans, plan, day2) {
   const many = plans.filter((p) => usableDays(p).length > 0).length > 1;
-  return many && !norm5(day2.name).includes(norm5(plan.name)) ? `${plan.name} \u2013 ${day2.name}` : day2.name;
+  return many && !norm6(day2.name).includes(norm6(plan.name)) ? `${plan.name} \u2013 ${day2.name}` : day2.name;
 }
 function titleMatches(plan, day2, title) {
-  const t = norm5(title).replace(/\s*\(leicht\)$/, "");
-  const d = norm5(day2.name);
-  const p = norm5(plan.name);
+  const t = norm6(title).replace(/\s*\(leicht\)$/, "");
+  const d = norm6(day2.name);
+  const p = norm6(plan.name);
   return t !== "" && (t === d || t === `${p} \u2013 ${d}` || t === `${p} - ${d}` || t === `${p} ${d}`);
 }
 var when = (w) => `${w.date}T${w.startTime ?? ""}`;

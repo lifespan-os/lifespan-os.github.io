@@ -266,23 +266,40 @@ function trendTab({ analytes, draws }) {
   ${labIntakeHtml(draws)}`;
 }
 
-/** Blutwerte und Zufuhr (1.175.0, wie LabIntakeCard am PC 1.0.240): erst auf Knopfdruck berechnet. */
+/** Blutwerte und Zufuhr (1.175.0, wie LabIntakeCard am PC 1.0.240): erst auf Knopfdruck berechnet.
+ * Seit 1.204.0 (PC 1.0.271) als Verlauf je Blutwert über bis zu 10 Abnahmen mit Diagramm und Veränderung. */
 function labIntakeHtml(draws) {
   const LN = D.labNutrition;
   if (!LN) return "";
   const dates = LN.intakeDatesFor(draws);
-  const F = (v) => D.formatNumber(v, v < 10 ? 1 : 0);
   let body;
-  if (!dates.length) body = `<p class="muted">Für Vitamin D, B12, Folsäure, Ferritin, Eisen, Zink, Magnesium, Natrium, Kalium und Calcium ist noch kein Blutwert gespeichert.</p>`;
+  if (!dates.length) body = `<p class="muted">Für Vitamin D, B12, Folsäure, Ferritin, Eisen, Zink, Magnesium, Natrium, Kalium, Calcium und Omega-3-Index ist noch kein Blutwert gespeichert.</p>`;
   else if (!X.S.labIntake) body = `<button class="btn" data-act="lab-intake">Zufuhr der ${LN.LAB_INTAKE_DAYS} Tage vor den Abnahmen berechnen</button>`;
-  else {
-    const rows = X.S.labIntake;
-    body = `<div class="table-scroll"><table class="data-table"><thead><tr><th>Abnahme</th><th>Blutwert</th><th class="tnum">Wert</th><th class="tnum">Ø Zufuhr je Tag</th></tr></thead><tbody>${rows
-      .map((r) => `<tr><td>${esc(D.formatDate(r.date))}</td><td>${esc(r.analyteName)}${r.link.note ? `<span class="sub">${esc(r.link.note)}</span>` : ""}</td><td class="tnum">${esc(L().formatLabValue(r.value, r.comparator))} ${esc(r.unit)}</td><td class="tnum"><strong>${r.intakeMean === null ? "–" : `${F(r.intakeMean)} ${esc(r.link.unit)} ${esc(r.link.nutrientLabel)}`}</strong><span class="sub">${r.days === 0 ? "keine Tage mit Ernährung" : `${r.days} von ${LN.LAB_INTAKE_DAYS} Tagen erfasst`}</span></td></tr>`)
-      .join("")}</tbody></table></div>`;
-  }
+  else body = `<div class="lab-course-list">${LN.labIntakeCourse(X.S.labIntake).map((c) => labCourseHtml(c, LN.LAB_INTAKE_DAYS)).join("")}</div>`;
   return `<section class="card"><h3>Blutwerte und Zufuhr</h3>${body}
-    <p class="muted small">Zufuhr aus Lebensmitteln mit BLS-Bezug, Supplements und Fasttracking; gezählt werden nur Tage mit erfasster Ernährung. Lebensmittel ohne Angabe fehlen – die tatsächliche Zufuhr kann höher sein. Werte nebeneinander, keine Deutung.</p></section>`;
+    <p class="muted small">Zufuhr aus Lebensmitteln mit BLS-Bezug, Supplements und Fasttracking; gezählt werden nur Tage mit erfasster Ernährung. Lebensmittel ohne Angabe fehlen – die tatsächliche Zufuhr kann höher sein. Verlauf über bis zu 10 Abnahmen; die Sonne (Vitamin D) ist nicht erfasst. Werte nebeneinander, keine Deutung – ein Zusammenhang ist damit nicht belegt.</p></section>`;
+}
+
+function labCourseHtml(c, days) {
+  const F = (v) => D.formatNumber(v, v < 10 ? 1 : 0);
+  const S = (v) => D.formatSigned(v, Math.abs(v) < 10 ? 1 : 0);
+  const sameUnit = c.points.every((p) => p.unit === c.unit);
+  const intakePts = c.points.filter((p) => p.intakeMean !== null).map((p) => ({ date: p.date, value: p.intakeMean }));
+  const charts = c.points.length > 1 && sameUnit
+    ? `<p class="muted small">${esc(c.analyteName)} (${esc(c.unit)})</p>${labChart(c.points, null, `${c.analyteName} je Abnahme`)}${intakePts.length > 1 && intakePts.some((p) => p.value > 0) ? `<p class="muted small">Ø Zufuhr ${esc(c.link.nutrientLabel)} (${esc(c.link.unit)}/Tag in den ${days} Tagen davor)</p>${labChart(intakePts, null, `Ø Zufuhr ${c.link.nutrientLabel} je Abnahme`)}` : ""}`
+    : "";
+  const first = c.points[0];
+  const parts = [];
+  if (c.valueChange !== null) parts.push(`Blutwert <strong>${esc(S(c.valueChange))} ${esc(c.unit)}</strong>`);
+  if (c.intakeChange !== null) parts.push(`Ø Zufuhr <strong>${esc(S(c.intakeChange))} ${esc(c.link.unit)}/Tag</strong>`);
+  const changeLine = parts.length && first ? `<p class="lab-course__change">Seit ${esc(D.formatDate(first.date))}: ${parts.join(" · ")}</p>` : "";
+  const rows = [...c.points].reverse()
+    .map((r) => `<tr><td>${esc(D.formatDate(r.date))}</td><td class="tnum"><strong>${esc(L().formatLabValue(r.value, r.comparator))} ${esc(r.unit)}</strong><span class="sub">Ø Zufuhr ${r.intakeMean === null ? "–" : `${F(r.intakeMean)} ${esc(r.link.unit)}`} · ${r.days === 0 ? "keine Tage mit Ernährung" : `${r.days} von ${days} Tagen erfasst`}</span></td></tr>`)
+    .join("");
+  return `<details class="lab-course" open><summary class="lab-course__head"><strong>${esc(c.analyteName)}</strong> <span class="muted small">${c.points.length} ${c.points.length === 1 ? "Abnahme" : "Abnahmen"} · Zufuhr ${esc(c.link.nutrientLabel)}</span></summary>
+    ${c.link.note ? `<p class="muted small">${esc(c.link.note)}</p>` : ""}
+    ${charts}${changeLine}
+    <table class="data-table lab-course__table"><thead><tr><th>Abnahme</th><th class="tnum">Wert · Ø Zufuhr je Tag</th></tr></thead><tbody>${rows}</tbody></table></details>`;
 }
 
 // ------------------------------------------------------------------ Once in a Lifetime

@@ -13,11 +13,17 @@ import { thumbButton, has as hasImage, imageUrl } from "./machineimages.js";
 import * as TR from "./trainingdata.js";
 import { openImageZoom } from "./mapzoom.js";
 import { autoAttrs, autoSaveHtml, autosaveNow } from "./autosave.js";
+import { imageSearchHooks, imageSearchHtml, imageSearchIds } from "./imagesearch.js";
 
 let X = null; // { S, esc, header, toast, store, uuid, rerender, go, confirmTwice }
 
 export function initGyms(ctx) {
   X = ctx;
+  // Bildersuche im Feld „Maschine hinzufügen“ (1.207.0): Ergebnis → Trefferliste neu zeichnen
+  imageSearchHooks.gym = () => {
+    const box = document.getElementById("gym-hits");
+    if (box && X.S.gymSel) box.innerHTML = hitsHtml(machineHits(X.S, X.S.gymQuery));
+  };
   // Suche (1.146.0): beim Hineintippen springt das Feld nach oben – mehr Platz für die Treffer
   document.addEventListener("focusin", (ev) => {
     if (ev.target?.id === "gym-q") setTimeout(() => ev.target.closest(".gym-pick__search")?.scrollIntoView({ block: "start", behavior: "smooth" }), 250);
@@ -438,7 +444,8 @@ function detailHtml(g, active) {
     ${filtersHtml(S)}
     <div class="field gym-pick__search"><label for="gym-q">Maschine hinzufügen</label>
       <input id="gym-q" type="search" data-gym="query" placeholder="Name, Hersteller, Muskel oder Nummer …" value="${esc(S.gymQuery ?? "")}" autocomplete="off">
-      <p class="muted small">Bereits trainierte Maschinen stehen oben. Bild antippen = Großansicht, Zeile antippen = auswählen.</p></div>
+      <p class="muted small">Bereits trainierte Maschinen stehen oben. Bild antippen = Großansicht, Zeile antippen = auswählen, „Zum Gym“ = sofort aufnehmen. 📷 = Maschine per Foto finden.</p></div>
+    <div id="gym-image" class="gs-image">${imageSearchHtml("gym")}</div>
     <div id="gym-hits">${hitsHtml(hits)}</div>
     <div id="gym-rows">${gymRowsHtml(S, g)}</div>
   </section>`;
@@ -627,6 +634,14 @@ function refreshPick(S) {
 
 function machineHits(S, query) {
   const q = String(query ?? "").trim();
+  // Vorschläge der Bildersuche (1.207.0), solange nichts ins Feld getippt ist
+  const fromImage = q ? null : imageSearchIds("gym");
+  if (fromImage) {
+    const numbers = new Map(G.gymEntries(S.catalog, S.gyms, S.gymSel).map((e) => [e.machine_id, String(e.number ?? "").trim() || null]));
+    const { pick, trained } = pickData(S);
+    const byId = new Map(S.catalog.machines.map((m) => [m.id, m]));
+    return D.gymMachinePick.pickByIds(pick, fromImage, trained, numbers).map((o) => ({ ...o, m: byId.get(o.id), here: o.inGym, fromImage: true }));
+  }
   const filter = currentFilter(S, q);
   // ein einzelnes Zeichen (außer Ziffern) wäre fast die ganze Datenbank – „Po“ (zwei Zeichen) geht
   if (!D.gymMachinePick.hasFilter(filter) && q.length < 2 && !/^\d+$/.test(q)) return [];
@@ -674,9 +689,13 @@ function gymRowsHtml(S, g) {
 
 function hitsHtml(hits) {
   const S = X.S;
-  if (!hits.length) return String(S.gymQuery ?? "").trim() || D.gymMachinePick.hasFilter(currentFilter(S)) ? `<p class="muted small">Keine Treffer.</p>` : "";
+  const image = !String(S.gymQuery ?? "").trim() ? imageSearchIds("gym") : null;
+  if (!hits.length) {
+    if (image) return `<p class="muted small">Keine Maschine passt sicher – tippe oben einen Begriff von Google an.</p>`;
+    return String(S.gymQuery ?? "").trim() || D.gymMachinePick.hasFilter(currentFilter(S)) ? `<p class="muted small">Keine Treffer.</p>` : "";
+  }
   const picked = new Set(S.gymPicked ?? []);
-  const bar = `<div class="gym-pick__bar"><span class="muted small">${hits.length} Treffer${picked.size ? ` · ${picked.size} ausgewählt` : ""}</span>
+  const bar = `<div class="gym-pick__bar"><span class="muted small">${image ? "Vorschläge aus der Bildersuche · " : ""}${hits.length} Treffer${picked.size ? ` · ${picked.size} ausgewählt` : ""}</span>
     <button class="btn sm primary" data-act="gym-add-picked" ${picked.size ? "" : "disabled"}>${picked.size ? `${picked.size} hinzufügen` : "Antippen zum Auswählen"}</button></div>`;
   const rows = hits
     .map(({ m, here, number, trained, id }) => {
@@ -686,7 +705,8 @@ function hitsHtml(hits) {
       return `<div class="gym-pick__row${here ? " is-here" : ""}${on ? " is-checked" : ""}"><span class="gym-pick__img">${thumbButton(m.id, m.display_name)}</span>
         <button class="gym-pick__main" data-act="${here ? "gym-has" : "gym-pick"}" data-arg="${esc(id)}" aria-pressed="${on}">
           <span class="gym-pick__box" aria-hidden="true">${here || on ? "✓" : ""}</span>
-          <span class="main"><b>${esc(m.display_name)}</b><span class="muted small">${esc(sub)}</span><span class="gym-pick__tags">${tags}</span></span></button></div>`;
+          <span class="main"><b>${esc(m.display_name)}</b><span class="muted small">${esc(sub)}</span><span class="gym-pick__tags">${tags}</span></span></button>
+        ${here ? "" : `<button class="btn sm gym-pick__add-one" data-act="gym-add" data-arg="${esc(id)}" aria-label="${esc(m.display_name)} zum Gym hinzufügen">+ Zum Gym</button>`}</div>`;
     })
     .join("");
   return `${bar}<div class="gym-pick__list">${rows}</div>`;
@@ -906,10 +926,13 @@ export const gymsActions = {
   },
   "gym-add": async (el) => {
     const S = X.S;
+    const m = S.catalog.machines.find((x) => x.id === el.dataset.arg);
     G.addMachines(S.catalog, S.gyms, S.gymSel, [el.dataset.arg], X.uuid);
     await persist();
-    S.gymQuery = "";
-    X.rerender();
+    S.gymPicked = (S.gymPicked ?? []).filter((id) => id !== el.dataset.arg);
+    X.toast(`„${m?.display_name ?? "Maschine"}“ aufgenommen.`);
+    // gesuchte Liste bleibt stehen, damit gleich die nächste Maschine dazukommen kann
+    refreshPick(S);
   },
   // Mehrfachauswahl (1.146.0): antippen merkt die Maschine, „N hinzufügen“ nimmt alle auf
   "gym-pick": (el) => {

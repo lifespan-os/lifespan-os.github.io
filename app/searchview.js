@@ -516,7 +516,12 @@ export const searchActions = {
     X.S.menuOpen = false;
     cache = null;
     X.go("search");
-    setTimeout(() => document.getElementById("gs-q")?.focus(), 60);
+    // sofort im selben Tipp fokussieren – nur so öffnet iOS die Tastatur (1.207.0)
+    document.getElementById("gs-q")?.focus();
+    setTimeout(() => {
+      const q = document.getElementById("gs-q");
+      if (q && document.activeElement !== q) q.focus();
+    }, 60);
   },
   "gs-go": (el) => goTarget(el.dataset.arg ?? ""),
   // Treffer antippen: Infokarte auf- bzw. zuklappen (1.201.0)

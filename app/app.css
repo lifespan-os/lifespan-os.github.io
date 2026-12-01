@@ -257,6 +257,8 @@ details.livetext[open] > * + * { margin-top: 10px; }
 .entry-jump { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: none; }
 .entry-jump button { flex: none; font: inherit; cursor: pointer; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--fg); font-size: .82rem; text-decoration: none; }
 .body-entry .card { scroll-margin-top: 70px; }
+/* Schnell erfassen → Wasser springt hierher, unter die Kopfleiste (1.207.0) */
+#water-card { scroll-margin-top: calc(var(--safe-top) + 72px); }
 .entry-meta { margin-bottom: 4px; }
 .entry-row { display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 4px 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); }
 .entry-row:last-child { border-bottom: 0; }
@@ -2726,6 +2728,10 @@ html[data-theme="dark"] .plt-tag--caffeine { color: #c8956a; background: #3a2a1c
 .gym-pick__img:empty { display: none; }
 .gym-pick__img { width: 56px; }
 .gym-pick__row:has(.gym-pick__img:empty) { grid-template-columns: minmax(0, 1fr); }
+/* „Zum Gym“ je Zeile (1.207.0) */
+.gym-pick__row:has(.gym-pick__add-one) { grid-template-columns: auto minmax(0, 1fr) auto; }
+.gym-pick__row:has(.gym-pick__img:empty):has(.gym-pick__add-one) { grid-template-columns: minmax(0, 1fr) auto; }
+.gym-pick__add-one { white-space: nowrap; }
 .gym-pick__row.is-checked { background: color-mix(in srgb, var(--orange) 10%, var(--surface)); }
 .gym-pick__row.is-here { opacity: .7; }
 .gym-pick__main { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 4px 0; border: 0; background: transparent; color: var(--fg); text-align: left; }

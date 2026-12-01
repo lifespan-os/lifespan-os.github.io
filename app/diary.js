@@ -33,6 +33,7 @@ import { macroDetailsHtml } from "./diarymacros.js";
 import * as BL from "./bls.js";
 import { fitList, fitRestHtml } from "./connections.js";
 import { ensureBls } from "./blsui.js";
+import * as TR from "./trainingdata.js";
 export let X = null; // { S, esc, header, toast, store, uuid, rerender, go, confirmTwice, buildReturnTables }
 
 export function initDiary(ctx) {
@@ -85,11 +86,14 @@ export function buildDb() {
   const db = P.makeDb(S.catalog, {
     foods: food ? Object.values(food.foods).map((f) => [f.row.id, f.row]) : [],
     meals: food ? Object.values(food.meals) : [],
+    deletedMeals: food ? N.deletedMealIds(food) : [],
     water: water.water,
     settings: { ...water.settings, ...pcs.settings },
     deletedSettings: pcs.deletedSettings,
     profile: pcs.profile,
     body: Object.values(S.body?.local.entries ?? {}).map((e) => e.row),
+    deletedBody: Object.keys(S.body?.local.deleted ?? {}),
+    deletedWorkouts: S.train ? TR.deletedWorkoutIds(S.train) : [],
     workouts,
     exercises: S.localExercises ?? [],
     logs: phoneLogs(S.logs),
@@ -377,7 +381,7 @@ export function waterCard(db, date, goal, food = null) {
     }
     <p class="card__note card__note--keep">Tippen auf ein leeres Glas trägt es als getrunken ein, Tippen auf ein volles Glas nimmt es wieder heraus.</p>
 `;
-  return `<section class="card card--nutrition water-card"><div class="card__head"><h3>Wasserhaushalt</h3>
+  return `<section class="card card--nutrition water-card" id="water-card"><div class="card__head"><h3>Wasserhaushalt</h3>
       <span class="card__meta">${goalL !== null ? `Ziel ${esc(D.formatLiters(goalL * 1000))}` : `<button class="linkbtn" data-act="goals-open">Trinkziel festlegen</button>`}</span></div>
     <div class="water-card__summary">
       <p class="water-card__amount"><strong>${esc(D.formatLiters(forGoalMl))}</strong>${goalL !== null ? `<span class="of">von ${esc(D.formatLiters(goalL * 1000))}</span>` : ""}
@@ -537,7 +541,7 @@ export function mealsCard(slots, fast, date, db) {
                 return `<li class="${picked.has(i.id) ? "is-picked" : ""}"><input type="checkbox" class="meal-pick" data-diary="pick" data-arg="${esc(pk)}|${esc(i.id)}" ${picked.has(i.id) ? "checked" : ""} aria-label="${esc(i.foodName)} auswählen"><span class="meal-items__name">${esc(i.foodName)}${i.foodBrand ? ` <span class="muted">(${esc(i.foodBrand)})</span>` : ""}
                   <span class="muted small">${esc(D.formatAmount(i.amount, i.basisUnit))}${phone ? " · am Handy" : sentItems.has(i.id) ? " · gesendet" : ""}</span></span>
                   <span class="meal-items__kcal">${esc(D.formatKcal(i.energyKcal))}${
-                    phone ? ` <button class="btn sm ghost" data-act="diary-remove" data-arg="${esc(itemMeal.get(i.id))}|${esc(i.id)}" aria-label="Eintrag entfernen">✕</button>` : ""
+                    ` <button class="btn sm ghost" data-act="diary-remove" data-arg="${esc(itemMeal.get(i.id) ?? "")}|${esc(i.id)}" aria-label="Eintrag entfernen">✕</button>`
                   }</span></li>`;
               })
               .join("")}</ul>`
@@ -547,7 +551,8 @@ export function mealsCard(slots, fast, date, db) {
       ${m && m.items.length ? pickBarHtml(pk, picked.size, act) : ""}
       ${local ? quickSlotHtml(quick, key, has, m?.items ?? []) : ""}
       <div class="meal-actions"><button class="btn sm" data-act="diary-add" data-arg="${esc(key)}" aria-label="Lebensmittel eintragen">+ Lebensmittel</button>
-        <button class="btn sm ghost" data-act="fast-open" data-arg="${esc(key)}">Fasttracking</button></div>`
+        <button class="btn sm ghost" data-act="fast-open" data-arg="${esc(key)}">Fasttracking</button>${has ? `
+        <button class="btn sm ghost danger" data-act="diary-meal-delete" data-arg="${esc(m.id)}|${esc(slot.title)}">Mahlzeit löschen</button>` : ""}</div>`
       }
     </div>`;
   };
@@ -740,12 +745,17 @@ function macroInputFor(db, date, slots, supps, fast, mealValues, totals, weightK
   return { input, days };
 }
 
-const suppList = (db) =>
-  [...db.supplements.values()].map((s) => ({
+// 1.207.0: Einnahmen je Supplement – der 70-%-Hinweis nennt nur schon genommene Supplements
+const suppList = (db) => {
+  const count = new Map();
+  for (const items of db.intakeItems?.values() ?? []) for (const it of items) count.set(it.supplement_id, (count.get(it.supplement_id) ?? 0) + 1);
+  return [...db.supplements.values()].map((s) => ({
     name: s.name,
     archived: !!s.archived,
+    intakeCount: count.get(s.id) ?? 0,
     values: Object.fromEntries((db.supValues.get(s.id) ?? []).map((v) => [v.nutrient, v.amount])),
   }));
+};
 
 export function microCard(catalog, groups, micro, refGroup, withFast, fromFoods = null, db = null) {
   const n = Object.keys(micro).length;

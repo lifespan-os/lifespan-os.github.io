@@ -400,7 +400,7 @@ function foodMicro(items, foods, bls) {
   return out;
 }
 function supplementsWith(key, supplements) {
-  return supplements.filter((s) => !s.archived && (s.values[key] ?? 0) > 0).map((s) => s.name).sort((a2, b) => a2.localeCompare(b, "de"));
+  return supplements.filter((s) => !s.archived && s.intakeCount > 0 && (s.values[key] ?? 0) > 0).map((s) => s.name).sort((a2, b) => a2.localeCompare(b, "de"));
 }
 function lowReferenceHint(percent, supplementNames) {
   if (percent === null || percent >= LOW_REFERENCE_SHARE) return null;
@@ -28611,6 +28611,7 @@ __export(gymMachinePick_exports, {
   matchesFilter: () => matchesFilter,
   movementPattern: () => movementPattern,
   muscleRubric: () => muscleRubric,
+  pickByIds: () => pickByIds,
   pickChoices: () => pickChoices,
   pickList: () => pickList
 });
@@ -28891,25 +28892,38 @@ function matchesFilter(m, f, trained) {
   if (f.usage === "unused" && used) return false;
   return true;
 }
+function toOption(m, trained, inGym) {
+  const count2 = trained.get(m.id) ?? 0;
+  return {
+    id: m.id,
+    label: m.displayName,
+    detail: [m.manufacturer, m.series, m.muscleGroups.join(", ")].filter(Boolean).join(" \xB7 "),
+    keywords: [...m.keywords],
+    exact: [...m.exact, ...inGym.get(m.id) ? [inGym.get(m.id)] : []],
+    priority: count2 > 0 ? 0 : 1,
+    usage: count2,
+    manufacturer: m.manufacturer,
+    trained: count2,
+    inGym: inGym.has(m.id),
+    number: inGym.get(m.id) ?? null
+  };
+}
+function pickByIds(machines, ids, trained, inGym) {
+  const byId = new Map(machines.map((m) => [m.id, m]));
+  const seen = /* @__PURE__ */ new Set();
+  const out = [];
+  for (const id4 of ids) {
+    const m = byId.get(id4);
+    if (!m || seen.has(id4)) continue;
+    seen.add(id4);
+    out.push(toOption(m, trained, inGym));
+  }
+  return out;
+}
 function pickList(machines, filter, trained, inGym) {
   const query = filter.query.trim();
   if (!query && !hasFilter(filter)) return [];
-  const options = machines.filter((m) => matchesFilter(m, filter, trained)).map((m) => {
-    const count2 = trained.get(m.id) ?? 0;
-    return {
-      id: m.id,
-      label: m.displayName,
-      detail: [m.manufacturer, m.series, m.muscleGroups.join(", ")].filter(Boolean).join(" \xB7 "),
-      keywords: [...m.keywords],
-      exact: [...m.exact, ...inGym.get(m.id) ? [inGym.get(m.id)] : []],
-      priority: count2 > 0 ? 0 : 1,
-      usage: count2,
-      manufacturer: m.manufacturer,
-      trained: count2,
-      inGym: inGym.has(m.id),
-      number: inGym.get(m.id) ?? null
-    };
-  });
+  const options = machines.filter((m) => matchesFilter(m, filter, trained)).map((m) => toOption(m, trained, inGym));
   if (!query) {
     return options.sort(
       (a2, b) => (a2.priority ?? 0) - (b.priority ?? 0) || b.trained - a2.trained || a2.label.localeCompare(b.label, "de")

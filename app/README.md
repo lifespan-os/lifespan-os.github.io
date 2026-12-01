@@ -2814,6 +2814,16 @@ Maschinendatenbank“ zeigte 65 ähnliche Maschinen statt genau dieser.
   `machineKeywords` in `domain/searchInfo.ts`); im Training benutzte Maschinen stehen weiter oben.
 - PC: Der Direktlink zeigt nur noch diese eine Maschine mit offenen Details („Filter zurücksetzen“ zeigt alle).
 
+## Version 1.207.0 (01.12.2026): Bildersuche im Gym, Menü-Suche, Wasser-Sprung (wie PC 1.0.274)
+
+- Gym → Maschine hinzufügen: „📷 Bildersuche“ unter dem Feld (`imagesearch.js` mit Ort „gym“); die Vorschläge stehen
+  mit Bild in der Trefferliste (`gymMachinePick.pickByIds`), jede Zeile hat „+ Zum Gym“ (Aktion `gym-add`, Liste
+  bleibt stehen).
+- Menü: Das Feld „Suchen …“ war nicht anwählbar (Tipp kam in `navshell.js` nicht an) – öffnet jetzt die Suche und
+  setzt den Cursor im selben Tipp (Tastatur auf dem iPhone).
+- Schnell erfassen → Wasser springt direkt zur Karte „Wasserhaushalt“ (`water-card`), knapp unter die Kopfleiste.
+- Hinweis unter 70 % (Mikronährstoffe) nennt nur Supplements, die schon eingenommen wurden.
+
 ## Version 1.206.0 (01.12.2026): Bildersuche für Maschinen (wie PC 1.0.273)
 
 - Suche → „📷 Bildersuche“ (`imagesearch.js`): Foto aufnehmen oder wählen, verkleinern (1024 px), nur auf Tippen

@@ -66,6 +66,22 @@ export function renderNav() {
 }
 
 /** Schnell erfassen (Design C): Ziel je Eintrag. */
+/** Springt zu einem Bereich, sobald er gezeichnet ist (bis ca. 1 s nach dem Wechsel) */
+function scrollToWhenReady(elementId, tries = 60) {
+  const el = document.getElementById(elementId);
+  if (el) {
+    el.scrollIntoView({ block: "start" });
+    // die Kopfleiste wird beim Scrollen kleiner: danach genau unter sie setzen
+    requestAnimationFrame(() => {
+      const head = document.querySelector(".top")?.getBoundingClientRect().bottom ?? 0;
+      const gap = el.getBoundingClientRect().top - head - 8;
+      if (Math.abs(gap) > 2) window.scrollBy(0, gap);
+    });
+    return;
+  }
+  if (tries > 0) requestAnimationFrame(() => scrollToWhenReady(elementId, tries - 1));
+}
+
 export function quickGo(id) {
   S.quickOpen = false;
   S.menuOpen = false;
@@ -81,8 +97,11 @@ export function quickGo(id) {
     return go(f ? "food" : "diary");
   }
   if (id === "water") {
+    // 1.207.0: direkt zur Karte „Wasserhaushalt“ springen, ohne zu scrollen
     S.diaryDate = t;
-    return go("diary");
+    go("diary");
+    scrollToWhenReady("water-card");
+    return;
   }
   if (id === "training") S.trainTab = "workouts";
   if (id === "checkin") {
@@ -132,6 +151,8 @@ navRoot.addEventListener("click", (ev) => {
     return renderNav();
   }
   if (el.dataset.act === "quick-go") return quickGo(el.dataset.arg);
+  // Suchfeld im Menü (1.207.0): öffnet die Suche – vorher kam der Tipp hier nicht an
+  if (el.dataset.act === "gs-open") return actions["gs-open"](el);
   // „Eingabe für alles“ in der Schnellerfassung (1.141.0)
   if (el.dataset.act === "one-save") return actions["one-save"](el);
   // Untermenü-Knopf (1.32.0): Fach mit den Reitern der Seite

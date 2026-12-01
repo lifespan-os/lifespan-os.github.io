@@ -5,6 +5,7 @@ import { today } from "./diary.js";
 import { CL, CUSTOM, entries, fmt, fmtAmount, HR, nowTime, numberToInput, opts, persist, PR, products, protocolEntries, substances, X } from "./super.js";
 import { calcState, newForm, newRow, savedIntervalOf } from "./supertabs.js";
 import * as PS from "./pcsettings.js";
+import { cycleActions, cycleInput } from "./cycle.js";
 
 // ------------------------------------------------------------------ Aktionen
 
@@ -25,6 +26,7 @@ export function setList(fn) {
 }
 
 export const superActions = {
+  ...cycleActions,
   "sh-tab": (el) => {
     X.S.superTab = el.dataset.arg;
     if (X.S.view !== "super") X.go("super");
@@ -324,6 +326,7 @@ export const superActions = {
 export function superInput(el) {
   const S = X.S;
   const k = el.dataset ?? {};
+  if ((k.cycle || k.cyclep) && el.type !== "checkbox" && el.tagName !== "SELECT" && el.type !== "date") return cycleInput(el);
   if (k.hrt === "interval" && S.hrtEdit) {
     S.hrtEdit.intervalTouched = true;
     S.hrtEdit.intervalText = el.value;
@@ -378,6 +381,7 @@ export function rerenderLater() {
 export function superChange(el) {
   const S = X.S;
   const k = el.dataset ?? {};
+  if (k.cycle || k.cyclep) return cycleInput(el);
   // Nächste Laborkontrolle: Abstände ändern (1.141.0, wie PC; `ui.lab_schedule`)
   if (k.labsched) {
     const LS = D.labSchedule;

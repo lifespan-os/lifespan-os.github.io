@@ -3108,3 +3108,48 @@ html { hyphenate-limit-chars: 6 2 2; }
 .is-gemini p { margin: 0; }
 .vision-key { display: grid; gap: 6px; padding-top: 10px; margin-top: 8px; border-top: 1px solid var(--line); min-width: 0; }
 .vision-key p { margin: 0; }
+/* Superhuman → Zyklus (1.213.0, wie PC 1.0.280) */
+.cycle-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 0 0 10px; }
+.cycle-facts dt { color: var(--muted); }
+.cycle-facts dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; hyphens: auto; }
+.cycle-contra { margin: 0 0 8px; }
+.cycle-contra.is-due { color: var(--orange-text); font-weight: 650; }
+.cycle-flow { flex-wrap: wrap; margin-bottom: 8px; }
+.cycle-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: 0 10px; }
+.cycle-grid > * { min-width: 0; }
+.cycle-check { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0; }
+.cycle-symptoms + .cycle-symptoms { margin-top: 8px; }
+.cycle-symptoms__group { margin: 0 0 4px; color: var(--muted); font-size: .82rem; }
+.cycle-symptoms__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cycle-chip.is-level-1 { border-color: var(--body); background: color-mix(in srgb, var(--body) 12%, var(--surface)); }
+.cycle-chip.is-level-2 { border-color: var(--body); background: color-mix(in srgb, var(--body) 30%, var(--surface)); }
+.cycle-chip.is-level-3 { border-color: var(--body); background: var(--body); color: #fff; }
+.cycle-chip__level { font-weight: 650; }
+.cycle-cal__nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.cycle-cal__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.cycle-cal__wd { color: var(--muted); font-size: .72rem; text-align: center; }
+button.cycle-cal__day { position: relative; display: grid; place-items: center; min-width: 0; min-height: 36px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--fg); font-size: .85rem; }
+button.cycle-cal__day.is-fertile { background: color-mix(in srgb, var(--ok) 14%, var(--surface)); }
+button.cycle-cal__day.is-ovulation { border: 2px solid var(--ok); }
+button.cycle-cal__day.is-predicted { border: 2px dashed var(--body); }
+button.cycle-cal__day.is-spotting { background: color-mix(in srgb, var(--body) 14%, var(--surface)); }
+button.cycle-cal__day.is-period { border-color: var(--body); background: var(--body); color: #fff; }
+button.cycle-cal__day.is-selected { outline: 2px solid var(--blue); outline-offset: 1px; }
+.cycle-cal__dot { position: absolute; right: 3px; bottom: 3px; width: 6px; height: 6px; border-radius: 50%; background: var(--orange); }
+.cycle-cal__legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 8px 0 0; }
+.cycle-cal__key { display: inline-block; width: 12px; height: 12px; border: 1px solid var(--line); border-radius: 3px; }
+.cycle-cal__key.is-period { background: var(--body); }
+.cycle-cal__key.is-spotting { background: color-mix(in srgb, var(--body) 14%, var(--surface)); }
+.cycle-cal__key.is-predicted { border: 2px dashed var(--body); }
+.cycle-cal__key.is-fertile { background: color-mix(in srgb, var(--ok) 14%, var(--surface)); }
+.cycle-cal__key.is-ovulation { border: 2px solid var(--ok); }
+.cycle-flags, .cycle-labs { margin: 0; padding: 0; list-style: none; }
+.cycle-flags li, .cycle-labs li { padding: 8px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; hyphens: auto; }
+.cycle-flags li p { margin: 0; }
+.cycle-flags li.is-warn p:first-child { color: var(--danger); font-weight: 650; }
+.cycle-flags__advice { margin-top: 4px !important; }
+.cycle-labs .sub { display: block; color: var(--muted); font-size: .8rem; }
+.cycle-sub { margin: 10px 0 4px; font-size: .95rem; }
+.cycle-link { padding: 8px 0; border-top: 1px solid var(--line); }
+.cycle-link__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; margin-top: 4px; }
+.cycle-link__row > span { min-width: 0; overflow-wrap: anywhere; }

@@ -58,6 +58,8 @@ export const SYNC_KEYS = [
   "ui.tdee_mode",
   "ui.carb_cycling",
   "ui.lab_schedule",
+  // Superhuman → Zyklus: Verhütung, Lebensphase, Diagnosen (1.213.0, wie PC 1.0.280)
+  "ui.cycle_profile",
   // Body & Longevity → Erfassen → Vitalwerte: maximale Herzfrequenz und Trainingszonen (1.145.0)
   "heart.max",
   "heart.zones",
@@ -189,6 +191,7 @@ export function settingLabel(key) {
   if (key === "ui.main_goals") return "Hauptziele";
   if (key === "ui.ai_consent") return "Einwilligung (Empfehlungen)";
   if (key === "ui.training_profile") return "Trainingsprofil";
+  if (key === "ui.cycle_profile") return "Zyklus: Verhütung und Lebensphase";
   return LAYOUT_NAMES[key] ? `Seite anpassen: ${LAYOUT_NAMES[key]}` : key;
 }
 

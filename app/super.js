@@ -13,6 +13,7 @@ import { calculatorTab, checklistTab, fromFor, hrtTab, levelsTab } from "./super
 import { timelineTab } from "./parity.js";
 import { dotHtml, openTabsOf } from "./openitems.js";
 import { autoAttrs, autoSaveHtml } from "./autosave.js";
+import { cycleTab, cycleVisible } from "./cycle.js";
 export { viewHrtEdit } from "./supertabs.js";
 export { superActions, superChange, superInput } from "./superactions.js";
 
@@ -43,6 +44,8 @@ export const TABS = [
   ["levels", "Wirkstoffspiegel"],
   ["calculator", "Wirkstoffrechner"],
   ["checklist", "Checkliste"],
+  // Zyklus (1.213.0, wie PC 1.0.280): nur bei „weiblich“ im Profil bzw. eingeschaltet
+  ["cycle", "Zyklus"],
 ];
 
 export const RANGES = [
@@ -97,12 +100,13 @@ export function viewSuper() {
   }
   const tab = S.superTab ?? "log";
   const pending = SD.unsentSuper(S.super);
-  const views = { log: logTab, analysis: analysisTab, timeline: () => timelineTab(entries()), substances: substancesTab, levels: levelsTab, calculator: calculatorTab, checklist: checklistTab };
+  const cycleOn = cycleVisible();
+  const views = { log: logTab, analysis: analysisTab, timeline: () => timelineTab(entries()), substances: substancesTab, levels: levelsTab, calculator: calculatorTab, checklist: checklistTab, cycle: () => (cycleOn ? cycleTab() : `<section class="card"><p class="muted">Der Reiter „Zyklus“ erscheint bei „weiblich“ im Profil (Settings → Profil).</p></section>`) };
   const body = (views[tab] ?? hrtTab)();
   // Punkt am Reiter HRT, wenn eine Gabe fällig ist (1.113.0)
   const marks = openTabsOf("superhuman");
   return `${X.header("Superhuman")}<main class="wrap">
-    <nav class="tabs" aria-label="Superhuman">${TABS.map(
+    <nav class="tabs" aria-label="Superhuman">${TABS.filter(([v]) => v !== "cycle" || cycleOn).map(
       ([v, l]) => `<button class="tab ${v === tab ? "active" : ""}" data-act="sh-tab" data-arg="${v}" ${v === tab ? 'aria-current="page"' : ""}>${l}${marks.has(v) ? dotHtml() : ""}</button>`,
     ).join("")}</nav>
     ${pending ? `<p class="muted small">${pending} ${pending === 1 ? "Änderung" : "Änderungen"} in Superhuman noch nicht am PC · <button class="linkbtn" data-go="send">An den PC senden</button></p>` : ""}

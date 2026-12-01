@@ -38,12 +38,36 @@ export const PRODUCT_COLUMNS = ["id", "hormone", "manufacturer", "batch", "expir
 export const SUBSTANCE_COLUMNS = ["id", "name", "category", "unit", "default_route", "notes", "archived", "created_at", "updated_at"];
 export const PROTOCOL_COLUMNS = ["id", "substance_id", "date", "time", "amount", "route", "site", "notes", "created_at", "updated_at"];
 
-const TABLES = { entries: "hrt_entry", products: "hrt_product", substances: "protocol_substance", protocol: "protocol_entry" };
-const COLUMNS = { entries: HRT_COLUMNS, products: PRODUCT_COLUMNS, substances: SUBSTANCE_COLUMNS, protocol: PROTOCOL_COLUMNS };
+/** Zyklus (1.213.0, wie PC 1.0.280 `cycle_day`) */
+export const CYCLE_COLUMNS = [
+  "id",
+  "date",
+  "flow",
+  "intermenstrual",
+  "pads",
+  "tampons",
+  "cup_ml",
+  "clots",
+  "pain",
+  "symptoms",
+  "mood",
+  "energy",
+  "libido",
+  "bbt_c",
+  "mucus",
+  "lh_test",
+  "pregnancy_test",
+  "notes",
+  "created_at",
+  "updated_at",
+];
+
+const TABLES = { entries: "hrt_entry", products: "hrt_product", substances: "protocol_substance", protocol: "protocol_entry", cycle: "cycle_day" };
+const COLUMNS = { entries: HRT_COLUMNS, products: PRODUCT_COLUMNS, substances: SUBSTANCE_COLUMNS, protocol: PROTOCOL_COLUMNS, cycle: CYCLE_COLUMNS };
 const CHECKLIST_KEY = "ui.hrt_checklist";
 
 export function emptySuperLocal() {
-  return { entries: {}, products: {}, substances: {}, protocol: {}, deleted: {}, checklist: null };
+  return { entries: {}, products: {}, substances: {}, protocol: {}, cycle: {}, deleted: {}, checklist: null };
 }
 
 export function superState(saved) {
@@ -394,6 +418,90 @@ export function setChecklist(local, list, now = new Date()) {
     throw new Error("Nicht gespeichert: Die Checkliste ist zu umfangreich. Bitte Punkte kürzen oder entfernen.");
   }
   local.checklist = { value: raw, at: now.toISOString(), sent: false };
+}
+
+// ------------------------------------------------------------------ Zyklus (1.213.0)
+
+function symptomsOf(raw) {
+  if (raw && typeof raw === "object") return raw;
+  try {
+    const o = JSON.parse(raw ?? "{}");
+    return o && typeof o === "object" && !Array.isArray(o) ? o : {};
+  } catch {
+    return {};
+  }
+}
+const bool = (v) => (v === null || v === undefined ? null : v === true || Number(v) === 1);
+
+/** Zyklus-Einträge wie `cycle::list` (älteste zuerst), Felder wie `CycleDay` am PC. */
+export function cycleDaysOf(catalog, local) {
+  return merged(catalog, local, "cycle")
+    .map((r) => ({
+      id: r.id,
+      date: r.date,
+      flow: r.flow ?? null,
+      intermenstrual: bool(r.intermenstrual) === true,
+      pads: num(r.pads),
+      tampons: num(r.tampons),
+      cupMl: num(r.cup_ml),
+      clots: bool(r.clots),
+      pain: num(r.pain),
+      symptoms: symptomsOf(r.symptoms),
+      mood: num(r.mood),
+      energy: num(r.energy),
+      libido: num(r.libido),
+      bbtC: num(r.bbt_c),
+      mucus: r.mucus ?? null,
+      lhTest: r.lh_test ?? null,
+      pregnancyTest: r.pregnancy_test ?? null,
+      notes: r.notes ?? null,
+      createdAt: r.created_at,
+      updatedAt: r.updated_at,
+    }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/** Tag speichern (Eingabe wie `CycleInput`, geprüft mit `D.cycle.cycleDraftToInput`); ein Eintrag je Tag. */
+export function saveCycleDay(catalog, local, input, { uuid, now = new Date() }) {
+  const l = local;
+  l.cycle ??= {};
+  const existing = cycleDaysOf(catalog, l).find((d) => d.date === input.date);
+  const ts = now.toISOString();
+  const id = existing?.id ?? uuid();
+  const bbt = input.bbtC === null ? null : Math.round(input.bbtC * 100) / 100;
+  l.cycle[id] = {
+    row: {
+      id,
+      date: input.date,
+      flow: input.flow,
+      intermenstrual: input.intermenstrual ? 1 : 0,
+      pads: input.pads,
+      tampons: input.tampons,
+      cup_ml: input.cupMl === null ? null : Math.round(input.cupMl),
+      clots: input.clots === null ? null : input.clots ? 1 : 0,
+      pain: input.pain,
+      symptoms: JSON.stringify(input.symptoms ?? {}),
+      mood: input.mood,
+      energy: input.energy,
+      libido: input.libido,
+      bbt_c: bbt,
+      mucus: input.mucus,
+      lh_test: input.lhTest,
+      pregnancy_test: input.pregnancyTest,
+      notes: input.notes,
+      created_at: existing?.createdAt ?? ts,
+      updated_at: ts,
+    },
+    sent: false,
+  };
+  delete l.deleted?.[`cycle_day:${id}`];
+  return id;
+}
+
+export function deleteCycleDay(catalog, local, date, now = new Date()) {
+  const d = cycleDaysOf(catalog, local).find((x) => x.date === date);
+  if (!d) return;
+  remove(catalog, local, "cycle", d.id, now.toISOString());
 }
 
 // ------------------------------------------------------------------ Übertragung an den PC

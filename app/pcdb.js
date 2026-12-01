@@ -115,6 +115,8 @@ export const KEEP_TABLES = [
   "recipe_item",
   // seit 1.124.0 (PC-Schema 75): Supplemente in Gerichten
   "recipe_supplement",
+  // seit 1.213.0 (PC-Schema 95): Superhuman → Zyklus
+  "cycle_day",
 ];
 
 /** Einstellungen, die die Ansichten brauchen (keine Strichcodes). */

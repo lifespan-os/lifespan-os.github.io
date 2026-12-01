@@ -32351,7 +32351,7 @@ function visionRequestBody(imageBase64) {
   });
 }
 function validVisionKey(key) {
-  return /^[A-Za-z0-9_-]{20,200}$/.test(key.trim());
+  return /^[A-Za-z0-9_.-]{20,200}$/.test(key.trim());
 }
 
 // src/domain/geminiSearch.ts

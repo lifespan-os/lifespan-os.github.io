@@ -17,7 +17,8 @@ import { caffeineIntakesOn } from "./icoach.js";
 import { dayStartMinutesOn } from "./appday.js";
 import * as SP from "./supplements.js";
 import * as CF from "./caffeinedata.js";
-import { persistSupp } from "./diarysupp.js";
+import * as FT from "./fastdata.js";
+import { linkedSuppDropper, persistSupp } from "./diarysupp.js";
 import { diaryCaffeineActions } from "./diarycaffeine.js";
 import { diaryActions } from "./diaryactions.js";
 import * as D from "./pcdomain.js";
@@ -342,7 +343,8 @@ const liters = (ml) => `${String(Math.round(ml / 10) / 100).replace(".", ",")} l
 
 /** Schlüssel für Wischen und Menü: Art|ID|Name */
 function swipeKey(it) {
-  if (it.kind === "meal") return `meal|${it.slot.ref.name ? N.extraKey(it.slot.ref.name) : it.slot.ref.mealType}|${it.slot.title}`;
+  // Mahlzeit über ihre ID (1.192.1): mehrere Mahlzeiten derselben Art (z. B. zweimal „Meal 1“) sind so eindeutig
+  if (it.kind === "meal") return `meal|${it.meal.id}|${it.slot.title}`;
   if (it.kind === "planned") return `planned|${it.plan.id}|${N.mealLabel(it.plan.key)} (geplant)`;
   return `${it.kind}|${it.id}|${it.label}`;
 }
@@ -699,9 +701,14 @@ export function timelineHtml(db, date, slots, glucoseOf = () => "") {
         ["mtl-add", "🍽", `Lebensmittel wählen (${chosenTitle})`, " primary", ` data-arg="${esc(chosen)}"`],
         ["mtl-supp", "💊", `Supplement um ${handleClock} Uhr eintragen`, "", ""],
         ["mtl-caffeine", "☕", `Koffein um ${handleClock} Uhr eintragen`, "", ""],
+        ["mtl-water-pick", "💧", `Wasser um ${handleClock} Uhr eintragen`, h.waterPick ? " is-on" : "", ` aria-expanded="${h.waterPick ? "true" : "false"}"`],
       ]
         .map(([act, icon, label, cls, arg]) => `<button class="btn sm mtl-add${cls}" data-act="${act}"${arg} title="${esc(label)}" aria-label="${esc(label)}"><span aria-hidden="true">${icon}</span></button>`)
-        .join("")}<button class="btn sm ghost" data-act="mtl-close">Abbrechen</button></div></div>`
+        .join("")}<button class="btn sm ghost" data-act="mtl-close">Abbrechen</button></div>${
+        h.waterPick
+          ? `<div class="row mtl-water" role="group" aria-label="Wassermenge">${D.GLASS_SIZES_ML.map((ml) => `<button class="btn sm" data-act="mtl-water-add" data-arg="${ml}">${esc(D.formatLiters(ml))}</button>`).join("")}</div>`
+          : ""
+      }</div>`
       : "";
 
   const sheet = menu
@@ -713,7 +720,9 @@ export function timelineHtml(db, date, slots, glucoseOf = () => "") {
           const edit = menu.edit === id && kind === "water";
           return `<div class="mtl-sheet__row"><span class="mtl-sheet__name"><span class="muted">${esc(it.time)}</span> ${esc(it.text)}</span>${
             edit
-              ? `<span class="row" ${autoAttrs("mtl-water")}><input type="time" id="mtl-water-time" value="${esc(it.time)}" aria-label="Uhrzeit">${autoSaveHtml("mtl-water-save", { attrs: `data-arg="${esc(id)}"`, note: "" })}<button class="btn sm ghost" data-act="mtl-menu-edit" data-arg="">Fertig</button></span>`
+              ? // Uhrzeit erst mit „Fertig“ speichern (1.200.0, Meldung des Nutzers 30.11.2026: das Zeitrad am iPhone
+                // meldet schon beim Drehen eine Änderung, sofortiges Speichern nahm eine halbe Uhrzeit)
+                `<span class="row"><input type="time" id="mtl-water-time" value="${esc(it.time)}" data-was="${esc(it.time)}" aria-label="Uhrzeit"><button class="btn sm primary" data-act="mtl-water-save" data-arg="${esc(id)}">Fertig</button></span>`
               : `<span class="row"><button class="btn sm" data-act="${kind === "water" ? "mtl-menu-edit" : "mtl-menu-go"}" data-arg="${esc(kind === "water" ? id : k)}">✎ ${kind === "water" ? "Uhrzeit" : "Bearbeiten"}</button><button class="btn sm ghost" data-act="mtl-menu-del" data-arg="${esc(`${kind}|${id}|${rest.join("|")}`)}">🗑 Löschen</button></span>`
           }</div>`;
         })
@@ -1261,7 +1270,12 @@ async function moveMarks(list, delta) {
         const c = cafs.find((x) => x.id === id);
         const t = c ? shifted(c.time) : null;
         if (!t) continue;
-        CF.updateIntake(S.catalog, S.caffeine, id, { time: t, drinkId: c.drinkId, label: c.label, ml: c.ml, mg: c.mg }, now);
+        CF.updateIntake(S.catalog, S.caffeine, id, { time: t, drinkId: c.drinkId, label: c.label, ml: c.ml, mg: c.mg }, now, {
+          dropLinked: (sid) => {
+            SP.deleteIntake(db, S.supp, sid, now);
+            touched.add("supp");
+          },
+        });
         touched.add("caffeine");
         label = `„${c.label}“`;
         at = t;
@@ -1404,7 +1418,11 @@ function initPinch() {
 /** Bearbeiten nach Wischen nach rechts. */
 async function swipeEdit(kind, id) {
   const fake = { dataset: { arg: id } };
-  if (kind === "meal") timelineActions["mtl-open"](fake);
+  if (kind === "meal") {
+    // id = Mahlzeit-ID → Schlüssel der Mahlzeit in der Liste
+    const slot = D.daySlots(P.mealDay(buildDb(), X.S.diaryDate ?? today())).find((x) => x.meal?.id === id);
+    timelineActions["mtl-open"]({ dataset: { arg: slot ? (slot.ref.name ? N.extraKey(slot.ref.name) : slot.ref.mealType) : id } });
+  }
   else if (kind === "planned") timelineActions["mtl-plan-add"](fake);
   else if (kind === "caffeine") {
     diaryCaffeineActions["dcf-edit"](fake);
@@ -1421,7 +1439,7 @@ async function swipeEdit(kind, id) {
 function askDelete(kind, id, label) {
   const S = X.S;
   let note = "";
-  if (kind === "meal") note = "Entfernt die noch nicht an den PC gesendeten Lebensmittel dieser Mahlzeit. Was schon am PC ist, löschst du am PC.";
+  if (kind === "meal") note = "Entfernt die ganze Mahlzeit – auch wenn sie schon am PC ist (sie wird dort beim nächsten Senden gelöscht).";
   S.mtlAsk = { date: S.diaryDate ?? today(), kind, id, label, note };
   X.rerender();
   requestAnimationFrame(() => document.querySelector(".mtl-ask")?.scrollIntoView({ block: "center", behavior: "smooth" }));
@@ -1435,8 +1453,10 @@ async function doDelete(a) {
       N.deletePlanned(S.catalog, S.food.local, a.id, new Date());
       await persistFood();
     } else if (a.kind === "caffeine") {
-      CF.deleteIntake(S.catalog, S.caffeine, a.id);
+      const link = linkedSuppDropper();
+      CF.deleteIntake(S.catalog, S.caffeine, a.id, new Date(), link);
       await X.store.set("caffeine", S.caffeine);
+      await link.flush();
     } else if (a.kind === "supplement") {
       SP.deleteIntake(buildDb(), S.supp, a.id, new Date());
       await persistSupp();
@@ -1444,30 +1464,20 @@ async function doDelete(a) {
       P.deleteWaterGlass(buildDb(), S.water, a.id, new Date());
       await X.store.set("water", S.water);
     } else if (a.kind === "meal") {
+      // Ganze Mahlzeit löschen (seit 1.190.0 auch, wenn sie schon am PC ist: Löschvermerk, der letzte Stand zählt).
+      // Seit 1.192.1 über die Mahlzeit-ID – auch ohne Einträge (nur Fasttracking-Werte) und bei gleicher Art.
       const local = S.food.local;
-      let removed = 0;
-      let kept = 0;
-      for (const m of Object.values(local.meals)) {
-        if (m.row.date !== date) continue;
-        const key = m.row.name ? N.extraKey(m.row.name) : m.row.meal_type;
-        if (key !== a.id) continue;
-        for (const it of [...m.items]) {
-          if (it.sent) kept++;
-          else {
-            N.removeItem(local, m.row.id, it.id);
-            removed++;
-          }
-        }
+      if (!N.deleteMeal(S.catalog, local, a.id, new Date())) {
+        X.toast("Diese Mahlzeit ist schon gelöscht.", true);
+        X.rerender();
+        return;
       }
       await persistFood();
-      if (!removed) {
-        X.toast("Diese Mahlzeit ist schon am PC – dort löschen.", true);
-        return;
-      }
-      if (kept) {
-        X.toast(`${removed} Lebensmittel entfernt; ${kept} schon gesendete bleiben (am PC löschen).`);
-        return;
-      }
+      if (FT.dropMealValues(S.fast, a.id)) await X.store.set("fast", S.fast);
+      const onPc = Object.values(local.mealDeletions ?? {}).some((d) => !d.sent && d.id === a.id);
+      X.toast(`„${a.label}“ gelöscht${onPc ? " – am PC beim nächsten Senden" : ""}.`);
+      X.rerender();
+      return;
     }
     X.toast(`„${a.label}“ gelöscht.`);
   } catch (e) {
@@ -1481,6 +1491,7 @@ function releaseHandle() {
   if (S.mtl) {
     S.mtl.panel = false;
     S.mtl.pinned = null;
+    S.mtl.waterPick = false;
   }
 }
 
@@ -1574,9 +1585,36 @@ export const timelineActions = {
     X.S.mtlMenu = null;
     askDelete(kind, id, rest.join("|"));
   },
+  // Wasser zu dieser Uhrzeit (1.205.0, wie PC 1.0.272): vier Glasgrößen, die gespeicherte Glasgröße bleibt
+  "mtl-water-pick": () => {
+    const S = X.S;
+    if (S.mtl) S.mtl.waterPick = !S.mtl.waterPick;
+    X.rerender();
+  },
+  "mtl-water-add": async (el) => {
+    const S = X.S;
+    const date = S.diaryDate ?? today();
+    const time = clockOf(handleMinute(date));
+    const ml = Number(el.dataset.arg);
+    releaseHandle();
+    try {
+      P.addWaterGlass(buildDb(), S.water, date, ml, time, { uuid: X.uuid, now: new Date() });
+      await X.store.set("water", S.water);
+      X.toast(`${D.formatLiters(ml)} Wasser um ${time} Uhr eingetragen.`);
+    } catch (e) {
+      X.toast(e.message, true);
+    }
+    X.rerender();
+  },
   "mtl-water-save": async (el) => {
     const S = X.S;
-    const time = document.getElementById("mtl-water-time")?.value ?? "";
+    const input = document.getElementById("mtl-water-time");
+    const time = input?.value ?? "";
+    // unverändert: nur schließen
+    if (input && time === input.dataset.was) {
+      if (S.mtlMenu) S.mtlMenu.edit = null;
+      return X.rerender();
+    }
     try {
       P.moveWaterGlass(buildDb(), S.water, el.dataset.arg, time, new Date());
       await X.store.set("water", S.water);

@@ -2814,6 +2814,15 @@ Maschinendatenbank“ zeigte 65 ähnliche Maschinen statt genau dieser.
   `machineKeywords` in `domain/searchInfo.ts`); im Training benutzte Maschinen stehen weiter oben.
 - PC: Der Direktlink zeigt nur noch diese eine Maschine mit offenen Details („Filter zurücksetzen“ zeigt alle).
 
+## Version 1.205.0 (01.12.2026): Wasser im Tagesverlauf, Maschine | Übung, Gym80 (wie PC 1.0.272)
+
+- Tagesverlauf → „Neuer Eintrag“: 💧 öffnet die vier Glasgrößen; ein Tipp trägt ein Glas zur gewählten Uhrzeit ein
+  (`addWaterGlass` in `pcdb.js`), die Glasgröße im Wasserhaushalt bleibt. Das Fenster bleibt jetzt auch bei 320 px in
+  der Karte (vorher ragte es 80 px hinaus).
+- Training: Übung an einer Maschine heißt „Maschine | Übung“ (`exLabel`, `searchInfo.exerciseWithMachine`).
+- Hersteller „gym80“ erscheint als „Gym80“ (`MANUFACTURER_ALIASES` in `core.js`).
+- Health → Blutabnahme: „Wert hinzufügen“ und „Ganze Gruppe hinzufügen“ bündig.
+
 ## Version 1.204.0 (01.12.2026): Blutwerte und Zufuhr im Verlauf (wie PC 1.0.271)
 
 Plan „Auswertungs-Lücken“ Schritt 2: Health → Verlauf → „Blutwerte und Zufuhr“ zeigt je Blutwert bis zu 10

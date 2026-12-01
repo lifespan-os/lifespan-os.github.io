@@ -417,7 +417,7 @@ export function viewLabEdit() {
       <h3>Werte</h3>
       <p class="muted small">Den Referenzbereich so eintragen, wie er im Befund steht (leer = eigener bzw. Vorgabebereich des Parameters). Werte unter bzw. über der Messgrenze mit „&lt;“ bzw. „&gt;“ (z. B. „&lt; 0,5“).</p>
       ${rows}
-      <div class="row-actions">
+      <div class="row-actions lab-add-actions">
         <button class="btn" data-act="lab-row-add" data-autosave-click>+ Wert hinzufügen</button>
         <label class="field"><span class="muted small">Ganze Gruppe hinzufügen</span><select data-lab="group"><option value="">Gruppe wählen …</option>${L().LAB_CATEGORIES.map((c) => `<option value="${c}">${esc(L().LAB_CATEGORY_LABELS[c])}</option>`).join("")}</select></label>
       </div>

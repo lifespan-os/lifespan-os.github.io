@@ -11,11 +11,14 @@ import { appDay } from "./appday.js";
 
 export const FORMAT_NAME = "performance-os-export";
 export const FORMAT_VERSION = 2;
-export const MOBILE_VERSION = "1.204.0";
+export const MOBILE_VERSION = "1.205.0";
 
 // ------------------------------------------------------------------ IDs und Zeit
 
 /** UUID Version 7 (zeitlich sortierbar), wie in der Desktop-App. */
+/** Schreibweisen eines Herstellers, die zusammengehören (wie `domain/machines.ts`). */
+export const MANUFACTURER_ALIASES = { gym80: "Gym80" };
+
 export function uuidv7(now = Date.now(), rand = cryptoRandom) {
   const b = rand(16);
   const ms = BigInt(now);
@@ -301,7 +304,8 @@ export function parseExport(text) {
     if (Array.isArray(list) && list.length && !knownColumns[name]) columns[name] = Object.keys(list[0]);
   }
 
-  const machines = rows("machine");
+  // eine Schreibweise je Hersteller (1.205.0, wie PC 1.0.272 `canonicalManufacturer`): „gym80“ → „Gym80“
+  const machines = rows("machine").map((m) => (MANUFACTURER_ALIASES[String(m.manufacturer ?? "").trim().toLowerCase()] ? { ...m, manufacturer: MANUFACTURER_ALIASES[String(m.manufacturer).trim().toLowerCase()] } : m));
   const exercises = rows("exercise");
   const sports = rows("sport");
 

@@ -20895,7 +20895,9 @@ __export(machines_exports, {
   DEFAULT_MACHINE_SORT: () => DEFAULT_MACHINE_SORT,
   EMPTY_FILTER: () => EMPTY_FILTER,
   MACHINE_SORT_LABELS: () => MACHINE_SORT_LABELS,
+  MANUFACTURER_ALIASES: () => MANUFACTURER_ALIASES,
   NO_MUSCLE: () => NO_MUSCLE,
+  canonicalManufacturer: () => canonicalManufacturer,
   describeEdit: () => describeEdit,
   describeExerciseMerge: () => describeExerciseMerge,
   describeImport: () => describeImport,
@@ -21435,6 +21437,10 @@ function haystack(m) {
       ...m.features
     ].join(" ")
   );
+}
+var MANUFACTURER_ALIASES = { gym80: "Gym80" };
+function canonicalManufacturer(name) {
+  return MANUFACTURER_ALIASES[name.trim().toLowerCase()] ?? name;
 }
 function filterMachines(list3, f) {
   const words = norm3(f.query).split(/\s+/).filter(Boolean);
@@ -31905,6 +31911,7 @@ var searchInfo_exports = {};
 __export(searchInfo_exports, {
   analyteInfo: () => analyteInfo,
   exerciseInfo: () => exerciseInfo,
+  exerciseWithMachine: () => exerciseWithMachine,
   fmtDay: () => fmtDay,
   fmtNum: () => fmtNum,
   foodInfo: () => foodInfo,
@@ -32042,6 +32049,11 @@ function machineLabel(m) {
   const maker2 = m.manufacturer.trim();
   if (!maker2 || name.toLowerCase().includes(maker2.toLowerCase())) return name;
   return `${maker2} ${name}`;
+}
+function exerciseWithMachine(name, machine) {
+  const m = machine?.trim() ?? "";
+  if (!m || name.toLowerCase().includes(m.toLowerCase())) return name;
+  return `${m} | ${name}`;
 }
 function machineKeywords2(m, exerciseNames) {
   return [

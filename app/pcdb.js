@@ -197,8 +197,10 @@ export function makeDb(catalog, phone = {}) {
 
   // Mahlzeiten
   const phoneMeals = phone.meals ?? [];
-  const meals = merge(t("meal"), phoneMeals.map((m) => m.row));
-  const mealItems = merge(t("meal_item"), phoneMeals.flatMap((m) => m.items));
+  // am Handy gelöschte Mahlzeiten und Einträge (1.190.0) sind sofort weg, auch wenn der PC sie noch hat
+  const mealGone = new Set(phone.deletedMeals ?? []);
+  const meals = merge(t("meal"), phoneMeals.map((m) => m.row), mealGone);
+  const mealItems = merge(t("meal_item"), phoneMeals.flatMap((m) => m.items), mealGone);
 
   // Supplement-Einnahmen (1.26.0): Einträge vom Handy ersetzen die vom PC, Löschvermerke blenden aus
   const ps = phone.supp ?? {};
@@ -226,7 +228,9 @@ export function makeDb(catalog, phone = {}) {
 
   // Training
   const pw = phone.workouts ?? {};
-  const workouts = merge(t("workout"), pw.workout ?? []);
+  // am Handy gelöschte Einheiten (1.193.0, auch vom PC) ausblenden
+  const goneWorkouts = new Set(phone.deletedWorkouts ?? []);
+  const workouts = merge(t("workout"), pw.workout ?? [], goneWorkouts);
   const wex = merge(t("workout_exercise"), pw.workout_exercise ?? []);
   const wset = merge(t("workout_set"), pw.workout_set ?? []);
   const exercises = new Map([...(catalog?.exercises ?? []), ...(phone.exercises ?? [])].map((e) => [e.id, e]));
@@ -234,7 +238,10 @@ export function makeDb(catalog, phone = {}) {
 
   // Körperwerte: je Messgröße und Tag ein Wert, neuerer Stand gewinnt
   const bodyByKey = new Map();
+  // am Handy gelöschte Werte (1.193.0, auch vom PC) ausblenden
+  const bodyGone = new Set(phone.deletedBody ?? []);
   for (const r of [...(catalog?.body?.measurements ?? []), ...(phone.body ?? [])]) {
+    if (bodyGone.has(r.id)) continue;
     const k = `${r.metric_id}|${r.date}`;
     const old = bodyByKey.get(k);
     if (!old || String(r.updated_at) >= String(old.updated_at)) bodyByKey.set(k, r);
@@ -304,7 +311,7 @@ export function makeDb(catalog, phone = {}) {
     intakesByDate: groupBy(intakes, "date"),
     intakeItems: groupBy(intakeItems, "intake_id"),
     pcIds,
-    supplements: byId(merge(t("supplement"), ps.supplements ?? [])),
+    supplements: byId(merge(t("supplement"), ps.supplements ?? [], new Set(ps.deletedSupplements ?? []))),
     supValues: groupBy([...t("supplement_value").filter((v) => !phoneSuppIds.has(v.supplement_id)), ...(ps.values ?? [])], "supplement_id"),
     nutrientFields: [...t("nutrient_field").filter((f) => !phoneFieldKeys.has(f.key)), ...(ps.fields ?? [])],
     water: waterRows,
@@ -1050,6 +1057,17 @@ export function setWaterCount(db, local, date, count, time, { uuid, now = new Da
       local.rows[id] = { row: { id, date, amount_ml: ml, time: time ?? null, created_at: at, updated_at: at }, sent: false };
     }
   }
+  return local;
+}
+
+/** Ein Glas mit eigener Menge eintragen (wie `water::add_glass`, 1.205.0); die Glasgröße bleibt. */
+export function addWaterGlass(db, local, date, ml, time, { uuid, now = new Date() }) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("Bitte ein gültiges Datum wählen.");
+  if (!GLASS_SIZES_ML.includes(ml)) throw new Error("Bitte eine Glasgröße wählen: 0,2 l, 0,33 l, 0,5 l oder 1,0 l.");
+  if (waterDay(db, date).glasses.length >= MAX_GLASSES) throw new Error(`Höchstens ${MAX_GLASSES} Gläser je Tag.`);
+  const at = now.toISOString();
+  const id = uuid();
+  local.rows[id] = { row: { id, date, amount_ml: ml, time: time ?? null, created_at: at, updated_at: at }, sent: false };
   return local;
 }
 

@@ -18,7 +18,11 @@ import { viewHome } from "./homeview.js";
 export function exLabel(ex, machines) {
   const m = ex?.machine_id ? machines.get(ex.machine_id) : null;
   const nr = m?.own_number || m?.gym_number || ex?.equipment || null;
-  return { name: ex?.name ?? "Unbekannte Übung", nr, m };
+  // Übung an einer Maschine: „Maschine | Übung“ (1.205.0, wie PC 1.0.272)
+  const SI = PDOM.searchInfo;
+  const machine = m && SI ? SI.machineLabel({ manufacturer: m.manufacturer ?? "", displayName: m.display_name ?? "", name: m.name ?? "" }) : null;
+  const name = ex?.name ? (SI ? SI.exerciseWithMachine(ex.name, machine) : ex.name) : "Unbekannte Übung";
+  return { name, nr, m };
 }
 
 export function lastText(last, cardio) {
@@ -711,7 +715,7 @@ export function viewDetail() {
     ${workoutBodyMapHtml(w, C.allExercises(S.catalog, S.localExercises), { finished: true })}
     <button class="btn block" data-act="edit-workout" data-arg="${w.id}">Training bearbeiten</button>
     <button class="btn block" data-act="train-as-plan" data-arg="${w.id}">Als Plan anlegen</button>
-    ${!own || w.exported || w.fromPc ? "" : `<button class="btn danger block" data-act="delete-workout" data-arg="${w.id}">Training löschen</button>`}
+    <button class="btn danger block" data-act="delete-workout" data-arg="${esc(w.id)}">Training löschen</button>
   </main>`;
 }
 

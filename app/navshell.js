@@ -251,6 +251,24 @@ document.addEventListener("focusin", (ev) => {
   }
 });
 
+/**
+ * Leiste wieder zeigen, wenn kein Eingabefeld mehr den Fokus hat (1.209.1, Fehler aus dem Video
+ * 01.12.2026): Wird ein Feld mit Fokus beim Neuzeichnen entfernt (z. B. Menge in der Mahlzeitliste
+ * gespeichert), meldet iOS kein „focusout“ – dann blieb die Menüleiste verschwunden.
+ */
+export function clearStaleTyping() {
+  if (!document.body.classList.contains("is-typing")) return;
+  if (typingField(document.activeElement)) return;
+  document.body.classList.remove("is-typing");
+}
+// nach jedem Neuzeichnen, beim Schließen der Tastatur und beim nächsten Tippen auf die Seite
+new MutationObserver(() => {
+  if (document.body.classList.contains("is-typing") && !document.activeElement?.isConnected) clearStaleTyping();
+  else if (document.body.classList.contains("is-typing") && document.activeElement === document.body) clearStaleTyping();
+}).observe(document.getElementById("app") ?? document.body, { childList: true, subtree: true });
+window.visualViewport?.addEventListener("resize", () => setTimeout(clearStaleTyping, 120));
+document.addEventListener("pointerdown", () => setTimeout(clearStaleTyping, 120), true);
+
 document.addEventListener("focusout", (ev) => {
   if (!typingField(ev.target)) return;
   setTimeout(() => {

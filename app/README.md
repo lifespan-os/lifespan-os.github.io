@@ -2814,6 +2814,13 @@ Maschinendatenbank“ zeigte 65 ähnliche Maschinen statt genau dieser.
   `machineKeywords` in `domain/searchInfo.ts`); im Training benutzte Maschinen stehen weiter oben.
 - PC: Der Direktlink zeigt nur noch diese eine Maschine mit offenen Details („Filter zurücksetzen“ zeigt alle).
 
+## Version 1.209.1 (01.12.2026): Menüleiste kommt nach dem Speichern wieder
+
+- Fehler (Video des Nutzers): Nach dem Ändern einer Menge in der Mahlzeitliste blieb die untere Leiste verschwunden.
+  Grund: Beim Tippen wird sie ausgeblendet (`is-typing`); wird das Feld mit Fokus neu gezeichnet, meldet iOS kein
+  „focusout“. Jetzt prüft `navshell.clearStaleTyping` nach jedem Neuzeichnen, beim Schließen der Tastatur und beim
+  nächsten Tippen, ob noch ein Eingabefeld den Fokus hat.
+
 ## Version 1.209.0 (01.12.2026): Open Food Facts sofort übernehmen, Mahlzeiten bearbeiten
 
 - Open Food Facts (`offui.js` `takeOff`, wie PC): Ein Treffer in der Lebensmittelsuche wird sofort als eigenes

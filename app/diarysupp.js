@@ -145,6 +145,23 @@ export function readSuppForm() {
   });
 }
 
+/**
+ * Verknüpfte Supplement-Einträge der Koffein-Schnellerfassung entfernen (1.193.0, wie `caffeine::save`/
+ * `delete` am PC). `dropLinked` für CF.updateIntake/deleteIntake; danach `flush()` speichert, falls nötig.
+ */
+export function linkedSuppDropper() {
+  let touched = false;
+  return {
+    dropLinked: (intakeId) => {
+      SP.deleteIntake(buildDb(), X.S.supp, intakeId, new Date());
+      touched = true;
+    },
+    flush: async () => {
+      if (touched) await persistSupp();
+    },
+  };
+}
+
 export async function persistSupp() {
   try {
     await X.store.set("supp", X.S.supp);
@@ -206,7 +223,7 @@ export function viewFastEntry() {
   const catalog = nutrientCatalog(db);
   const targets = fastTargets(db, st.date);
   const field = (n) => {
-    const err = st.errors[`values.${n.key}`];
+    const err = (st.errors ?? {})[`values.${n.key}`];
     return `<div class="field"><label for="fe-${esc(n.key)}">${esc(n.label)} <span class="muted">(${esc(n.unit)})</span></label>
       <input id="fe-${esc(n.key)}" type="text" inputmode="decimal" autocomplete="off" data-fast="${esc(n.key)}" value="${esc(st.values[n.key] ?? "")}" ${err ? 'aria-invalid="true"' : ""}>
       ${err ? `<p class="err small">${esc(err)}</p>` : ""}</div>`;
@@ -295,7 +312,8 @@ export async function saveFastForm(clear) {
   await persistFast();
   // Sofort speichern (1.131.0): Formular bleibt offen
   if (X.S.autosaving && !clear) {
-    Object.assign(st, { exists: true, error: null, errors: null });
+    // Fehlerliste leeren, nicht auf null setzen – sonst stürzt das Neuzeichnen ab (1.212.0)
+    Object.assign(st, { exists: true, error: null, errors: {} });
     X.toast("Fasttracking gespeichert.");
     return X.rerender();
   }

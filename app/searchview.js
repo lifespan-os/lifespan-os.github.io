@@ -21,6 +21,8 @@ import { diaryActions } from "./diaryactions.js";
 import { healthActions } from "./health.js";
 import { superActions } from "./superactions.js";
 import { imageSearchHtml } from "./imagesearch.js";
+import { logsActions } from "./logs.js";
+import { bodyParityActions } from "./bodyparity.js";
 
 const esc = (v) => X.esc(v);
 const G = () => D.globalSearch;
@@ -53,6 +55,11 @@ export function searchEntries(db) {
   tabs("body", "Body & Longevity", BODY_TABS);
   tabs("health", "Health", HEALTH_TABS);
   if (!sectionHidden("superhuman")) tabs("superhuman", "Superhuman", SUPER_TABS.filter((t) => typeof t[0] === "string" && Number.isNaN(Number(t[0]))));
+
+  // Feste Eingabefelder (1.212.0, wie PC 1.0.279): Schritte, Alltagsbewegung, Schlaf, Tageseinschätzung …
+  for (const f of D.entryFields.ENTRY_FIELDS) {
+    out.push(e("field", f.id, f.label, `field|${f.id}`, `${f.where} · ${f.detail}`, undefined, { keywords: f.keywords, actions: [{ label: "Eintragen", href: `field|${f.id}` }] }));
+  }
 
   const used = new Map();
   for (const s of O.setLog(db)) used.set(s.exerciseId, (used.get(s.exerciseId) ?? 0) + 1);
@@ -375,6 +382,76 @@ function openSection(id) {
   if (s?.view) X.go(s.view);
 }
 
+/** Felder der Schlaf-Erfassung am Handy (Name im Formular `lf-…`) */
+const SLEEP_FIELD = {
+  "sleep-bed": "bedTime",
+  "sleep-wake": "wakeTime",
+  "sleep-latency": "sleepLatencyMin",
+  "sleep-awake": "awakeMin",
+  "sleep-awakenings": "awakenings",
+  "sleep-quality": "quality",
+  "sleep-efficiency": "efficiencyPct",
+};
+const nowClock = () => {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+};
+
+/** Eingabefeld aus `D.entryFields` öffnen (1.212.0): Formular aufmachen, Cursor ins Feld. */
+function openField(id) {
+  const S = X.S;
+  if (id === "steps" || id.startsWith("neat-")) {
+    S.trainTab = "neat";
+    S.trainNeatDate = null;
+    X.go("training");
+    return focusLater(`#${cssId(id === "steps" ? "neat-steps" : id)}`);
+  }
+  if (SLEEP_FIELD[id]) {
+    logsActions["sleep-new"]();
+    return focusLater(`#lf-${SLEEP_FIELD[id]}`);
+  }
+  if (id === "nap") {
+    logsActions["nap-new"]();
+    return focusLater("#lf-startTime");
+  }
+  if (id.startsWith("rec-")) {
+    logsActions["rec-today"]();
+    return focusLater(`#lf-${cssId(id.slice(4))}`);
+  }
+  if (id === "glucose") {
+    S.healthTab = "glucose";
+    X.go("health");
+    return focusLater("#gl-mg");
+  }
+  if (id === "grip") {
+    S.bodyTab = "entry";
+    bodyActions["body-day-open"]();
+    return focusLater("#grip-right");
+  }
+  if (id === "note") {
+    S.bodyTab = "lifestyle";
+    X.go("body");
+    bodyParityActions["bp-note-new"]();
+    return focusLater("#bp-n-text");
+  }
+  if (id === "water") {
+    S.diaryDate = today();
+    X.go("diary");
+    return focusLater("#water-card");
+  }
+  if (id === "caffeine") {
+    S.diaryDate = today();
+    S.diaryCf = { id: null, date: today(), drinkId: "espresso", amount: "30", time: nowClock(), errors: {} };
+    X.go("diary");
+    return focusLater("#dcf-drink");
+  }
+  if (id === "meal") {
+    S.diaryDate = today();
+    return X.go("diary");
+  }
+  return undefined;
+}
+
 /** Sprungziel ausführen (Ansichten und Zustand am Handy). */
 export function goTarget(target) {
   const S = X.S;
@@ -389,6 +466,7 @@ export function goTarget(target) {
     else if (a === "nutrition") return X.go(b);
     return openSection(a);
   }
+  if (kind === "field") return openField(a);
   if (kind === "metric") {
     // Wie „Werte erfassen“: alle Messgrößen von heute, Cursor im Feld dieses Werts
     S.bodyTab = "entry";

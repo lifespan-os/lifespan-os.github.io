@@ -368,6 +368,12 @@ input, textarea, select { font-size: max(16px, 1em); }
 .macro-goal__label { font-weight: 600; }
 .macro-goal__status { margin-left: auto; color: var(--muted); }
 .macro-goal__status.is-reached { color: var(--c-success); font-weight: 600; }
+/* Zeit zum Verteilen seit dem Schlafende (1.212.0, wie PC 1.0.279) */
+.neat-awake { margin-top: 10px; }
+.neat-awake p { margin: 0; }
+.macro-goal__status.is-over { color: var(--danger); font-weight: 600; }
+.goal-bar__fill.is-awake { background: var(--blue); }
+.goal-bar__fill.is-over { background: var(--danger); }
 .macro-goal__over { margin-top: 4px; }
 
 .compare-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; margin: 0; }

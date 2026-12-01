@@ -9307,8 +9307,8 @@ var signedMin = (d) => {
   const r2 = Math.round(d);
   return r2 === 0 ? "\xB10 min" : `${r2 > 0 ? "+" : "\u2212"}${Math.abs(r2)} min`;
 };
-function sleepTimingRow(sleep, week, key) {
-  const pick3 = (w) => sleep.flatMap((s) => {
+function sleepTimingRow(sleep2, week, key) {
+  const pick3 = (w) => sleep2.flatMap((s) => {
     if (!inWeek(s.date, w)) return [];
     const v = key === "bedTime" ? nightMinutes(s.bedTime) : minutesOfDay(s.wakeTime);
     return v === null ? [] : [v];
@@ -9659,11 +9659,11 @@ function trainingLoadByDay(workouts) {
   }
   return [...days3.values()].sort((a2, b) => a2.date.localeCompare(b.date));
 }
-function sleepSeries(sleep) {
-  return sleep.map((s) => ({ date: s.date, value: s.sleepMin }));
+function sleepSeries(sleep2) {
+  return sleep2.map((s) => ({ date: s.date, value: s.sleepMin }));
 }
-function sleepQualitySeries(sleep) {
-  return sleep.flatMap((s) => s.quality === null ? [] : [{ date: s.date, value: s.quality }]);
+function sleepQualitySeries(sleep2) {
+  return sleep2.flatMap((s) => s.quality === null ? [] : [{ date: s.date, value: s.quality }]);
 }
 function recoverySeries(recovery, key) {
   return recovery.flatMap((r2) => {
@@ -10530,9 +10530,9 @@ var MIN_SAME_TITLE = 2;
 function diaryDays(nutrition) {
   return new Set(nutrition.filter((d) => d.mealCount > 0 || d.fasttracking).map((d) => d.date));
 }
-function caffeineAtBedtimeSeries(intakesByDate, sleep, diary, halfLifeH = DEFAULT_HALF_LIFE_H) {
+function caffeineAtBedtimeSeries(intakesByDate, sleep2, diary, halfLifeH = DEFAULT_HALF_LIFE_H) {
   const out = [];
-  for (const s of sleep) {
+  for (const s of sleep2) {
     const day2 = shiftDays(s.date, -1);
     const intakes = intakesByDate.get(day2) ?? [];
     if (intakes.length === 0) {
@@ -10544,9 +10544,9 @@ function caffeineAtBedtimeSeries(intakesByDate, sleep, diary, halfLifeH = DEFAUL
   return out;
 }
 var LATE_CAFFEINE_FROM = "14:00";
-function caffeineAfterSeries(intakesByDate, sleep, diary, from = LATE_CAFFEINE_FROM) {
+function caffeineAfterSeries(intakesByDate, sleep2, diary, from = LATE_CAFFEINE_FROM) {
   const out = [];
-  for (const s of sleep) {
+  for (const s of sleep2) {
     const day2 = shiftDays(s.date, -1);
     const intakes = intakesByDate.get(day2) ?? [];
     if (intakes.length === 0 && !diary.has(day2)) continue;
@@ -10575,11 +10575,11 @@ function relativePerformanceSeries(workouts) {
 function proteinSeries(nutrition) {
   return nutrition.filter((d) => d.mealCount > 0 || d.fasttracking && d.proteinG > 0).map((d) => ({ date: d.date, value: d.proteinG }));
 }
-function caffeineSleepAssociations(caffeine, sleep, late) {
+function caffeineSleepAssociations(caffeine, sleep2, late) {
   const lateItems = late ? [
     {
       label: "Koffein nach 14 Uhr und Schlafdauer",
-      association: describeAssociation(pairByDate(late, sleepSeries(sleep)), {
+      association: describeAssociation(pairByDate(late, sleepSeries(sleep2)), {
         x: "Mehr Koffein nach 14 Uhr",
         pair: "dem Koffein nach 14 Uhr und der Schlafdauer der Nacht danach",
         higher: "l\xE4ngerem Schlaf",
@@ -10588,7 +10588,7 @@ function caffeineSleepAssociations(caffeine, sleep, late) {
     },
     {
       label: "Koffein nach 14 Uhr und Schlafqualit\xE4t",
-      association: describeAssociation(pairByDate(late, sleepQualitySeries(sleep)), {
+      association: describeAssociation(pairByDate(late, sleepQualitySeries(sleep2)), {
         x: "Mehr Koffein nach 14 Uhr",
         pair: "dem Koffein nach 14 Uhr und der Schlafqualit\xE4t der Nacht danach",
         higher: "einer besser eingesch\xE4tzten Nacht",
@@ -10599,7 +10599,7 @@ function caffeineSleepAssociations(caffeine, sleep, late) {
   return [
     {
       label: "Koffein zur Einschlafzeit und Schlafdauer",
-      association: describeAssociation(pairByDate(caffeine, sleepSeries(sleep)), {
+      association: describeAssociation(pairByDate(caffeine, sleepSeries(sleep2)), {
         x: "Mehr Koffein zur Einschlafzeit",
         pair: "dem Koffein zur Einschlafzeit und der Schlafdauer derselben Nacht",
         higher: "l\xE4ngerem Schlaf",
@@ -10608,7 +10608,7 @@ function caffeineSleepAssociations(caffeine, sleep, late) {
     },
     {
       label: "Koffein zur Einschlafzeit und Schlafqualit\xE4t",
-      association: describeAssociation(pairByDate(caffeine, sleepQualitySeries(sleep)), {
+      association: describeAssociation(pairByDate(caffeine, sleepQualitySeries(sleep2)), {
         x: "Mehr Koffein zur Einschlafzeit",
         pair: "dem Koffein zur Einschlafzeit und der Schlafqualit\xE4t derselben Nacht",
         higher: "einer besser eingesch\xE4tzten Nacht",
@@ -10875,9 +10875,9 @@ function dayStatus(overview2, supplementIntakes) {
   const weight = overview2.weightLast30Days.find((m) => m.date === day2) ?? null;
   const hrv2 = vital(HRV_METRIC_ID);
   const hr = vital(RESTING_HR_METRIC_ID);
-  const sleep = overview2.sleepToday;
-  const phases = sleep ? phaseShares(sleep) : null;
-  const neat = overview2.neatToday;
+  const sleep2 = overview2.sleepToday;
+  const phases = sleep2 ? phaseShares(sleep2) : null;
+  const neat2 = overview2.neatToday;
   const food = overview2.nutritionToday;
   const ate = food !== null && (food.mealCount > 0 || food.fasttracking);
   const workouts = overview2.workoutsToday;
@@ -10896,9 +10896,9 @@ function dayStatus(overview2, supplementIntakes) {
     {
       key: "sleep",
       label: "Schlaf (letzte Nacht)",
-      done: sleep !== null,
+      done: sleep2 !== null,
       optional: false,
-      value: sleep ? formatDuration(sleep.sleepMin) : null,
+      value: sleep2 ? formatDuration(sleep2.sleepMin) : null,
       section: "sleep",
       where: "Sleep \u2192 Nacht erfassen",
       tab: null,
@@ -10951,9 +10951,9 @@ function dayStatus(overview2, supplementIntakes) {
     {
       key: "steps",
       label: "Schritte",
-      done: neat?.steps != null,
+      done: neat2?.steps != null,
       optional: false,
-      value: neat?.steps != null ? formatNumber(neat.steps, 0) : null,
+      value: neat2?.steps != null ? formatNumber(neat2.steps, 0) : null,
       section: "training",
       where: "Training \u2192 NEAT",
       tab: "neat",
@@ -11745,8 +11745,8 @@ function dueReminders(dashboard, today) {
   return out.sort((a2, b) => (b.daysSince ?? -1) - (a2.daysSince ?? -1));
 }
 var MIN_REGULARITY_NIGHTS = 5;
-function clockMinutes(hhmm2) {
-  const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm2.trim());
+function clockMinutes(hhmm3) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm3.trim());
   if (!m) return null;
   return Number(m[1]) * 60 + Number(m[2]);
 }
@@ -11758,11 +11758,11 @@ function sd(values) {
   const avg2 = mean3(values);
   return Math.sqrt(mean3(values.map((v) => (v - avg2) ** 2)));
 }
-function sleepRegularity(sleep, today, days3 = 14) {
+function sleepRegularity(sleep2, today, days3 = 14) {
   const from = shiftDays(today, -(days3 - 1));
   const beds = [];
   const wakes = [];
-  for (const s of sleep) {
+  for (const s of sleep2) {
     if (!inRange2(s.date, from, today)) continue;
     const b = clockMinutes(s.bedTime);
     const w = clockMinutes(s.wakeTime);
@@ -11990,9 +11990,9 @@ function spread(values) {
 }
 
 // src/domain/sleepVisual.ts
-function oneNightPerDate(sleep) {
+function oneNightPerDate(sleep2) {
   const best = /* @__PURE__ */ new Map();
-  for (const s of sleep) {
+  for (const s of sleep2) {
     if (measuredSleepMin(s) === null) continue;
     const prev = best.get(s.date);
     if (!prev || (measuredSleepMin(s) ?? 0) > (measuredSleepMin(prev) ?? 0)) best.set(s.date, s);
@@ -12003,8 +12003,8 @@ function recoveryOf(recovery, night) {
   return recovery.find((r2) => r2.date === night.date && r2.source === night.source) ?? recovery.find((r2) => r2.date === night.date);
 }
 var sec = (s) => s == null ? 0 : s / 60;
-function phaseNights(sleep) {
-  return oneNightPerDate(sleep).map((s) => ({
+function phaseNights(sleep2) {
+  return oneNightPerDate(sleep2).map((s) => ({
     date: s.date,
     deepMin: Math.round(sec(s.deepS)),
     lightMin: Math.round(sec(s.lightS)),
@@ -12014,8 +12014,8 @@ function phaseNights(sleep) {
     sleepMin: measuredSleepMin(s) ?? 0
   }));
 }
-function phaseAverage(sleep) {
-  const nights = oneNightPerDate(sleep).filter(
+function phaseAverage(sleep2) {
+  const nights = oneNightPerDate(sleep2).filter(
     (s) => s.deepS != null && s.lightS != null && s.remS != null
   );
   if (nights.length === 0) return null;
@@ -12041,8 +12041,8 @@ function clockMinute(t) {
   const c = t?.split("T")[1];
   return c ? minuteOf2(c) : null;
 }
-function sleepWindows(sleep) {
-  return oneNightPerDate(sleep).flatMap((s) => {
+function sleepWindows(sleep2) {
+  return oneNightPerDate(sleep2).flatMap((s) => {
     const start = bedMinute(s);
     let end = clockMinute(s.sleepEnd);
     if (start === null || end === null) return [];
@@ -12066,16 +12066,16 @@ function clockText(minute) {
   const m = (Math.round(minute) % 1440 + 1440) % 1440;
   return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 }
-function heartNights(sleep, recovery) {
-  return oneNightPerDate(sleep).flatMap((s) => {
+function heartNights(sleep2, recovery) {
+  return oneNightPerDate(sleep2).flatMap((s) => {
     const lowestHr = nightLowestHr(s);
     const hrvMs = recoveryOf(recovery, s)?.hrvMs ?? null;
     if (lowestHr === null && hrvMs === null) return [];
     return [{ date: s.date, lowestHr, hrvMs, sleepMin: measuredSleepMin(s) ?? 0 }];
   });
 }
-function sleepHrvScatter(sleep, recovery) {
-  const points2 = heartNights(sleep, recovery).flatMap(
+function sleepHrvScatter(sleep2, recovery) {
+  const points2 = heartNights(sleep2, recovery).flatMap(
     (n3) => n3.hrvMs === null || n3.sleepMin <= 0 ? [] : [{ date: n3.date, x: n3.sleepMin, y: n3.hrvMs }]
   );
   const r2 = points2.length >= MIN_PAIRS ? pearson(
@@ -12255,6 +12255,78 @@ function minuteRows(d) {
 var KCAL_PER_STEP_AND_KG = 4e-4;
 function stepKcal(steps, weightKg) {
   return Math.round(steps * weightKg * KCAL_PER_STEP_AND_KG);
+}
+
+// src/domain/neatTime.ts
+var neatTime_exports = {};
+__export(neatTime_exports, {
+  awakeShare: () => awakeShare,
+  awakeWindow: () => awakeWindow,
+  awakeWindowText: () => awakeWindowText,
+  clockMinutes: () => clockMinutes2
+});
+var DAY2 = 24 * 60;
+function clockMinutes2(t) {
+  const m = /^(\d{1,2}):(\d{2})/.exec(t ?? "");
+  if (!m) return null;
+  const h = Number(m[1]);
+  const min2 = Number(m[2]);
+  return h <= 23 && min2 <= 59 ? h * 60 + min2 : null;
+}
+var hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+var nextDay = (date) => {
+  const [y, m, d] = date.split("-").map(Number);
+  const t = new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, (d ?? 1) + 1));
+  return t.toISOString().slice(0, 10);
+};
+function awakeWindow(input) {
+  const { date, today } = input;
+  if (date > today) return null;
+  const ownWake = clockMinutes2(input.own.find((n3) => n3.date === date)?.wakeTime);
+  const watchEnd = input.watch.map((w) => w.sleepEnd ?? "").filter((e) => e.slice(0, 10) === date).map((e) => clockMinutes2(e.slice(11))).filter((m) => m !== null).sort((a2, b) => b - a2)[0];
+  const startMin = ownWake ?? watchEnd ?? null;
+  if (startMin === null) return null;
+  const source = ownWake !== null ? "own" : "watch";
+  let endMin;
+  let end;
+  if (date === today) {
+    endMin = Math.min(DAY2, Math.max(0, Math.round(input.nowMin)));
+    end = "now";
+  } else {
+    const bed = clockMinutes2(input.own.find((n3) => n3.date === nextDay(date))?.bedTime);
+    if (bed !== null && bed >= 12 * 60 && bed > startMin) {
+      endMin = bed;
+      end = "bed";
+    } else {
+      endMin = DAY2;
+      end = "midnight";
+    }
+  }
+  if (endMin < startMin && end === "now") return null;
+  return {
+    startMin,
+    start: hhmm(startMin),
+    source,
+    endMin,
+    end,
+    availableMin: Math.max(0, endMin - startMin)
+  };
+}
+function awakeShare(entered, availableMin) {
+  const e = Math.max(0, Math.round(entered));
+  const a2 = Math.max(0, Math.round(availableMin));
+  return {
+    entered: e,
+    available: a2,
+    percent: a2 > 0 ? e / a2 * 100 : e > 0 ? 100 : 0,
+    free: Math.max(0, a2 - e),
+    over: Math.max(0, e - a2)
+  };
+}
+function awakeWindowText(w) {
+  const src3 = w.source === "own" ? "Schlafprotokoll" : "Uhr";
+  const end = w.end === "now" ? "bis jetzt" : w.end === "bed" ? `bis ${hhmm(w.endMin)} (Zubettgehen)` : "bis Mitternacht";
+  return `seit dem Aufwachen um ${w.start} (${src3}) ${end}`;
 }
 
 // src/domain/recovery.ts
@@ -15692,7 +15764,7 @@ function buildDoctorReport(input) {
   const labs = labRows(input.draws, input.analytes, from, to);
   const done = data.workouts.filter((w) => w.status === "done" && w.date >= from && w.date <= to);
   const rpe = done.filter((w) => w.perceivedExertion !== null);
-  const sleep = sleepSeries(data.sleep.filter((s) => s.date >= from && s.date <= to)).filter(
+  const sleep2 = sleepSeries(data.sleep.filter((s) => s.date >= from && s.date <= to)).filter(
     (s) => s.value > 0
   );
   const days3 = isoDays(from, to);
@@ -15741,8 +15813,8 @@ function buildDoctorReport(input) {
       rpe: rpe.length > 0 ? rpe.reduce((s, w) => s + (w.perceivedExertion ?? 0), 0) / rpe.length : null
     },
     sleep: {
-      nights: sleep.length,
-      meanMinutes: sleep.length > 0 ? sleep.reduce((s, x) => s + x.value, 0) / sleep.length : null
+      nights: sleep2.length,
+      meanMinutes: sleep2.length > 0 ? sleep2.reduce((s, x) => s + x.value, 0) / sleep2.length : null
     },
     measured: measuredRows(input.wearable, from, to),
     glucose: (() => {
@@ -23148,11 +23220,11 @@ function parseFillRules(raw) {
     return null;
   }
 }
-function serializeFillRules(rules, sleep = DEFAULT_SLEEP_RULE, grip = DEFAULT_GRIP_RULE) {
+function serializeFillRules(rules, sleep2 = DEFAULT_SLEEP_RULE, grip = DEFAULT_GRIP_RULE) {
   return JSON.stringify({
     v: 1,
     rules: rules.filter((r2) => r2.withMeasurement || r2.rhythm !== "off").map((r2) => ({ m: r2.metricId, g: r2.withMeasurement, r: r2.rhythm })),
-    sleep: { night: sleep.night, fields: sleep.fields },
+    sleep: { night: sleep2.night, fields: sleep2.fields },
     grip: { r: grip.rhythm }
   });
 }
@@ -24070,9 +24142,9 @@ function missingRuns(dates, from, to) {
 function runText(r2, one, many) {
   return r2.days === 1 ? `${formatDate(r2.first)}: keine ${one} erfasst.` : `${formatDate(r2.first)} bis ${formatDate(r2.last)}: ${r2.days} ${many} ohne Eintrag.`;
 }
-function sleepIssues(sleep, from, to, gapTo = to) {
+function sleepIssues(sleep2, from, to, gapTo = to) {
   const out = [];
-  for (const s of sleep) {
+  for (const s of sleep2) {
     if (!inRange5(s.date, from, to)) continue;
     const ref = { kind: "sleep", id: s.id, date: s.date };
     if (s.sleepMin < RULES.sleepMinMin) {
@@ -24096,7 +24168,7 @@ function sleepIssues(sleep, from, to, gapTo = to) {
       });
     }
   }
-  for (const r2 of missingRuns(new Set(sleep.map((s) => s.date)), from, gapTo)) {
+  for (const r2 of missingRuns(new Set(sleep2.map((s) => s.date)), from, gapTo)) {
     out.push({
       key: `sleep.gap.${r2.first}`,
       date: r2.first,
@@ -24205,8 +24277,8 @@ function workoutIssues(workouts, from, to) {
     text: `\u201E${w.title}\u201C am ${formatDate(w.date)} dauerte ${formatDuration(w.durationMin ?? 0)} \u2013 Einheit nicht beendet?`
   }));
 }
-function neatIssues(neat, from, to) {
-  return neat.filter((n3) => inRange5(n3.date, from, to) && n3.steps !== null && n3.steps > RULES.stepsMax).map((n3) => ({
+function neatIssues(neat2, from, to) {
+  return neat2.filter((n3) => inRange5(n3.date, from, to) && n3.steps !== null && n3.steps > RULES.stepsMax).map((n3) => ({
     key: `neat.${n3.date}`,
     date: n3.date,
     area: "Alltagsbewegung",
@@ -31265,8 +31337,8 @@ __export(supplementSleep_exports, {
 var MIN_NIGHTS = 5;
 var mean6 = (xs) => xs.reduce((a2, b) => a2 + b, 0) / xs.length;
 var hm3 = (min2) => `${Math.floor(min2 / 60)}:${String(Math.round(min2 % 60)).padStart(2, "0")} h`;
-function supplementSleep(supplements, sleep, measurements) {
-  const nightOf = new Map(sleep.map((s) => [s.date, s.sleepMin]));
+function supplementSleep(supplements, sleep2, measurements) {
+  const nightOf = new Map(sleep2.map((s) => [s.date, s.sleepMin]));
   const hrvOf2 = /* @__PURE__ */ new Map();
   for (const m of measurements) if (m.metricId === HRV_METRIC_ID) hrvOf2.set(m.date, m.value);
   const days3 = supplements.filter((d) => d.count > 0 && nightOf.has(shiftDays(d.date, 1)));
@@ -31513,7 +31585,7 @@ function recordHistory(log) {
 
 // src/domain/sleepRegularity.ts
 var MIN_NIGHTS2 = 3;
-var DAY2 = 1440;
+var DAY3 = 1440;
 var NOON = 720;
 function clock3(time2) {
   const m = /^(\d{1,2}):(\d{2})$/.exec(time2.trim());
@@ -31525,10 +31597,10 @@ function clock3(time2) {
 }
 function bedAxis(time2) {
   const c = clock3(time2);
-  return c === null ? null : (c - NOON + DAY2) % DAY2;
+  return c === null ? null : (c - NOON + DAY3) % DAY3;
 }
 function axisClock(value2) {
-  const total = ((Math.round(value2) + NOON) % DAY2 + DAY2) % DAY2;
+  const total = ((Math.round(value2) + NOON) % DAY3 + DAY3) % DAY3;
   const pad8 = (n3) => String(n3).padStart(2, "0");
   return `${pad8(Math.floor(total / 60))}:${pad8(total % 60)}`;
 }
@@ -32022,6 +32094,7 @@ function describeGroups(groups) {
 var globalSearch_exports = {};
 __export(globalSearch_exports, {
   HIT_KIND_LABELS: () => HIT_KIND_LABELS,
+  coreQuery: () => coreQuery,
   dayEntries: () => dayEntries,
   entry: () => entry,
   matchTier: () => matchTier,
@@ -32032,6 +32105,7 @@ __export(globalSearch_exports, {
 var HIT_KIND_LABELS = {
   section: "Bereich",
   metric: "Messwert",
+  field: "Eingabe",
   nutrient: "N\xE4hrstoff",
   supplement: "Supplement",
   substance: "Substanz",
@@ -32049,6 +32123,7 @@ var KIND_PRIORITY = {
   day: 0,
   section: 1,
   metric: 2,
+  field: 2,
   analyte: 3,
   nutrient: 4,
   supplement: 5,
@@ -32131,13 +32206,201 @@ function matchTier(label, query) {
   }
   return words2.every((w) => l.includes(w)) ? 3 : 4;
 }
+var ACTION_WORDS = new Set(
+  [
+    "eingeben",
+    "eintragen",
+    "trage",
+    "ein",
+    "erfassen",
+    "erfasse",
+    "hinzuf\xFCgen",
+    "notieren",
+    "loggen",
+    "messen",
+    "neu",
+    "neue",
+    "neuer",
+    "wo",
+    "wie",
+    "kann",
+    "ich",
+    "man",
+    "meine",
+    "mein",
+    "die",
+    "der",
+    "das",
+    "den",
+    "heute"
+  ].map(normalizeSearch2)
+);
+function coreQuery(query) {
+  const words2 = normalizeSearch2(query).split(/\s+/).filter(Boolean);
+  const core = words2.filter((w) => !ACTION_WORDS.has(w));
+  return core.length > 0 && core.length < words2.length ? core.join(" ") : query;
+}
 function searchAll(entries, query, today, limit = 12) {
   if (normalizeSearch2(query) === "") return [];
   const day2 = parseDayQuery(query, today);
   const days3 = day2 ? dayEntries(day2) : [];
-  const hits = filterOptions(entries, query, Math.max(limit * 20, 200)).map((h, i) => ({ h, i, tier: matchTier(h.label, query) })).sort((a2, b) => a2.tier - b.tier || a2.i - b.i).map((x) => x.h);
+  const q = coreQuery(query);
+  const hits = filterOptions(entries, q, Math.max(limit * 20, 200)).map((h, i) => ({ h, i, tier: matchTier(h.label, q) })).sort((a2, b) => a2.tier - b.tier || a2.i - b.i).map((x) => x.h);
   return [...days3, ...hits].slice(0, limit);
 }
+
+// src/domain/entryFields.ts
+var entryFields_exports = {};
+__export(entryFields_exports, {
+  ENTRY_FIELDS: () => ENTRY_FIELDS
+});
+var NEAT_WORDS = ["NEAT", "Alltagsbewegung", "Non-Exercise Activity", "Minuten"];
+var SLEEP_WORDS = ["Schlaf", "Nacht", "Sleep"];
+var RECOVERY_WORDS = ["Recovery", "Tageseinsch\xE4tzung", "Einsch\xE4tzung", "Befinden"];
+var neat = (anchor) => ({ section: "training", tab: "neat", anchor });
+var sleep = (anchor, neu = "nacht") => ({
+  section: "sleep",
+  anchor,
+  params: { neu }
+});
+var ENTRY_FIELDS = [
+  {
+    id: "steps",
+    label: "Schritte",
+    where: "Training \u2192 NEAT",
+    detail: "Schritte am Tag eintragen",
+    keywords: ["Schritte", "Schrittzahl", "Steps", "Gehen", "Schrittz\xE4hler", ...NEAT_WORDS],
+    pc: neat("neat-steps")
+  },
+  ...MINUTE_ACTIVITIES.map((a2) => ({
+    id: `neat-${a2.key}`,
+    label: `${a2.label} (Alltagsbewegung)`,
+    where: "Training \u2192 NEAT",
+    detail: "Minuten am Tag eintragen",
+    keywords: [a2.label, ...NEAT_WORDS],
+    pc: neat(`neat-${a2.key}`)
+  })),
+  {
+    id: "sleep-bed",
+    label: "Schlaf \u2013 Nacht erfassen",
+    where: "Sleep",
+    detail: "Zu Bett, Aufwachen, Qualit\xE4t",
+    keywords: ["Zu Bett", "Schlafenszeit", "Bettzeit", "Einschlafen", "Bedtime", ...SLEEP_WORDS],
+    pc: sleep("sleep-bed")
+  },
+  {
+    id: "sleep-wake",
+    label: "Aufwachzeit",
+    where: "Sleep",
+    detail: "Uhrzeit des Aufwachens",
+    keywords: ["Aufwachen", "Aufgestanden", "Aufstehen", "Wake", "Schlafende", ...SLEEP_WORDS],
+    pc: sleep("sleep-wake")
+  },
+  {
+    id: "sleep-latency",
+    label: "Einschlafdauer",
+    where: "Sleep",
+    detail: "Minuten bis zum Einschlafen",
+    keywords: ["Einschlaflatenz", "Latenz", "Sleep Latency", ...SLEEP_WORDS],
+    pc: sleep("sleep-latency")
+  },
+  {
+    id: "sleep-awake",
+    label: "Wachzeit in der Nacht",
+    where: "Sleep",
+    detail: "Minuten wach nach dem Einschlafen",
+    keywords: ["Wach", "Wachzeit", "WASO", ...SLEEP_WORDS],
+    pc: sleep("sleep-awake")
+  },
+  {
+    id: "sleep-awakenings",
+    label: "Wachphasen (Anzahl)",
+    where: "Sleep",
+    detail: "Wie oft du nachts aufgewacht bist",
+    keywords: ["Aufwachen", "Unterbrechungen", "Awakenings", ...SLEEP_WORDS],
+    pc: sleep("sleep-awakenings")
+  },
+  {
+    id: "sleep-quality",
+    label: "Schlafqualit\xE4t",
+    where: "Sleep",
+    detail: "Eigene Einsch\xE4tzung der Nacht",
+    keywords: ["Qualit\xE4t", "Sleep Quality", "erholsam", ...SLEEP_WORDS],
+    pc: sleep("sleep-quality")
+  },
+  {
+    id: "sleep-efficiency",
+    label: "Schlafeffizienz",
+    where: "Sleep",
+    detail: "Prozent, z. B. vom Tracker",
+    keywords: ["Effizienz", "Sleep Efficiency", ...SLEEP_WORDS],
+    pc: sleep("sleep-efficiency")
+  },
+  {
+    id: "nap",
+    label: "Nickerchen (Nap)",
+    where: "Sleep",
+    detail: "Beginn und Ende eines Nickerchens",
+    keywords: ["Nap", "Powernap", "Mittagsschlaf", ...SLEEP_WORDS],
+    pc: sleep("nap-start", "nap")
+  },
+  ...RECOVERY_SCALES.map((s) => ({
+    id: `rec-${s.key}`,
+    label: `${s.label} (Tag einsch\xE4tzen)`,
+    where: "Recovery",
+    detail: s.question,
+    keywords: [s.label, ...RECOVERY_WORDS],
+    pc: { section: "recovery", anchor: `rec-${s.key}`, params: { neu: "tag" } }
+  })),
+  {
+    id: "glucose",
+    label: "Blutzucker (Messung von Hand)",
+    where: "Health \u2192 Blutzucker",
+    detail: "Wert in mg/dl mit Uhrzeit",
+    keywords: ["Blutzucker", "Glukose", "Glucose", "Zucker", "mg/dl", "BZ"],
+    pc: { section: "health", tab: "glucose", anchor: "glucose-value" }
+  },
+  {
+    id: "grip",
+    label: "Griffkraft",
+    where: "Body & Longevity \u2192 Werte erfassen",
+    detail: "Rechte und linke Hand in kg",
+    keywords: ["Griffkraft", "Handkraft", "Grip", "Dynamometer"],
+    pc: { section: "body", tab: "entry", anchor: "grip-right" }
+  },
+  {
+    id: "note",
+    label: "Lebensstil-Notiz",
+    where: "Body & Longevity \u2192 Lebensstil",
+    detail: "Neue Notiz zu Gewohnheiten und Lebensstil",
+    keywords: ["Notiz", "Gewohnheit", "Lebensstil", "Tagebuch", "Habit"],
+    pc: { section: "body", tab: "lifestyle", anchor: "note-text", params: { neu: "notiz" } }
+  },
+  {
+    id: "water",
+    label: "Wasser",
+    where: "Nutrition \u2192 Tagebuch",
+    detail: "Gl\xE4ser bzw. ml am Tag",
+    keywords: ["Wasser", "Trinken", "Fl\xFCssigkeit", "Glas", "Water", "Hydration"],
+    pc: { section: "nutrition", tab: "diary", anchor: "water-glass" }
+  },
+  {
+    id: "caffeine",
+    label: "Koffein",
+    where: "Nutrition \u2192 Tagebuch",
+    detail: "Kaffee, Espresso, Tee, Energy Drink",
+    keywords: ["Koffein", "Kaffee", "Espresso", "Caffeine", "Coffee", "Energy Drink", "Tee"],
+    pc: { section: "nutrition", tab: "diary", anchor: "caffeine-drink", params: { koffein: "1" } }
+  },
+  {
+    id: "meal",
+    label: "Mahlzeit",
+    where: "Nutrition \u2192 Tagebuch",
+    detail: "Fr\xFChst\xFCck, Mittagessen, Abendessen, Snack",
+    keywords: ["Mahlzeit", "Essen", "Fr\xFChst\xFCck", "Mittagessen", "Abendessen", "Snack", "Meal"],
+    pc: { section: "nutrition", tab: "diary", anchor: "meals-title" }
+  }
+];
 
 // src/domain/searchInfo.ts
 var searchInfo_exports = {};
@@ -36717,9 +36980,9 @@ var clock4 = (min2) => {
   const m = (Math.round(min2) % 1440 + 1440) % 1440;
   return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 };
-function lateTraining(workouts, sleep) {
-  const usualBed = median2(sleep.map((s) => bedMinute2(s.bedTime)));
-  const byWake = new Map(sleep.map((s) => [s.date, s]));
+function lateTraining(workouts, sleep2) {
+  const usualBed = median2(sleep2.map((s) => bedMinute2(s.bedTime)));
+  const byWake = new Map(sleep2.map((s) => [s.date, s]));
   const late = [];
   const early = [];
   const seen = /* @__PURE__ */ new Set();
@@ -42308,9 +42571,9 @@ var FACTOR_LABELS = {
   training: "Training am Vortag",
   stress: "Stress ab 6 am Vortag (Selbsteinsch\xE4tzung)"
 };
-var minutesOf4 = (hhmm2) => {
-  if (!hhmm2) return null;
-  const m = /^(\d{1,2}):(\d{2})/.exec(hhmm2.length > 5 ? hhmm2.slice(11, 16) || hhmm2 : hhmm2);
+var minutesOf4 = (hhmm3) => {
+  if (!hhmm3) return null;
+  const m = /^(\d{1,2}):(\d{2})/.exec(hhmm3.length > 5 ? hhmm3.slice(11, 16) || hhmm3 : hhmm3);
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
 };
 function sleepStartMin(ms, log) {
@@ -43028,9 +43291,9 @@ function loadHits(m, stalled, returning) {
         )
       );
   }
-  const sleep = sleepMean(m, A.sleepDays, A.sleepMinNights);
+  const sleep2 = sleepMean(m, A.sleepDays, A.sleepMinNights);
   const r5 = approvedRule("TR-VO-005");
-  if (r5 && hasGoal(c, "muscle") && sleep && sleep.hours >= A.sleepHours && last) {
+  if (r5 && hasGoal(c, "muscle") && sleep2 && sleep2.hours >= A.sleepHours && last) {
     const items = [];
     for (const g2 of MUSCLE_GROUPS) {
       if (!c.high.has(g2.id) || (last.sets[g2.id] ?? 0) >= A.focusMaxSets) continue;
@@ -43047,7 +43310,7 @@ function loadHits(m, stalled, returning) {
       m.out.push(
         hit(
           r5,
-          `Ein Schwerpunktmuskel aus dem Trainingsprofil stagniert, bei im Mittel ${F2(sleep.hours, 1)} h Schlaf in den letzten ${A.sleepDays} Tagen.`,
+          `Ein Schwerpunktmuskel aus dem Trainingsprofil stagniert, bei im Mittel ${F2(sleep2.hours, 1)} h Schlaf in den letzten ${A.sleepDays} Tagen.`,
           items
         )
       );
@@ -43055,8 +43318,8 @@ function loadHits(m, stalled, returning) {
   const rd = approvedRule("TR-DL-001");
   if (rd && stalled.length >= A.deloadExercises) {
     const signs = [];
-    if (sleep && sleep.hours < A.sleepHours)
-      signs.push(`Schlaf im Mittel ${F2(sleep.hours, 1)} h in den letzten ${A.sleepDays} Tagen`);
+    if (sleep2 && sleep2.hours < A.sleepHours)
+      signs.push(`Schlaf im Mittel ${F2(sleep2.hours, 1)} h in den letzten ${A.sleepDays} Tagen`);
     const limits = c.inp.profile.limitations.filter((l) => limitationActive(l, m.today));
     if (limits.length)
       signs.push(`Einschr\xE4nkung im Trainingsprofil: ${limits.map((l) => l.region).join(", ")}`);
@@ -43192,12 +43455,12 @@ function fatLossHits(m, stalled, blocks) {
       );
   }
   const r4 = approvedRule("TR-FA-004");
-  const sleep = sleepMean(m, A.dietSleepDays, A.dietSleepMinNights);
-  if (r4 && sleep && sleep.hours < A.sleepHours)
+  const sleep2 = sleepMean(m, A.dietSleepDays, A.dietSleepMinNights);
+  if (r4 && sleep2 && sleep2.hours < A.sleepHours)
     m.out.push(
       hit(
         r4,
-        `${why}; Schlaf im Mittel ${F2(sleep.hours, 1)} h in den letzten ${A.dietSleepDays} Tagen (${sleep.n} N\xE4chte).`
+        `${why}; Schlaf im Mittel ${F2(sleep2.hours, 1)} h in den letzten ${A.dietSleepDays} Tagen (${sleep2.n} N\xE4chte).`
       )
     );
   const weekly = completeWeeks(m.today, A.stallWeeks + 1).map((w) => {
@@ -46608,11 +46871,11 @@ function plateau(inp) {
     if (protein !== null)
       add(protein < DIET_LIMITS.proteinMinPerKg, `Eiwei\xDF ${F8(protein, 1)} g/kg`, "protein");
     const nights = inp.sleep.filter((s) => s.date >= from && s.date <= t).map((s) => s.sleepMin);
-    const sleep = nights.length >= 5 ? avg(nights) : null;
-    if (sleep !== null)
+    const sleep2 = nights.length >= 5 ? avg(nights) : null;
+    if (sleep2 !== null)
       add(
-        sleep < PLATEAU.sleepMinMin,
-        `Schlaf im Mittel ${formatDuration(Math.round(sleep))}`,
+        sleep2 < PLATEAU.sleepMinMin,
+        `Schlaf im Mittel ${formatDuration(Math.round(sleep2))}`,
         "sleep"
       );
     rows3.push({
@@ -46796,9 +47059,9 @@ function fatigueMarkers(inp) {
       (b - a2) / b >= FATIGUE.gripDropShare
     );
   }
-  const sleep = (from, to) => inp.sleep.filter((s) => s.date >= from && s.date <= to).map((s) => s.sleepMin);
-  const sNow = sleep(recentFrom, t);
-  const sBase = sleep(baseFrom, baseTo);
+  const sleep2 = (from, to) => inp.sleep.filter((s) => s.date >= from && s.date <= to).map((s) => s.sleepMin);
+  const sNow = sleep2(recentFrom, t);
+  const sBase = sleep2(baseFrom, baseTo);
   if (sNow.length >= 4 && sBase.length >= 8) {
     const a2 = avg(sNow) ?? 0;
     const b = avg(sBase) ?? 0;
@@ -48534,7 +48797,7 @@ function isoDay(v) {
   const de3 = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(t);
   return de3 ? `${de3[3]}-${de3[2].padStart(2, "0")}-${de3[1].padStart(2, "0")}` : null;
 }
-function hhmm(v) {
+function hhmm2(v) {
   const m = /^(\d{1,2}):(\d{2})/.exec(v.trim());
   if (!m || +m[1] > 23 || +m[2] > 59) return null;
   return `${m[1].padStart(2, "0")}:${m[2]}`;
@@ -48552,8 +48815,8 @@ async function parseGenericCsv(files) {
       const get = (k) => col4[k] ? r2[col4[k]] ?? "" : "";
       const d = isoDay(get("date"));
       if (!d) continue;
-      const bed = hhmm(get("bed"));
-      const wake = hhmm(get("wake"));
+      const bed = hhmm2(get("bed"));
+      const wake = hhmm2(get("wake"));
       if (bed && wake && bed !== wake) {
         const deep = num5(get("deep"));
         const light = num5(get("light"));
@@ -49603,6 +49866,7 @@ export {
   emptyFastDraft,
   energy_exports as energy,
   energyGoalView,
+  entryFields_exports as entryFields,
   evaluateGrip,
   exerciseUsage_exports as exerciseUsage,
   exportReminderState,
@@ -49705,6 +49969,7 @@ export {
   muscleMapForRange,
   nameWithHint,
   neat_exports as neat,
+  neatTime_exports as neatTime,
   nextHrtDoses,
   normalRange_exports as normalRange,
   nutrientPercents,

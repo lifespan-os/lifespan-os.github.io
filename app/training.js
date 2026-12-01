@@ -13,7 +13,7 @@ import * as TR from "./trainingdata.js";
 import * as HX from "./hyrox.js";
 import * as CD from "./checklistdata.js";
 import { buildDb, today } from "./diary.js";
-import { hasWearable, workoutHeartHtml, workoutHeartOf } from "./heart.js";
+import { hasWearable, wearableOf, workoutHeartHtml, workoutHeartOf } from "./heart.js";
 import { energyHtml, focusIndex, machinesOf, stepGoalBar } from "./overview.js";
 import { REVIEW_LAYOUT_KEY, viewCardioTab, viewProgressTab, viewReviewTab } from "./trainingstats.js";
 import { DB_LAYOUT_KEY, viewDatabaseTab } from "./trainingdb.js";
@@ -204,6 +204,14 @@ export function workoutsTab() {
     const exList = O.exercisesOf(db);
     startInfo = TS.startMuscleText(TS.startMuscles(RC.plannedGroups(start.exerciseNames, exList, machines, focus), RC.muscleRecovery(O.setLog(db), exList, machines, summaries, Date.now(), focus)));
   }
+  // Muskelkater je Region (1.197.0, wie PC 1.0.264): Hinweis zur geplanten Einheit, ggf. Restday-Vorschlag
+  let soreInfo = null;
+  if (start && !a) {
+    const SR = D.soreness;
+    const logs = (db.recovery ?? []).map((r) => ({ date: r.date, readiness: r.readiness ?? null, sorenessRegions: SR.parseRegions(r.soreness_regions) }));
+    const sore = SR.currentSoreness(logs, day0, P.addDays(day0, -1));
+    if (sore) soreInfo = SR.sorenessStartText(SR.sorenessAdvice(sore.regions, sore.readiness), SR.plannedRegions(start.exerciseNames, O.exercisesOf(db), machinesOf(S.catalog), focusIndex(S.catalog)));
+  }
   // HRV-Regel wie am PC: heute mehr als 20 % unter dem Mittel der 7 Vortage → leichter starten
   const hrvRule = D.hrvRuleToday(O.measurementsBetween(db, O.HRV_METRIC_ID, P.addDays(day0, -8), day0), day0);
   const dayButtons = `<button class="btn ${todayStatus?.kind === "rest" ? "primary" : ""}" data-act="train-day" data-arg="${todayStatus?.kind === "rest" ? "" : "rest"}" aria-pressed="${todayStatus?.kind === "rest"}" title="Heute kein Training – Regeneration">🛏 Restday</button>
@@ -216,7 +224,8 @@ export function workoutsTab() {
           : start
             ? `<button class="btn primary block start-hero__main" data-act="train-start-today" data-arg="${esc(start.dayId)}">▶ ${esc(start.button)}</button>
                ${hrvRule ? `<button class="btn block" data-act="train-start-today" data-arg="${esc(start.dayId)}" data-light="1" title="Gewicht der Arbeitssätze −20 %, Wiederholungen wie im Plan">▶ Leichter starten (−20 %)</button>` : ""}
-               <p class="muted small start-hero__reason">${esc(start.reason)}${startInfo ? ` ${esc(startInfo)}` : ""}</p>`
+               <p class="muted small start-hero__reason">${esc(start.reason)}${startInfo ? ` ${esc(startInfo)}` : ""}</p>
+               ${soreInfo ? `<p class="small start-hero__reason start-hero__sore" role="note">${esc(soreInfo)}</p>` : ""}`
             : `<button class="btn primary block start-hero__main" data-act="start-free">▶ Freies Training starten</button>`
       }
       ${activeGymSelectHtml(blocked)}
@@ -462,6 +471,22 @@ export function adoptWorkout(w) {
 
 export const HISTORY_DAYS = 14;
 
+/** Zeit zum Verteilen seit dem Schlafende (1.212.0, wie PC 1.0.279 `AwakeTimeBar`). */
+function awakeBarHtml(db, date, entered) {
+  const T = D.neatTime;
+  const own = (db.sleep ?? []).map((n) => ({ date: n.date, bedTime: n.bed_time ?? n.bedTime ?? "", wakeTime: n.wake_time ?? n.wakeTime ?? "" }));
+  const watch = wearableOf(X.S.catalog).sleep.map((n) => ({ sleepEnd: n.sleepEnd ?? null }));
+  const d = new Date();
+  const w = T.awakeWindow({ date, today: today(), nowMin: d.getHours() * 60 + d.getMinutes(), own, watch });
+  if (!w) return `<p class="muted small">Zeit zum Verteilen: Für diesen Tag ist kein Schlafende bekannt – <button class="linkbtn small" data-act="menu-go" data-arg="sleep">Nacht unter Sleep erfassen</button> oder Uhrdaten vom PC übernehmen.</p>`;
+  const sh = T.awakeShare(entered, w.availableMin);
+  const dur = (m) => esc(D.formatDuration(m));
+  const status = sh.over > 0 ? `<span class="macro-goal__status is-over">${dur(sh.over)} mehr als Zeit seit dem Aufwachen</span>` : `<span class="macro-goal__status">noch ${dur(sh.free)} zu verteilen</span>`;
+  return `<div class="neat-steps neat-awake"><div class="macro-goal__head"><span class="macro-goal__label">${dur(sh.entered)} eingetragen</span><span class="muted">von ${dur(sh.available)}</span>${status}</div>
+    <div class="goal-bar" role="img" aria-label="${dur(sh.entered)} von ${dur(sh.available)} eingetragen"><span class="goal-bar__fill ${sh.over > 0 ? "is-over" : "is-awake"}" style="width:${Math.min(100, sh.percent).toFixed(1)}%"></span></div>
+    <p class="muted small">Zeit zum Verteilen ${esc(T.awakeWindowText(w))}.</p></div>`;
+}
+
 export function neatTab() {
   const S = X.S;
   const day0 = today();
@@ -516,6 +541,7 @@ export function neatTab() {
         <div class="field"><label>Kalorienverbrauch/Schritte</label><div class="input-unit"><input id="neat-kcal" type="text" value="${kcalNow !== null ? F(kcalNow) : "–"}" disabled><span class="unit">kcal</span></div><p class="muted small">${esc(weightNote)}</p></div>
         ${step.weightKg !== null && !step.weighedOnDate ? `<p class="warn small">An diesem Tag ist kein Gewicht eingetragen. Für genaue Werte bitte unter Body &amp; Longevity wiegen – bis dahin gilt ${F(step.weightKg, 1)} kg vom ${fmtDate(step.weightDate ?? "")}.</p>` : ""}
         <div id="neat-goal">${stepGoalBar(Number.isFinite(stepsNow) ? stepsNow : null, goal)}</div>
+        <div id="neat-awake">${awakeBarHtml(db, date, minutesNow)}</div>
       </fieldset>
       <fieldset class="fast-group"><legend>Weitere Alltagsbewegung (Minuten)</legend>
         ${TR.MINUTE_FIELDS.map(([k, c, label]) => field(k, label, k, c)).join("")}
@@ -565,6 +591,8 @@ export function updateNeatLive() {
   const min = TR.MINUTE_FIELDS.reduce((a, [k]) => a + (Number.parseInt(d[k] ?? "", 10) || 0), 0);
   const sEl = document.getElementById("neat-sum");
   if (sEl) sEl.textContent = min > 0 ? `Zusammen: ${D.formatDuration(min)}` : "";
+  const aEl = document.getElementById("neat-awake");
+  if (aEl) aEl.innerHTML = awakeBarHtml(db, date, min);
 }
 
 export function neatDraftNow() {

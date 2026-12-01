@@ -6,6 +6,7 @@
 // - Konten am Handy (anlegen, umbenennen, wechseln, löschen) stehen in app.js (`accountsCard`).
 // Tagesziele haben eine eigene Ansicht (goalsui.js); Wochen- und Hauptziele: goalsparity.js (1.91.0).
 
+import { visionSettingsCard } from "./imagesearch.js";
 import * as N from "./nutrition.js";
 import * as PS from "./pcsettings.js";
 import * as C from "./core.js";
@@ -472,6 +473,9 @@ function transferCard(db) {
     <div class="field"><label for="send-remind">Erinnerung ans Senden</label>
       <select id="send-remind" data-transfer="remindDays">${DP.SEND_REMIND_DAYS.map((d) => `<option value="${d}" ${d === p.transfer.remindDays ? "selected" : ""}>${d === 0 ? "aus" : d === 1 ? "nach 1 Tag" : `nach ${d} Tagen`}</option>`).join("")}</select>
       <p class="muted small card-info">Hinweis in der Overview, wenn Daten offen sind und so lange nichts an den PC gesendet wurde.</p></div>
+    <div class="field"><label for="backup-remind">Erinnerung an die Datensicherung</label>
+      <select id="backup-remind" data-transfer="backupDays">${DP.BACKUP_REMIND_DAYS.map((d) => `<option value="${d}" ${d === p.transfer.backupDays ? "selected" : ""}>${d === 0 ? "aus" : d === 1 ? "täglich" : d === 7 ? "wöchentlich" : `alle ${d} Tage`}</option>`).join("")}</select>
+      <p class="muted small card-info">Hinweis in der Overview, wenn so lange keine Sicherung erstellt wurde. Ohne PC ist die Sicherungsdatei (z. B. in iCloud Drive) der einzige Schutz, falls das Handy verloren geht oder die App gelöscht wird.</p></div>
     <label class="toggle"><input type="checkbox" data-transfer="autoMark" ${p.transfer.autoMark ? "checked" : ""}> <span>Nach dem Senden automatisch als übertragen markieren (sobald die Datei weitergegeben oder gesichert ist)</span></label>
     ${deviceNote}
   </section>`;
@@ -533,7 +537,7 @@ export function viewSettings() {
     ziele: [goalsCard, db ? weekGoalsCard(db) : "", db ? mainGoalsCard(db) : "", db ? trainingProfileCard(db) : ""],
     ernaehrung: [db ? mealsCard(db) : "", db ? cardioSettingsCard(db) : "", db ? methodsCard(db) : ""],
     anzeige: [appearanceCard(), db ? dayStartCard(db) : "", db ? remindersCard(db) : "", quickCard(), db ? layoutsCard(db) : ""],
-    daten: [db ? transferCard(db) : "", db ? secretCard(db) : ""],
+    daten: [db ? transferCard(db) : "", db ? secretCard(db) : "", visionSettingsCard()],
     hilfe: [faqCardHtml(), helpCard],
   };
   // Suche bleibt nach dem Neuzeichnen aktiv
@@ -859,6 +863,11 @@ export function settingsChange(el) {
   }
   if (el.dataset?.transfer === "remindDays") {
     S.prefs.transfer = { ...S.prefs.transfer, remindDays: Number(el.value) };
+    void savePrefs();
+    return true;
+  }
+  if (el.dataset?.transfer === "backupDays") {
+    S.prefs.transfer = { ...S.prefs.transfer, backupDays: Number(el.value) };
     void savePrefs();
     return true;
   }

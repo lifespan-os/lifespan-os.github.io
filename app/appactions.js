@@ -6,8 +6,10 @@ import { planParityActions } from "./planparity.js";
 import { recipeActions } from "./recipesui.js";
 import { nutriDbActions } from "./nutridb.js";
 import { searchActions } from "./searchview.js";
+import { imageSearchActions } from "./imagesearch.js";
 import { pdfParityActions } from "./pdfparity.js";
 import { activityImportActions, watchParityActions } from "./watchparity.js";
+import { wearableActions } from "./wearableui.js";
 import { setupActions } from "./setupparity.js";
 import * as store from "./store.js";
 import { foodActions } from "./food.js";
@@ -51,6 +53,7 @@ import { backupActions, exportAccount, markSent, sendFile } from "./transferview
 
 export const actions = {
   ...backupActions,
+  ...wearableActions,
   ...foodActions,
   ...recipeActions,
   ...nutriDbActions,
@@ -78,6 +81,7 @@ export const actions = {
   ...goalsParityActions,
   ...planParityActions,
   ...searchActions,
+  ...imageSearchActions,
   ...pdfParityActions,
   ...watchParityActions,
   ...activityImportActions,
@@ -142,8 +146,14 @@ export const actions = {
   "new-machine-ex": (el) => {
     const name = document.getElementById("new-ex-name")?.value ?? "";
     try {
-      const { exercise, created } = C.newMachineExercise(S.catalog, S.localExercises, el.dataset.arg, name);
+      const { exercise, created, source } = C.newMachineExercise(S.catalog, S.localExercises, el.dataset.arg, name);
       if (created) S.localExercises.push(exercise);
+      // Dieselbe Übung an einer weiteren Maschine (1.192.0): Muskelfokus übernehmen, geht mit „Körperwerte“ an den PC
+      if (created && source && TR.copyExerciseFocus(S.catalogRaw, S.train, source.id, exercise.id, { uuid: () => C.uuidv7(), now: new Date() })) {
+        TR.addExerciseRow(S.catalogRaw, S.train, exercise);
+        store.set("train", S.train);
+        refreshCatalog();
+      }
       addExercise(exercise.id);
     } catch (e) {
       toast(e.message, true);
@@ -387,8 +397,16 @@ export const actions = {
   },
   "delete-workout": async (el) => {
     if (!confirmTwice(el, "Nochmal tippen: Training löschen")) return;
-    S.workouts = S.workouts.filter((w) => w.id !== el.dataset.arg);
+    const id = el.dataset.arg;
+    const own = S.workouts.find((w) => w.id === id);
+    // vom PC oder schon gesendet (1.193.0): Löschvermerk, damit sie auch am PC verschwindet
+    if (!own || own.exported || own.fromPc) {
+      TR.markWorkoutDeleted(S.train, id, new Date());
+      await store.set("train", S.train);
+    }
+    S.workouts = S.workouts.filter((w) => w.id !== id);
     await saveNow();
+    refreshCatalog();
     go("home");
   },
   "pending-toggle": (el) => {

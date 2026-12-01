@@ -20,6 +20,7 @@ import { machineModels } from "./trainingdb.js";
 import { diaryActions } from "./diaryactions.js";
 import { healthActions } from "./health.js";
 import { superActions } from "./superactions.js";
+import { imageSearchHtml } from "./imagesearch.js";
 
 const esc = (v) => X.esc(v);
 const G = () => D.globalSearch;
@@ -284,6 +285,7 @@ export function viewSearch() {
     <section class="card gs-card">
       <label class="sr-only" for="gs-q">Suchen</label>
       <input id="gs-q" type="search" placeholder="Wert, Nährstoff, Supplement, Übung, Datum …" value="${esc(q)}" autocomplete="off" enterkeyhint="search">
+      <div id="gs-image" class="gs-image">${imageSearchHtml()}</div>
       <div id="gs-results">${resultsHtml(q)}</div>
       <p class="muted small card-info">Sucht in Bereichen und Reitern, Messwerten, Laborwerten, Nährstoffen, Supplementen, Substanzen und Medikamenten, Übungen, Maschinen, Lebensmitteln, Einheiten, Notizen, Zielen und Terminen. Ein Treffer zeigt seine Angaben und führt mit „Eintragen“ direkt zum Feld. Ein Datum („17.11.“, „heute“, „gestern“) führt zu Ernährung, Schlaf, Körperwerten und Alltagsbewegung dieses Tages.</p>
     </section>

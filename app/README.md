@@ -2814,6 +2814,16 @@ Maschinendatenbank“ zeigte 65 ähnliche Maschinen statt genau dieser.
   `machineKeywords` in `domain/searchInfo.ts`); im Training benutzte Maschinen stehen weiter oben.
 - PC: Der Direktlink zeigt nur noch diese eine Maschine mit offenen Details („Filter zurücksetzen“ zeigt alle).
 
+## Version 1.206.0 (01.12.2026): Bildersuche für Maschinen (wie PC 1.0.273)
+
+- Suche → „📷 Bildersuche“ (`imagesearch.js`): Foto aufnehmen oder wählen, verkleinern (1024 px), nur auf Tippen
+  „Bei Google suchen“ an Google Cloud Vision (`fetch` ohne Referrer/Cookies, eigener Schlüssel). Ergebnis: Vermutung,
+  Begriffe (antippen = suchen), passende Maschinen aus dem Katalog (pcdomain `imageSearch`), Seiten mit dem Bild.
+- Schlüssel: Settings → Daten und Datenschutz → Bildersuche; nur im `localStorage` dieses Handys
+  (`lifespan.vision.key`), in keiner Rückgabe- oder Kontodatei.
+- `TABLE_SINCE`: `local_secret` (Schema 94, bleibt am PC). Die PC-Exportdatei enthält seit 1.0.273 keine
+  `wearable_connection`-Zeilen mehr (Polar-Zugangsdaten).
+
 ## Version 1.205.0 (01.12.2026): Wasser im Tagesverlauf, Maschine | Übung, Gym80 (wie PC 1.0.272)
 
 - Tagesverlauf → „Neuer Eintrag“: 💧 öffnet die vier Glasgrößen; ein Tipp trägt ein Glas zur gewählten Uhrzeit ein

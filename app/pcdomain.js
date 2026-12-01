@@ -773,9 +773,9 @@ function macroDetail(input, key) {
         share: 0
       });
   }
-  const sources = [...byFood.values()].filter((s) => s.grams > 0);
-  for (const s of sources) s.share = totalG > 0 ? s.grams / totalG : 0;
-  sources.sort((a2, b) => b.grams - a2.grams || a2.name.localeCompare(b.name, "de"));
+  const sources2 = [...byFood.values()].filter((s) => s.grams > 0);
+  for (const s of sources2) s.share = totalG > 0 ? s.grams / totalG : 0;
+  sources2.sort((a2, b) => b.grams - a2.grams || a2.name.localeCompare(b.name, "de"));
   const meals = input.meals.map((m) => {
     const grams = m.items.reduce((a2, i) => a2 + (i.amount > 0 ? i[field] : 0), 0);
     return {
@@ -796,7 +796,7 @@ function macroDetail(input, key) {
     perKg: key === "protein" && input.weightKg && input.weightKg > 0 ? totalG / input.weightKg : null,
     parts: partValues(defs, items, input, key, totalG),
     subParts: sub.filter((p) => p.grams > 0),
-    sources,
+    sources: sources2,
     meals,
     supplementsG,
     otherG
@@ -1540,12 +1540,12 @@ function groupedValues(catalog, entry2) {
 function normalizeSearch(text3) {
   return text3.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ß/g, "ss").replace(/[-–/()]/g, " ").replace(/\s+/g, " ").trim();
 }
-function microValues(catalog, sources) {
+function microValues(catalog, sources2) {
   const macros = new Set(
     catalog.nutrients.filter((n3) => n3.group === MACRO_GROUP).map((n3) => n3.key)
   );
   const out = {};
-  for (const values of sources) {
+  for (const values of sources2) {
     for (const [key, v] of Object.entries(values)) {
       if (macros.has(key) || !Number.isFinite(v)) continue;
       out[key] = (out[key] ?? 0) + v;
@@ -2386,9 +2386,9 @@ function profileSumMatches(total, weights) {
   const sum = profileSum(weights);
   if (sum === null) return true;
   if (total === null) return false;
-  const plain = PROFILE_KEYS.reduce((a2, k) => a2 + (profileWeight(weights, k) ?? 0), 0);
+  const plain2 = PROFILE_KEYS.reduce((a2, k) => a2 + (profileWeight(weights, k) ?? 0), 0);
   const cents = (v) => Math.round(v * 100);
-  return cents(total) === cents(sum) || cents(total) === cents(plain);
+  return cents(total) === cents(sum) || cents(total) === cents(plain2);
 }
 function profileTotal(weights) {
   const sum = profileSum(weights);
@@ -3091,8 +3091,8 @@ var MACHINE_KIND_WORDS = [
 ];
 function machineCardioKind(m) {
   const text3 = ` ${[...m.features ?? [], m.displayName ?? "", m.name].join(" ").toLowerCase()}`;
-  for (const [kind, words] of MACHINE_KIND_WORDS) {
-    if (words.some((w) => text3.includes(w))) return kind;
+  for (const [kind, words2] of MACHINE_KIND_WORDS) {
+    if (words2.some((w) => text3.includes(w))) return kind;
   }
   return "other";
 }
@@ -15814,10 +15814,10 @@ function pdfText(text3) {
   return out;
 }
 function wrapText(text3, width = WRAP_CHARS) {
-  const words = text3.replace(/\s+/g, " ").trim().split(" ");
+  const words2 = text3.replace(/\s+/g, " ").trim().split(" ");
   const lines = [];
   let line = "";
-  for (let word of words) {
+  for (let word of words2) {
     while ([...word].length > width) {
       if (line) {
         lines.push(line);
@@ -16418,11 +16418,11 @@ function textWidth(text3, size, bold = false) {
   return w * size / 1e3;
 }
 function wrapToWidth(text3, maxWidth, size, bold = false) {
-  const words = text3.replace(/\s+/g, " ").trim().split(" ");
+  const words2 = text3.replace(/\s+/g, " ").trim().split(" ");
   const lines = [];
   let line = "";
   const fits = (t) => textWidth(t, size, bold) <= maxWidth;
-  for (let word of words) {
+  for (let word of words2) {
     while (!fits(word) && [...word].length > 1) {
       let cut = [...word].length - 1;
       while (cut > 1 && !fits([...word].slice(0, cut).join(""))) cut--;
@@ -19434,14 +19434,14 @@ function mergeLabeledGroups(groups, labels2) {
   }
   const outLabels = /* @__PURE__ */ new Map();
   const rows3 = [];
-  for (const [key, { row: row2, sources }] of merged) {
+  for (const [key, { row: row2, sources: sources2 }] of merged) {
     rows3.push(row2);
-    if (sources.length === 1) {
+    if (sources2.length === 1) {
       outLabels.set(row2.group, labels2.get(row2.group) ?? { label: row2.group, detail: null });
     } else {
       outLabels.set(row2.group, {
         label: key,
-        detail: `zusammengefasst aus den Muskelgruppen ${sources.map((x) => `\u201E${x}\u201C`).join(", ")}`
+        detail: `zusammengefasst aus den Muskelgruppen ${sources2.map((x) => `\u201E${x}\u201C`).join(", ")}`
       });
     }
   }
@@ -20230,8 +20230,8 @@ function sharesForKind(kind) {
 function sharesForSport(sport) {
   const name = sport.name.trim().toLowerCase();
   if (name in SPORT_PROFILES) return sharesOf(SPORT_PROFILES[name] ?? null);
-  const plain = name.replace(/\s*\(.*\)\s*$/, "");
-  if (plain in SPORT_PROFILES) return sharesOf(SPORT_PROFILES[plain] ?? null);
+  const plain2 = name.replace(/\s*\(.*\)\s*$/, "");
+  if (plain2 in SPORT_PROFILES) return sharesOf(SPORT_PROFILES[plain2] ?? null);
   const category = sport.category.trim().toLowerCase();
   if (category in CATEGORY_PROFILES) return sharesOf(CATEGORY_PROFILES[category] ?? null);
   return void 0;
@@ -20863,12 +20863,12 @@ function sportPickerOptions(sports, exercises) {
 }
 var EMPTY_SPORT_FILTER = { query: "", category: "" };
 function filterSports(list3, filter) {
-  const words = normalizeSearch(filter.query).split(" ").filter(Boolean);
+  const words2 = normalizeSearch(filter.query).split(" ").filter(Boolean);
   return list3.filter((s) => {
     if (filter.category && s.category !== filter.category) return false;
-    if (words.length === 0) return true;
+    if (words2.length === 0) return true;
     const hay = normalizeSearch(`${s.name} ${s.category} ${s.description ?? ""}`);
-    return words.every((w) => hay.includes(w));
+    return words2.every((w) => hay.includes(w));
   });
 }
 function sportCategories(list3) {
@@ -20920,15 +20920,15 @@ function normalizeSearch2(text3) {
   return text3.toLocaleLowerCase("de-DE").replace(/ß/g, "ss").normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
 }
 function filterOptions(options, query, limit = 8) {
-  const words = normalizeSearch2(query).split(/\s+/).filter(Boolean);
+  const words2 = normalizeSearch2(query).split(/\s+/).filter(Boolean);
   const scored = options.map((o) => {
     const label = normalizeSearch2(o.label);
     const haystack2 = `${label} ${normalizeSearch2(o.detail ?? "")} ${normalizeSearch2((o.keywords ?? []).join(" "))}`;
-    if (!words.every((w) => haystack2.includes(w))) return null;
-    const first = words[0] ?? "";
+    if (!words2.every((w) => haystack2.includes(w))) return null;
+    const first = words2[0] ?? "";
     const rank = first === "" ? 2 : label.startsWith(first) ? 0 : label.includes(` ${first}`) ? 1 : 2;
     const exact = (o.exact ?? []).map(normalizeSearch2);
-    const hit2 = words.some((w) => exact.includes(w)) ? 0 : 1;
+    const hit2 = words2.some((w) => exact.includes(w)) ? 0 : 1;
     return { o, hit: hit2, rank, label, prio: o.priority ?? 0, usage: o.usage ?? 0 };
   }).filter(
     (x) => x !== null
@@ -21178,18 +21178,18 @@ function prepare(o) {
 }
 var KIND_ORDER2 = { exact: 0, synonym: 1, related: 2, typo: 3 };
 function smartFilter(options, query, limit = 8) {
-  const words = normalizeSearch2(query).split(/\s+/).filter(Boolean);
+  const words2 = normalizeSearch2(query).split(/\s+/).filter(Boolean);
   const q = compactSearch(query);
   const prepared = options.map(prepare);
   const kinds = /* @__PURE__ */ new Map();
   let synonyms = [];
-  if (words.length === 0) {
+  if (words2.length === 0) {
     for (const p of prepared) kinds.set(p, "exact");
   } else {
     for (const p of prepared) {
       const hay = p.words.join(" ");
       const wordOk = (w) => w.length <= 2 || SHORT_TERMS.has(w) ? p.words.includes(w) : hay.includes(w);
-      if (words.every(wordOk) || q.length >= 4 && p.compact.includes(q)) {
+      if (words2.every(wordOk) || q.length >= 4 && p.compact.includes(q)) {
         kinds.set(p, "exact");
       }
     }
@@ -21209,7 +21209,7 @@ function smartFilter(options, query, limit = 8) {
         if (kinds.has(p)) continue;
         const pairs = p.words.slice(1).map((w, i) => p.words[i] + w);
         const candidates = [...p.words, ...pairs];
-        const ok = words.every((w) => {
+        const ok = words2.every((w) => {
           const budget = typoBudget(w.length);
           return p.words.some((x) => x.includes(w)) || budget > 0 && candidates.some((c) => editDistance2(w, c, budget) <= budget);
         });
@@ -21218,11 +21218,11 @@ function smartFilter(options, query, limit = 8) {
       }
     }
   }
-  const first = words[0] ?? "";
+  const first = words2[0] ?? "";
   return [...kinds.entries()].map(([p, kind]) => ({
     p,
     kind,
-    hit: words.some((w) => p.exact.includes(w)) ? 0 : 1,
+    hit: words2.some((w) => p.exact.includes(w)) ? 0 : 1,
     rank: first === "" ? 2 : p.label.startsWith(first) || // Übersetzung im Namen („Po“ → „Gluteus Kick“) vor Geräten, die den Muskel nur nebenbei nennen
     kind === "synonym" && synonyms.some((t) => t.length >= 4 && compactSearch(p.label).includes(t)) ? 0 : p.label.includes(` ${first}`) ? 1 : 2
   })).sort(
@@ -21443,16 +21443,16 @@ function canonicalManufacturer(name) {
   return MANUFACTURER_ALIASES[name.trim().toLowerCase()] ?? name;
 }
 function filterMachines(list3, f) {
-  const words = norm3(f.query).split(/\s+/).filter(Boolean);
+  const words2 = norm3(f.query).split(/\s+/).filter(Boolean);
   const synonyms = synonymTerms(f.query);
   return list3.filter((m) => {
     if (f.manufacturer && m.manufacturer !== f.manufacturer) return false;
     if (f.category && m.category !== f.category) return false;
     if (f.muscle === NO_MUSCLE && m.muscleGroups.length > 0) return false;
     if (f.muscle && f.muscle !== NO_MUSCLE && !m.muscleGroups.includes(f.muscle)) return false;
-    if (words.length === 0) return true;
+    if (words2.length === 0) return true;
     const text3 = haystack(m);
-    if (words.every((w) => text3.includes(w))) return true;
+    if (words2.every((w) => text3.includes(w))) return true;
     const compact = compactSearch(text3);
     return synonyms.some(
       (t) => t.length >= 4 ? compact.includes(t) : text3.split(/[^a-z0-9]+/).includes(t)
@@ -24621,8 +24621,8 @@ function parseOneInput(text3, ctx) {
     return w.ok ? { ok: true, intent: { kind: "weight", kg: w.kg } } : { ok: false, error: w.error };
   }
   for (const d of ctx.drinks ?? CAFFEINE_DRINKS) {
-    const words = DRINK_WORDS[d.id] ?? [norm4(d.label)];
-    if (!words.some((w) => t.includes(w))) continue;
+    const words2 = DRINK_WORDS[d.id] ?? [norm4(d.label)];
+    if (!words2.some((w) => t.includes(w))) continue;
     const free = d.portionMl === null;
     const amount = num6 ?? (free ? d.portionMg : d.portionMl);
     if (amount === null || !(amount > 0))
@@ -24641,10 +24641,10 @@ function parseOneInput(text3, ctx) {
     return { ok: true, intent: { kind: "water", glasses } };
   }
   if (num6 !== null) {
-    const words = t.replace(/(\d+(?:[.,]\d+)?)\s*(g|mg|µg|kcal)?/g, " ").trim();
+    const words2 = t.replace(/(\d+(?:[.,]\d+)?)\s*(g|mg|µg|kcal)?/g, " ").trim();
     const hit2 = ctx.nutrients.find((n3) => {
       const l = norm4(n3.label);
-      return words.length >= 3 && (l === words || l.startsWith(words) || words.startsWith(l));
+      return words2.length >= 3 && (l === words2 || l.startsWith(words2) || words2.startsWith(l));
     });
     if (hit2 && num6 > 0)
       return {
@@ -24942,13 +24942,13 @@ function wordMatches(query, hay) {
   );
 }
 function matchFood(name, foods, rank = /* @__PURE__ */ new Map()) {
-  const words = wordsOf(name);
-  if (!words.length) return { foodId: null, candidates: [], ambiguous: false };
+  const words2 = wordsOf(name);
+  if (!words2.length) return { foodId: null, candidates: [], ambiguous: false };
   const scored = foods.map((f) => {
     const hay = wordsOf(`${f.name} ${f.brand ?? ""}`);
-    if (!words.every((w) => wordMatches(w, hay))) return null;
+    if (!words2.every((w) => wordMatches(w, hay))) return null;
     const first = wordsOf(f.name)[0] ?? "";
-    const starts = first.startsWith(stem(words[0])) ? 1 : 0;
+    const starts = first.startsWith(stem(words2[0])) ? 1 : 0;
     return { f, used: rank.get(f.id) ?? 0, starts, len: f.name.length };
   }).filter((x) => x !== null).sort(
     (a2, b) => b.used - a2.used || b.starts - a2.starts || a2.len - b.len || a2.f.name.localeCompare(b.f.name, "de")
@@ -25688,22 +25688,22 @@ var BY_KEY = new Map(PLAN_ICONS.map((i) => [i.key, i]));
 function tokens(text3) {
   return normalizeSearch2(text3).replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
 }
-function matchesAt(words, i, keyword) {
+function matchesAt(words2, i, keyword) {
   const parts2 = keyword.split(" ");
-  if (parts2.length > 1) return parts2.every((p, k) => words[i + k] === p);
-  const w = words[i];
+  if (parts2.length > 1) return parts2.every((p, k) => words2[i + k] === p);
+  const w = words2[i];
   if (keyword.length < 4) return w === keyword || new RegExp(`^${keyword}\\d+$`).test(w);
   return w === keyword || w.startsWith(keyword);
 }
 function detectPlanIcon(name, description = "") {
   for (const text3 of [name, description]) {
-    const words = tokens(text3);
-    for (let i = 0; i < words.length; i++) {
+    const words2 = tokens(text3);
+    for (let i = 0; i < words2.length; i++) {
       let best = null;
       for (const icon of PLAN_ICONS) {
         if (icon.key === DEFAULT_PLAN_ICON) continue;
         for (const k of icon.keywords) {
-          if (matchesAt(words, i, k) && (!best || k.length > best.len))
+          if (matchesAt(words2, i, k) && (!best || k.length > best.len))
             best = { key: icon.key, len: k.length };
         }
       }
@@ -28639,7 +28639,7 @@ var PATTERNS = [
   "Sonstiges"
 ];
 var low = (s) => (s ?? "").toLocaleLowerCase("de-DE");
-var hasAny = (text3, words) => words.some((w) => text3.includes(w));
+var hasAny = (text3, words2) => words2.some((w) => text3.includes(w));
 var nameOf2 = (m) => low(m.name?.trim() || m.displayName);
 function machineKind(m) {
   return low(m.category) === "cardio" || low(m.machineType) === "cardio" ? "cardio" : "strength";
@@ -31891,12 +31891,12 @@ function matchTier(label, query) {
   const l = normalizeSearch2(label);
   const q = normalizeSearch2(query);
   if (l === q) return 0;
-  const words = q.split(/\s+/).filter(Boolean);
+  const words2 = q.split(/\s+/).filter(Boolean);
   const tokens2 = l.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-  if (words.length > 0 && words.every((w) => tokens2.some((t) => t.startsWith(w)))) {
-    return l.startsWith(words[0] ?? "") ? 1 : 2;
+  if (words2.length > 0 && words2.every((w) => tokens2.some((t) => t.startsWith(w)))) {
+    return l.startsWith(words2[0] ?? "") ? 1 : 2;
   }
-  return words.every((w) => l.includes(w)) ? 3 : 4;
+  return words2.every((w) => l.includes(w)) ? 3 : 4;
 }
 function searchAll(entries, query, today, limit = 12) {
   if (normalizeSearch2(query) === "") return [];
@@ -32099,6 +32099,162 @@ function foodInfo(f) {
     text: f.notes,
     masterclass: null
   };
+}
+
+// src/domain/imageSearch.ts
+var imageSearch_exports = {};
+__export(imageSearch_exports, {
+  IMAGE_MAX_SIDE: () => IMAGE_MAX_SIDE,
+  IMAGE_QUALITY: () => IMAGE_QUALITY,
+  VISION_COST: () => VISION_COST,
+  VISION_PRIVACY: () => VISION_PRIVACY,
+  VISION_URL: () => VISION_URL,
+  matchMachines: () => matchMachines,
+  parseWebDetection: () => parseWebDetection,
+  scaledSize: () => scaledSize,
+  searchTerms: () => searchTerms2,
+  validVisionKey: () => validVisionKey,
+  visionRequestBody: () => visionRequestBody,
+  words: () => words
+});
+var IMAGE_MAX_SIDE = 1024;
+var IMAGE_QUALITY = 0.85;
+var VISION_PRIVACY = "Das Foto wird an Google (Cloud Vision) gesendet und dort ausgewertet. Es geht nur dieses Foto hinaus \u2013 keine weiteren Daten aus LIFESPAN OS.";
+var VISION_COST = "Die ersten 1.000 Suchen im Monat sind bei Google kostenlos, danach kosten 1.000 Suchen 3,50 USD (Stand Preisseite 01.12.2026).";
+var VISION_URL = "https://vision.googleapis.com/v1/images:annotate";
+var str2 = (v) => typeof v === "string" ? v.trim() : "";
+var plain = (s) => s.replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
+function parseWebDetection(text3) {
+  let doc;
+  try {
+    doc = JSON.parse(text3);
+  } catch {
+    throw new Error("Unerwartete Antwort von Google.");
+  }
+  const res = doc?.responses?.[0];
+  if (res?.error) throw new Error(`Google: ${res.error.message ?? "Fehler"}`);
+  const wd = res?.webDetection ?? {};
+  const list3 = (k) => Array.isArray(wd[k]) ? wd[k] : [];
+  const bestGuess = list3("bestGuessLabels").map((l) => str2(l.label)).filter(Boolean);
+  const entities = list3("webEntities").map((e) => ({ description: str2(e.description), score: Number(e.score) || 0 })).filter((e) => e.description).sort((a2, b) => b.score - a2.score);
+  const pages = list3("pagesWithMatchingImages").map((p) => ({ url: str2(p.url), title: plain(str2(p.pageTitle)) })).filter((p) => /^https?:\/\//.test(p.url));
+  const images = [...list3("fullMatchingImages"), ...list3("visuallySimilarImages")].map((i) => str2(i.url)).filter((u) => /^https?:\/\//.test(u));
+  return { bestGuess, entities, pages, images: [...new Set(images)].slice(0, 12) };
+}
+var STOP2 = /* @__PURE__ */ new Set([
+  "machine",
+  "maschine",
+  "gym",
+  "fitness",
+  "equipment",
+  "commercial",
+  "the",
+  "and",
+  "for",
+  "with",
+  "von",
+  "der",
+  "die",
+  "das",
+  "und",
+  "mit",
+  "f\xFCr",
+  "series",
+  "serie",
+  "used",
+  "buy",
+  "kaufen",
+  "shop",
+  "new",
+  "sale",
+  "price"
+]);
+function words(text3) {
+  return text3.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9äöüß]+/g, " ").split(" ").filter((w) => w.length >= 2 && !STOP2.has(w));
+}
+function sources(det) {
+  const out = [];
+  const add = (text3, weight) => {
+    const w = words(text3);
+    if (w.length) out.push({ text: text3, set: new Set(w), weight });
+  };
+  for (const l of det.bestGuess) add(l, 3);
+  for (const e of det.entities.slice(0, 15)) add(e.description, 1 + Math.min(2, e.score));
+  for (const p of det.pages.slice(0, 10)) add(p.title, 1);
+  return out;
+}
+function searchTerms2(det, max = 8) {
+  const seen = /* @__PURE__ */ new Set();
+  const out = [];
+  for (const t of [...det.bestGuess, ...det.entities.map((e) => e.description)]) {
+    const k = t.toLowerCase();
+    if (!t || seen.has(k)) continue;
+    seen.add(k);
+    out.push(t);
+    if (out.length >= max) break;
+  }
+  return out;
+}
+function matchMachines(det, machines, limit = 8) {
+  const src3 = sources(det);
+  if (!src3.length) return [];
+  const out = [];
+  for (const m of machines) {
+    const maker2 = words(m.manufacturer);
+    const makerSet = new Set(maker2);
+    const nameWords2 = [...new Set(words(m.displayName || m.name))].filter(
+      (w) => !makerSet.has(w) && (w.length >= 3 || /\d/.test(w))
+    );
+    const series2 = words(m.series).filter((w) => !makerSet.has(w));
+    const number = (m.articleNumber ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (!nameWords2.length && number.length < 3) continue;
+    let score = 0;
+    const hits = [];
+    for (const s of src3) {
+      const nameHit = nameWords2.length ? nameWords2.filter((w) => s.set.has(w)).length / nameWords2.length : 0;
+      const numberHit = number.length >= 3 && s.set.has(number);
+      if (nameHit === 0 && !numberHit) continue;
+      const makerHit = maker2.length > 0 && maker2.every((w) => s.set.has(w));
+      const seriesHit = series2.length > 0 && series2.every((w) => s.set.has(w));
+      const v = nameHit * 3 + (nameHit === 1 && nameWords2.length > 1 ? 1 : 0) + (makerHit ? 1 : 0) + (seriesHit ? 1 : 0) + (numberHit ? 3 : 0);
+      score += s.weight * v;
+      hits.push({ text: s.text, s: s.weight * v });
+    }
+    if (score < 3) continue;
+    const strong = src3.some(
+      (s) => nameWords2.filter((w) => s.set.has(w)).length * 2 > nameWords2.length || number.length >= 3 && s.set.has(number)
+    );
+    if (!strong) continue;
+    const terms = hits.sort((a2, b) => b.s - a2.s).map((h) => h.text).filter((t, i, all) => all.indexOf(t) === i).slice(0, 2);
+    out.push({ machine: m, score: Math.round(score * 10) / 10, terms });
+  }
+  return out.sort(
+    (a2, b) => b.score - a2.score || (a2.machine.displayName || a2.machine.name).localeCompare(
+      b.machine.displayName || b.machine.name,
+      "de"
+    )
+  ).slice(0, limit);
+}
+function scaledSize(width, height, max = IMAGE_MAX_SIDE) {
+  const side = Math.max(width, height);
+  if (!(side > max)) return { width: Math.round(width), height: Math.round(height) };
+  const f = max / side;
+  return { width: Math.round(width * f), height: Math.round(height * f) };
+}
+function visionRequestBody(imageBase64) {
+  const content = imageBase64.includes("base64,") ? imageBase64.split("base64,")[1] : imageBase64;
+  return JSON.stringify({
+    requests: [
+      {
+        image: { content },
+        features: [{ type: "WEB_DETECTION", maxResults: 20 }],
+        imageContext: { webDetectionParams: { includeGeoResults: false } }
+      }
+    ]
+  });
+}
+function validVisionKey(key) {
+  return /^[A-Za-z0-9_-]{20,200}$/.test(key.trim());
 }
 
 // src/domain/onboarding.ts
@@ -33276,10 +33432,10 @@ function buildDiaryExportDay(input, catalog, profile = null) {
   const suppMacros = macrosOf(supps);
   const mealValues = addNutrientValues(meals.map((m) => m.values ?? {}));
   const totals4 = sumNutrients([...meals, fastNutrients(fast), suppMacros]);
-  const sources = [];
-  if (meals.some((m) => m.items.length > 0)) sources.push("Mahlzeiten");
-  if (fast || Object.keys(mealValues).length > 0) sources.push("Fasttracking");
-  if (Object.values(suppMacros).some((v) => v > 0)) sources.push("Supplements");
+  const sources2 = [];
+  if (meals.some((m) => m.items.length > 0)) sources2.push("Mahlzeiten");
+  if (fast || Object.keys(mealValues).length > 0) sources2.push("Fasttracking");
+  if (Object.values(suppMacros).some((v) => v > 0)) sources2.push("Supplements");
   const targets = dayTargets(goal, energy, totals4);
   const macros = Object.keys(MACRO_LABELS).map((key) => {
     const g2 = targets.goalOf(key);
@@ -33379,7 +33535,7 @@ function buildDiaryExportDay(input, catalog, profile = null) {
     hasEntries: filledMeals.length > 0 || fast !== null || intakes.length > 0 || glasses > 0 || drinks > 0,
     totals: totals4,
     macros,
-    sources,
+    sources: sources2,
     optional,
     water: waterInfo,
     micro: microGroups,
@@ -35383,7 +35539,7 @@ var SYNONYMS = [
   ["problem", "fehler", "geht nicht", "funktioniert nicht", "kaputt", "hilfe"],
   ["finden", "suchen", "suche", "wo"]
 ];
-var STOP2 = new Set(
+var STOP3 = new Set(
   "wie wo was wann warum kann ich man mein meine meinen meiner mich mir ein eine einen einem einer der die das den dem des und oder mit in im am an auf aus bei f\xFCr zu zum zur von vom ist sind wird werden es sich ob bitte gibt geht l\xE4sst lassen soll muss will dann nicht noch auch nur hier dort da so".split(
     " "
   )
@@ -35412,9 +35568,9 @@ function has2(f, alt) {
   return alt.length < 4 ? f.words.includes(alt) : f.words.some((w) => w.startsWith(alt));
 }
 function searchFaq2(query, items = APP_FAQ, limit = 10) {
-  const words = foldFaq(query).split(" ").filter((w) => w.length > 1 && !STOP2.has(w));
-  if (words.length === 0) return [];
-  const expanded = words.map(expandWord);
+  const words2 = foldFaq(query).split(" ").filter((w) => w.length > 1 && !STOP3.has(w));
+  if (words2.length === 0) return [];
+  const expanded = words2.map(expandWord);
   const hits = [];
   for (const item2 of items) {
     const head3 = fieldOf2(`${item2.question} ${item2.keywords.join(" ")}`);
@@ -35432,8 +35588,8 @@ function searchFaq2(query, items = APP_FAQ, limit = 10) {
       if (best > 0) matched++;
       score += best;
     }
-    if (matched >= Math.ceil(words.length / 2)) {
-      hits.push({ item: item2, score: score + (matched === words.length ? 2 : 0) });
+    if (matched >= Math.ceil(words2.length / 2)) {
+      hits.push({ item: item2, score: score + (matched === words2.length ? 2 : 0) });
     }
   }
   return hits.sort((a2, b) => b.score - a2.score).slice(0, limit);
@@ -35637,11 +35793,11 @@ function extraSources(day2, key) {
       });
     }
   }
-  const sources = [...byFood.values()];
-  const totalG = sources.reduce((a2, s) => a2 + s.grams, 0);
-  for (const s of sources) s.share = totalG > 0 ? s.grams / totalG : 0;
-  sources.sort((a2, b) => b.grams - a2.grams || a2.name.localeCompare(b.name, "de"));
-  return { totalG, sources, missing: [...missing].sort((a2, b) => a2.localeCompare(b, "de")) };
+  const sources2 = [...byFood.values()];
+  const totalG = sources2.reduce((a2, s) => a2 + s.grams, 0);
+  for (const s of sources2) s.share = totalG > 0 ? s.grams / totalG : 0;
+  sources2.sort((a2, b) => b.grams - a2.grams || a2.name.localeCompare(b.name, "de"));
+  return { totalG, sources: sources2, missing: [...missing].sort((a2, b) => a2.localeCompare(b, "de")) };
 }
 function extraHistory(daysIn, date, key, days3 = EXTRA_HISTORY_DAYS) {
   const byDate3 = new Map(daysIn.map((d) => [d.date, dayExtrasOf(d)]));
@@ -35811,7 +35967,7 @@ __export(blsMatch_exports, {
   nameWords: () => nameWords,
   withBlsLink: () => withBlsLink
 });
-var STOP3 = /* @__PURE__ */ new Set([
+var STOP4 = /* @__PURE__ */ new Set([
   "bio",
   "zart",
   "extra",
@@ -35840,8 +35996,8 @@ var STOP3 = /* @__PURE__ */ new Set([
   "sorte"
 ]);
 function nameWords(name) {
-  const words = normalizeSearch2(name).split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !STOP3.has(w) && !/^\d+$/.test(w));
-  return [...new Set(words)];
+  const words2 = normalizeSearch2(name).split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !STOP4.has(w) && !/^\d+$/.test(w));
+  return [...new Set(words2)];
 }
 var sameWord = (a2, b) => a2.startsWith(b) || b.startsWith(a2);
 function macroGap(a2, b) {
@@ -35854,11 +36010,11 @@ function blsSuggestions(food, index, limit = 3) {
   const out = [];
   for (const entry2 of index) {
     const theirs = nameWords(entry2.name);
-    const words = own.filter((w) => theirs.some((t) => sameWord(w, t))).length;
-    if (words === 0) continue;
+    const words2 = own.filter((w) => theirs.some((t) => sameWord(w, t))).length;
+    if (words2 === 0) continue;
     const gap = macroGap(food, entry2);
     if (gap > 40) continue;
-    out.push({ entry: entry2, words, gap });
+    out.push({ entry: entry2, words: words2, gap });
   }
   out.sort(
     (a2, b) => b.words - a2.words || a2.gap - b.gap || a2.entry.name.length - b.entry.name.length
@@ -36522,7 +36678,7 @@ __export(machineMatch_exports, {
 });
 var MERGE_THRESHOLD = 90;
 var MIN_SCORE = 50;
-var STOP4 = /* @__PURE__ */ new Set([
+var STOP5 = /* @__PURE__ */ new Set([
   "machine",
   "maschine",
   "the",
@@ -36547,13 +36703,13 @@ function nameText(m) {
 }
 function nameTokens(m) {
   const text3 = nameText(m);
-  const words = text3.split(/[^a-z0-9]+/).filter((w) => w && !STOP4.has(w));
+  const words2 = text3.split(/[^a-z0-9]+/).filter((w) => w && !STOP5.has(w));
   const compact = compactSearch(text3);
   const groups = [];
   COMPACT_GROUPS2.forEach((terms, i) => {
     if (terms.some((t) => t.length >= 5 && compact.includes(t))) groups.push(`#g${i}`);
   });
-  return [.../* @__PURE__ */ new Set([...words, ...groups])];
+  return [.../* @__PURE__ */ new Set([...words2, ...groups])];
 }
 var sameToken = (a2, b) => {
   if (a2 === b) return true;
@@ -43805,34 +43961,34 @@ var DATED_NOTE_TABLES = [
 ];
 function noteSourcesFromTables(tables, from, to) {
   const out = [];
-  const str2 = (v) => typeof v === "string" ? v : "";
+  const str3 = (v) => typeof v === "string" ? v : "";
   const rows3 = (name) => tables[name] ?? [];
   const add = (date, source, text3, more = {}) => {
     const t = text3.trim();
     if (t && date >= from && date <= to) out.push({ date, source, text: t, ...more });
   };
   for (const [table2, column, label, atRest] of DATED_NOTE_TABLES)
-    for (const r2 of rows3(table2)) add(str2(r2.date), label, str2(r2[column]), atRest ? { atRest } : {});
-  const metrics = new Map(rows3("body_metric").map((m) => [str2(m.id), str2(m.name)]));
+    for (const r2 of rows3(table2)) add(str3(r2.date), label, str3(r2[column]), atRest ? { atRest } : {});
+  const metrics = new Map(rows3("body_metric").map((m) => [str3(m.id), str3(m.name)]));
   for (const r2 of rows3("body_measurement"))
-    add(str2(r2.date), `K\xF6rperwert: ${metrics.get(str2(r2.metric_id)) ?? ""}`.trim(), str2(r2.notes));
-  const draws = new Map(rows3("lab_draw").map((d) => [str2(d.id), str2(d.date)]));
-  for (const r2 of rows3("lab_result")) add(draws.get(str2(r2.draw_id)) ?? "", "Labor", str2(r2.notes));
-  const workouts = new Map(rows3("workout").map((w) => [str2(w.id), w]));
-  for (const w of workouts.values()) add(str2(w.date), `Training: ${str2(w.title)}`, str2(w.notes));
-  const exercises = new Map(rows3("exercise").map((e) => [str2(e.id), e]));
-  const wex = new Map(rows3("workout_exercise").map((x) => [str2(x.id), x]));
+    add(str3(r2.date), `K\xF6rperwert: ${metrics.get(str3(r2.metric_id)) ?? ""}`.trim(), str3(r2.notes));
+  const draws = new Map(rows3("lab_draw").map((d) => [str3(d.id), str3(d.date)]));
+  for (const r2 of rows3("lab_result")) add(draws.get(str3(r2.draw_id)) ?? "", "Labor", str3(r2.notes));
+  const workouts = new Map(rows3("workout").map((w) => [str3(w.id), w]));
+  for (const w of workouts.values()) add(str3(w.date), `Training: ${str3(w.title)}`, str3(w.notes));
+  const exercises = new Map(rows3("exercise").map((e) => [str3(e.id), e]));
+  const wex = new Map(rows3("workout_exercise").map((x) => [str3(x.id), x]));
   const exerciseNote = (x, text3) => {
-    const w = x ? workouts.get(str2(x.workout_id)) : void 0;
-    const e = x ? exercises.get(str2(x.exercise_id)) : void 0;
+    const w = x ? workouts.get(str3(x.workout_id)) : void 0;
+    const e = x ? exercises.get(str3(x.exercise_id)) : void 0;
     if (!w || !e) return;
-    const name = str2(e.name);
-    const kind = str2(e.category) === "cardio" ? "Cardio" : "Training";
-    add(str2(w.date), `${kind}: ${name}`, text3, { exercise: name });
+    const name = str3(e.name);
+    const kind = str3(e.category) === "cardio" ? "Cardio" : "Training";
+    add(str3(w.date), `${kind}: ${name}`, text3, { exercise: name });
   };
-  for (const x of wex.values()) exerciseNote(x, str2(x.notes));
+  for (const x of wex.values()) exerciseNote(x, str3(x.notes));
   for (const s of rows3("workout_set"))
-    exerciseNote(wex.get(str2(s.workout_exercise_id)), str2(s.notes));
+    exerciseNote(wex.get(str3(s.workout_exercise_id)), str3(s.notes));
   return out.sort((a2, b) => a2.date.localeCompare(b.date) || a2.source.localeCompare(b.source));
 }
 function painSourcesOf(inp) {
@@ -48860,7 +49016,7 @@ var ORDER4 = [
   "csv"
 ];
 async function parseWearableFiles(picked, progress2) {
-  const sources = [];
+  const sources2 = [];
   const errors = [];
   for (const p of picked) {
     if (isZipName(p.name)) {
@@ -48873,19 +49029,19 @@ async function parseWearableFiles(picked, progress2) {
             );
             continue;
           }
-          sources.push(zipSource(p.blob, e));
+          sources2.push(zipSource(p.blob, e));
         }
       } catch (err) {
         errors.push(`${p.name}: ${err instanceof Error ? err.message : String(err)}`);
       }
     } else {
-      sources.push(fileSource(p.name, p.blob));
+      sources2.push(fileSource(p.name, p.blob));
     }
   }
   const groups = /* @__PURE__ */ new Map();
   let unknown = 0;
   const unknownNames = [];
-  for (const s of sources) {
+  for (const s of sources2) {
     let vendor = null;
     try {
       vendor = await classify(s);
@@ -49144,6 +49300,7 @@ export {
   hrtSchedule_exports as hrtSchedule,
   hrvRuleText,
   hrvRuleToday,
+  imageSearch_exports as imageSearch,
   insights_exports as insights,
   insightsDaily_exports as insightsDaily,
   insightsLoad_exports as insightsLoad,

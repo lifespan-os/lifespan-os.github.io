@@ -1,6 +1,7 @@
 // LIFESPAN OS Mobil – Einstieg: Ansichten-Tabelle, Eingaben, Start. Logik in core.js, Speicher in store.js;
 // Oberfläche seit 1.74.0 auf Module verteilt (appbase, sheets, navshell, workoutview, transferview, appactions …).
 import { readActivityFiles } from "./watchparity.js";
+import { readWearableFiles } from "./wearableui.js";
 import "./sheets.js";
 import { bodyParityChange } from "./bodyparity.js";
 import { goalsParityChange } from "./goalsparity.js";
@@ -62,6 +63,7 @@ import { viewMealPlan } from "./planparity.js";
 import { recipeChange, recipeInput, viewRecipeEdit, viewRecipes } from "./recipesui.js";
 import { nutriDbChange, nutriDbInput, viewBlsDb, viewFoodDb, viewOffDb, viewSuppDb, viewSuppEdit, viewStackEdit } from "./nutridb.js";
 import { viewSearch, searchInput } from "./searchview.js";
+import { imageSearchChange } from "./imagesearch.js";
 import { reviewChange } from "./reviewparity.js";
 import { pdfParityChange } from "./pdfparity.js";
 import { watchParityChange } from "./watchparity.js";
@@ -297,6 +299,7 @@ app.addEventListener("input", (ev) => {
 app.addEventListener("change", async (ev) => {
   const el = ev.target;
   if (el.dataset?.qfUpload !== undefined) return void quickFillUpload(el);
+  if (imageSearchChange(el)) return;
   if (recipeChange(el)) return;
   if (nutriDbChange(el)) return;
   if (foodChange(el)) return;
@@ -359,6 +362,10 @@ app.addEventListener("change", async (ev) => {
     await loadFile(el.files[0]);
   } else if (el.id === "master-in" && el.files?.[0]) {
     await readMasterFile(el.files[0]);
+    el.value = "";
+  } else if (el.id === "wearable-in" && el.files?.length) {
+    // Werte von Uhr, Ring oder Waage (1.194.0)
+    await readWearableFiles([...el.files]);
     el.value = "";
   } else if (el.id === "activity-in" && el.files?.length) {
     // Aktivitäten aus FIT/TCX (1.176.0)

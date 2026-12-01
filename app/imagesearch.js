@@ -255,7 +255,7 @@ export const imageSearchActions = {
   "vision-key-save": (el) => {
     const gem = el?.dataset?.arg === "gemini";
     const v = String(document.getElementById(gem ? "gemini-key" : "vision-key")?.value ?? "").trim();
-    if (!IS().validVisionKey(v)) return X.toast("Das sieht nicht wie ein Google-API-Schlüssel aus (20–200 Zeichen, nur Buchstaben, Ziffern, „-“ und „_“).", true);
+    if (!IS().validVisionKey(v)) return X.toast("Das sieht nicht wie ein Google-API-Schlüssel aus (20–200 Zeichen, nur Buchstaben, Ziffern, „-“, „_“ und „.“).", true);
     if (!writeKey(gem ? GEMINI_STORE : KEY_STORE, v)) return X.toast("Speichern auf diesem Gerät nicht möglich.", true);
     X.toast("Schlüssel gespeichert.");
     X.rerender();
@@ -273,7 +273,7 @@ export function visionSettingsCard() {
     <b class="small">${title}</b>
     <p class="muted small">${esc(note)}</p>
     <p class="small">Stand: <b>${has ? "Schlüssel hinterlegt" : "kein Schlüssel"}</b></p>
-    <label class="field"><span class="muted small">${has ? "Neuen Schlüssel eintragen (ersetzt den alten)" : "API-Schlüssel"}</span><input id="${id}" type="password" autocomplete="off" placeholder="AIza…"></label>
+    <label class="field"><span class="muted small">${has ? "Neuen Schlüssel eintragen (ersetzt den alten)" : "API-Schlüssel"}</span><input id="${id}" type="password" autocomplete="off" placeholder="AIza… oder AQ.…"></label>
     <p class="muted small">${esc(hint)}</p>
     <div class="row-actions"><button class="btn primary" data-act="vision-key-save" data-arg="${arg}">Speichern</button>${has ? `<button class="btn" data-act="vision-key-delete" data-arg="${arg}">Schlüssel löschen</button>` : ""}</div>
   </div>`;

@@ -2814,6 +2814,10 @@ Maschinendatenbank“ zeigte 65 ähnliche Maschinen statt genau dieser.
   `machineKeywords` in `domain/searchInfo.ts`); im Training benutzte Maschinen stehen weiter oben.
 - PC: Der Direktlink zeigt nur noch diese eine Maschine mit offenen Details („Filter zurücksetzen“ zeigt alle).
 
+## Version 1.210.1 (01.12.2026): Schlüssel mit Punkt
+
+- Neue Schlüssel aus Google AI Studio („AQ.…“) wurden abgelehnt, weil „.“ nicht erlaubt war – jetzt erlaubt (wie PC 1.0.277).
+
 ## Version 1.210.0 (01.12.2026): Bildersuche mit Gemini und Knopf „In Google Lens öffnen“ (wie PC 1.0.276)
 
 - `imagesearch.js`: Bei „Bei Google suchen“ fragt die App Gemini (mit Google-Suche, Schlüssel

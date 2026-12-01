@@ -669,22 +669,62 @@ function gymRows(S, g) {
   return { all, rows };
 }
 
+/** Sortierung der Gym-Maschinen (seit 1.211.0 wie PC 1.0.278): Muskelgruppe, A–Z oder Nr. */
+const SORT_KEY = "lifespan.gymSort";
+function gymSort() {
+  try {
+    const v = localStorage.getItem(SORT_KEY);
+    return v === "alpha" || v === "number" ? v : "muscle";
+  } catch {
+    return "muscle";
+  }
+}
+
+const orderMachine = (S, e, m) => ({
+  id: m.id,
+  name: m.name ?? m.display_name,
+  displayName: m.display_name,
+  manufacturer: m.manufacturer ?? "",
+  muscleGroups: machineMuscles(m),
+  number: String(e.number ?? "").trim() || null,
+  focus: (S.catalog.focus?.machines?.[m.id] ?? []).map(([muscle, percent]) => ({ muscle, percent })),
+  category: m.category ?? "",
+  machineType: m.machine_type ?? "",
+});
+
+function gymTileHtml(S, e, m) {
+  const note = String(e.note ?? "").trim();
+  const open = S.gymNoteOpen === m.id;
+  const maker = [m.manufacturer, m.series].filter(Boolean).join(" · ");
+  return `<div class="gym-mtile${note ? " has-note" : ""}">
+            <span class="gym-mtile__img">${thumbButton(m.id, m.display_name)}</span>
+            <span class="gym-mtile__body"><b>${esc(m.display_name)}</b>${maker ? `<span class="muted small">${esc(maker)}</span>` : ""}
+              <label class="gym-mtile__no"><span class="muted small">Nr.</span><input aria-label="Nummer ${esc(m.display_name)}" data-gym="number" data-arg="${esc(m.id)}" value="${esc(e.number ?? "")}" maxlength="40"></label></span>
+            <span class="gym-mtile__acts">
+              <button class="linkbtn gym-mtile__notebtn${note ? " is-set" : ""}" data-act="gym-note-toggle" data-arg="${esc(m.id)}" aria-expanded="${open}" aria-label="Notiz ${esc(m.display_name)} ${note ? "anzeigen und bearbeiten" : "hinzufügen"}">📝</button>
+              <button class="linkbtn" data-act="gym-remove" data-arg="${esc(m.id)}" aria-label="${esc(m.display_name)} aus dem Gym nehmen">✕</button>
+            </span>
+            ${open ? `<input class="gym-mtile__noteinput" aria-label="Notiz ${esc(m.display_name)}" data-gym="note" data-arg="${esc(m.id)}" value="${esc(e.note ?? "")}" maxlength="500" placeholder="Notiz, z. B. OG hinten links">` : ""}
+          </div>`;
+}
+
 function gymRowsHtml(S, g) {
   const { all, rows } = gymRows(S, g);
   const head = `<div class="wo-head"><h3>Maschinen (${rows.length === all.length ? all.length : `${rows.length} von ${all.length}`})</h3></div>`;
   if (!all.length) return `${head}<p class="empty">Noch keine Maschinen – unten suchen und antippen.</p>`;
   if (!rows.length) return `${head}<p class="muted small">Keine Maschine dieses Gyms passt zu den Filtern.</p>`;
-  return `${head}<div class="gym-rows">${rows
+  const sort = gymSort();
+  const seg = `<div class="segmented gym-sort" role="group" aria-label="Sortierung der Maschinen">${D.gymMachineOrder.GYM_SORTS.map(
+    (o) => `<button data-act="gym-sort" data-arg="${o.id}" class="${sort === o.id ? "is-active" : ""}" aria-pressed="${sort === o.id}">${esc(o.label)}</button>`,
+  ).join("")}</div>`;
+  const groups = D.gymMachineOrder.orderGymMachines(rows, ({ e, m }) => orderMachine(S, e, m), sort);
+  return `${head}${seg}${groups
     .map(
-      ({ e, m }) => `<div class="gym-row">
-            <input class="gym-row__no" aria-label="Nummer ${esc(m.display_name)}" data-gym="number" data-arg="${esc(m.id)}" value="${esc(e.number ?? "")}" maxlength="40" placeholder="Nr.">
-            <span class="gym-row__name"><b>${esc(m.display_name)}</b><span class="muted small">${esc([m.manufacturer, m.series].filter(Boolean).join(" · "))}</span>
-              <input aria-label="Notiz ${esc(m.display_name)}" data-gym="note" data-arg="${esc(m.id)}" value="${esc(e.note ?? "")}" maxlength="500" placeholder="Notiz, z. B. OG hinten links"></span>
-            <span class="gym-row__img">${thumbButton(m.id, m.display_name)}</span>
-            <button class="linkbtn" data-act="gym-remove" data-arg="${esc(m.id)}" aria-label="${esc(m.display_name)} aus dem Gym nehmen">✕</button>
-          </div>`,
+      (gr) => `${gr.label ? `<h4 class="gym-grid-title">${esc(gr.label)} <span class="muted small">${gr.items.length}</span></h4>` : ""}<div class="gym-grid">${gr.items
+        .map(({ e, m }) => gymTileHtml(S, e, m))
+        .join("")}</div>`,
     )
-    .join("")}</div>`;
+    .join("")}`;
 }
 
 function hitsHtml(hits) {
@@ -963,6 +1003,19 @@ export const gymsActions = {
     const g = G.gymList(S.catalog, S.gyms).find((x) => x.id === S.gymSel);
     const nr = String(e?.number ?? "").trim();
     X.toast(`„${m?.display_name ?? "Maschine"}“ steht schon ${g?.name ? `in ${g.name}` : "im Gym"}${nr ? ` (Nr. ${nr})` : ""}.`);
+  },
+  "gym-sort": (el) => {
+    try {
+      localStorage.setItem(SORT_KEY, el.dataset.arg);
+    } catch {
+      // nur für diese Sitzung
+    }
+    X.rerender();
+  },
+  "gym-note-toggle": (el) => {
+    X.S.gymNoteOpen = X.S.gymNoteOpen === el.dataset.arg ? null : el.dataset.arg;
+    X.rerender();
+    if (X.S.gymNoteOpen) document.querySelector(`.gym-mtile__noteinput[data-arg="${CSS.escape(el.dataset.arg)}"]`)?.focus();
   },
   "gym-remove": async (el) => {
     G.removeMachine(X.S.catalog, X.S.gyms, X.S.gymSel, el.dataset.arg);

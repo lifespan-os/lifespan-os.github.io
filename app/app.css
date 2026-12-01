@@ -1716,11 +1716,20 @@ body.is-searching main.wrap:has(.food-search) { padding-bottom: 100vh; }
 .gym-review__img { flex: 0 0 auto; width: 56px; height: 56px; border-radius: 10px; object-fit: cover; }
 .gym-review__main { min-width: 0; flex: 1; display: grid; gap: 4px; }
 .gym-review__main select { width: 100%; margin-top: 4px; }
-.gym-rows { display: grid; gap: 8px; margin-top: 8px; }
-.gym-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto auto; gap: 8px; align-items: start; padding: 8px 0; border-top: 1px solid var(--line); }
-.gym-row__no { width: 100%; min-width: 0; text-align: center; font-weight: 600; }
-.gym-row__name { display: grid; gap: 2px; min-width: 0; }
-.gym-row__name input { width: 100%; min-width: 0; margin-top: 4px; }
+/* Maschinen eines Gyms als Kacheln (1.211.0 wie PC 1.0.278): Bild 96 px, mehrere je Zeile, Notiz über 📝 */
+.gym-sort { margin: 4px 0 8px; }
+.gym-grid-title { margin: 12px 0 6px; font-size: .95rem; }
+.gym-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 8px; }
+.gym-mtile { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: start; min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.gym-mtile .mthumb { width: 96px; height: 96px; }
+.gym-mtile__img:empty { display: none; }
+.gym-mtile__body { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+.gym-mtile__no { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
+.gym-mtile__no input { width: 5.5rem; min-width: 0; text-align: center; font-weight: 600; }
+.gym-mtile__acts { display: grid; gap: 4px; justify-items: center; }
+.gym-mtile__notebtn { opacity: .45; }
+.gym-mtile__notebtn.is-set { opacity: 1; }
+.gym-mtile__noteinput { grid-column: 1 / -1; width: 100%; min-width: 0; }
 
 /* Bildausschnitt wählen (photocrop.js, 1.62.0) */
 .crop-overlay { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px; overflow-y: auto; background: rgba(10, 26, 48, .55); }
@@ -1841,8 +1850,6 @@ body.is-searching main.wrap:has(.food-search) { padding-bottom: 100vh; }
 .mthumb-btn .mthumb { display: block; }
 .mthumb-btn::after { content: ""; position: absolute; right: 2px; bottom: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23667' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='M10.5 10.5 14 14'/%3E%3C/svg%3E") center / 10px no-repeat; box-shadow: 0 0 0 1px var(--line); }
 .mthumb-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-.gym-row__img { display: flex; align-self: start; }
-.gym-row__img:empty { display: none; }
 .machine-photo { display: block; width: 100%; margin: 8px 0 12px; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: #fff; overflow: hidden; }
 .machine-photo__img { display: block; width: 100%; max-height: 42vh; object-fit: contain; }
 .machine-photo { position: relative; }

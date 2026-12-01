@@ -4018,8 +4018,8 @@ function dgeReference(key, group, age = null) {
   }
   if (entry2.note) notes.push(entry2.note);
   if (key === "zinc") {
-    const [low2, , high] = ZINC_BY_PHYTATE[group];
-    notes.push(`bei mittlerer Phytatzufuhr; niedrige ${fmt(low2)} mg, hohe ${fmt(high)} mg`);
+    const [low3, , high] = ZINC_BY_PHYTATE[group];
+    notes.push(`bei mittlerer Phytatzufuhr; niedrige ${fmt(low3)} mg, hohe ${fmt(high)} mg`);
   }
   if (key === "iron" && group === "f25") {
     notes.push("vor der Menopause; nach der Menopause 14 mg");
@@ -8167,7 +8167,7 @@ var NAME_PATTERNS = [
   [/klimmzug|chin[- ]?up|pull[- ]?up|latzug|lat[- ]?pull/i, "pulldown"],
   [/pull[- ]?over|überzug/i, "pullover"],
   [
-    /reverse[- ]?(fly|butterfly)|rear[- ]?delt|vorgebeugt\w* seitheben|reverse[- ]?flye/i,
+    /reverse[- ]?(fly|butterfly)|(butterfly|fly) reverse|rear[- ]?delt|vorgebeugt\w* seitheben|reverse[- ]?flye/i,
     "reverse_fly"
   ],
   [/seitheben|lateral[- ]?raise|side[- ]?raise/i, "lateral_raise"],
@@ -10697,8 +10697,8 @@ function describeAcwr(a2) {
   if (a2.ratio === null) {
     return `F\xFCr das Verh\xE4ltnis braucht es mindestens ${MIN_ACWR_SESSIONS} Einheiten mit Dauer und Anstrengung in den letzten ${CHRONIC_DAYS} Tagen (vorhanden: ${a2.sessions}).${missing}`;
   }
-  const { low: low2, high, steep } = ACWR_COMMON_RANGE;
-  const where = a2.ratio > steep ? `\xFCber ${formatNumber(steep, 1)}: Die Belastung der letzten 7 Tage liegt deutlich \xFCber deinem Wochenmittel` : a2.ratio > high ? `\xFCber dem h\xE4ufig genannten Bereich von ${formatNumber(low2, 1)}\u2013${formatNumber(high, 1)}` : a2.ratio < low2 ? `unter dem h\xE4ufig genannten Bereich von ${formatNumber(low2, 1)}\u2013${formatNumber(high, 1)}: Die letzten 7 Tage waren leichter als dein Wochenmittel` : `im h\xE4ufig genannten Bereich von ${formatNumber(low2, 1)}\u2013${formatNumber(high, 1)}`;
+  const { low: low3, high, steep } = ACWR_COMMON_RANGE;
+  const where = a2.ratio > steep ? `\xFCber ${formatNumber(steep, 1)}: Die Belastung der letzten 7 Tage liegt deutlich \xFCber deinem Wochenmittel` : a2.ratio > high ? `\xFCber dem h\xE4ufig genannten Bereich von ${formatNumber(low3, 1)}\u2013${formatNumber(high, 1)}` : a2.ratio < low3 ? `unter dem h\xE4ufig genannten Bereich von ${formatNumber(low3, 1)}\u2013${formatNumber(high, 1)}: Die letzten 7 Tage waren leichter als dein Wochenmittel` : `im h\xE4ufig genannten Bereich von ${formatNumber(low3, 1)}\u2013${formatNumber(high, 1)}`;
   return `Belastung der letzten 7 Tage im Verh\xE4ltnis zur mittleren Woche der letzten ${CHRONIC_DAYS} Tage: ${formatNumber(a2.ratio, 2)} (${formatNumber(a2.acute)} zu ${formatNumber(a2.chronic)} Punkten, ${a2.sessions} Einheiten). Das liegt ${where}.${missing}`;
 }
 function acwrWeeks(workouts, to, weeks) {
@@ -12538,10 +12538,10 @@ function parseRegions(raw) {
   return sortRegions(out);
 }
 function plannedRegions(exerciseNames, exercises, machines, focus = NO_FOCUS) {
-  const byName2 = new Map(exercises.map((e) => [e.name.trim().toLowerCase(), e]));
+  const byName3 = new Map(exercises.map((e) => [e.name.trim().toLowerCase(), e]));
   const sets2 = [];
   for (const n3 of exerciseNames) {
-    const e = byName2.get(n3.trim().toLowerCase());
+    const e = byName3.get(n3.trim().toLowerCase());
     if (e && e.category === "strength")
       sets2.push({
         exerciseId: e.id,
@@ -13155,19 +13155,19 @@ function rangeFor(result, analyte) {
   return { low: d.low, high: d.high };
 }
 function flagOf(value2, comparator, range) {
-  const { low: low2, high } = range;
-  if (low2 === null && high === null) return "none";
+  const { low: low3, high } = range;
+  if (low3 === null && high === null) return "none";
   if (comparator === "<") {
-    if (low2 !== null && value2 <= low2) return "low";
-    if (high !== null && value2 <= high && low2 === null) return "normal";
+    if (low3 !== null && value2 <= low3) return "low";
+    if (high !== null && value2 <= high && low3 === null) return "normal";
     return "none";
   }
   if (comparator === ">") {
     if (high !== null && value2 >= high) return "high";
-    if (low2 !== null && value2 >= low2 && high === null) return "normal";
+    if (low3 !== null && value2 >= low3 && high === null) return "normal";
     return "none";
   }
-  if (low2 !== null && value2 < low2) return "low";
+  if (low3 !== null && value2 < low3) return "low";
   if (high !== null && value2 > high) return "high";
   return "normal";
 }
@@ -13184,10 +13184,10 @@ function formatLabValue(value2, comparator) {
   return `${comparator ? `${comparator} ` : ""}${formatLabNumber(value2)}`;
 }
 function formatRange2(range) {
-  const { low: low2, high } = range;
-  if (low2 !== null && high !== null) return `${formatLabNumber(low2)}\u2013${formatLabNumber(high)}`;
+  const { low: low3, high } = range;
+  if (low3 !== null && high !== null) return `${formatLabNumber(low3)}\u2013${formatLabNumber(high)}`;
   if (high !== null) return `< ${formatLabNumber(high)}`;
-  if (low2 !== null) return `> ${formatLabNumber(low2)}`;
+  if (low3 !== null) return `> ${formatLabNumber(low3)}`;
   return "";
 }
 var NUMBER = String.raw`-?\d+(?:[.,]\d+)?`;
@@ -13213,9 +13213,9 @@ function parseRange(text3) {
   if (t === "") return { low: null, high: null };
   const both = new RegExp(`^(${NUMBER})\\s*(?:-|bis)\\s*(${NUMBER})$`, "i").exec(t);
   if (both) {
-    const low2 = toNumber(both[1] ?? "");
+    const low3 = toNumber(both[1] ?? "");
     const high = toNumber(both[2] ?? "");
-    if (low2 !== null && high !== null && low2 < high) return { low: low2, high };
+    if (low3 !== null && high !== null && low3 < high) return { low: low3, high };
     return null;
   }
   const upper = new RegExp(`^(?:<|bis|unter)\\s*(${NUMBER})$`, "i").exec(t);
@@ -13225,8 +13225,8 @@ function parseRange(text3) {
   }
   const lower = new RegExp(`^(?:>|ab|\xFCber)\\s*(${NUMBER})$`, "i").exec(t);
   if (lower) {
-    const low2 = toNumber(lower[1] ?? "");
-    return low2 === null ? null : { low: low2, high: null };
+    const low3 = toNumber(lower[1] ?? "");
+    return low3 === null ? null : { low: low3, high: null };
   }
   return null;
 }
@@ -13386,21 +13386,21 @@ function draftToInput2(draft) {
     if (r2.analyteId === "") errors[`${k}.analyteId`] = "Bitte einen Parameter w\xE4hlen.";
     const parsed = parseLabValue(r2.value);
     if (!parsed) errors[`${k}.value`] = "Bitte eine Zahl eintragen (z. B. 6,2 oder < 0,5).";
-    const low2 = optNumber(r2.refLow);
+    const low3 = optNumber(r2.refLow);
     const high = optNumber(r2.refHigh);
-    if (low2 === "invalid") errors[`${k}.refLow`] = "Bitte eine Zahl eintragen.";
+    if (low3 === "invalid") errors[`${k}.refLow`] = "Bitte eine Zahl eintragen.";
     if (high === "invalid") errors[`${k}.refHigh`] = "Bitte eine Zahl eintragen.";
-    if (typeof low2 === "number" && typeof high === "number" && low2 >= high) {
+    if (typeof low3 === "number" && typeof high === "number" && low3 >= high) {
       errors[`${k}.refHigh`] = "Muss gr\xF6\xDFer als der untere Wert sein.";
     }
-    if (parsed && r2.analyteId !== "" && low2 !== "invalid" && high !== "invalid") {
+    if (parsed && r2.analyteId !== "" && low3 !== "invalid" && high !== "invalid") {
       results.push({
         id: r2.id,
         analyteId: r2.analyteId,
         value: parsed.value,
         comparator: parsed.comparator,
         unit: r2.unit.trim(),
-        refLow: low2,
+        refLow: low3,
         refHigh: high,
         notes: r2.notes.trim() || null
       });
@@ -17315,8 +17315,8 @@ var ALIASES = {
 var normalizeName2 = (s) => clean(s).toLowerCase().replace(/\s*,\s*/g, ", ").replace(/\s+/g, " ");
 function matchAnalyte(name, analytes) {
   const n3 = normalizeName2(name);
-  const byName2 = analytes.find((a2) => normalizeName2(a2.name) === n3);
-  if (byName2) return byName2;
+  const byName3 = analytes.find((a2) => normalizeName2(a2.name) === n3);
+  if (byName3) return byName3;
   for (const a2 of analytes) {
     const aliases = ALIASES[normalizeName2(a2.name)] ?? [];
     if (aliases.includes(n3)) return a2;
@@ -17574,11 +17574,11 @@ function intlMissingText(analyte) {
 var BAR_RANGE_START = 20;
 var BAR_RANGE_END = 80;
 function placeOnBar(value2, comparator, range) {
-  const low2 = range.low ?? 0;
+  const low3 = range.low ?? 0;
   const high = range.high;
-  if (high === null || !(high > low2)) return null;
+  if (high === null || !(high > low3)) return null;
   const span2 = BAR_RANGE_END - BAR_RANGE_START;
-  const raw = BAR_RANGE_START + (value2 - low2) / (high - low2) * span2;
+  const raw = BAR_RANGE_START + (value2 - low3) / (high - low3) * span2;
   const position = Math.min(100, Math.max(0, raw));
   return {
     position: Math.round(position * 10) / 10,
@@ -28932,6 +28932,225 @@ function pickList(machines, filter, trained, inGym) {
   return smartFilter(options, query, options.length).map((h) => h.option);
 }
 
+// src/domain/gymMachineOrder.ts
+var gymMachineOrder_exports = {};
+__export(gymMachineOrder_exports, {
+  CARDIO_GROUP: () => CARDIO_GROUP,
+  END_GROUP: () => END_GROUP,
+  GYM_SORTS: () => GYM_SORTS,
+  compareNumber: () => compareNumber,
+  gymGroupOf: () => gymGroupOf,
+  isEndMachine: () => isEndMachine,
+  orderGymMachines: () => orderGymMachines
+});
+
+// src/domain/machinesByMuscle.ts
+var machinesByMuscle_exports = {};
+__export(machinesByMuscle_exports, {
+  LOW_SHARE: () => LOW_SHARE,
+  machinesByMuscle: () => machinesByMuscle,
+  primaryGroup: () => primaryGroup
+});
+var LOW_SHARE = 15;
+var POS = {
+  supinated: "supiniert",
+  neutral: "neutral",
+  pronated: "proniert"
+};
+function variants(m) {
+  if (m.focus?.length) return [{ pattern: null, grip: null, source: "own", profile: m.focus }];
+  const names = [m.name, ...m.displayName ? [m.displayName] : []];
+  const pats = /* @__PURE__ */ new Set();
+  const combo = COMBO_MACHINES.find((c) => c.machines.has(m.id));
+  if (combo) {
+    for (const [, p] of combo.rules) pats.add(p);
+    pats.add(combo.fallback);
+  } else {
+    const p = gripPatternOf(m.id, null, names) ?? names.map((n3) => gripPatternOf(null, n3)).find(Boolean);
+    if (p) pats.add(p);
+  }
+  const out = [];
+  for (const p of pats) {
+    const pr = GRIP_PROFILES[p];
+    if (pr.standard) out.push({ pattern: p, grip: null, source: "pattern", profile: pr.standard });
+    for (const w of ["narrow", "wide"])
+      for (const pos of ["supinated", "neutral", "pronated"]) {
+        const prof2 = pr[w]?.[pos];
+        if (!prof2) continue;
+        out.push({
+          pattern: p,
+          grip: `${w === "narrow" ? "eng" : "weit"}, ${POS[pos]}`,
+          source: "pattern",
+          profile: prof2
+        });
+      }
+  }
+  if (out.length) return out;
+  const { factors } = exerciseMuscles(null, m.muscleGroups);
+  const prof = Object.entries(factors).filter(([, v]) => (v ?? 0) > 0).map(([k, v]) => ({ muscle: k, percent: (v ?? 0) * 100 }));
+  return prof.length ? [{ pattern: null, grip: null, source: "text", profile: prof }] : [];
+}
+function shareOf(p, mu) {
+  const tot = p.reduce((a2, e2) => a2 + e2.percent, 0);
+  const e = p.find((x) => x.muscle === mu);
+  return e && tot > 0 ? e.percent / tot : 0;
+}
+var EPS = 1e-9;
+function bestFor(m, mu) {
+  const vs = variants(m);
+  let best = null;
+  for (const v2 of vs) {
+    const share3 = shareOf(v2.profile, mu);
+    if (share3 <= 0) continue;
+    if (!best || share3 > best.share + EPS) best = { share: share3, v: v2 };
+  }
+  if (!best) return null;
+  const { share: share2, v } = best;
+  let setting = v.source === "own" ? "dein eigener Muskelfokus" : v.source === "text" ? "aus der Muskelgruppe" : v.grip ? `Griff/Stellung ${v.grip}` : "Standardeinstellung";
+  if (v.source === "pattern" && v.pattern) {
+    const def = gripFocusFor(m.id, null, null, null, [m.name]);
+    const same2 = vs.filter((x) => x.pattern === v.pattern);
+    if (def && def.pattern === v.pattern && Math.abs(shareOf(def.focus, mu) - share2) < EPS || same2.every((x) => Math.abs(shareOf(x.profile, mu) - share2) < EPS))
+      setting = "Standardeinstellung";
+  }
+  return {
+    machineId: m.id,
+    number: m.number,
+    name: m.displayName || m.name,
+    manufacturer: m.manufacturer,
+    pattern: v.pattern ? PATTERN_LABELS[v.pattern] : null,
+    setting,
+    percent: Math.round(share2 * 100),
+    source: v.source
+  };
+}
+function primaryGroup(m) {
+  const v = variants(m)[0];
+  if (!v) return null;
+  const sums = /* @__PURE__ */ new Map();
+  for (const e of v.profile) {
+    const g3 = MUSCLE_GROUPS.find((x) => x.parts.includes(e.muscle));
+    if (g3) sums.set(g3.id, (sums.get(g3.id) ?? 0) + e.percent);
+  }
+  let best = null;
+  for (const g3 of MUSCLE_GROUPS) {
+    const n3 = sums.get(g3.id) ?? 0;
+    if (n3 > 0 && (best === null || n3 > (sums.get(best) ?? 0) + EPS)) best = g3.id;
+  }
+  const g2 = MUSCLE_GROUPS.find((x) => x.id === best);
+  return g2 ? { id: g2.id, label: g2.label } : null;
+}
+var numberOrder = (n3) => {
+  const v = Number(n3);
+  return n3 !== null && Number.isFinite(v) ? v : Number.POSITIVE_INFINITY;
+};
+function machinesByMuscle(park) {
+  const active = park.filter((m) => !m.archived);
+  return MUSCLE_IDS.map((mu) => {
+    let cands = active.map((m) => bestFor(m, mu)).filter((c) => c !== null && c.percent > 0);
+    if (cands.some((c) => c.source !== "text")) cands = cands.filter((c) => c.source !== "text");
+    cands.sort(
+      (a2, b) => b.percent - a2.percent || (a2.source === "own" ? -1 : 0) - (b.source === "own" ? -1 : 0) || numberOrder(a2.number) - numberOrder(b.number) || a2.name.localeCompare(b.name, "de")
+    );
+    const best = cands[0] ?? null;
+    const kind = (c) => c.pattern ?? c.machineId;
+    const equal = best ? cands.slice(1).filter((c) => c.percent === best.percent && kind(c) === kind(best)) : [];
+    const alternative = best ? cands.find((c) => kind(c) !== kind(best) && !equal.includes(c) && c !== best) ?? null : null;
+    return {
+      muscle: mu,
+      label: MUSCLE_LABELS[mu],
+      group: MUSCLE_GROUPS.find((g2) => g2.parts.includes(mu))?.label ?? "",
+      best,
+      equal,
+      alternative,
+      low: best !== null && best.percent < LOW_SHARE
+    };
+  });
+}
+
+// src/domain/gymMachineOrder.ts
+var GYM_SORTS = [
+  { id: "muscle", label: "Muskelgruppe" },
+  { id: "alpha", label: "A\u2013Z" },
+  { id: "number", label: "Nr." }
+];
+var CARDIO_GROUP = "Cardio";
+var END_GROUP = "Ganzk\xF6rper, Zubeh\xF6r, Racks, Tower und Stationen";
+var END_WORDS = [
+  "zubeh\xF6r",
+  "accessor",
+  "ablage",
+  "hantelst\xE4nder",
+  "halterung",
+  "storage",
+  "rack",
+  "tower",
+  "turm",
+  "station",
+  "multi-gym",
+  "multigym",
+  "home gym",
+  "functional trainer",
+  "cable cross",
+  "crossover",
+  "smith",
+  "multipresse",
+  "plattform",
+  "platform",
+  "pulley",
+  "seilzug",
+  "zugapparat",
+  "cable column"
+];
+var BENCH = /bank|bench/;
+var BENCH_PRESS = /bench press|bankdrück|drückbank|press bench/;
+var END_WHOLE = /(^|[^a-zäöüß])(rigs?|cages?)([^a-zäöüß]|$)/;
+var low2 = (s) => (s ?? "").toLocaleLowerCase("de-DE");
+function isEndMachine(m) {
+  if (m.muscleGroups.some((g2) => low2(g2).trim() === "ganzk\xF6rper")) return true;
+  const name = ` ${low2(m.name)} ${low2(m.displayName)} `;
+  if (BENCH.test(name) && !BENCH_PRESS.test(name)) return true;
+  return END_WORDS.some((w) => name.includes(w)) || END_WHOLE.test(name);
+}
+function gymGroupOf(m) {
+  if (machineKind({ category: m.category, machineType: m.machineType ?? "" }) === "cardio")
+    return CARDIO_GROUP;
+  if (isEndMachine(m)) return END_GROUP;
+  return primaryGroup(m)?.label ?? END_GROUP;
+}
+var nameOf3 = (m) => (m.displayName || m.name).trim();
+var byName2 = (a2, b) => nameOf3(a2).localeCompare(nameOf3(b), "de", { numeric: true, sensitivity: "base" });
+function groupRank(label) {
+  if (label === CARDIO_GROUP) return 1;
+  if (label === END_GROUP) return 2;
+  return 0;
+}
+function compareNumber(a2, b) {
+  const x = a2?.trim() ?? "";
+  const y = b?.trim() ?? "";
+  if (!x || !y) return x ? -1 : y ? 1 : 0;
+  return x.localeCompare(y, "de", { numeric: true, sensitivity: "base" });
+}
+function orderGymMachines(items, get, sort) {
+  const list3 = [...items];
+  if (sort === "alpha") {
+    list3.sort((a2, b) => byName2(get(a2), get(b)));
+    return list3.length ? [{ label: null, items: list3 }] : [];
+  }
+  if (sort === "number") {
+    list3.sort((a2, b) => compareNumber(get(a2).number, get(b).number) || byName2(get(a2), get(b)));
+    return list3.length ? [{ label: null, items: list3 }] : [];
+  }
+  const groups = /* @__PURE__ */ new Map();
+  for (const it of list3) {
+    const label = gymGroupOf(get(it));
+    groups.set(label, [...groups.get(label) ?? [], it]);
+  }
+  return [...groups.entries()].sort(
+    ([a2], [b]) => groupRank(a2) - groupRank(b) || a2.localeCompare(b, "de", { sensitivity: "base" })
+  ).map(([label, its]) => ({ label, items: its.sort((a2, b) => byName2(get(a2), get(b))) }));
+}
+
 // src/domain/gymAmenities.ts
 var gymAmenities_exports = {};
 __export(gymAmenities_exports, {
@@ -30972,13 +31191,13 @@ function superhumanTimeline(input) {
   for (const m of [...ms].filter((x) => x.metricId === input.metricId).sort((a2, b) => `${a2.date} ${a2.time ?? ""}`.localeCompare(`${b.date} ${b.time ?? ""}`)))
     byDay.set(m.date, m.value);
   const body = [...byDay.entries()].map(([date, value2]) => ({ date, value: value2 })).sort((a2, b) => a2.date.localeCompare(b.date));
-  const byName2 = (a2, b) => a2.name.localeCompare(b.name);
+  const byName3 = (a2, b) => a2.name.localeCompare(b.name);
   return {
     doses,
     lab,
     body,
-    analytes: [...analytes.values()].sort(byName2),
-    metrics: [...metrics.values()].sort(byName2)
+    analytes: [...analytes.values()].sort(byName3),
+    metrics: [...metrics.values()].sort(byName3)
   };
 }
 
@@ -31948,10 +32167,10 @@ function fmtDay(iso2) {
   return y && m && d ? `${d}.${m}.${y}` : iso2;
 }
 var withUnit = (v, unit) => unit.trim() ? `${v} ${unit.trim()}` : v;
-function rangeText3(low2, high, unit) {
-  if (low2 !== null && high !== null) return withUnit(`${fmtNum(low2)}\u2013${fmtNum(high)}`, unit);
+function rangeText3(low3, high, unit) {
+  if (low3 !== null && high !== null) return withUnit(`${fmtNum(low3)}\u2013${fmtNum(high)}`, unit);
   if (high !== null) return withUnit(`< ${fmtNum(high)}`, unit);
-  if (low2 !== null) return withUnit(`> ${fmtNum(low2)}`, unit);
+  if (low3 !== null) return withUnit(`> ${fmtNum(low3)}`, unit);
   return null;
 }
 function rows2(list3) {
@@ -36012,14 +36231,14 @@ function extraLevel(key, grams, energyKcal) {
   const caution = key === "sugar" ? 15 : 13;
   return pct2 <= 10 ? "good" : pct2 <= caution ? "caution" : "low";
 }
-var nameOf3 = (i) => i.foodBrand ? `${i.foodName} (${i.foodBrand})` : i.foodName;
+var nameOf4 = (i) => i.foodBrand ? `${i.foodName} (${i.foodBrand})` : i.foodName;
 function extraSources(day2, key) {
   const byFood = /* @__PURE__ */ new Map();
   const missing = /* @__PURE__ */ new Set();
   for (const i of itemsOf2(day2)) {
     const g2 = i[FIELD[key]];
     if (g2 === null) {
-      missing.add(nameOf3(i));
+      missing.add(nameOf4(i));
       continue;
     }
     const s = byFood.get(i.foodId);
@@ -36029,7 +36248,7 @@ function extraSources(day2, key) {
     } else {
       byFood.set(i.foodId, {
         foodId: i.foodId,
-        name: nameOf3(i),
+        name: nameOf4(i),
         amount: i.amount,
         unit: i.basisUnit,
         grams: g2,
@@ -36394,8 +36613,8 @@ function sampleSd2(values) {
   const sq = values.reduce((a2, v) => a2 + (v - mean12) ** 2, 0);
   return Math.sqrt(sq / (values.length - 1));
 }
-function positionOf(value2, low2, high) {
-  return value2 < low2 ? "below" : value2 > high ? "above" : "within";
+function positionOf(value2, low3, high) {
+  return value2 < low3 ? "below" : value2 > high ? "above" : "within";
 }
 function normalRange(points2, today, days3 = NORMAL_DAYS) {
   const from = shiftDays(today, -(days3 - 1));
@@ -36413,12 +36632,12 @@ function normalRange(points2, today, days3 = NORMAL_DAYS) {
   const values = same2.map((p) => p.value);
   const med2 = median(values);
   const sd2 = sampleSd2(values);
-  const low2 = med2 - sd2;
+  const low3 = med2 - sd2;
   const high = med2 + sd2;
   let run = 0;
   let runSide = null;
   for (let i = same2.length - 1; i >= 0; i -= 1) {
-    const pos = positionOf(same2[i].value, low2, high);
+    const pos = positionOf(same2[i].value, low3, high);
     if (pos === "within" || runSide !== null && pos !== runSide) break;
     runSide = pos;
     run += 1;
@@ -36429,11 +36648,11 @@ function normalRange(points2, today, days3 = NORMAL_DAYS) {
     to: same2[same2.length - 1].date,
     median: med2,
     sd: sd2,
-    low: low2,
+    low: low3,
     high,
     condition,
     latest,
-    position: positionOf(latest.value, low2, high),
+    position: positionOf(latest.value, low3, high),
     latestOther: otherCondition(latest, condition),
     run,
     runSide: run > 0 ? runSide : null
@@ -36673,113 +36892,6 @@ function labPlan(doses, draws, today, settings = DEFAULT_LAB_SCHEDULE) {
     lastDraw: lastDraw?.date ?? null,
     missing
   };
-}
-
-// src/domain/machinesByMuscle.ts
-var machinesByMuscle_exports = {};
-__export(machinesByMuscle_exports, {
-  LOW_SHARE: () => LOW_SHARE,
-  machinesByMuscle: () => machinesByMuscle
-});
-var LOW_SHARE = 15;
-var POS = {
-  supinated: "supiniert",
-  neutral: "neutral",
-  pronated: "proniert"
-};
-function variants(m) {
-  if (m.focus?.length) return [{ pattern: null, grip: null, source: "own", profile: m.focus }];
-  const names = [m.name, ...m.displayName ? [m.displayName] : []];
-  const pats = /* @__PURE__ */ new Set();
-  const combo = COMBO_MACHINES.find((c) => c.machines.has(m.id));
-  if (combo) {
-    for (const [, p] of combo.rules) pats.add(p);
-    pats.add(combo.fallback);
-  } else {
-    const p = gripPatternOf(m.id, null, names) ?? names.map((n3) => gripPatternOf(null, n3)).find(Boolean);
-    if (p) pats.add(p);
-  }
-  const out = [];
-  for (const p of pats) {
-    const pr = GRIP_PROFILES[p];
-    if (pr.standard) out.push({ pattern: p, grip: null, source: "pattern", profile: pr.standard });
-    for (const w of ["narrow", "wide"])
-      for (const pos of ["supinated", "neutral", "pronated"]) {
-        const prof2 = pr[w]?.[pos];
-        if (!prof2) continue;
-        out.push({
-          pattern: p,
-          grip: `${w === "narrow" ? "eng" : "weit"}, ${POS[pos]}`,
-          source: "pattern",
-          profile: prof2
-        });
-      }
-  }
-  if (out.length) return out;
-  const { factors } = exerciseMuscles(null, m.muscleGroups);
-  const prof = Object.entries(factors).filter(([, v]) => (v ?? 0) > 0).map(([k, v]) => ({ muscle: k, percent: (v ?? 0) * 100 }));
-  return prof.length ? [{ pattern: null, grip: null, source: "text", profile: prof }] : [];
-}
-function shareOf(p, mu) {
-  const tot = p.reduce((a2, e2) => a2 + e2.percent, 0);
-  const e = p.find((x) => x.muscle === mu);
-  return e && tot > 0 ? e.percent / tot : 0;
-}
-var EPS = 1e-9;
-function bestFor(m, mu) {
-  const vs = variants(m);
-  let best = null;
-  for (const v2 of vs) {
-    const share3 = shareOf(v2.profile, mu);
-    if (share3 <= 0) continue;
-    if (!best || share3 > best.share + EPS) best = { share: share3, v: v2 };
-  }
-  if (!best) return null;
-  const { share: share2, v } = best;
-  let setting = v.source === "own" ? "dein eigener Muskelfokus" : v.source === "text" ? "aus der Muskelgruppe" : v.grip ? `Griff/Stellung ${v.grip}` : "Standardeinstellung";
-  if (v.source === "pattern" && v.pattern) {
-    const def = gripFocusFor(m.id, null, null, null, [m.name]);
-    const same2 = vs.filter((x) => x.pattern === v.pattern);
-    if (def && def.pattern === v.pattern && Math.abs(shareOf(def.focus, mu) - share2) < EPS || same2.every((x) => Math.abs(shareOf(x.profile, mu) - share2) < EPS))
-      setting = "Standardeinstellung";
-  }
-  return {
-    machineId: m.id,
-    number: m.number,
-    name: m.displayName || m.name,
-    manufacturer: m.manufacturer,
-    pattern: v.pattern ? PATTERN_LABELS[v.pattern] : null,
-    setting,
-    percent: Math.round(share2 * 100),
-    source: v.source
-  };
-}
-var numberOrder = (n3) => {
-  const v = Number(n3);
-  return n3 !== null && Number.isFinite(v) ? v : Number.POSITIVE_INFINITY;
-};
-function machinesByMuscle(park) {
-  const active = park.filter((m) => !m.archived);
-  return MUSCLE_IDS.map((mu) => {
-    let cands = active.map((m) => bestFor(m, mu)).filter((c) => c !== null && c.percent > 0);
-    if (cands.some((c) => c.source !== "text")) cands = cands.filter((c) => c.source !== "text");
-    cands.sort(
-      (a2, b) => b.percent - a2.percent || (a2.source === "own" ? -1 : 0) - (b.source === "own" ? -1 : 0) || numberOrder(a2.number) - numberOrder(b.number) || a2.name.localeCompare(b.name, "de")
-    );
-    const best = cands[0] ?? null;
-    const kind = (c) => c.pattern ?? c.machineId;
-    const equal = best ? cands.slice(1).filter((c) => c.percent === best.percent && kind(c) === kind(best)) : [];
-    const alternative = best ? cands.find((c) => kind(c) !== kind(best) && !equal.includes(c) && c !== best) ?? null : null;
-    return {
-      muscle: mu,
-      label: MUSCLE_LABELS[mu],
-      group: MUSCLE_GROUPS.find((g2) => g2.parts.includes(mu))?.label ?? "",
-      best,
-      equal,
-      alternative,
-      low: best !== null && best.percent < LOW_SHARE
-    };
-  });
 }
 
 // src/domain/planDayMatch.ts
@@ -42155,10 +42267,10 @@ function muscleRecovery(log, exercises, machines, workouts, now, focus = NO_FOCU
   });
 }
 function plannedGroups(exerciseNames, exercises, machines, focus = NO_FOCUS) {
-  const byName2 = new Map(exercises.map((e) => [e.name.trim().toLowerCase(), e]));
+  const byName3 = new Map(exercises.map((e) => [e.name.trim().toLowerCase(), e]));
   const sets2 = [];
   for (const n3 of exerciseNames) {
-    const e = byName2.get(n3.trim().toLowerCase());
+    const e = byName3.get(n3.trim().toLowerCase());
     if (e && e.category === "strength")
       sets2.push({
         exerciseId: e.id,
@@ -43540,12 +43652,12 @@ function volumeHits(c) {
   const rule002 = approvedRule("TR-VO-002");
   if (rule002 && hasGoal(c, "muscle") && c.inp.profile.experience !== "beginner" && !c.inDiet && !hasModel(c, "HIT")) {
     const mean12 = (id4) => weeks.slice(0, A.growthWeeks).reduce((a2, w) => a2 + (w.sets[id4] ?? 0), 0) / A.growthWeeks;
-    const low2 = trained.filter((g2) => !hit001.has(g2.id) && mean12(g2.id) < A.growthMin);
-    if (low2.length)
+    const low3 = trained.filter((g2) => !hit001.has(g2.id) && mean12(g2.id) < A.growthMin);
+    if (low3.length)
       hit2(
         rule002,
         `Im Mittel der letzten ${A.growthWeeks} vollen Wochen lagen die harten S\xE4tze unter ${A.growthMin} je Woche.`,
-        low2.map((g2) => `${g2.label}: \xD8 ${F3(mean12(g2.id), 1)} S\xE4tze je Woche`)
+        low3.map((g2) => `${g2.label}: \xD8 ${F3(mean12(g2.id), 1)} S\xE4tze je Woche`)
       );
   }
   const rule003 = approvedRule("TR-VO-003");
@@ -43674,12 +43786,12 @@ function intensityHits(c) {
   if (r12 && hasGoal(c, "muscle")) {
     const from = shiftDays(c.inp.today, -(A.lowRpeDays - 1));
     const rated = c.sessions.filter((s) => s.date >= from).flatMap((s) => s.sets.filter((x) => x.rpe !== null && x.rpe !== void 0));
-    const low2 = rated.filter((x) => (x.rpe ?? 10) <= A.lowRpe).length;
-    if (rated.length >= A.lowRpeMinSets && low2 / rated.length > A.lowRpeShare)
+    const low3 = rated.filter((x) => (x.rpe ?? 10) <= A.lowRpe).length;
+    if (rated.length >= A.lowRpeMinSets && low3 / rated.length > A.lowRpeShare)
       out.push(
         hit(
           r12,
-          `In den letzten ${A.lowRpeDays} Tagen hatten ${low2} von ${rated.length} Arbeitss\xE4tzen mit RPE-Angabe h\xF6chstens RPE ${A.lowRpe} (${F3(low2 / rated.length * 100)} %).`
+          `In den letzten ${A.lowRpeDays} Tagen hatten ${low3} von ${rated.length} Arbeitss\xE4tzen mit RPE-Angabe h\xF6chstens RPE ${A.lowRpe} (${F3(low3 / rated.length * 100)} %).`
         )
       );
   }
@@ -45924,19 +46036,19 @@ function bloodPressure(inp) {
     inp.intake.flatMap((d) => d.saltG === null ? [] : [[d.date, d.saltG]])
   );
   const high = [];
-  const low2 = [];
+  const low3 = [];
   for (const p of sys) {
     const s = salt.get(shiftDays(p.date, -1));
     if (s === void 0) continue;
-    (s >= BP.saltG ? high : low2).push(p.value);
+    (s >= BP.saltG ? high : low3).push(p.value);
   }
   let saltDiff = null;
-  if (high.length >= BP.minDays && low2.length >= BP.minDays) {
-    saltDiff = (avg(high) ?? 0) - (avg(low2) ?? 0);
+  if (high.length >= BP.minDays && low3.length >= BP.minDays) {
+    saltDiff = (avg(high) ?? 0) - (avg(low3) ?? 0);
     rows3.push({
       label: `Systolisch nach Tagen ab ${BP.saltG} g Salz`,
-      value: `${F6(avg(high) ?? 0)} gegen ${F6(avg(low2) ?? 0)} mmHg`,
-      note: `${high.length} und ${low2.length} Tage \xB7 ${formatSigned(saltDiff, 0)} mmHg`
+      value: `${F6(avg(high) ?? 0)} gegen ${F6(avg(low3) ?? 0)} mmHg`,
+      note: `${high.length} und ${low3.length} Tage \xB7 ${formatSigned(saltDiff, 0)} mmHg`
     });
     if (Math.abs(saltDiff) >= BP.diffMmHg)
       parts2.push(`nach salzreichen Tagen ${formatSigned(saltDiff, 0)} mmHg systolisch`);
@@ -46889,10 +47001,10 @@ function trainingTiming(inp) {
   const parts2 = [];
   const sorted = [...slots].sort((a2, b) => (b.mean ?? 0) - (a2.mean ?? 0));
   const top = sorted[0];
-  const low2 = sorted[sorted.length - 1];
-  if (top && low2 && top !== low2 && (top.mean ?? 0) - (low2.mean ?? 0) >= TIMING.diffPct)
+  const low3 = sorted[sorted.length - 1];
+  if (top && low3 && top !== low3 && (top.mean ?? 0) - (low3.mean ?? 0) >= TIMING.diffPct)
     parts2.push(
-      `Start ${top.label}: ${formatSigned(top.mean ?? 0, 1)} %, Start ${low2.label}: ${formatSigned(low2.mean ?? 0, 1)} %`
+      `Start ${top.label}: ${formatSigned(top.mean ?? 0, 1)} %, Start ${low3.label}: ${formatSigned(low3.mean ?? 0, 1)} %`
     );
   if (cWith !== null && cWithout !== null && Math.abs(cWith - cWithout) >= TIMING.diffPct)
     parts2.push(
@@ -47267,14 +47379,14 @@ var LATE_WATER_FROM_MIN = 20 * 60;
 var LAST_MEAL_MIN_KCAL = 200;
 var TOP_FOODS = 3;
 function topFoods(eaten, value2) {
-  const byName2 = /* @__PURE__ */ new Map();
+  const byName3 = /* @__PURE__ */ new Map();
   for (const m of eaten)
     for (const i of m.items) {
       const v = value2(i);
       if (v === null || !(v > 0)) continue;
-      byName2.set(i.foodName, (byName2.get(i.foodName) ?? 0) + v);
+      byName3.set(i.foodName, (byName3.get(i.foodName) ?? 0) + v);
     }
-  return [...byName2].map(([name, v]) => ({ name, value: v })).sort((a2, b) => b.value - a2.value || a2.name.localeCompare(b.name, "de")).slice(0, TOP_FOODS);
+  return [...byName3].map(([name, v]) => ({ name, value: v })).sort((a2, b) => b.value - a2.value || a2.name.localeCompare(b.name, "de")).slice(0, TOP_FOODS);
 }
 function dayIntake(date, meals, water) {
   const eaten = meals.filter((m) => m.energyKcal > 0 || m.items.length > 0);
@@ -49531,6 +49643,7 @@ export {
   groupIntakes,
   groupedValues,
   gymAmenities_exports as gymAmenities,
+  gymMachineOrder_exports as gymMachineOrder,
   gymMachinePick_exports as gymMachinePick,
   gymPreselect_exports as gymPreselect,
   gymShare_exports as gymShare,

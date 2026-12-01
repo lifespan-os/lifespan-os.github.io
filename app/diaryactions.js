@@ -2,6 +2,7 @@
 import * as P from "./pcdb.js";
 import * as D from "./pcdomain.js";
 import * as N from "./nutrition.js";
+import * as FT from "./fastdata.js";
 import * as SP from "./supplements.js";
 import * as QM from "./quickmeal.js";
 import { fitPicked } from "./connections.js";
@@ -295,24 +296,51 @@ export const diaryActions = {
     f.returnTo = "diary";
     X.go("food");
   },
-  "diary-remove": async (el) => {
-    // Sofort entfernen, danach „Rückgängig“ (1.55.0, statt zweimal tippen)
-    const [mealId, itemId] = el.dataset.arg.split("|");
+  // Ganze Mahlzeit löschen (1.192.1): sofort weg aus Liste und Tagesverlauf, mit „Rückgängig“
+  "diary-meal-delete": async (el) => {
+    const [mealId, ...rest] = el.dataset.arg.split("|");
+    const label = rest.join("|") || "Mahlzeit";
     const local = X.S.food.local;
-    const meal = local.meals[mealId];
-    const item = meal?.items.find((i) => i.id === itemId);
-    if (!meal || !item) return;
-    const snapshot = { row: { ...meal.row }, items: meal.items.map((i) => ({ ...i })), fromPc: meal.fromPc, sent: meal.sent, ...(meal.rowChanged ? { rowChanged: true } : {}) };
-    N.removeItem(local, mealId, itemId);
+    const before = { meals: structuredClone(local.meals), deletions: structuredClone(local.mealDeletions ?? {}), fast: structuredClone(X.S.fast?.values ?? {}) };
+    if (!N.deleteMeal(X.S.catalog, local, mealId, new Date())) return;
+    const fastChanged = X.S.fast ? FT.dropMealValues(X.S.fast, mealId) > 0 : false;
+    try {
+      await X.store.set("nutrition", local);
+      if (fastChanged) await X.store.set("fast", X.S.fast);
+    } catch (e) {
+      X.toast("Speichern auf dem Gerät fehlgeschlagen: " + e.message, true);
+    }
+    X.rerender();
+    const onPc = Object.values(local.mealDeletions ?? {}).some((d) => !d.sent && d.id === mealId);
+    X.toast(`„${label}“ gelöscht${onPc ? " – am PC beim nächsten Senden" : ""}.`, false, async () => {
+      X.S.food.local.meals = before.meals;
+      X.S.food.local.mealDeletions = before.deletions;
+      if (X.S.fast) X.S.fast.values = before.fast;
+      await X.store.set("nutrition", X.S.food.local);
+      if (fastChanged) await X.store.set("fast", X.S.fast);
+      X.rerender();
+    });
+  },
+  "diary-remove": async (el) => {
+    // Sofort entfernen, danach „Rückgängig“ (1.55.0). Seit 1.190.0 auch Einträge, die schon am PC sind:
+    // das Handy merkt sich die Löschung und schickt sie beim nächsten Senden mit (der letzte Stand zählt).
+    const [, itemId] = el.dataset.arg.split("|");
+    const local = X.S.food.local;
+    const before = { meals: structuredClone(local.meals), deletions: structuredClone(local.mealDeletions ?? {}) };
+    const own = Object.values(local.meals).flatMap((m) => m.items).find((i) => i.id === itemId);
+    const pc = (X.S.catalog?.pc?.meal_item ?? []).find((i) => i.id === itemId);
+    if (N.deleteMealItems(X.S.catalog, local, [itemId], new Date()) === 0) return;
     try {
       await X.store.set("nutrition", local);
     } catch (e) {
       X.toast("Speichern auf dem Gerät fehlgeschlagen: " + e.message, true);
     }
     X.rerender();
-    const name = N.allFoods(X.S.catalog, local).get(item.food_id)?.name ?? "Eintrag";
-    X.toast(`„${name}“ entfernt.`, false, async () => {
-      X.S.food.local.meals[mealId] = snapshot;
+    const foodId = own?.food_id ?? pc?.food_id;
+    const name = N.allFoods(X.S.catalog, local).get(foodId)?.name ?? "Eintrag";
+    X.toast(`„${name}“ entfernt${pc ? " – am PC beim nächsten Senden" : ""}.`, false, async () => {
+      X.S.food.local.meals = before.meals;
+      X.S.food.local.mealDeletions = before.deletions;
       await X.store.set("nutrition", X.S.food.local);
       X.rerender();
     });
@@ -368,6 +396,26 @@ export function diaryChange(el) {
   }
   if (k.startsWith("supp-")) {
     readSuppForm();
+    return true;
+  }
+  // Menge und Uhrzeit direkt in der Liste (1.209.0)
+  if (k === "item-amount" || k === "meal-time") {
+    const local = X.S.food.local;
+    try {
+      if (k === "item-amount") {
+        const v = N.parseNum(el.value);
+        N.setItemAmount(X.S.catalog, local, el.dataset.arg, v, new Date());
+      } else N.setMealTime(X.S.catalog, local, el.dataset.arg, el.value, new Date());
+    } catch (e) {
+      X.toast(e.message, true);
+      X.rerender();
+      return true;
+    }
+    X.store
+      .set("nutrition", local)
+      .then(() => X.toast(k === "item-amount" ? "Menge gespeichert." : "Uhrzeit gespeichert."))
+      .catch((e) => X.toast("Speichern auf dem Gerät fehlgeschlagen: " + e.message, true));
+    X.rerender();
     return true;
   }
   if (k === "pick" || k === "pickall") {

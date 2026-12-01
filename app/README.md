@@ -2814,6 +2814,23 @@ Maschinendatenbank“ zeigte 65 ähnliche Maschinen statt genau dieser.
   `machineKeywords` in `domain/searchInfo.ts`); im Training benutzte Maschinen stehen weiter oben.
 - PC: Der Direktlink zeigt nur noch diese eine Maschine mit offenen Details („Filter zurücksetzen“ zeigt alle).
 
+## Version 1.209.0 (01.12.2026): Open Food Facts sofort übernehmen, Mahlzeiten bearbeiten
+
+- Open Food Facts (`offui.js` `takeOff`, wie PC): Ein Treffer in der Lebensmittelsuche wird sofort als eigenes
+  Lebensmittel angelegt (mit Strichcode) und eingetragen – kein Formular mehr. Gleicher Strichcode oder gleicher Name
+  und Marke: das vorhandene wird genommen, nichts überschrieben. Auch ein gescannter Strichcode aus Open Food Facts
+  ist sofort angelegt und ausgewählt. Nur bei fehlenden Pflichtwerten öffnet sich das Formular.
+- Mahlzeiten (Liste): Menge je Eintrag und Uhrzeit der Mahlzeit direkt änderbar (`nutrition.setItemAmount`,
+  `setMealTime`) – auch Einträge vom PC: der neuere Stand geht beim nächsten Senden an den PC (der PC übernimmt beim
+  Import den neueren Stand).
+- Teller-Kurzzeile darf zwei Zeilen haben (kcal bei 320 px sichtbar). Knopf „Jetzt“ neben der Uhrzeit entfällt (die aktuelle Uhrzeit steht schon im Feld).
+- Settings → Darstellung: Beschriftung der Leiste „Rechts vom „+““ und „Links vom „⋮““ (stimmt mit der heutigen Leiste überein); Datums- und Zeitfelder ragen auf dem iPhone nicht mehr über die Karte (z. B. Tageswechsel).
+
+## Version 1.208.0 (01.12.2026): Bildersuche erkennt Übersetzungen und Synonyme (wie PC 1.0.275)
+
+- Abgleich in pcdomain `imageSearch`: „Abdominal“ findet „Bauchmuskulatur“, „Leg Curl“ den „Beinbeuger“, „Seated“ das
+  „Sitzend“; ein anderer Hersteller in Googles Begriffen zählt weniger.
+
 ## Version 1.207.0 (01.12.2026): Bildersuche im Gym, Menü-Suche, Wasser-Sprung (wie PC 1.0.274)
 
 - Gym → Maschine hinzufügen: „📷 Bildersuche“ unter dem Feld (`imagesearch.js` mit Ort „gym“); die Vorschläge stehen

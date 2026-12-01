@@ -139,7 +139,7 @@ export function nutritionFromRows(rows, exportedAt = null) {
 }
 
 export function emptyLocal() {
-  return { foods: {}, barcodes: {}, meals: {}, recipes: {}, recipesDeleted: {}, dish: emptyDish(), planned: {}, plannedDeleted: {} };
+  return { foods: {}, barcodes: {}, meals: {}, recipes: {}, recipesDeleted: {}, dish: emptyDish(), planned: {}, plannedDeleted: {}, mealDeletions: {} };
 }
 
 export function emptyDish() {
@@ -515,6 +515,14 @@ function mealFor(catalog, local, date, mealKey, { uuid, now, time }) {
   const row = pc
     ? { ...pc }
     : { id: uuid(), date, meal_type: type, time: time === undefined ? localTime(now) : time || null, notes: null, created_at: iso, updated_at: iso, name };
+  // am Handy gelöschte PC-Mahlzeit (1.190.0): neu eingetragen gilt wieder – neuerer Stand als der Löschvermerk
+  if (pc && local.mealDeletions?.[`meal:${pc.id}`]) {
+    undoDeleted(local, [pc.id]);
+    row.updated_at = iso;
+    meal = { row, items: [], fromPc: true, rowChanged: true };
+    local.meals[row.id] = meal;
+    return meal;
+  }
   meal = { row, items: [], fromPc: Boolean(pc) };
   local.meals[row.id] = meal;
   return meal;
@@ -561,7 +569,7 @@ export function unsentDays(catalog, local) {
 }
 
 /**
- * Noch nicht gesendeten Eintrag ändern (1.2.2): Menge in g/ml, Tag und Mahlzeit. Bei anderem Tag
+ * Eintrag ändern (1.2.2, seit 1.193.0 auch gesendete): Menge in g/ml, Tag und Mahlzeit. Bei anderem Tag
  * oder anderer Mahlzeit wandert der Eintrag (gleiche ID) in die passende Mahlzeit; eine leer
  * gewordene, nie gesendete Mahlzeit entfällt.
  */
@@ -569,7 +577,8 @@ export function updateItem(catalog, local, mealId, itemId, { amount, date, mealT
   const meal = local.meals[mealId];
   const item = meal?.items.find((i) => i.id === itemId);
   if (!item) throw new Error("Der Eintrag ist nicht mehr vorhanden.");
-  if (item.sent) throw new Error("Dieser Eintrag ist schon am PC – dort bearbeiten.");
+  // seit 1.193.0 auch schon gesendete Einträge: neuer Stand geht wieder an den PC (der neuere gewinnt)
+  item.sent = false;
   const a = amount === undefined ? item.amount : amount;
   if (!(a > 0 && a <= 10000)) throw new Error("Menge muss zwischen 0 und 10.000 g/ml liegen.");
   const d = date ?? meal.row.date;
@@ -591,6 +600,39 @@ export function updateItem(catalog, local, mealId, itemId, { amount, date, mealT
   target.items.push(item);
   target.sent = false;
   return target;
+}
+
+/**
+ * Menge eines Eintrags direkt in der Liste ändern (1.209.0, Wunsch „Meals am Handy bearbeiten“):
+ * am Handy eingetragene wie schon gesendete; ein Eintrag vom PC wird als neuerer Stand übernommen
+ * (Kopie mit gleicher ID in der Handy-Mahlzeit) und geht beim nächsten Senden an den PC – der neuere
+ * Stand gewinnt dort.
+ */
+export function setItemAmount(catalog, local, itemId, amount, now = new Date()) {
+  if (!(amount > 0 && amount <= 10000)) throw new Error("Menge muss zwischen 0 und 10.000 g/ml liegen.");
+  const iso = now.toISOString();
+  const a = Math.round(amount * 10) / 10;
+  const own = Object.values(local.meals).find((m) => m.items.some((i) => i.id === itemId));
+  if (own) {
+    const item = own.items.find((i) => i.id === itemId);
+    item.amount = a;
+    item.updated_at = iso;
+    item.sent = false;
+    own.sent = false;
+    return own;
+  }
+  const pcItem = (catalog?.pc?.meal_item ?? []).find((i) => i.id === itemId);
+  if (!pcItem) throw new Error("Der Eintrag ist nicht mehr vorhanden.");
+  let meal = local.meals[pcItem.meal_id];
+  if (!meal) {
+    const pcMeal = [...(catalog?.pc?.meal ?? []), ...(catalog?.nutrition?.meals ?? [])].find((m) => m.id === pcItem.meal_id);
+    if (!pcMeal) throw new Error("Die Mahlzeit gibt es nicht mehr.");
+    meal = { row: { ...pcMeal }, items: [], fromPc: true };
+    local.meals[pcMeal.id] = meal;
+  }
+  meal.items.push({ ...pcItem, amount: a, updated_at: iso, sent: false });
+  meal.sent = false;
+  return meal;
 }
 
 /** Am Handy angelegtes oder geändertes Lebensmittel verwerfen (nur ungesendet, nicht in Gebrauch). */
@@ -647,13 +689,99 @@ export function discardUnsentFood(local) {
   return n;
 }
 
-/** Noch nicht gesendeten Eintrag entfernen. */
-export function removeItem(local, mealId, itemId) {
+/**
+ * Eintrag entfernen (seit 1.190.0 auch, wenn er schon am PC ist – Wunsch des Nutzers 29.11.2026:
+ * „immer zu löschen, der letzte Stand zählt“). Noch nicht gesendet: verschwindet einfach. Schon
+ * gesendet: verschwindet am Handy und geht als Löschvermerk an den PC; der PC löscht ihn, wenn er
+ * ihn seitdem nicht geändert hat (`import::sync`, neuerer Stand gewinnt).
+ */
+export function removeItem(local, mealId, itemId, now = new Date()) {
   const meal = local.meals[mealId];
   if (!meal) return;
-  meal.items = meal.items.filter((i) => i.id !== itemId || i.sent);
+  const item = meal.items.find((i) => i.id === itemId);
+  if (!item) return;
+  if (item.sent || meal.fromPc) markDeleted(local, "meal_item", itemId, now);
+  meal.items = meal.items.filter((i) => i.id !== itemId);
   // eine am Handy verschobene Mahlzeit bleibt (ihre Uhrzeit)
   if (!meal.items.length && !meal.rowChanged) delete local.meals[mealId];
+}
+
+// ------------------------------------------------------------------ Löschen vom PC (1.190.0)
+
+/** Löschvermerk merken: `local.mealDeletions["meal_item:<id>"] = { table, id, at, sent }`. */
+function markDeleted(local, table, id, now = new Date()) {
+  if (!local.mealDeletions) local.mealDeletions = {};
+  local.mealDeletions[`${table}:${id}`] = { table, id, at: now.toISOString(), sent: false };
+}
+
+/** IDs gelöschter Mahlzeiten und Einträge (für die Ansichten: am Handy sofort ausgeblendet). */
+export function deletedMealIds(local) {
+  return Object.values(local?.mealDeletions ?? {}).map((d) => d.id);
+}
+
+/** Löschvermerk zurücknehmen („Rückgängig“ oder neu eingetragen). */
+export function undoDeleted(local, ids) {
+  for (const id of ids) {
+    delete local.mealDeletions?.[`meal_item:${id}`];
+    delete local.mealDeletions?.[`meal:${id}`];
+  }
+}
+
+/**
+ * Mahlzeit bzw. einzelne Einträge löschen, egal ob am Handy, schon gesendet oder vom PC.
+ * `itemIds`: Einträge (meal_item) des Tages; eine Mahlzeit ohne verbliebene Einträge wird ebenfalls
+ * gelöscht (Löschvermerk, wenn der PC sie kennt). Ergebnis: Anzahl gelöschter Einträge.
+ */
+export function deleteMealItems(catalog, local, itemIds, now = new Date()) {
+  const pcItems = new Map((catalog?.pc?.meal_item ?? []).map((i) => [i.id, i]));
+  const pcMeals = new Set([...(catalog?.pc?.meal ?? []), ...(catalog?.nutrition?.meals ?? [])].map((m) => m.id));
+  const gone = new Set(deletedMealIds(local));
+  const touched = new Set();
+  // vorher merken: removeItem entfernt eine leer gewordene Handy-Mahlzeit sofort
+  const sentMeals = new Set(Object.values(local.meals).filter((m) => m.sent || m.fromPc).map((m) => m.row.id));
+  let n = 0;
+  for (const id of itemIds) {
+    if (gone.has(id)) continue;
+    const own = Object.values(local.meals).find((m) => m.items.some((i) => i.id === id));
+    const pc = pcItems.get(id);
+    if (!own && !pc) continue;
+    if (own) {
+      touched.add(own.row.id);
+      removeItem(local, own.row.id, id, now);
+    }
+    if (pc) {
+      touched.add(pc.meal_id);
+      markDeleted(local, "meal_item", id, now);
+    }
+    n++;
+  }
+  // leer gewordene Mahlzeiten: am PC ebenfalls löschen (die verbliebenen Einträge zählen am Handy und am PC)
+  const nowGone = new Set(deletedMealIds(local));
+  for (const mealId of touched) {
+    const left = [...pcItems.values()].some((i) => i.meal_id === mealId && !nowGone.has(i.id)) || (local.meals[mealId]?.items.length ?? 0) > 0;
+    if (left) continue;
+    if (pcMeals.has(mealId) || sentMeals.has(mealId)) markDeleted(local, "meal", mealId, now);
+    delete local.meals[mealId];
+  }
+  return n;
+}
+
+/**
+ * Ganze Mahlzeit löschen (Handy 1.192.1) – über ihre ID, mit allen Einträgen (auch solchen, deren Lebensmittel
+ * am Handy unbekannt ist) und auch ohne Einträge (nur Fasttracking-Werte). Ist sie am PC oder schon gesendet,
+ * merkt sich das Handy die Löschung (der PC löscht ihre Einträge und Werte mit). Liefert true, wenn etwas weg ist.
+ */
+export function deleteMeal(catalog, local, mealId, now = new Date()) {
+  if (!mealId) return false;
+  const pcMeals = new Set([...(catalog?.pc?.meal ?? []), ...(catalog?.nutrition?.meals ?? [])].map((m) => m.id));
+  const own = local.meals[mealId];
+  const sent = Boolean(own && (own.sent || own.fromPc));
+  if (deletedMealIds(local).includes(mealId) || (!own && !pcMeals.has(mealId))) return false;
+  const itemIds = [...(catalog?.pc?.meal_item ?? []).filter((i) => i.meal_id === mealId).map((i) => i.id), ...(own?.items ?? []).map((i) => i.id)];
+  deleteMealItems(catalog, local, [...new Set(itemIds)], now);
+  if (pcMeals.has(mealId) || sent) markDeleted(local, "meal", mealId, now);
+  delete local.meals[mealId];
+  return true;
 }
 
 /** Mahlzeiten eines Tages am Handy mit Einträgen und Summen. */
@@ -802,7 +930,8 @@ export function unsentCount(local) {
     Object.values(local.meals).reduce((n, m) => n + m.items.filter((i) => !i.sent).length, 0) +
     Object.values(local.meals).filter((m) => m.rowChanged && !m.sent && m.items.every((i) => i.sent)).length +
     Object.values(local.recipes).filter((r) => !r.sent).length +
-    Object.values(local.recipesDeleted ?? {}).filter((d) => !d.sent).length
+    Object.values(local.recipesDeleted ?? {}).filter((d) => !d.sent).length +
+    Object.values(local.mealDeletions ?? {}).filter((d) => !d.sent).length
   );
 }
 
@@ -869,6 +998,11 @@ export function nutritionTables(catalog, local, { all = false } = {}) {
     if (!all && d.sent) continue;
     out.deleted_record.push({ id: `planned_meal:${id}`, table_name: "planned_meal", record_id: id, deleted_at: d.at });
   }
+  // Gelöschte Mahlzeiten und Einträge (1.190.0): auch solche, die schon am PC sind
+  for (const d of Object.values(local.mealDeletions ?? {})) {
+    if (!all && d.sent) continue;
+    out.deleted_record.push({ id: `${d.table}:${d.id}`, table_name: d.table, record_id: d.id, deleted_at: d.at });
+  }
   const tables = {};
   for (const [name, val] of Object.entries(out)) {
     const list = Array.isArray(val) ? val : [...val.values()];
@@ -889,6 +1023,7 @@ export function markNutritionSent(local) {
   for (const d of Object.values(local.recipesDeleted ?? {})) d.sent = true;
   for (const p of Object.values(local.planned ?? {})) p.sent = true;
   for (const d of Object.values(local.plannedDeleted ?? {})) d.sent = true;
+  for (const d of Object.values(local.mealDeletions ?? {})) d.sent = true;
 }
 
 /**
@@ -932,6 +1067,9 @@ export function pruneLocal(catalog, local, today = localDate()) {
     if (p.sent && (!pc || String(pc.updated_at) >= String(p.row.updated_at))) delete local.planned[id];
   }
   for (const [id, d] of Object.entries(local.plannedDeleted ?? {})) if (d.sent && !pcPlanned.has(id)) delete local.plannedDeleted[id];
+  // Löschvermerke (1.190.0): erledigt, sobald der PC den Eintrag nicht mehr mitbringt
+  const pcHas = { meal: new Set((catalog.pc?.meal ?? []).map((r) => r.id)), meal_item: new Set((catalog.pc?.meal_item ?? []).map((r) => r.id)) };
+  for (const [key, d] of Object.entries(local.mealDeletions ?? {})) if (d.sent && !pcHas[d.table]?.has(d.id)) delete local.mealDeletions[key];
   return local;
 }
 

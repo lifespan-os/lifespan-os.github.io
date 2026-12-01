@@ -539,7 +539,7 @@ export function mealsCard(slots, fast, date, db) {
               .map((i) => {
                 const phone = unsentItems.has(i.id);
                 return `<li class="${picked.has(i.id) ? "is-picked" : ""}"><input type="checkbox" class="meal-pick" data-diary="pick" data-arg="${esc(pk)}|${esc(i.id)}" ${picked.has(i.id) ? "checked" : ""} aria-label="${esc(i.foodName)} auswählen"><span class="meal-items__name">${esc(i.foodName)}${i.foodBrand ? ` <span class="muted">(${esc(i.foodBrand)})</span>` : ""}
-                  <span class="muted small">${esc(D.formatAmount(i.amount, i.basisUnit))}${phone ? " · am Handy" : sentItems.has(i.id) ? " · gesendet" : ""}</span></span>
+                  <span class="meal-items__amount muted small"><span class="meal-items__qtywrap"><input type="text" inputmode="decimal" class="meal-items__qty" data-diary="item-amount" data-arg="${esc(i.id)}" value="${esc(String(i.amount).replace(".", ","))}" aria-label="Menge ${esc(i.foodName)} in ${esc(i.basisUnit)}"> ${esc(i.basisUnit)}</span>${phone ? " · am Handy" : sentItems.has(i.id) ? " · gesendet" : ""}</span></span>
                   <span class="meal-items__kcal">${esc(D.formatKcal(i.energyKcal))}${
                     ` <button class="btn sm ghost" data-act="diary-remove" data-arg="${esc(itemMeal.get(i.id) ?? "")}|${esc(i.id)}" aria-label="Eintrag entfernen">✕</button>`
                   }</span></li>`;
@@ -547,6 +547,7 @@ export function mealsCard(slots, fast, date, db) {
               .join("")}</ul>`
           : ""
       }
+      ${m && has ? `<label class="meal-slot__time small"><span class="muted">Uhrzeit</span><input type="time" data-diary="meal-time" data-arg="${esc(m.id)}" value="${esc(m.time ?? "")}"></label>` : ""}
       ${m && Object.keys(m.values ?? {}).length ? `<p class="muted small">Mit Fasttracking-Werten an dieser Mahlzeit.</p>` : ""}
       ${m && m.items.length ? pickBarHtml(pk, picked.size, act) : ""}
       ${local ? quickSlotHtml(quick, key, has, m?.items ?? []) : ""}
@@ -578,7 +579,7 @@ export function mealsCard(slots, fast, date, db) {
     ${!timeline && slots.length === 0 ? `<p class="muted small">An diesem Tag sind keine Mahlzeiten angelegt.</p>` : ""}
     ${caffeineSlotHtml(date, today())}
     ${fast ? "" : `<button class="btn sm ghost" data-act="fast-open" data-arg="">Fasttracking für den ganzen Tag</button>`}
-    <p class="card__note">Einträge vom PC bearbeitest du am PC; am Handy Eingetragenes kannst du hier entfernen oder unter „Vor dem Senden prüfen“ ändern.${
+    <p class="card__note">Menge und Uhrzeit lassen sich hier direkt ändern (auch bei Einträgen vom PC – der neuere Stand geht beim nächsten Senden an den PC); ✕ entfernt einen Eintrag.${
       date !== today() ? " „+ Lebensmittel“ trägt in diesen Tag ein." : ""
     }</p>
   </section>`;

@@ -32120,9 +32120,12 @@ var imageSearch_exports = {};
 __export(imageSearch_exports, {
   IMAGE_MAX_SIDE: () => IMAGE_MAX_SIDE,
   IMAGE_QUALITY: () => IMAGE_QUALITY,
+  MOVEMENTS: () => MOVEMENTS,
+  POSITIONS: () => POSITIONS,
   VISION_COST: () => VISION_COST,
   VISION_PRIVACY: () => VISION_PRIVACY,
   VISION_URL: () => VISION_URL,
+  concepts: () => concepts,
   matchMachines: () => matchMachines,
   parseWebDetection: () => parseWebDetection,
   scaledSize: () => scaledSize,
@@ -32190,7 +32193,7 @@ function sources(det) {
   const out = [];
   const add = (text3, weight) => {
     const w = words(text3);
-    if (w.length) out.push({ text: text3, set: new Set(w), weight });
+    if (w.length) out.push({ text: text3, set: new Set(w), concepts: concepts(text3), weight });
   };
   for (const l of det.bestGuess) add(l, 3);
   for (const e of det.entities.slice(0, 15)) add(e.description, 1 + Math.min(2, e.score));
@@ -32209,9 +32212,85 @@ function searchTerms2(det, max = 8) {
   }
   return out;
 }
+var SAME_AS = {
+  bauchmuskulatur: "bauchmaschine",
+  hamstrings: "beinbeuger",
+  quadrizeps: "beinstrecker",
+  bizeps: "bizepscurl",
+  trizeps: "trizepsdr\xFCcken",
+  "unterer r\xFCcken": "r\xFCckenstrecker",
+  "seitliche bauchmuskulatur": "rotation"
+};
+var MOVEMENTS = {
+  curl: ["curl", "curls", "beuger", "beugen", "beugung"],
+  extension: ["extension", "extensions", "strecker", "streckung", "strecken"],
+  press: ["press", "presse", "pressen", "dr\xFCcken", "drucken"],
+  row: ["row", "rows", "rudern", "ruder"],
+  raise: ["raise", "raises", "heben"],
+  fly: ["fly", "flys", "flies", "fliegende", "butterfly"],
+  pulldown: ["pulldown", "pulldowns", "latzug", "ziehen"],
+  crunch: ["crunch", "crunches", "bauchpresse"],
+  squat: ["squat", "squats", "kniebeuge", "kniebeugen"],
+  kickback: ["kickback", "kickbacks"],
+  thrust: ["thrust", "thrusts", "h\xFCftsto\xDF"]
+};
+var POSITIONS = {
+  seated: ["seated", "sitting", "sitzend", "sitzen", "sitz"],
+  lying: ["lying", "prone", "liegend", "liegen"],
+  standing: ["standing", "stehend", "stehen"],
+  kneeling: ["kneeling", "kniend"],
+  incline: ["incline", "schr\xE4g", "schrag", "schr\xE4gbank"],
+  decline: ["decline", "negativ"],
+  single: ["single", "unilateral", "einarmig", "einbeinig", "iso", "isolateral"],
+  rear: ["rear", "reverse", "hinten", "hintere", "umgekehrt"],
+  front: ["front", "vorne", "vordere"],
+  inner: ["inner", "innen", "innere"],
+  outer: ["outer", "au\xDFen", "aussen", "\xE4u\xDFere"],
+  high: ["high", "hoch", "obere"],
+  low: ["low", "tief", "untere"],
+  wide: ["wide", "breit"],
+  narrow: ["narrow", "close", "eng"]
+};
+var POS_TERMS = Object.entries(POSITIONS).map(([id4, list3]) => ({
+  id: `p:${id4}`,
+  terms: new Set(list3.map(compactSearch))
+}));
+var GROUP_TERMS = SYNONYM_GROUPS.map((g2, i) => ({
+  id: `g:${SAME_AS[g2[0]] ?? g2[0]}`,
+  first: i,
+  terms: g2.map(compactSearch).filter((t) => t.length >= 3)
+}));
+var MOVE_TERMS = Object.entries(MOVEMENTS).map(([id4, list3]) => ({
+  id: `m:${id4}`,
+  terms: list3.map(compactSearch)
+}));
+function concepts(text3) {
+  const out = /* @__PURE__ */ new Set();
+  const compact = compactSearch(text3);
+  if (!compact) return out;
+  const ws = new Set(words(text3).map(compactSearch));
+  for (const g2 of GROUP_TERMS) {
+    if (g2.terms.some((t) => ws.has(t) || t.length >= 5 && compact.includes(t))) out.add(g2.id);
+  }
+  for (const p of POS_TERMS) if ([...ws].some((w) => p.terms.has(w))) out.add(p.id);
+  for (const m of MOVE_TERMS) {
+    if ([...ws].some(
+      (w) => m.terms.some((t) => w === t || t.length >= 5 && (w.endsWith(t) || w.startsWith(t)))
+    ))
+      out.add(m.id);
+  }
+  return out;
+}
+var overlap = (a2, b) => [...a2].some((x) => b.has(x));
 function matchMachines(det, machines, limit = 8) {
   const src3 = sources(det);
   if (!src3.length) return [];
+  const makers = [...new Set(machines.map((m) => words(m.manufacturer).join(" ")))].filter(
+    (k) => k.length >= 3
+  );
+  const named = src3.map(
+    (s) => new Set(makers.filter((k) => k.split(" ").every((w) => s.set.has(w))))
+  );
   const out = [];
   for (const m of machines) {
     const maker2 = words(m.manufacturer);
@@ -32222,21 +32301,25 @@ function matchMachines(det, machines, limit = 8) {
     const series2 = words(m.series).filter((w) => !makerSet.has(w));
     const number = (m.articleNumber ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
     if (!nameWords2.length && number.length < 3) continue;
+    const wordConcepts = nameWords2.map((w) => concepts(w));
+    const makerKey = maker2.join(" ");
+    const hitCount = (s) => nameWords2.filter((w, i) => s.set.has(w) || overlap(wordConcepts[i], s.concepts)).length;
     let score = 0;
     const hits = [];
-    for (const s of src3) {
-      const nameHit = nameWords2.length ? nameWords2.filter((w) => s.set.has(w)).length / nameWords2.length : 0;
+    src3.forEach((s, si) => {
+      const nameHit = nameWords2.length ? hitCount(s) / nameWords2.length : 0;
       const numberHit = number.length >= 3 && s.set.has(number);
-      if (nameHit === 0 && !numberHit) continue;
+      if (nameHit === 0 && !numberHit) return;
       const makerHit = maker2.length > 0 && maker2.every((w) => s.set.has(w));
       const seriesHit = series2.length > 0 && series2.every((w) => s.set.has(w));
-      const v = nameHit * 3 + (nameHit === 1 && nameWords2.length > 1 ? 1 : 0) + (makerHit ? 1 : 0) + (seriesHit ? 1 : 0) + (numberHit ? 3 : 0);
+      const otherMaker = !makerHit && named[si].size > 0 && !named[si].has(makerKey);
+      const v = (otherMaker ? 0.4 : 1) * (nameHit * 3 + (nameHit === 1 && nameWords2.length > 1 ? 1 : 0) + (makerHit ? 1 : 0) + (seriesHit ? 1 : 0) + (numberHit ? 3 : 0));
       score += s.weight * v;
       hits.push({ text: s.text, s: s.weight * v });
-    }
+    });
     if (score < 3) continue;
     const strong = src3.some(
-      (s) => nameWords2.filter((w) => s.set.has(w)).length * 2 > nameWords2.length || number.length >= 3 && s.set.has(number)
+      (s) => hitCount(s) * 2 > nameWords2.length || number.length >= 3 && s.set.has(number)
     );
     if (!strong) continue;
     const terms = hits.sort((a2, b) => b.s - a2.s).map((h) => h.text).filter((t, i, all) => all.indexOf(t) === i).slice(0, 2);
@@ -47947,8 +48030,8 @@ async function parseApple(file, onProgress) {
           t.setMinutes(t.getMinutes() - t.getMinutes() % 5);
           while (t.getTime() < e0) {
             const next = t.getTime() + 3e5;
-            const overlap = Math.min(next, e0) - Math.max(t.getTime(), s0);
-            if (overlap > 0) add(t, v * overlap / (e0 - s0));
+            const overlap2 = Math.min(next, e0) - Math.max(t.getTime(), s0);
+            if (overlap2 > 0) add(t, v * overlap2 / (e0 - s0));
             t.setTime(next);
           }
         }

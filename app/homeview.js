@@ -11,20 +11,18 @@ import { remindersCardHtml } from "./devsettings.js";
 export function viewSetup() {
   return `${brandHeader()}<main class="wrap">
     <h2>Willkommen</h2>
-    <p class="muted">Hier erfasst du dein Training im Studio. Alles bleibt auf diesem Gerät, ohne Konto und ohne Cloud. Zuerst brauchst du deine Daten vom PC: Trainingspläne, Maschinen und Übungen.</p>
+    <p class="muted">LIFESPAN OS läuft vollständig auf diesem Handy: Training, Ernährung, Schlaf, Erholung, Body und Health. Alles bleibt auf dem Gerät, ohne Konto in der Cloud.</p>
     <section class="card">
-      <h3>So holst du deine Daten aufs Handy</h3>
-      <ol class="steps small">
-        <li>Am PC in LIFESPAN OS <b>Import/Export</b> öffnen und auf <b>„Für die Handy-App exportieren“</b> klicken.</li>
-        <li>Die Datei <b>LIFESPAN-Handy-…json</b> liegt danach im Handy-Ordner (z. B. Google Drive oder iCloud); „Handy-Ordner öffnen“ zeigt ihn.</li>
-        <li>Hier auf <b>„Exportdatei laden“</b> tippen und die neueste Datei aus diesem Ordner auswählen.</li>
-      </ol>
-      ${fileButton("Exportdatei laden")}
+      <h3>Konto anlegen</h3>
+      <p class="muted small">Maschinen (mit Muskelgruppen), Lebensmittel und die Übungsbibliothek sind dabei. Die Desktop-App ist optional – du kannst später jederzeit mit ihr abgleichen.</p>
+      <button class="btn primary block" data-go="account-new">Neues Konto anlegen</button>
     </section>
     <section class="card">
-      <h3>Ohne PC starten</h3>
-      <p class="muted small">Kein PC? Lege ein Konto direkt am Handy an. Maschinen (mit Muskelgruppen), Lebensmittel und Übungsbibliothek sind dabei; später kannst du alles an den PC übertragen.</p>
-      <button class="btn blue block" data-go="account-new">Neues Konto anlegen</button>
+      <h3>Weitere Wege</h3>
+      <p class="muted small card-info">Sicherung: eine Datei „LIFESPAN-Sicherung-…“ aus iCloud Drive oder Dateien. Desktop-App: am PC unter Import/Export „Für die Handy-App exportieren“ und hier die Datei LIFESPAN-Handy-…json wählen.</p>
+      <label class="btn block" for="backup-in">Sicherung wiederherstellen …</label>
+      <input id="backup-in" type="file" accept=".json,application/json" hidden>
+      ${fileButton("Daten aus der Desktop-App laden").replace("btn primary block", "btn block")}
     </section>
     <p class="muted small">Tipp fürs iPhone: Tippe in Safari auf „Teilen“ → „Zum Home-Bildschirm“. Nur so bleiben deine Daten dauerhaft gespeichert.</p>
   </main>`;
@@ -91,14 +89,15 @@ export function viewHome() {
   </main>`;
 }
 
-/** Untere Leiste: welche zwei Bereiche neben dem „+“ stehen (Settings → Darstellung). */
+/** Untere Leiste: welche zwei Bereiche zwischen „+“ und „⋮“ stehen (Settings → Darstellung; Beschriftung seit 1.209.0). */
 export function barSlotsHtml() {
   const slots = barSlots(S.prefs.barSlots);
   const opts = (sel) => barChoices().map((c) => `<option value="${c.id}" ${c.id === sel ? "selected" : ""}>${esc(c.label)}</option>`).join("");
   return `<div class="grid2">
-      <div class="field"><label for="bar-left">Links vom „+“</label><select id="bar-left" data-bar="0">${opts(slots[0])}</select></div>
-      <div class="field"><label for="bar-right">Rechts vom „+“</label><select id="bar-right" data-bar="1">${opts(slots[1])}</select></div>
+      <div class="field"><label for="bar-left">Rechts vom „+“</label><select id="bar-left" data-bar="0">${opts(slots[0])}</select></div>
+      <div class="field"><label for="bar-right">Links vom „⋮“</label><select id="bar-right" data-bar="1">${opts(slots[1])}</select></div>
     </div>
+    <p class="muted small">Leiste von links: Overview · „+“ (Schnell erfassen) · deine zwei Bereiche · „⋮“ (Untermenü der Seite) · Mehr.</p>
     <button class="btn sm ghost" data-act="bar-reset">Leiste: Standard (Training, Nutrition)</button>`;
 }
 
@@ -124,7 +123,7 @@ export function viewPlans() {
                 .join("")}</div></section>`,
             )
             .join("")
-        : `<p class="empty">Noch keine Trainingspläne. Lege sie am PC an und lade danach eine neue Exportdatei.</p>`
+        : `<p class="empty">Noch keine Trainingspläne.</p><button class="btn primary block" data-act="plans-new-go">Neuen Plan anlegen</button>`
     }
   </main>`;
 }
@@ -132,17 +131,22 @@ export function viewPlans() {
 export function viewHelp() {
   return `${header("Hilfe", { back: S.catalog ? "home" : "setup" })}<main class="wrap">
     <section class="card"><h3>Wo sind meine Daten?</h3>
-      <p class="small">Nur auf diesem Gerät, im Speicher des Browsers. Es gibt kein Konto und keinen Server. Die App selbst wird einmal von lifespan-os.github.io geladen und läuft danach auch offline.</p></section>
+      <p class="small">Nur auf diesem Gerät, im Speicher des Browsers. Es gibt kein Konto und keinen Server. Die App selbst wird einmal von lifespan-os.github.io geladen und läuft danach auch offline. Erstelle regelmäßig unter Import/Export eine <b>Datensicherung</b> und lege sie z. B. in iCloud Drive ab – die Overview erinnert dich daran.</p></section>
     <section class="card"><h3>iPhone: unbedingt zum Home-Bildschirm</h3>
-      <p class="small">In Safari auf „Teilen“ → „Zum Home-Bildschirm“ tippen und LIFESPAN danach immer über das Symbol öffnen. Sonst darf Safari die gespeicherten Daten nach längerer Pause löschen. Sende deine Trainings regelmäßig an den PC.</p></section>
+      <p class="small">In Safari auf „Teilen“ → „Zum Home-Bildschirm“ tippen und LIFESPAN danach immer über das Symbol öffnen. Sonst darf Safari die gespeicherten Daten nach längerer Pause löschen.</p></section>
     <section class="card"><h3>Ablauf</h3>
       <ol class="steps small">
-        <li>PC → Handy: Am PC exportieren, Datei in Google Drive legen, hier laden.</li>
         <li>Im Studio: Plan starten oder freies Training, Sätze eintragen und abhaken. Der Pausentimer startet beim Abhaken.</li>
-        <li>Handy → PC: „An den PC senden“, Datei in Google Drive sichern, am PC mit „Abgleichen (zweites Gerät)“ importieren.</li>
+        <li>Alles andere – Ernährung, Schlaf, Erholung, Body, Health – erfasst und bearbeitest du direkt hier.</li>
+        <li>Datensicherung unter Import/Export, regelmäßig in iCloud Drive oder Dateien ablegen.</li>
+      </ol></section>
+    <section class="card"><h3>Mit der Desktop-App (optional)</h3>
+      <ol class="steps small">
+        <li>PC → Handy: am PC „Für die Handy-App exportieren“, hier unter Import/Export laden.</li>
+        <li>Handy → PC: „An den PC senden“, am PC mit „Abgleichen (zweites Gerät)“ importieren. Es gilt der letzte Stand: Was du am Handy änderst oder löschst, ändert bzw. löscht der PC beim Abgleich.</li>
       </ol></section>
     <section class="card"><h3>Gut zu wissen</h3>
-      <p class="small">Neue Pläne oder Maschinen vom PC kommen erst mit einer neuen Exportdatei aufs Handy. Trainings auf dem Handy bleiben beim Laden neuer Daten erhalten.</p>
+      <p class="small">Mit der Desktop-App: Neue Pläne oder Maschinen vom PC kommen erst mit einer neuen Exportdatei aufs Handy. Was du am Handy erfasst hast, bleibt beim Laden neuer Daten erhalten.</p>
       <p class="small">LIFESPAN OS Mobil ${C.MOBILE_VERSION} · ein Non-Profit-Projekt</p></section>
   </main>`;
 }

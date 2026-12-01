@@ -1,10 +1,13 @@
 // LIFESPAN OS Mobil – Open Food Facts herunterladen, mit durchsuchen und Produkte übernehmen (1.58.0).
 // Die Liste liegt einmal je Gerät (für alle Konten) im Speicher „global:off“, wie der BLS.
-// Ein Treffer füllt das Formular „Neues Lebensmittel“ – der Nutzer prüft und ändert die Werte,
-// erst „Als Lebensmittel speichern“ legt ein normales eigenes Lebensmittel an (mit Strichcode).
+// Seit 1.209.0 (Wunsch 01.12.2026, wie am PC): Ein Treffer wird sofort als normales eigenes
+// Lebensmittel angelegt (mit Strichcode) und gleich eingetragen – kein Formular dazwischen. Die Werte
+// lassen sich danach jederzeit unter Datenbanken → Lebensmittel bearbeiten. Nur wenn Pflichtwerte
+// fehlen, öffnet sich das Formular zum Ergänzen.
 
 import * as O from "./off.js";
 import * as N from "./nutrition.js";
+import { foodActions, foodResults } from "./food.js";
 
 let X = null; // { S, esc, header, toast, store, rerender, go, confirmTwice }
 
@@ -62,7 +65,7 @@ function hitHtml(p, act) {
   const meta = [p.brand, p.quantity, `EAN ${p.code}`].filter(Boolean).map(esc).join(" · ");
   return `<button class="item" data-act="off-use" data-arg="${esc(p.code)}|${esc(act)}"><span class="main"><b>${esc(p.name)}</b>
       <span class="muted small">${meta}</span>
-      <span class="muted small">${fmt(p.energyKcal, 0)} kcal · E ${fmt(p.proteinG)} g · KH ${fmt(p.carbsG)} g · F ${fmt(p.fatG)} g je 100 ${esc(p.basisUnit)}${kcalNote(p)}</span></span><span class="chev">›</span></button>`;
+      <span class="muted small">${fmt(p.energyKcal, 0)} kcal · E ${fmt(p.proteinG)} g · KH ${fmt(p.carbsG)} g · F ${fmt(p.fatG)} g je 100 ${esc(p.basisUnit)}${kcalNote(p)}</span></span><span class="chev">+</span></button>`;
 }
 
 /**
@@ -77,7 +80,7 @@ export function offResultsHtml(query, act) {
   const own = (code) => N.foodByBarcode(X.S.catalog, X.S.food.local, code);
   const hits = O.searchOff(c, q, 15).filter((p) => !own(p.code));
   if (!hits.length) return "";
-  return `<p class="list-head small"><b>Open Food Facts</b> <span class="muted">– Tippen öffnet das Formular: prüfen, ändern, speichern</span></p>${hits
+  return `<p class="list-head small"><b>Open Food Facts</b> <span class="muted">– Tippen legt es an und trägt es ein</span></p>${hits
     .map((p) => hitHtml(p, act))
     .join("")}`;
 }
@@ -137,6 +140,25 @@ async function download() {
   return new TextDecoder("utf-8").decode(buf);
 }
 
+/**
+ * Produkt sofort als eigenes Lebensmittel anlegen (1.209.0). Schon vorhanden (gleicher Strichcode
+ * oder gleicher Name und Marke): das vorhandene nehmen, nichts überschreiben. Liefert die Zeile oder
+ * null, wenn Pflichtwerte fehlen.
+ */
+export function takeOff(p) {
+  const S = X.S;
+  const local = S.food.local;
+  const byCode = N.foodByBarcode(S.catalog, local, p.code);
+  if (byCode) return byCode;
+  const norm = (v) => String(v ?? "").trim().toLowerCase();
+  const same = [...N.allFoods(S.catalog, local).values()].find((f) => !f.archived && norm(f.name) === norm(p.name) && norm(f.brand) === norm(p.brand));
+  if (same) return same;
+  const r = N.saveFood(S.catalog, local, O.offToForm(p, N.emptyForm()), { uuid: () => X.uuid(), now: new Date() });
+  if (!r.ok) return null;
+  X.store.set("nutrition", local).catch((e) => X.toast("Speichern auf dem Gerät fehlgeschlagen: " + e.message, true));
+  return r.food;
+}
+
 /** Produkt ins Formular „Neues Lebensmittel“ übernehmen (alle Felder bearbeitbar). */
 export function openOffForm(p, status) {
   const s = X.S.food;
@@ -181,12 +203,27 @@ export const offActions = {
     X.rerender();
   },
   "off-use": async (el) => {
-    const [code] = el.dataset.arg.split("|");
+    const [code, act] = el.dataset.arg.split("|");
     const c = await offReady();
     const p = c ? O.byCode(c, code) : null;
     if (!p) return X.toast("Produkt nicht gefunden.", true);
+    // 1.209.0: sofort anlegen und eintragen (wie BLS und PC)
+    const food = takeOff(p);
+    const fn = act ? foodActions[act] : null;
+    if (food && fn) {
+      if (act === "food-pick" && X.S.view !== "food") {
+        X.S.food.query = "";
+        X.go("food");
+      }
+      fn({ dataset: { arg: food.id } });
+      // Trefferliste neu: das Produkt steht jetzt bei den eigenen Lebensmitteln
+      const box = document.getElementById("food-results");
+      if (box && act === "plt-add") box.innerHTML = foodResults(X.S.food.query ?? "", "plt-add");
+      X.toast(`„${food.name}“ aus Open Food Facts angelegt.`);
+      return;
+    }
     X.S.food.query = "";
-    openOffForm(p);
+    openOffForm(p, food ? undefined : `Bei „${p.name}“ fehlen Pflichtwerte – bitte ergänzen und speichern.`);
     if (X.S.view !== "food") X.go("food");
     else X.rerender();
     requestAnimationFrame(() => document.getElementById("food-form")?.scrollIntoView({ block: "start", behavior: "smooth" }));

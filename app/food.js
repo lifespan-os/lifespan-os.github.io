@@ -1,7 +1,7 @@
 // LIFESPAN OS Mobil – Oberfläche „Ernährung“: Etikett scannen, Lebensmittel speichern und
 // tracken, Gerichte zusammenstellen. Logik in nutrition.js und label.js, Texterkennung in ocr.js.
 import { applyBlsLink, blsLinkHtml, blsResultsHtml } from "./blsui.js";
-import { offReady, offResultsHtml, openOffForm } from "./offui.js";
+import { offReady, offResultsHtml, openOffForm, takeOff } from "./offui.js";
 import * as OFF from "./off.js";
 import * as N from "./nutrition.js";
 import * as D from "./pcdomain.js";
@@ -100,7 +100,8 @@ const defaultTime = (date) => (date === today() ? clockNow() : "");
 /**
  * Uhrzeit beim Eintragen (1.47.0, wie am PC). Seit 1.100.0 steht bei einer neuen Mahlzeit von
  * heute die aktuelle Uhrzeit schon im Feld. An anderen Tagen erscheint ohne Uhrzeit vor dem
- * Eintragen ein Hinweis mit Sprung ins Feld.
+ * Eintragen ein Hinweis mit Sprung ins Feld. Seit 1.209.0 ohne Knopf „Jetzt“ (Wunsch des Nutzers:
+ * die aktuelle Uhrzeit steht ohnehin im Feld).
  */
 function timeFieldHtml(kind, date, mealKey) {
   const s = F();
@@ -108,7 +109,7 @@ function timeFieldHtml(kind, date, mealKey) {
   const known = N.mealTimeFor(X.S.catalog, s.local, date, mealKey);
   const value = (kind === "dish" ? s.dishTime : s.time) || (known ? "" : defaultTime(date));
   return `<div class="field"><label for="${id}">Uhrzeit</label><input id="${id}" type="time" data-${kind === "dish" ? "fd" : "ft"}="${kind === "dish" ? "dishTime" : "time"}" value="${esc(value ?? "")}">
-      ${known ? `<span class="muted small">Die Mahlzeit hat schon ${esc(known)} Uhr.</span>` : `<button type="button" class="btn sm ghost" data-act="food-time-now" data-arg="${kind}">Jetzt</button>`}</div>`;
+      ${known ? `<span class="muted small">Die Mahlzeit hat schon ${esc(known)} Uhr.</span>` : ""}</div>`;
 }
 
 function timeHintHtml(kind) {
@@ -405,7 +406,7 @@ function dayCard() {
         ${d.items
           .map(
             (i) => `<div class="meal-item"><span>${esc(i.food ? i.food.name : "?")} <span class="muted">${num(i.amount)} ${i.food?.basis_unit ?? ""}</span></span>
-            ${i.sent ? `<span class="tag">am PC</span>` : `<button class="btn sm ghost" data-act="food-remove" data-arg="${esc(d.meal.row.id)}|${esc(i.id)}" aria-label="Eintrag entfernen">✕</button>`}</div>`,
+            ${i.sent ? `<span class="pill">am PC</span> ` : ""}<button class="btn sm ghost" data-act="food-remove" data-arg="${esc(d.meal.row.id)}|${esc(i.id)}" aria-label="Eintrag entfernen">✕</button></div>`,
           )
           .join("")}</div>`,
       )
@@ -705,7 +706,11 @@ async function offLater(code, form) {
   const p = c ? OFF.byCode(c, code) : null;
   const s = F();
   if (!p || s.form !== form || JSON.stringify(s.form) !== before) return;
-  openOffForm(p, offStatus(p));
+  const made = takeOff(p);
+  if (made) {
+    select(made, { known: true });
+    s.status = `Strichcode ${p.code} in Open Food Facts gefunden: „${made.name}“ ist angelegt – Menge wählen und eintragen.`;
+  } else openOffForm(p, offStatus(p));
   X.rerender();
 }
 
@@ -722,7 +727,12 @@ function useText(text) {
     select(known, { known: true });
     s.status = `Strichcode erkannt: „${known.name}“ ist schon gespeichert.`;
   } else if (offHit) {
-    openOffForm(offHit, offStatus(offHit));
+    // 1.209.0: sofort als eigenes Lebensmittel anlegen und auswählen (Werte später bearbeitbar)
+    const made = takeOff(offHit);
+    if (made) {
+      select(made, { known: true });
+      s.status = `Strichcode ${offHit.code} in Open Food Facts gefunden: „${made.name}“ ist angelegt – Menge wählen und eintragen.`;
+    } else openOffForm(offHit, offStatus(offHit));
   } else {
     s.offHint = false;
     s.selected = null;
@@ -733,7 +743,7 @@ function useText(text) {
     s.status = s.text ? `${count} von 8 Nährwerten erkannt.${fixedNote} Bitte prüfen und ergänzen.` : "Kein Text erkannt.";
   }
   X.rerender();
-  requestAnimationFrame(() => document.getElementById(known ? "food-track" : "food-form")?.scrollIntoView({ block: "start", behavior: "smooth" }));
+  requestAnimationFrame(() => document.getElementById(s.selected ? "food-track" : "food-form")?.scrollIntoView({ block: "start", behavior: "smooth" }));
   if (!known && !offHit && scan.barcode && X.S.offInfo && !X.S.off) offLater(scan.barcode, s.form);
 }
 
@@ -1131,7 +1141,8 @@ export const foodActions = {
   },
   "food-remove": async (el) => {
     const [mealId, itemId] = el.dataset.arg.split("|");
-    N.removeItem(F().local, mealId, itemId);
+    // seit 1.190.0 auch schon gesendete Einträge: der Löschvermerk geht beim nächsten Senden an den PC
+    N.deleteMealItems(X.S.catalog, F().local, [itemId], new Date()) || N.removeItem(F().local, mealId, itemId);
     await persist();
     X.rerender();
   },

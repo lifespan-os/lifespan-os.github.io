@@ -835,6 +835,9 @@ mark { background: rgba(242, 138, 26, .35); color: inherit; border-radius: 3px; 
 }
 .lab-row__grid input { min-width: 0; width: 100%; max-width: 100%; }
 input[type="date"], input[type="time"], input[type="datetime-local"] { min-width: 0; max-width: 100%; }
+/* iOS zeichnet Datum/Uhrzeit sonst breiter als das Feld (ragte über die Karte, 1.209.0) */
+input[type="date"], input[type="time"], input[type="datetime-local"] { -webkit-appearance: none; appearance: none; box-sizing: border-box; }
+input[type="date"]::-webkit-date-and-time-value, input[type="time"]::-webkit-date-and-time-value { text-align: left; }
 
 /* ---------------- Training wie am PC (1.17.0) ---------------- */
 .card--training { border-top: 3px solid #2B59C3; }
@@ -2843,7 +2846,8 @@ html[data-arranging] [data-arrange-unit][data-arrange-drag] { position: relative
 .plt-searchbar__done { display: none; min-height: 44px; }
 .plt-mini { display: none; align-items: center; gap: 8px; min-height: 24px; overflow: hidden; }
 .plt-mini__count { flex: none; padding: 1px 8px; border-radius: 99px; background: color-mix(in srgb, var(--orange) 16%, var(--surface)); color: var(--orange-text); font-size: .8rem; font-weight: 700; }
-.plt-mini__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 1.209.0: zwei Zeilen statt abschneiden – kcal bleiben auch bei 320 px sichtbar */
+.plt-mini__text { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
 .plt-usual { margin-top: 12px; }
 .plt-usual__card { min-height: 44px; padding: 6px 10px; }
 #quick-meal #food-results .item.is-added,
@@ -3078,3 +3082,10 @@ html { hyphenate-limit-chars: 6 2 2; }
 .is-machines { display: grid; gap: 6px; }
 .is-machine { display: grid; gap: 2px; width: 100%; text-align: left; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: inherit; }
 @media (max-width: 420px) { .is-preview { grid-template-columns: minmax(0, 1fr); } .is-preview img { max-height: 180px; } }
+
+/* Menge und Uhrzeit direkt in der Mahlzeitliste (1.209.0) */
+.meal-items__amount { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.meal-items__qtywrap { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.meal-items input.meal-items__qty { flex: none; width: 5.5em; max-width: 5.5em; min-width: 0; min-height: 34px; padding: 2px 6px; font: inherit; font-size: .9rem; text-align: right; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.meal-slot__time { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.meal-slot__time input[type="time"] { width: auto; flex: none; min-height: 34px; font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; }

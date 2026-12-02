@@ -2815,24 +2815,6 @@ Maschinendatenbank“ zeigte 65 ähnliche Maschinen statt genau dieser.
   `machineKeywords` in `domain/searchInfo.ts`); im Training benutzte Maschinen stehen weiter oben.
 - PC: Der Direktlink zeigt nur noch diese eine Maschine mit offenen Details („Filter zurücksetzen“ zeigt alle).
 
-## Version 1.223.0 (02.12.2026): Gerätemuster mit Bildern bestätigt (wie PC 1.0.292)
-
-- Muskel-Körperkarte und Info zur Muskelverteilung: Die 1.407 vom Nutzer per Bild bestätigten Kraftgeräte zählen mit ihrem
-  Bewegungsmuster (808 feste Muster, 100 Kombigeräte, 499 Mehrzweckgeräte ohne Muster); Daten kommen über
-  `focusdata.js` und `pcdomain.js` (beide neu erzeugt). `focusinfo.js` `patternOf` rechnet jetzt mit `gripPatternOf`
-  des PCs (vorher eigene Nachbildung): gleiche Kombigeräte-Regeln, „eigener Übungsname an der Maschine“ und das Muster
-  aus dem Gerätenamen für Maschinen auf keiner Liste. Enthält 1.222.0 und 1.221.1.
-
-## Version 1.222.0 (02.12.2026): Normalbereich von HRV und Schlag-zu-Schlag-Intervall (wie PC 1.0.291)
-
-- Sleep → Letzte Nacht im Detail (`heart.js`): Polar liefert über v4 für HRV und Schlag-zu-Schlag-Intervall den
-  Mittelwert des Normalbereichs als 0, nur die Streuung (geprüft am 02.12.2026). Dann zeigt die Karte den eigenen
-  Schnitt der Nächte in den 28 Tagen davor (ab drei Nächten) mit Polars Streuung, beschriftet als „eigene
-  Rechnung“ (Entscheidung des Nutzers). `rechargeBaselines(rec, w.recovery)` und `baselineSourceText` aus
-  `src/domain/wearable.ts` des PCs; `wearabledata.js` neu gebündelt. Enthält 1.221.1.
-- Menü → „Prime | Charged“: Ist „Charged“ gewählt, leuchtet die Schrift orange (`primemode.js` Klasse
-  `mode-switch__charged`, `app.css` `.drawer__mode`), wie am PC.
-
 ## Version 1.221.1 (02.12.2026): Laborwerte auf sehr schmalen Handys
 
 - Health → Blutabnahme: Unter 361 px Breite steht der Wert unter dem Namen statt daneben (`app.css`

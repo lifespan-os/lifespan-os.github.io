@@ -1,6 +1,7 @@
 // LIFESPAN OS Mobil – Body & Longevity (1.3.0): letzte Werte je Bereich wie am PC
 // (Verlauf → „… – letzte Werte“), Verlauf je Messgröße, Werte erfassen und an den PC senden.
 
+import { isPrime, primeTabList } from "./primemode.js";
 import * as B from "./bodydata.js";
 import * as BP from "./bodyparity.js";
 import * as D from "./pcdomain.js";
@@ -14,6 +15,7 @@ import { autoAttrs, autoSaveHtml } from "./autosave.js";
 import { gripActions, gripLatestText, gripPanelHtml, initGrip } from "./gripview.js";
 import { heartActions, heartFieldsHtml, initHeartFields } from "./heartfields.js";
 import { weightJumpNoteHtml } from "./connections.js";
+import { dashActions, dashboardTabHtml } from "./bodydash.js";
 
 let X = null; // { S, esc, header, toast, store, uuid, rerender, go, confirmTwice }
 
@@ -170,6 +172,8 @@ function formCard({ fixed = false } = {}) {
  */
 export const BODY_TABS = [
   ["overview", "Überblick"],
+  // 1.191.0 wie am PC 1.0.258: alle Werte als Kacheln mit Verlauf
+  ["dashboard", "Dashboard"],
   // 1.79.0: Longevity-Protokolle wie am PC 1.0.165
   ["protocols", "Protocols"],
   ["entry", "Erfassen"],
@@ -184,7 +188,7 @@ const BODY_TAB_IDS = new Set(BODY_TABS.map(([v]) => v));
 
 // Oranger Punkt am Reiter mit offenen Punkten für heute (1.109.0, z. B. „Erfassen“ am Morgen)
 const bodyTabsHtml = (tab, marks = openTabsOf("body")) =>
-  `<nav class="tabs" aria-label="Body &amp; Longevity">${BODY_TABS.map(
+  `<nav class="tabs" aria-label="Body &amp; Longevity">${primeTabList("body", BODY_TABS, tab).map(
     ([v, l]) => `<button class="tab ${v === tab ? "active" : ""}" data-act="body-tab" data-arg="${v}" ${v === tab ? 'aria-current="page"' : ""}>${esc(l)}${marks.has(v) ? dotHtml() : ""}</button>`,
   ).join("")}</nav>`;
 
@@ -196,7 +200,25 @@ export function viewBody() {
   if (tab === "overview" || tab === "protocols") {
     let body;
     try {
-      body = tab === "protocols" ? protocolsTabHtml() : longevityTabHtml();
+      // Prime (1.219.0, wie PC 1.0.285): Überblick nur Gewicht, Körperfett, Taille mit Trend
+      body =
+        tab === "protocols"
+          ? protocolsTabHtml()
+          : isPrime() && X.S.catalog?.body
+            ? dashboardTabHtml({ only: D.appMode.PRIME_BODY_METRICS, title: "Gewicht, Körperfett, Taille" })
+            : longevityTabHtml();
+    } catch (e) {
+      console.error(e);
+      body = `<section class="card"><p class="warn">Der Reiter konnte nicht angezeigt werden: ${esc(e.message)}</p></section>`;
+    }
+    return `${head}<main class="wrap">${nav}${body}</main>`;
+  }
+  if (tab === "dashboard") {
+    let body;
+    try {
+      body = X.S.catalog?.body
+        ? dashboardTabHtml()
+        : `<section class="card"><p class="small">Für das Dashboard bitte einmal eine neue Exportdatei vom PC laden.</p></section>`;
     } catch (e) {
       console.error(e);
       body = `<section class="card"><p class="warn">Der Reiter konnte nicht angezeigt werden: ${esc(e.message)}</p></section>`;
@@ -294,12 +316,8 @@ export function viewBodyMetric() {
               .map(
                 (v) => `<div class="meal-item body-value"><span><b>${fmtNum(v.row.value, m.decimals)} ${esc(m.unit)}</b>
                   <span class="muted small">${fmtDate(v.row.date)}${v.row.time ? `, ${esc(v.row.time)} Uhr` : ""}${v.row.method ? ` · ${esc(v.row.method)}` : ""}${v.row.condition ? ` · ${esc(B.CONDITION_SHORT[v.row.condition] ?? "")}` : ""}${v.row.notes ? ` · ${esc(v.row.notes)}` : ""}</span></span>
-                  ${
-                    v.local && !v.sent
-                      ? `<span class="row"><span class="tag">offen</span><button class="btn sm" data-act="body-edit" data-arg="${esc(v.row.id)}">Ändern</button>
-                        <button class="btn sm ghost" data-act="body-remove" data-arg="${esc(v.row.id)}">Löschen</button></span>`
-                      : `<span class="tag">${v.local ? "gesendet" : "PC"}</span>`
-                  }</div>`,
+                  <span class="row">${v.local && !v.sent ? `<span class="tag">offen</span>` : ""}<button class="btn sm" data-act="body-edit" data-arg="${esc(v.row.id)}">Ändern</button>
+                    <button class="btn sm ghost" data-act="body-remove" data-arg="${esc(v.row.id)}">Löschen</button></span></div>`,
               )
               .join("")}</div>`
           : `<p class="empty">Noch keine Werte.</p>`
@@ -633,7 +651,7 @@ export function viewBodyEntry() {
       .join("")}
     ${sections.some((sec) => sec.category === "fitness") ? "" : `<section class="card" id="be-fitness"><h3${d.date === today() ? ' data-open="grip"' : ""}>Fitness &amp; Longevity</h3>${gripPanelHtml(d.date)}</section>`}
     <div class="entry-save">${autoSaveHtml("body-day-save", { note: "Jeder Wert wird beim Verlassen des Feldes automatisch gespeichert." })}</div>
-    <p class="muted small">Messmethode und Uhrzeit gelten für alle Werte ihres Bereichs. Ein geleertes Feld entfernt einen noch nicht gesendeten Wert dieses Tages; Werte vom PC bleiben bestehen.</p>
+    <p class="muted small">Messmethode und Uhrzeit gelten für alle Werte ihres Bereichs. Ein geleertes Feld entfernt den Wert dieses Tages (auch einen vom PC – er wird dort beim nächsten Abgleich gelöscht).</p>
   </main>`;
 }
 
@@ -642,6 +660,7 @@ export function viewBodyEntry() {
 export const bodyActions = {
   ...gripActions,
   ...heartActions,
+  ...dashActions,
   "body-tab": (el) => {
     X.S.bodyTab = el.dataset.arg;
     X.S.trainNotice = null;
@@ -715,7 +734,6 @@ export const bodyActions = {
       r.removed ? `${r.removed} entfernt` : "",
     ].filter(Boolean);
     X.toast(parts.length ? parts.join(", ") : "Keine Änderungen");
-    if (r.kept) X.toast(`${parts.join(", ")}${parts.length ? ". " : ""}Werte vom PC lassen sich nur am PC löschen.`);
     st.day = B.dayForm(X.S.catalog, st.local, d.date);
     X.go("body");
   },
@@ -746,9 +764,9 @@ export const bodyActions = {
     X.rerender();
   },
   "body-edit": (el) => {
-    const e = S().local.entries[el.dataset.arg];
-    if (!e) return;
-    const r = e.row;
+    // seit 1.193.0 auch Werte vom PC (der Handy-Stand ersetzt sie mit gleicher ID)
+    const r = S().local.entries[el.dataset.arg]?.row ?? (X.S.catalog?.body?.measurements ?? []).find((x) => x.id === el.dataset.arg);
+    if (!r) return;
     const m = metricById(r.metric_id);
     S().form = {
       metricId: r.metric_id,
@@ -766,7 +784,7 @@ export const bodyActions = {
   "body-remove": async (el) => {
     if (!X.confirmTwice(el, "Nochmal tippen: löschen")) return;
     try {
-      B.removeValue(S().local, el.dataset.arg);
+      B.removeValue(S().local, el.dataset.arg, new Date(), X.S.catalog);
       await persist();
     } catch (e) {
       X.toast(e.message, true);

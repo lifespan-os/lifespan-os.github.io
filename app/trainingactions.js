@@ -1,4 +1,5 @@
 // LIFESPAN OS Mobil – Training: Aktionen, Eingaben und Auswahlfelder (aus training.js, 1.75.0).
+import { primeSubFor } from "./primemode.js";
 import * as D from "./pcdomain.js";
 import * as P from "./pcdb.js";
 import * as TR from "./trainingdata.js";
@@ -22,7 +23,9 @@ export const trainingActions = {
     const group = TRAINING_GROUPS.find(([g]) => g === el.dataset.arg);
     if (!group) return;
     const last = S.trainSub?.[group[0]];
-    trainingActions["train-tab"]({ dataset: { arg: group[2].some(([v]) => v === last) ? last : group[2][0][0] } });
+    const wanted = group[2].some(([v]) => v === last) ? last : group[2][0][0];
+    // Prime (1.219.0): Auswertung öffnet „Verlauf“
+    trainingActions["train-tab"]({ dataset: { arg: primeSubFor("training", group[2], wanted) } });
   },
   "train-tab": (el) => {
     const S = X.S;
@@ -189,6 +192,12 @@ export const trainingActions = {
     X.rerender();
   },
   // Pläne
+  // aus „Pläne“ ohne Plan (1.193.0): Training → Pläne mit neuem Plan öffnen
+  "plans-new-go": () => {
+    X.S.trainTab = "plans";
+    trainingActions["plan-new"]();
+    X.go("training");
+  },
   "plan-new": () => {
     const S = X.S;
     S.trainPlanEdit = D.planDraft.emptyPlanDraft();

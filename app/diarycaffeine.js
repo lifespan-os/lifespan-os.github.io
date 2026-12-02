@@ -7,6 +7,7 @@ import * as D from "./pcdomain.js";
 import * as CF from "./caffeinedata.js";
 import { caffeineIntakesOn } from "./icoach.js";
 import { X, backToNowIfFromTimeline, today } from "./diary.js";
+import { linkedSuppDropper } from "./diarysupp.js";
 import { autoAttrs, autoSaveHtml } from "./autosave.js";
 
 const C = () => D.caffeine;
@@ -40,14 +41,15 @@ export function caffeineSlotHtml(date, appDay = today()) {
   const totalMg = list.reduce((s, i) => s + i.mg, 0);
   // Voreinstellung zugeklappt wie alle Mahlzeiten (1.150.0)
   const expanded = f !== null || (X.S.mealOpen?.["__caffeine"] ?? false);
-  const editable = (i) => C().isEditableIntake(i) && !i.linked;
+  // seit 1.193.0 auch Einträge der PC-Schnellerfassung (der verknüpfte Supplement-Eintrag entfällt dabei)
+  const editable = (i) => C().isEditableIntake(i);
   const rows = list
     .map(
       (i) => `<li><span class="meal-items__name">${esc(i.timeEstimated ? `ca. ${i.time}` : i.time)} · ${esc(i.label)}
         <span class="muted small">${esc(
           [
             i.ml === null ? "" : `${D.formatNumber(i.ml, 0)} ml`,
-            !C().isEditableIntake(i) ? `aus ${C().CAFFEINE_SOURCE_LABELS[i.source] ?? i.source}` : i.linked ? "PC-Schnellerfassung (am PC ändern)" : "",
+            !C().isEditableIntake(i) ? `aus ${C().CAFFEINE_SOURCE_LABELS[i.source] ?? i.source}` : i.linked ? "auch unter Supplemente" : "",
           ]
             .filter(Boolean)
             .join(" · "),
@@ -153,15 +155,17 @@ export const diaryCaffeineActions = {
     };
     try {
       const wasNew = !f.id;
-      if (f.id) CF.updateIntake(S.catalog, S.caffeine, f.id, input, new Date());
+      const link = linkedSuppDropper();
+      if (f.id) CF.updateIntake(S.catalog, S.caffeine, f.id, input, new Date(), link);
       else f.newId = CF.addIntake(S.catalog, S.caffeine, input, { uuid: X.uuid, now: new Date() });
       await persist();
+      await link.flush();
       // Sofort speichern (1.131.0): Formular bleibt offen und bearbeitet den Eintrag
       if (S.autosaving) {
         if (wasNew) f.id = f.newId;
         f.errors = {};
         S.mealOpen = { ...(S.mealOpen ?? {}), __caffeine: true };
-        X.toast(`${input.label} ${wasNew ? "eingetragen" : "geändert"}: ${C().formatMg(input.mg)} mg um ${input.time} Uhr.`);
+        X.toast(`${input.label} ${wasNew ? "eingetragen" : "geändert"}: ${C().formatMg(input.mg)} mg um ${input.time} Uhr${wasNew && input.ml !== null ? `, ${D.formatNumber(input.ml, 0)} ml zum Wasser` : ""}.`);
         return X.rerender();
       }
       S.diaryCf = null;
@@ -176,8 +180,10 @@ export const diaryCaffeineActions = {
   "dcf-delete": async (el) => {
     if (!X.confirmTwice(el, "Nochmal tippen: entfernen")) return;
     try {
-      CF.deleteIntake(X.S.catalog, X.S.caffeine, el.dataset.arg);
+      const link = linkedSuppDropper();
+      CF.deleteIntake(X.S.catalog, X.S.caffeine, el.dataset.arg, new Date(), link);
       await persist();
+      await link.flush();
     } catch (e) {
       X.toast(e.message, true);
     }

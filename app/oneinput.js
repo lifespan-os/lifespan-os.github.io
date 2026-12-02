@@ -100,7 +100,7 @@ async function save(it, db) {
     if (!c.ok) throw new Error(Object.values(c.errors).filter(Boolean).join(" ") || "Koffein ungültig.");
     CF.addIntake(S.catalog, S.caffeine, { date: t, time: c.entry.time, drinkId: c.entry.drinkId, label: c.entry.label, ml: c.entry.ml, mg: c.entry.mg }, opts);
     await X.store.set("caffeine", S.caffeine);
-    return `${c.entry.label} eingetragen: ${F(c.entry.mg)} mg Koffein.`;
+    return `${c.entry.label} eingetragen: ${F(c.entry.mg)} mg Koffein${c.entry.ml !== null ? `, ${F(c.entry.ml)} ml Wasser` : ""}.`;
   }
   if (it.kind === "fast") {
     const target = { kind: "day", date: t };

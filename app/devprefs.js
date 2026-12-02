@@ -16,6 +16,9 @@ export const BAR_LABELS = [
   ["icons", "Nur Symbole"],
 ];
 export const SEND_REMIND_DAYS = [0, 1, 2, 3, 7, 14];
+// Erinnerung an die Datensicherung (1.193.0, APP eigenständig): Voreinstellung wöchentlich
+export const BACKUP_REMIND_DAYS = [0, 1, 3, 7, 14, 30];
+export const BACKUP_REMIND_DEFAULT = 7;
 
 const TIME = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
@@ -30,6 +33,7 @@ export function normPrefs(prefs) {
   const transfer = {
     remindDays: SEND_REMIND_DAYS.includes(t.remindDays) ? t.remindDays : 0,
     autoMark: t.autoMark === true,
+    backupDays: BACKUP_REMIND_DAYS.includes(t.backupDays) ? t.backupDays : BACKUP_REMIND_DEFAULT,
   };
   const remShown = Array.isArray(p.remShown) ? p.remShown.filter((x) => typeof x === "string") : [];
   // Overview-Ansicht dieses Handys (1.118.0): reduziert (Voreinstellung) oder ausführlich
@@ -39,7 +43,9 @@ export function normPrefs(prefs) {
   // Tagesverlauf → geplantes Training bearbeiten: zuletzt gewählte Geltung und „mitverschieben“ (1.141.0)
   const te = p.trainEdit ?? {};
   const trainEdit = { scope: te.scope === "series" ? "series" : "day", shift: te.shift !== false };
-  return { ...p, theme, barLabels, reminders, quick, transfer, remShown, overviewMode, flowHidden, trainEdit };
+  // Prime | Charged (1.219.0, wie PC 1.0.285): nur dieses Handy, Voreinstellung Charged
+  const appMode = D.appMode.parseAppMode(p.appMode);
+  return { ...p, theme, barLabels, reminders, quick, transfer, remShown, overviewMode, flowHidden, trainEdit, appMode };
 }
 
 /** Wirksames Design: „system“ folgt dem Handy. */
@@ -99,6 +105,20 @@ export function changeQuick(items, quick, { move = null, toggle = null }) {
   // Mindestens ein Eintrag bleibt sichtbar
   if (order.every((id) => hidden.includes(id))) return quick;
   return { order, hidden };
+}
+
+/**
+ * Erinnerung an die Datensicherung (1.193.0): seit `backupDays` Tagen keine Sicherung erstellt. Ohne
+ * Sicherung bisher zählt `firstUseAt` (erster Start dieser Version). Liefert { days, never } oder `null`.
+ */
+export function backupReminder(prefs, now = new Date()) {
+  const days = prefs.transfer.backupDays;
+  if (!days) return null;
+  const last = Date.parse(prefs.lastBackupAt ?? "");
+  const since = Number.isNaN(last) ? Date.parse(prefs.firstUseAt ?? "") : last;
+  if (Number.isNaN(since)) return null;
+  const passed = Math.floor((now.getTime() - since) / 86_400_000);
+  return passed >= days ? { days: passed, never: Number.isNaN(last) } : null;
 }
 
 /**

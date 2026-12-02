@@ -1,4 +1,5 @@
 // LIFESPAN OS Mobil – Menü, untere Leiste, Tastatur und Neuzeichnen mit Bildlauf (aus app.js, 1.74.0).
+import { modeSwitchHtml } from "./primemode.js";
 import * as N from "./nutrition.js";
 import { bodyOpenEntry } from "./body.js";
 import { drawerHtml, QUICK, quickSheetHtml, SECTIONS, tabbarHtml } from "./nav.js";
@@ -53,7 +54,7 @@ export function renderNav() {
   const marks = navMarks();
   lastMarks = marksKey(marks);
   navRoot.innerHTML =
-    drawerHtml({ view: S.view, arg: S.arg, open: S.menuOpen, esc, back: S.logEdit?.back ?? null, marks }) +
+    drawerHtml({ view: S.view, arg: S.arg, open: S.menuOpen, esc, back: S.logEdit?.back ?? null, marks, mode: modeSwitchHtml() }) +
     (bar ? tabbarHtml({ view: S.view, arg: S.arg, back: S.logEdit?.back ?? null, quickOpen: Boolean(S.quickOpen), slots: S.prefs.barSlots, sub: S.subMenu, marks }) + quickSheetHtml(Boolean(S.quickOpen), DP.quickItems(QUICK, S.prefs.quick), oneInputHtml()) : "") +
     // Warnung: Hormongabe seit 12 Stunden überfällig (1.113.0)
     hrtAlarmHtml(esc);
@@ -171,6 +172,8 @@ navRoot.addEventListener("click", (ev) => {
     const sec = SECTIONS.find((x) => x.id === id);
     return go(sec?.view ?? "home");
   }
+  // Prime | Charged im Menü (1.219.0): Ansicht wechseln, das Menü bleibt offen und zeigt die neue Wahl
+  if (el.dataset.act === "app-mode") return actions["app-mode"](el);
   // Warnung „Hormongabe überfällig“ (1.113.0)
   if (el.dataset.act === "hrt-alarm-ok" || el.dataset.act === "hrt-alarm-go") return actions[el.dataset.act](el);
   if (el.dataset.act === "menu-go") {

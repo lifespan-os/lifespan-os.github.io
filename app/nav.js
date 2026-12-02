@@ -87,7 +87,7 @@ const markAttrs = (m, esc) => (m ? `${m.tab ? ` data-tab="${esc(m.tab)}"` : ""} 
 const markDot = (m) => (m ? `<i class="nav__dot" aria-hidden="true"></i>` : "");
 const markLabel = (label, m) => (m ? `${label}, ${m.title}` : label);
 
-export function drawerHtml({ view, arg, open, esc, back = null, marks = null }) {
+export function drawerHtml({ view, arg, open, esc, back = null, marks = null, mode = "" }) {
   const current = sectionOf(view, arg, back);
   const mk = (id) => marks?.get(id) ?? null;
   return `<div class="drawer-backdrop ${open ? "open" : ""}" data-act="menu-close"></div>
@@ -96,6 +96,7 @@ export function drawerHtml({ view, arg, open, esc, back = null, marks = null }) 
       <button class="drawer__transfer ${current === "transfer" ? "active" : ""}" data-act="menu-go" data-arg="transfer" ${current === "transfer" ? 'aria-current="page"' : ""}>${icon("transfer")}<span>Import/Export</span></button>
       <button class="drawer__close" data-act="menu-close" aria-label="Menü schließen">${svg('<path d="M6 6l12 12"/><path d="M18 6L6 18"/>')}</button></div>
     <button class="drawer__search" data-act="gs-open">${icon("search")}<span>Suchen …</span></button>
+    ${mode ? `<div class="drawer__mode">${mode}</div>` : ""}
     <ul>
       ${SECTIONS.filter((s) => !s.header && shown(s)).map(
         (s) => `<li><button class="drawer__item ${s.id === current ? "active" : ""} ${s.view ? "" : "pc-only"}${mk(s.id)?.alert ? " is-alert" : ""}" data-act="menu-go" data-arg="${s.id}"${markAttrs(mk(s.id), esc)} ${mk(s.id) ? `aria-label="${esc(markLabel(s.label, mk(s.id)))}"` : ""} ${s.id === current ? 'aria-current="page"' : ""}>

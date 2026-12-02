@@ -152,6 +152,19 @@ export function connectionsCard(card, area, data, t = today()) {
   return card(`connections-${area}`, K.CONN_AREA_TITLES[area], `bis ${D.formatDate(t)}`, body, { area: AREA_OF[area], wide: true });
 }
 
+/**
+ * Insights in Prime (1.219.0, wie PrimeInsightsCard am PC 1.0.285): höchstens drei wichtigste Aussagen aus allen
+ * Verbindungen (Auswahl in primeView.ts).
+ */
+export function primeInsightsCard(card, data, t = today()) {
+  const P = D.primeView;
+  const top = P.primeFindings(C().allFindings(data.input));
+  const consent = data.consent !== null;
+  const body = `${top.length ? `<div class="advice-list">${top.map((f) => findingHtml(f, consent)).join("")}</div>` : `<p class="muted">Für Aussagen fehlen noch Werte. Erfasse ein paar Tage, dann erscheinen sie hier.</p>`}
+    <p class="card__note">Höchstens ${P.PRIME_FINDINGS} Aussagen aus Ernährung, Training, Schlaf und Gesundheit. Alle Auswertungen zeigt die Ansicht „Charged“.</p>`;
+  return card("prime-findings", "Die wichtigsten Aussagen", `bis ${D.formatDate(t)}`, body, { wide: true });
+}
+
 // ------------------------------------------------------------------ Einflussmatrix (1.203.0)
 
 /**

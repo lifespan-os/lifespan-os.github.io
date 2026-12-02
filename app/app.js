@@ -1,5 +1,6 @@
 // LIFESPAN OS Mobil – Einstieg: Ansichten-Tabelle, Eingaben, Start. Logik in core.js, Speicher in store.js;
 // Oberfläche seit 1.74.0 auf Module verteilt (appbase, sheets, navshell, workoutview, transferview, appactions …).
+import { setModeSource } from "./primemode.js";
 import { readActivityFiles } from "./watchparity.js";
 import { readWearableFiles } from "./wearableui.js";
 import "./sheets.js";
@@ -460,6 +461,8 @@ GY.initGyms(moduleCtx);
 
 initDiary(moduleCtx);
 setNutritionMarks(() => openTabsOf("nutrition"));
+// Prime | Charged (1.219.0): Wahl dieses Handys
+setModeSource(() => S.prefs?.appMode);
 initTimelineDrag();
 
 initVendor(moduleCtx);

@@ -1138,7 +1138,8 @@ function primeOverviewHtml(db, data, widgets, date, isToday) {
         .join(", ")}${intakes.length > 3 ? " …" : ""}`
     : "heute noch keine";
   const open = isToday ? openItemsNow() : [];
-  const hint = D.primeView.primeHint(open.map((o) => o.label), consent && v.band ? v.action : null);
+  // Die Empfehlung steht schon oben bei „Heute“ – der Hinweis nennt den ersten offenen Punkt (02.12.2026)
+  const hint = D.primeView.primeHint(open.map((o) => o.label), null);
   const first = open[0];
   const fig = (label, value, meta = "") =>
     `<div class="prime-figure"><span class="prime-figure__label">${esc(label)}</span><span class="prime-figure__value">${esc(value)}</span>${meta ? `<span class="prime-figure__meta">${esc(meta)}</span>` : ""}</div>`;
@@ -1168,7 +1169,7 @@ function primeOverviewHtml(db, data, widgets, date, isToday) {
     </section>
     <section class="card"><h3>Hinweis des Tages</h3>
       <p class="prime-hint__text">${esc(hint)}${
-        !(consent && v.action) && first ? ` <button class="linkbtn" data-act="menu-go" data-arg="${esc(first.section)}"${phoneTab(first) ? ` data-tab="${esc(phoneTab(first))}"` : ""}>Öffnen</button>` : ""
+        first ? ` <button class="linkbtn" data-act="menu-go" data-arg="${esc(first.section)}"${phoneTab(first) ? ` data-tab="${esc(phoneTab(first))}"` : ""}>Öffnen</button>` : ""
       }</p>
       <p class="card__note">Alle Karten, Diagramme und Auswertungen zeigt die Ansicht „Charged“ (Schalter im Menü). ${link("recovery", "Recovery")}</p>
     </section>

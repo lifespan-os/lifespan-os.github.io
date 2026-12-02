@@ -44,6 +44,7 @@ export function sleepLog(r) {
     sleepLatencyMin: n(r.sleep_latency_min),
     awakeMin: n(r.awake_min),
     awakenings: n(r.awakenings),
+    awakeningsLong: n(r.awakenings_long),
     quality: n(r.quality),
     notes: n(r.notes),
     efficiencyPct: n(r.efficiency_pct),

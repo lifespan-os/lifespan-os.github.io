@@ -365,7 +365,7 @@ function entriesCard(logs, naps, napMin) {
           <span class="muted small"><span class="nowrap">${esc(l.bedTime)}–${esc(l.wakeTime)} Uhr</span> · im Bett <span class="nowrap">${dur(l.timeInBedMin)}</span>${nap !== undefined ? ` · Nacht <span class="nowrap">${dur(l.sleepMin)}</span> + Nickerchen <span class="nowrap">${dur(nap)}</span>` : ""}</span>
           <span class="muted small">${[
             l.efficiencyPct !== null ? `Efficiency ${l.efficiencyPct} %` : "",
-            l.awakenings !== null ? `${l.awakenings} Wachphasen` : "",
+            l.awakenings !== null ? `${l.awakenings} Wachphasen${l.awakeningsLong !== null ? ` (${l.awakeningsLong} über 90 s)` : ""}` : l.awakeningsLong !== null ? `${l.awakeningsLong} Wachphasen über 90 s` : "",
             l.quality !== null ? `Qualität ${l.quality} / 10` : "",
             l.method ?? "",
           ]
@@ -395,6 +395,7 @@ function sleepDraft(row) {
         sleepLatencyMin: str(row.sleep_latency_min),
         awakeMin: str(row.awake_min),
         awakenings: str(row.awakenings),
+        awakeningsLong: str(row.awakenings_long),
         quality: str(row.quality),
         notes: row.notes ?? "",
         efficiencyPct: str(row.efficiency_pct),
@@ -461,7 +462,8 @@ function editSleepView(f) {
         ${field("wakeTime", "Aufgestanden", d.wakeTime, { type: "time", error: e.wakeTime, req: true })}
         ${field("sleepLatencyMin", "Einschlafdauer (optional)", d.sleepLatencyMin, { unit: "min", mode: "numeric", error: e.sleepLatencyMin })}
         ${field("awakeMin", "Wach in der Nacht (optional)", d.awakeMin, { unit: "min", mode: "numeric", error: e.awakeMin })}
-        ${field("awakenings", "Wachphasen (optional)", d.awakenings, { unit: "×", mode: "numeric", error: e.awakenings, hint: "Wie oft du nachts aufgewacht bist." })}
+        ${field("awakenings", "Wachphasen gesamt (optional)", d.awakenings, { unit: "×", mode: "numeric", error: e.awakenings, hint: "Wie oft du nachts aufgewacht bist. Polar trägt es am PC aus dem Hypnogramm ein." })}
+        ${field("awakeningsLong", "Wachphasen über 90 s (optional)", d.awakeningsLong, { unit: "×", mode: "numeric", error: e.awakeningsLong, hint: "Davon länger als 90 Sekunden wach – höchstens so viele wie gesamt." })}
         ${field("quality", "Schlafqualität (optional)", d.quality, { unit: "/ 10", mode: "numeric", error: e.quality, hint: "1 = sehr schlecht, 10 = sehr gut." })}
         ${field("efficiencyPct", "Efficiency (optional)", d.efficiencyPct, { unit: "%", mode: "numeric", error: e.efficiencyPct, hint: "Anteil der Zeit im Bett, in der du geschlafen hast." })}
       </div>
@@ -843,6 +845,7 @@ export const logsActions = {
         sleepLatencyMin: "",
         awakeMin: "",
         awakenings: "",
+        awakeningsLong: "",
         quality: "",
         notes: "",
         efficiencyPct: "",

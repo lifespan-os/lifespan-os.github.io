@@ -7,6 +7,11 @@
 // Prüfregeln wie im Rust-Kern (sleep.rs, nap.rs, recovery.rs).
 // Seit 1.56.0 auch die Griffkraft aus Quick Fill (grip_strength_measurement, je Tag eine Messung,
 // grip.rs).
+// Seit 1.197.0 Muskelkater je Region (Spalte soreness_regions, JSON-Text wie PC Schema 89).
+// Seit 1.220.0 Wachphasen über 90 Sekunden (Spalte awakenings_long, wie PC Schema 96).
+
+import * as D from "./pcdomain.js";
+const SR = D.soreness;
 
 export const SLEEP_COLUMNS = [
   "id",
@@ -147,6 +152,15 @@ export function saveSleep(db, local, draft, { uuid, now = new Date() }) {
     errors.awakeMin = "Einschlafdauer und Wachzeit sind zusammen länger als die Zeit im Bett.";
   }
   const awakenings = int(errors, "awakenings", "Die Anzahl der Wachphasen", draft.awakenings, 0, 50);
+  const old = draft.id ? listOf(db, "sleep").find((s) => s.id === draft.id) : null;
+  // Ohne Feld im Entwurf (ältere Aufrufer) bleibt der bisherige Wert
+  const awakeningsLong =
+    draft.awakeningsLong === undefined
+      ? (old?.awakenings_long ?? null)
+      : int(errors, "awakeningsLong", "Die Anzahl der Wachphasen über 90 Sekunden", draft.awakeningsLong, 0, 50);
+  if (awakenings !== null && awakeningsLong !== null && awakeningsLong > awakenings && !errors.awakeningsLong) {
+    errors.awakeningsLong = "Es kann nicht mehr Wachphasen über 90 Sekunden als Wachphasen insgesamt geben.";
+  }
   const quality = int(errors, "quality", "Die Schlafqualität", draft.quality, 1, 10);
   const notes = text(errors, "notes", draft.notes, 1000);
   const method = text(errors, "method", draft.method, 40);
@@ -170,7 +184,6 @@ export function saveSleep(db, local, draft, { uuid, now = new Date() }) {
   }
   if (Object.keys(errors).length) return { errors };
   const iso = now.toISOString();
-  const old = draft.id ? listOf(db, "sleep").find((s) => s.id === draft.id) : null;
   const id = draft.id ?? uuid();
   const row = {
     id,
@@ -189,6 +202,7 @@ export function saveSleep(db, local, draft, { uuid, now = new Date() }) {
     deep_min: phases.deepMin ?? null,
     rem_min: phases.remMin ?? null,
     method,
+    awakenings_long: awakeningsLong,
   };
   local.sleep[id] = { row, sent: false };
   delete local.deleted[`sleep_log:${id}`];
@@ -226,8 +240,13 @@ export function saveRecovery(db, local, draft, { uuid, now = new Date() }) {
   const soreness = int(errors, "soreness", "Der Muskelkater", draft.soreness, 0, 10);
   const stress = int(errors, "stress", "Der Stress", draft.stress, 0, 10);
   const notes = text(errors, "notes", draft.notes, 1000);
+  // Muskelkater je Region (1.197.0, wie PC 1.0.264 / Schema 89): Liste { region, value, kind, side }
+  const regions = Array.isArray(draft.regions) ? draft.regions.map((r) => ({ region: r.region, value: r.value, kind: r.kind ?? "doms", side: r.side ?? null })) : [];
+  const regionsErr = SR.regionsError(regions);
+  if (regionsErr) errors.sorenessRegions = regionsErr;
   if (!Object.keys(errors).length && readiness === null && fatigue === null && soreness === null && stress === null) {
-    errors.readiness = "Bitte mindestens eine Einschätzung wählen.";
+    if (regions.length) errors.soreness = "Bitte zu den Regionen auch den Gesamtwert für Muskelkater angeben.";
+    else errors.readiness = "Bitte mindestens eine Einschätzung wählen.";
   }
   if (date && listOf(db, "recovery").some((r) => r.date === date && r.id !== draft.id)) {
     errors.date = "Für diesen Tag gibt es bereits einen Eintrag. Bitte diesen bearbeiten.";
@@ -236,7 +255,8 @@ export function saveRecovery(db, local, draft, { uuid, now = new Date() }) {
   const iso = now.toISOString();
   const old = draft.id ? listOf(db, "recovery").find((s) => s.id === draft.id) : null;
   const id = draft.id ?? uuid();
-  const row = { id, date, readiness, fatigue, soreness, stress, notes, created_at: old?.created_at ?? iso, updated_at: iso };
+  const soreness_regions = regions.length ? JSON.stringify(SR.sortRegions(regions)) : null;
+  const row = { id, date, readiness, fatigue, soreness, stress, notes, soreness_regions, created_at: old?.created_at ?? iso, updated_at: iso };
   local.recovery[id] = { row, sent: false };
   delete local.deleted[`recovery_log:${id}`];
   return { row };
@@ -341,9 +361,18 @@ export function logTables(local, { all = false } = {}) {
     Object.values(l[kind])
       .filter((e) => all || !e.sent)
       .map((e) => pick(e.row, cols));
-  const sleep = rows("sleep", SLEEP_COLUMNS);
+  // awakenings_long nur mitschicken, wenn gesetzt: ältere PCs (vor Schema 96) kennen das Feld nicht.
+  const sleep = Object.values(l.sleep)
+    .filter((e) => all || !e.sent)
+    .map((e) => {
+      const row = pick(e.row, SLEEP_COLUMNS);
+      return e.row.awakenings_long === null || e.row.awakenings_long === undefined ? row : { ...row, awakenings_long: e.row.awakenings_long };
+    });
   const naps = rows("naps", NAP_COLUMNS);
-  const recovery = rows("recovery", RECOVERY_COLUMNS);
+  // soreness_regions nur mitschicken, wenn gesetzt: ältere PCs (vor Schema 89) kennen das Feld nicht.
+  const recovery = Object.values(l.recovery)
+    .filter((e) => all || !e.sent)
+    .map((e) => (e.row.soreness_regions ? { ...pick(e.row, RECOVERY_COLUMNS), soreness_regions: e.row.soreness_regions } : pick(e.row, RECOVERY_COLUMNS)));
   const grip = rows("grip", GRIP_COLUMNS);
   if (sleep.length) out.sleep_log = sleep;
   if (naps.length) out.sleep_nap = naps;

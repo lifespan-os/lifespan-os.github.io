@@ -315,6 +315,7 @@ function sleepDraftOf(r) {
     sleepLatencyMin: s(r.sleep_latency_min),
     awakeMin: s(r.awake_min),
     awakenings: s(r.awakenings),
+    awakeningsLong: s(r.awakenings_long),
     quality: s(r.quality),
     notes: r.notes ?? "",
     efficiencyPct: s(r.efficiency_pct),
@@ -375,7 +376,7 @@ export const extrasActions = {
           errors[k] = "Bitte Zubettgehen und Aufstehen als Uhrzeit eingeben, z. B. 23:15.";
           continue;
         }
-        nights.push({ id: null, date: m.date, bedTime: bed, wakeTime: wake, sleepLatencyMin: "", awakeMin: "", awakenings: "", quality: "", notes: "", efficiencyPct: "", lightMin: "", deepMin: "", remMin: "", method: "" });
+        nights.push({ id: null, date: m.date, bedTime: bed, wakeTime: wake, sleepLatencyMin: "", awakeMin: "", awakenings: "", awakeningsLong: "", quality: "", notes: "", efficiencyPct: "", lightMin: "", deepMin: "", remMin: "", method: "" });
         continue;
       }
       const v = Q().parseFillInput(f.inputs[k] ?? "");

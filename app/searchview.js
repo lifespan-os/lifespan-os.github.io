@@ -389,6 +389,7 @@ const SLEEP_FIELD = {
   "sleep-latency": "sleepLatencyMin",
   "sleep-awake": "awakeMin",
   "sleep-awakenings": "awakenings",
+  "sleep-awakenings-long": "awakeningsLong",
   "sleep-quality": "quality",
   "sleep-efficiency": "efficiencyPct",
 };

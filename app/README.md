@@ -2815,6 +2815,12 @@ Maschinendatenbank“ zeigte 65 ähnliche Maschinen statt genau dieser.
   `machineKeywords` in `domain/searchInfo.ts`); im Training benutzte Maschinen stehen weiter oben.
 - PC: Der Direktlink zeigt nur noch diese eine Maschine mit offenen Details („Filter zurücksetzen“ zeigt alle).
 
+## Version 1.221.1 (02.12.2026): Laborwerte auf sehr schmalen Handys
+
+- Health → Blutabnahme: Unter 361 px Breite steht der Wert unter dem Namen statt daneben (`app.css`
+  `.lab-values__row`). Die Layout-Prüfung 26 hatte bei 320 px lange Parameternamen gemeldet: gequetscht und ein
+  Einzelbuchstabe in der Trennung.
+
 ## Version 1.221.0 (02.12.2026): Polar AccessLink v4 – Anzeige und Herkunft der Wachphasen (wie PC 1.0.288)
 
 - Sleep → Letzte Nacht im Detail (`heart.js`): Teilwerte des Sleep Score, „Unterbrechungen laut Polar“ (gesamt,

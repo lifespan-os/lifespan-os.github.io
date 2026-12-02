@@ -669,6 +669,11 @@ button.water-glass:active { background: var(--c-sunken); border-color: var(--lin
 .lab-values__name { overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
 .lab-values__val { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .lab-values__ref { grid-column: 1 / -1; }
+/* Sehr schmale Handys (320 px, Layout-Prüfung 1.221.0): Name über die volle Breite, Wert darunter */
+@media (max-width: 360px) {
+  .lab-values__row { grid-template-columns: minmax(0, 1fr); }
+  .lab-values__val { text-align: left; }
+}
 .data-table tr.is-flagged td { background: rgba(201, 60, 60, .06); }
 .lab-chart .lab-band { fill: rgba(31, 157, 92, .14); }
 .lab-chart .lab-dot { fill: var(--blue); }

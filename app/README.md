@@ -2815,6 +2815,14 @@ Maschinendatenbank“ zeigte 65 ähnliche Maschinen statt genau dieser.
   `machineKeywords` in `domain/searchInfo.ts`); im Training benutzte Maschinen stehen weiter oben.
 - PC: Der Direktlink zeigt nur noch diese eine Maschine mit offenen Details („Filter zurücksetzen“ zeigt alle).
 
+## Version 1.220.0 (02.12.2026): Wachphasen gesamt und über 90 s (wie PC 1.0.286)
+
+- Sleep → Nacht erfassen/bearbeiten: „Wachphasen gesamt“ und neu „Wachphasen über 90 s“ (0–50, höchstens so viele
+  wie gesamt; Prüfung wie `sleep::save`). Liste: „3 Wachphasen (1 über 90 s)“.
+- Am PC füllt der Polar-Import beide Werte aus dem Hypnogramm; das Handy bekommt sie mit der nächsten PC-Datei.
+- Rückgabe an den PC: `awakenings_long` nur, wenn gesetzt (ältere PCs vor Schema 96 kennen das Feld nicht). Ein
+  Entwurf ohne das Feld (z. B. aus Quick Fill) behält den bisherigen Wert.
+
 ## Version 1.219.0 (02.12.2026): Prime | Charged (wie PC 1.0.285)
 
 Wunsch des Nutzers (01.12.2026, Variante C freigegeben): zwei Ansichten der ganzen App. **Charged** ist die App wie

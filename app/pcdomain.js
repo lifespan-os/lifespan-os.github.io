@@ -33039,11 +33039,19 @@ var ENTRY_FIELDS = [
   },
   {
     id: "sleep-awakenings",
-    label: "Wachphasen (Anzahl)",
+    label: "Wachphasen gesamt (Anzahl)",
     where: "Sleep",
     detail: "Wie oft du nachts aufgewacht bist",
     keywords: ["Aufwachen", "Unterbrechungen", "Awakenings", ...SLEEP_WORDS],
     pc: sleep("sleep-awakenings")
+  },
+  {
+    id: "sleep-awakenings-long",
+    label: "Wachphasen \xFCber 90 s (Anzahl)",
+    where: "Sleep",
+    detail: "Wie oft du nachts l\xE4nger als 90 Sekunden wach warst",
+    keywords: ["Aufwachen", "Unterbrechungen", "lange Wachphasen", "Awakenings", ...SLEEP_WORDS],
+    pc: sleep("sleep-awakenings-long")
   },
   {
     id: "sleep-quality",

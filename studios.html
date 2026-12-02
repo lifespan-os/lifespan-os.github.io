@@ -134,8 +134,8 @@ footer { border-top: 1px solid var(--line); padding: 24px 0 40px; color: var(--m
     .then(function (d) {
       var g = (d.gyms || []).slice().sort(function (a, b) { return a.name.localeCompare(b.name, "de"); });
       gyms.innerHTML = g.length ? g.map(function (x) {
-        return '<li class="pkg"><div><h2>' + esc(x.name) + (x.own ? '<span class="tag">' + num(x.own) + ' eigene Maschinen</span>' : '') + '</h2>' + (x.address ? '<p>' + esc(x.address) + '</p>' : '') +
-          '<p class="meta">' + num(x.machines) + ' Maschinen · Stand ' + stand(x.created) + (x.size ? ' · ' + kb(x.size) : '') + (x.by ? ' · eingereicht von ' + esc(x.by) : '') + '</p></div>' +
+        return '<li class="pkg"><div><h2>' + esc(x.name) + (x.own ? '<span class="tag">' + num(x.own) + (x.own === 1 ? ' eigene Maschine' : ' eigene Maschinen') + '</span>' : '') + '</h2>' + (x.address ? '<p>' + esc(x.address) + '</p>' : '') +
+          '<p class="meta">' + num(x.machines) + (x.machines === 1 ? ' Maschine' : ' Maschinen') + ' · Stand ' + stand(x.created) + (x.size ? ' · ' + kb(x.size) : '') + (x.by ? ' · eingereicht von ' + esc(x.by) : '') + '</p></div>' +
           '<a class="dl" href="app/gyms/' + encodeURIComponent(x.file) + '" download="' + esc(x.file) + '">' + icon + 'Herunterladen</a></li>';
       }).join("") : '<li class="note">Noch keine geteilten Gyms – schick uns deins (siehe unten).</li>';
     })

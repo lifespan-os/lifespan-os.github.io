@@ -9,6 +9,7 @@ import * as D from "./pcdomain.js";
 import * as W from "./wearabledata.js";
 import { buildDb, today } from "./diary.js";
 import { COLOR, esc, trendSvg } from "./pcview.js";
+import { icon } from "./nav.js";
 import { heartOn } from "./trainingstats.js";
 import { watchAdoptHtml } from "./watchparity.js";
 
@@ -17,6 +18,36 @@ const shift = (iso, n) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * DAY_MS).
 const num = (v, d = 0) => (v === null || v === undefined ? "–" : D.formatNumber(v, d));
 const dur = (min) => (min === null || min === undefined || !Number.isFinite(min) ? "–" : D.formatDuration(min));
 const note = (t) => `<p class="card__note">${t}</p>`;
+
+// ------------------------------------------------------------------ Erklärungen je Kachel (1.226.0 wie PC 1.0.293)
+
+/**
+ * Kachel von „Eine Nacht im Detail“ mit Info-Knopf: `[key, Wert-HTML, Beschriftung]`. Der Knopf öffnet unter der
+ * Reihe, was das Feld misst, wie der Wert zu deuten ist und wie man ihn beeinflusst (Texte aus
+ * src/domain/nightInfo.ts über wearabledata.js). `open` = Schlüssel der offenen Erklärung.
+ */
+function infoTile([key, value, label], open) {
+  const has = !!W.nightInfo(key);
+  return `<div${has ? ' class="stat-tile--info"' : ""}><b>${value}</b><span>${esc(label)}</span>${
+    has
+      ? `<button class="stat-info" data-act="night-info" data-arg="${esc(key)}" aria-expanded="${open === key}" aria-label="Erklärung: ${esc(label)}">${icon("info")}</button>`
+      : ""
+  }</div>`;
+}
+
+function infoRow(tiles, open) {
+  if (!tiles.length) return "";
+  const keys = tiles.map((t) => t[0]);
+  const info = open && keys.includes(open) ? W.nightInfo(open) : null;
+  const label = info ? tiles.find((t) => t[0] === open)[2] : "";
+  return `<div class="stat stat--wide">${tiles.map((t) => infoTile(t, open)).join("")}</div>${
+    info
+      ? `<div class="night-info" role="note" aria-label="Erklärung: ${esc(label)}"><p class="night-info__title">${esc(label)}</p>${["what", "means", "influence"]
+          .map((k) => `<p><strong>${esc(W.NIGHT_INFO_HEADS[k])}</strong> ${esc(info[k])}</p>`)
+          .join("")}</div>`
+      : ""
+  }`;
+}
 
 /** Zeilen aus dem PC-Export (snake_case) → Felder wie am PC (camelCase). */
 const camel = (row) => Object.fromEntries(Object.entries(row).map(([k, v]) => [k.replace(/_([a-z])/g, (_, c) => c.toUpperCase()), v]));
@@ -465,7 +496,7 @@ export function heartTabHtml(catalog, state = {}) {
 }
 
 /** Sleep → Gemessene Nächte (nur wenn im Zeitraum vorhanden). `logs` = eigene Nächte wie am PC. */
-export function measuredSleepHtml(catalog, from, to, logs, caffeine = null) {
+export function measuredSleepHtml(catalog, from, to, logs, caffeine = null, infoOpen = null) {
   const nights = wearableOf(catalog)
     .sleep.filter((s) => s.date >= from && s.date <= to)
     .reverse();
@@ -500,7 +531,7 @@ export function measuredSleepHtml(catalog, from, to, logs, caffeine = null) {
         return `<li class="meal-item"><span><b>${esc(D.formatDate(n.date))}</b><br><span class="muted small">Tief ${min(n.deepS)} · REM ${min(n.remS)} · Leicht ${min(n.lightS)} · Unterbr. ${min(n.interruptionS)}${low !== null ? ` · min. HF ${low}` : ""}${n.sleepScore != null ? ` · Schlafwert ${num(n.sleepScore)}` : ""}</span></span><span class="meal-item__side"><strong>${dur(W.measuredSleepMin(n))}</strong>${o && o.method !== n.source ? `<br><span class="muted small">eigene ${dur(o.sleepMin)}</span>` : ""}</span></li>`;
       })
       .join("")}</ul>
-    ${nightDetailHtml(nights[0], wearableOf(catalog), caffeine)}
+    ${nightDetailHtml(nights[0], wearableOf(catalog), caffeine, infoOpen)}
     ${note("Gemessen von der Uhr (Polar, am PC synchronisiert). Wearables erkennen Schlaf und Wach recht gut, Schlafphasen nur mäßig genau – aussagekräftig ist der Verlauf über viele Nächte. Schwankung der Einschlafzeit = Standardabweichung (ab 3 Nächten).")}
   </section>`;
 }
@@ -555,7 +586,7 @@ export function nightLineSvg(json, { color, label, unit, digits = 0, overlay = n
  * Koffein über der Nacht in der Herzfrequenz-Grafik (wie am PC, gleiche Rechnung wie „Koffein vor
  * dem Schlafen“).
  */
-function nightDetailHtml(n, w, caffeine = null) {
+function nightDetailHtml(n, w, caffeine = null, infoOpen = null) {
   if (!n) return "";
   const rec = w.recovery.find((r) => r.date === n.date && r.source === n.source);
   const segs = W.hypnogramSegments(n);
@@ -575,16 +606,22 @@ function nightDetailHtml(n, w, caffeine = null) {
   const ansStatus = rec ? W.usualLabel(rec.ansChargeStatus ?? null) : null;
   const rechargeHtml = rec
     ? `<h4 class="logs-sub">Nightly Recharge (Polar)</h4>
-    <div class="stat stat--wide">
-      <div><b>${num(rec.hrAvg)}</b><span>Ø Puls /min (→ Ruhepuls)</span></div>
-      <div><b>${num(rec.hrvMs)}</b><span>Ø HRV ms</span></div>
-      <div><b>${num(rec.breathingAvg, 1)}</b><span>Ø Atemfrequenz /min</span></div>
-    </div>
-    <div class="stat stat--wide">
-      <div><b>${num(rec.rrAvgMs)}</b><span>Ø Schlag-zu-Schlag ms</span></div>
-      <div><b>${num(rec.ansCharge, 1)}</b><span>ANS Charge (−10…+10)</span></div>
-      <div><b>${recharge ? esc(recharge) : "–"}</b><span>Nightly Recharge</span></div>
-    </div>
+    ${infoRow(
+      [
+        ["hrAvg", num(rec.hrAvg), "Ø Puls /min (→ Ruhepuls)"],
+        ["hrvMs", num(rec.hrvMs), "Ø HRV ms"],
+        ["breathingAvg", num(rec.breathingAvg, 1), "Ø Atemfrequenz /min"],
+      ],
+      infoOpen,
+    )}
+    ${infoRow(
+      [
+        ["rrAvgMs", num(rec.rrAvgMs), "Ø Schlag-zu-Schlag ms"],
+        ["ansCharge", num(rec.ansCharge, 1), "ANS Charge (−10…+10)"],
+        ["rechargeStatus", recharge ? esc(recharge) : "–", "Nightly Recharge"],
+      ],
+      infoOpen,
+    )}
     ${ansStatus ? `<p class="muted small">ANS Charge: ${esc(ansStatus)}</p>` : ""}
     ${(() => {
       // Recovery-Indikator laut Polar (AccessLink v4, seit 1.225.0 angezeigt wie PC 1.0.293)
@@ -615,27 +652,36 @@ function nightDetailHtml(n, w, caffeine = null) {
       ].filter(Boolean)
     : [];
   return `<h4 class="logs-sub">Letzte Nacht im Detail (${esc(D.formatDate(n.date))})</h4>
-    <div class="stat stat--wide">
-      <div><b>${num(n.sleepScore)}</b><span>Schlafwert (Polar)</span></div>
-      <div><b>${num(n.continuity, 1)}</b><span>Kontinuität (1–5)</span></div>
-      <div><b>${n.cycles ?? "–"}</b><span>Schlafzyklen</span></div>
-      <div><b>${eff !== null ? `${eff} %` : "–"}</b><span>Schlafeffizienz</span></div>
-    </div>
+    ${infoRow(
+      [
+        ["sleepScore", num(n.sleepScore), "Schlafwert (Polar)"],
+        ["continuity", num(n.continuity, 1), "Kontinuität (1–5)"],
+        ["cycles", n.cycles ?? "–", "Schlafzyklen"],
+        ["efficiency", eff !== null ? `${eff} %` : "–", "Schlafeffizienz"],
+        // Hauttemperatur als Kachel wie am PC (1.226.0)
+        ["skinTemp", skin?.value != null ? `${num(skin.value, 1)} °C` : "–", "Hauttemperatur"],
+      ],
+      infoOpen,
+    )}
     ${
       n.groupDurationScore != null || n.groupSolidityScore != null || n.groupRegenerationScore != null
-        ? `<div class="stat stat--wide">
-      <div><b>${num(n.groupDurationScore)}</b><span>Schlafmenge (Teilwert)</span></div>
-      <div><b>${num(n.groupSolidityScore)}</b><span>Stabilität (Teilwert)</span></div>
-      <div><b>${num(n.groupRegenerationScore)}</b><span>Erholung (Teilwert)</span></div>
-    </div>`
+        ? infoRow(
+            [
+              ["groupDuration", num(n.groupDurationScore), "Schlafmenge (Teilwert)"],
+              ["groupSolidity", num(n.groupSolidityScore), "Stabilität (Teilwert)"],
+              ["groupRegeneration", num(n.groupRegenerationScore), "Erholung (Teilwert)"],
+            ],
+            infoOpen,
+          )
         : ""
     }
     ${(() => {
-      // Teilwerte des Sleep Score (AccessLink v4)
+      // Teilwerte des Sleep Score (AccessLink v4), je mit Erklärung (1.226.0)
       const parts = W.sleepScoreParts(n);
-      return parts.length
-        ? `<div class="stat stat--wide">${parts.map((p) => `<div><b>${num(p.value)}</b><span>${esc(p.label)} (Teilwert)</span></div>`).join("")}</div>`
-        : "";
+      return infoRow(
+        parts.map((p) => [W.SLEEP_PART_INFO[p.key] ?? p.key, num(p.value), `${p.label} (Teilwert)`]),
+        infoOpen,
+      );
     })()}
     ${(() => {
       const sleptMin = W.measuredSleepMin(n);
@@ -656,8 +702,8 @@ function nightDetailHtml(n, w, caffeine = null) {
       return lines.length ? `<ul class="list">${lines.map((l) => `<li class="muted small">${l}</li>`).join("")}</ul>` : "";
     })()}
     ${rechargeHtml}
-    ${ppiHtml(n)}
-    ${charge ? `<p class="muted small">Sleep Charge laut Polar: <strong>${esc(charge)}</strong>${skin?.value != null ? ` · Hauttemperatur ${num(skin.value, 1)} °C` : ""}</p>` : skin?.value != null ? `<p class="muted small">Hauttemperatur ${num(skin.value, 1)} °C</p>` : ""}
+    ${ppiHtml(n, infoOpen)}
+    ${charge ? `<p class="muted small">Sleep Charge laut Polar: <strong>${esc(charge)}</strong></p>` : ""}
     ${
       segs.length && total > 0
         ? `<div class="goal-bar goal-bar--energy" role="img" aria-label="Schlafverlauf">${segs
@@ -791,14 +837,14 @@ export function workoutHeartHtml(h) {
  * Herzschlag-Intervalle (PPI) der Nacht (1.225.0 wie PC 1.0.293, `MeasuredSleepCard`): Kennzahlen, die der PC
  * aus den Rohdaten zwischen Einschlafen und Aufwachen gerechnet hat (die Rohdaten selbst bleiben am PC).
  */
-function ppiHtml(n) {
+function ppiHtml(n, infoOpen = null) {
   const p = W.ppiNight(n);
   if (!p) return "";
-  const stats = p.metrics.length
-    ? `<div class="stat stat--wide">${p.metrics
-        .map((m) => `<div><b>${esc(D.formatNumber(m.value, m.digits))}</b><span>${esc(m.label)} ${esc(m.unit)}</span></div>`)
-        .join("")}</div>`
-    : "";
+  // je Kennzahl ein Info-Knopf (1.226.0 wie PC 1.0.293)
+  const stats = infoRow(
+    p.metrics.map((m) => [m.key, esc(D.formatNumber(m.value, m.digits)), `${m.label} ${m.unit}`]),
+    infoOpen,
+  );
   return `<h4 class="logs-sub">Herzschlag-Intervalle (PPI) der Nacht</h4>
     ${stats}
     <p class="muted small">${esc(D.formatNumber(p.count, 0))} Intervalle in der Nacht${p.validPct !== null ? `, davon ${esc(D.formatNumber(p.validPct, 0))} % verwertbar` : ""}${!p.metrics.length && p.count > 0 ? " – zu wenige für Kennzahlen" : ""}. Gerechnet am PC aus den Rohdaten der Uhr (nur zwischen Einschlafen und Aufwachen; Hautkontakt, ohne Bewegung, höchstens 20 % Änderung von Schlag zu Schlag). Polars eigene HRV gilt nur für die ersten Stunden des Schlafs.</p>`;

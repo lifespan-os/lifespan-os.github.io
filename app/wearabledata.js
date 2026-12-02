@@ -1,6 +1,6 @@
 // LIFESPAN OS Mobil – Rechnungen für Heart, gemessene Nächte, Schritte über den Tag und Blutzucker (1.47.0).
-// Gebündelt aus src/domain/wearable.ts, src/domain/wearableMore.ts und src/domain/glucose.ts des PCs (esbuild,
-// ES2022) – dort ändern und testen, dann neu erzeugen.
+// Gebündelt aus src/domain/wearable.ts, src/domain/wearableMore.ts, src/domain/glucose.ts und – seit 1.226.0 –
+// src/domain/nightInfo.ts (Erklärungen je Kachel) des PCs (esbuild, ES2022) – dort ändern und testen, dann neu erzeugen.
 // src/domain/wearable.ts
 function describeSync(r) {
   const parts = [
@@ -117,7 +117,7 @@ var SLEEP_SCORE_PARTS = [
 function sleepScoreParts(s) {
   return SLEEP_SCORE_PARTS.flatMap((p) => {
     const v = s[p.key];
-    return typeof v === "number" ? [{ label: p.label, value: v }] : [];
+    return typeof v === "number" ? [{ key: p.key, label: p.label, value: v }] : [];
   });
 }
 var OWN_BASELINE_DAYS = 28;
@@ -258,15 +258,21 @@ function zoneMinutes(samples, zones) {
 function ppiNight(n) {
   if (n.ppiCount == null) return null;
   const metrics = [];
-  const add = (label, value, digits, unit) => {
-    if (value != null && Number.isFinite(value)) metrics.push({ label, value, digits, unit });
+  const add = (key, label, value, digits, unit) => {
+    if (value != null && Number.isFinite(value)) metrics.push({ key, label, value, digits, unit });
   };
-  add("RMSSD", n.ppiRmssdMs, 0, "ms");
-  add("SDNN", n.ppiSdnnMs, 0, "ms");
-  add("pNN50", n.ppiPnn50Pct, 0, "%");
-  add("\xD8 Intervall", n.ppiMeanNnMs, 0, "ms");
+  add("ppiRmssd", "RMSSD", n.ppiRmssdMs, 0, "ms");
+  add("ppiSdnn", "SDNN", n.ppiSdnnMs, 0, "ms");
+  add("ppiPnn50", "pNN50", n.ppiPnn50Pct, 0, "%");
+  add("ppiMeanNn", "\xD8 Intervall", n.ppiMeanNnMs, 0, "ms");
   if (n.ppiMeanNnMs != null && n.ppiMeanNnMs > 0)
-    add("\xD8 Puls aus den Intervallen", Math.round(6e4 / n.ppiMeanNnMs * 10) / 10, 0, "/min");
+    add(
+      "ppiHr",
+      "\xD8 Puls aus den Intervallen",
+      Math.round(6e4 / n.ppiMeanNnMs * 10) / 10,
+      0,
+      "/min"
+    );
   return { count: n.ppiCount, validPct: n.ppiValidPct ?? null, metrics };
 }
 var RECHARGE_STEPS = ["sehr schlecht", "schlecht", "beeintr\xE4chtigt", "OK", "gut", "sehr gut"];
@@ -1382,15 +1388,173 @@ function dayMeanBySleep(rows) {
     )
   ];
 }
+
+// src/domain/nightInfo.ts
+var SLEEP_HABITS = "Genug Schlafgelegenheit (Erwachsene 7\u20139 h), feste Zubett- und Aufstehzeiten auch am Wochenende, kein Alkohol am Abend, letzte gro\xDFe Mahlzeit 2\u20133 Stunden vor dem Schlafen, Koffein sp\xE4testens etwa 8 Stunden vorher, Schlafzimmer dunkel, ruhig und k\xFChl (etwa 16\u201319 \xB0C).";
+var DISTURBANCES = "St\xF6rquellen verringern: kein Alkohol am Abend, abends weniger trinken (n\xE4chtliches Wasserlassen), L\xE4rm, Licht und W\xE4rme im Schlafzimmer vermeiden, nachts nicht aufs Handy schauen. Lautes Schnarchen, Atemaussetzer oder h\xE4ufiges langes Wachliegen \xFCber Wochen \xE4rztlich abkl\xE4ren lassen.";
+var RECOVERY_HABITS = "Langfristig senkt lockeres Ausdauertraining den Puls und hebt die HRV. Kurzfristig: kein Alkohol, fr\xFCheres und leichteres Abendessen, genug trinken, k\xFChles Schlafzimmer, nach harten Einheiten Erholungstage, Stress abbauen (z. B. langsam atmen, etwa 6 Atemz\xFCge je Minute).";
+var HRV_MEANS = "H\xF6her als \xFCblich spricht f\xFCr gute Erholung, deutlich unter deinem eigenen Schnitt \u2013 vor allem mehrere N\xE4chte in Folge \u2013 f\xFCr Belastung: hartes Training, Alkohol, Infekt, Stress oder Schlafmangel. Die H\xF6he ist sehr individuell und sinkt mit dem Alter, deshalb nur mit deinen eigenen N\xE4chten vergleichen.";
+var NIGHT_INFO = {
+  sleepScore: {
+    what: "Polars Gesamtnote der Nacht von 1 bis 100: der Mittelwert aus sechs Teilwerten zu Schlafmenge, Stabilit\xE4t und Erholung.",
+    means: "\xDCblich sind etwa 70\u201385. Aussagekr\xE4ftiger als die Zahl allein ist der Vergleich mit deinen letzten 28 N\xE4chten (\u201ESleep Charge\u201C weiter unten). Eine schwache Nacht ist normal, mehrere in Folge unter deinem Schnitt sind ein Signal. Welcher Teil schwach war, zeigen die Teilwerte.",
+    influence: SLEEP_HABITS
+  },
+  continuity: {
+    what: "Polars Bewertung, wie durchgehend du geschlafen hast: 1 = zerst\xFCckelt, 5 = ohne Unterbrechungen.",
+    means: "\xDCber 3 hei\xDFt lange Schlafabschnitte mit gelegentlichen Pausen, unter 3 kurze Abschnitte mit vielen Unterbrechungen. Erwachsene liegen im Mittel bei etwa 3,2.",
+    influence: DISTURBANCES
+  },
+  cycles: {
+    what: "Zahl der vollst\xE4ndigen Durchg\xE4nge Leichtschlaf \u2192 Tiefschlaf \u2192 REM-Schlaf. Ein Zyklus dauert meist etwa 90 Minuten.",
+    means: "\xDCblich sind 4\u20135 Zyklen, das entspricht rund 8 Stunden Schlaf. Weniger Zyklen bedeutet meist schlicht k\xFCrzeren Schlaf.",
+    influence: "Vor allem \xFCber die Schlafdauer: fr\xFCher ins Bett oder sp\xE4ter aufstehen. Feste Schlafzeiten helfen; Alkohol st\xF6rt den Ablauf, besonders den REM-Schlaf."
+  },
+  efficiency: {
+    what: "Anteil der Zeit zwischen Einschlafen und Aufwachen, in der du wirklich geschlafen hast (geschlafene Zeit \xF7 Zeit von Einschlafen bis Aufwachen). Die Einschlafdauer z\xE4hlt hier nicht mit.",
+    means: "Erwachsene liegen laut Polar im Mittel bei 93 %; \xFCber 90 % ist gut, deutlich darunter hei\xDFt viel Wachzeit in der Nacht. Die klinische Schlafeffizienz rechnet ab dem Zubettgehen und liegt deshalb niedriger (normal ab 85 %).",
+    influence: DISTURBANCES
+  },
+  skinTemp: {
+    what: "Temperatur der Haut am Handgelenk in der Nacht, gemessen von der Uhr.",
+    means: "Der absolute Wert h\xE4ngt stark von Raumtemperatur, Decke und Sitz des Armbands ab und liegt unter der K\xF6rperkerntemperatur. Wichtig ist die Abweichung von deinen \xFCblichen N\xE4chten: Ein Anstieg um etwa 0,5 \xB0C oder mehr kann auf einen Infekt, Alkohol, eine harte Einheit am Abend oder bei Frauen auf die zweite Zyklush\xE4lfte hindeuten.",
+    influence: "Kaum direkt \u2013 der Wert ist vor allem ein Signal. Vergleichbar wird er mit gleichbleibender Raumtemperatur und gleichem Sitz des Armbands."
+  },
+  groupDuration: {
+    what: "Polars Teilwert (0\u2013100) f\xFCr die Schlafmenge: deine Schlafzeit gegen dein eigenes Schlafziel und gegen die Empfehlung von 7\u20139 Stunden f\xFCr Erwachsene.",
+    means: "Je h\xF6her, desto besser passt die Dauer. Niedrig hei\xDFt: k\xFCrzer geschlafen als Ziel bzw. Empfehlung.",
+    influence: "Mehr Schlafgelegenheit, z. B. jede Nacht 15 Minuten fr\xFCher ins Bett, bis du regelm\xE4\xDFig ausgeruht aufwachst. Das Schlafziel in Polar Flow an deinen Bedarf anpassen (Profil \u2192 bevorzugte Schlafzeit, Voreinstellung 8 h)."
+  },
+  groupSolidity: {
+    what: "Polars Teilwert (0\u2013100) daf\xFCr, wie ungest\xF6rt du geschlafen hast \u2013 aus langen Wachphasen, Kontinuit\xE4t und Effizienz.",
+    means: "Hoch = wenige, kurze Unterbrechungen. Niedrig = zerst\xFCckelte Nacht; die Teilwerte \u201ELange Wachphasen\u201C, \u201EKontinuit\xE4t\u201C und \u201EEffizienz\u201C zeigen, woran es lag.",
+    influence: DISTURBANCES
+  },
+  groupRegeneration: {
+    what: "Polars Teilwert (0\u2013100) f\xFCr REM-Schlaf und Tiefschlaf zusammen.",
+    means: "Hoch = REM- und Tiefschlafanteil nahe den Werten, die Polar als g\xFCnstig wertet (REM etwa 25 %, Tiefschlaf etwa 17 % der Schlafzeit). Einzelne N\xE4chte schwanken stark.",
+    influence: "Genug schlafen (REM liegt vor allem in der zweiten Nachth\xE4lfte, kurzer Schlaf kostet ihn zuerst), kein Alkohol, regelm\xE4\xDFiger Rhythmus, k\xF6rperliche Aktivit\xE4t am Tag \u2013 aber keine harte Einheit kurz vor dem Schlafen."
+  },
+  scoreOwnTarget: {
+    what: "Teilwert (0\u2013100): deine Schlafzeit im Vergleich zu deinem Schlafziel bei Polar (bevorzugte Schlafzeit).",
+    means: "Je n\xE4her die Schlafzeit am Ziel, desto h\xF6her. Niedrig hei\xDFt: deutlich k\xFCrzer als dein Ziel.",
+    influence: "Fr\xFCher ins Bett bzw. sp\xE4ter aufstehen \u2013 oder das Ziel in Polar Flow an deinen tats\xE4chlichen Bedarf anpassen (Voreinstellung 8 h)."
+  },
+  scoreRecommendation: {
+    what: "Teilwert (0\u2013100): deine Schlafzeit gegen die altersbezogene Empfehlung (Erwachsene 7\u20139 Stunden).",
+    means: "Niedrig hei\xDFt: k\xFCrzer als empfohlen. Im Mittel schlafen Erwachsene laut Polar etwa 7 Stunden 20 Minuten.",
+    influence: "Mehr Schlafgelegenheit fest einplanen. Schlafmangel l\xE4sst sich am Wochenende nur begrenzt nachholen \u2013 gleichbleibende Zeiten wirken besser."
+  },
+  scoreContinuity: {
+    what: "Teilwert (0\u2013100) aus der Kontinuit\xE4t (1\u20135) der Nacht.",
+    means: "Hoch = lange Schlafabschnitte ohne Unterbrechung. Kontinuit\xE4t \xFCber 3 ist gut, Erwachsene liegen im Mittel bei 3,2.",
+    influence: DISTURBANCES
+  },
+  scoreEfficiency: {
+    what: "Teilwert (0\u2013100) aus dem Anteil tats\xE4chlichen Schlafs: Schlafzeit minus Unterbrechungen.",
+    means: "Steigt, je n\xE4her der Anteil an 100 % liegt; Erwachsene liegen im Mittel bei 93 %.",
+    influence: DISTURBANCES
+  },
+  scoreRem: {
+    what: "Teilwert (0\u2013100) aus deinem REM-Anteil an der Schlafzeit. REM ist die Traumphase; sie unterst\xFCtzt Ged\xE4chtnis und Lernen.",
+    means: "Den H\xF6chstwert gibt es bei etwa 25 %, mehr oder weniger senkt ihn. Erwachsene liegen im Mittel bei etwa 21 %.",
+    influence: "Lang genug schlafen (REM liegt vor allem in der zweiten Nachth\xE4lfte), feste Aufstehzeit, kein Alkohol \u2013 er unterdr\xFCckt REM-Schlaf."
+  },
+  scoreN3: {
+    what: "Teilwert (0\u2013100) aus deinem Tiefschlafanteil (N3). Tiefschlaf dient vor allem der k\xF6rperlichen Erholung und dem Immunsystem.",
+    means: "Den H\xF6chstwert gibt es bei etwa 17 %, Erwachsene liegen im Mittel bei etwa 15 %. Der Anteil nimmt mit dem Alter ab.",
+    influence: "Regelm\xE4\xDFiges Training (nicht direkt vor dem Schlafen), kein Alkohol, k\xFChles Schlafzimmer, feste Zubettzeit \u2013 Tiefschlaf liegt vor allem in der ersten Nachth\xE4lfte."
+  },
+  scoreLongInterruptions: {
+    what: "Teilwert (0\u2013100) aus der Wachzeit in Unterbrechungen \xFCber 90 Sekunden.",
+    means: "Eine Nacht ohne lange Wachphasen gibt den H\xF6chstwert. \xDCblich sind etwa 15 Minuten je Nacht \u2013 viele davon bemerkst du nicht.",
+    influence: DISTURBANCES
+  },
+  hrAvg: {
+    what: "Mittlere Herzfrequenz in etwa den ersten vier Stunden des Schlafs, laut Polar. LIFESPAN OS tr\xE4gt sie als Ruhepuls ein.",
+    means: "Vergleiche mit deinem Normalbereich: niedriger als \xFCblich spricht f\xFCr gute Erholung, ein Anstieg um etwa 3\u20135 Schl\xE4ge je Minute f\xFCr Belastung \u2013 hartes Training, Alkohol, sp\xE4tes Essen, Infekt, W\xE4rme oder Stress.",
+    influence: RECOVERY_HABITS
+  },
+  hrvMs: {
+    what: "Herzfrequenzvariabilit\xE4t (RMSSD): wie stark der Abstand von Schlag zu Schlag schwankt, Mittel aus etwa den ersten vier Stunden des Schlafs laut Polar. Sie spiegelt vor allem den Parasympathikus (Vagus), den \u201EErholungsnerv\u201C.",
+    means: HRV_MEANS,
+    influence: RECOVERY_HABITS
+  },
+  rrAvgMs: {
+    what: "Mittlerer Abstand zwischen zwei Herzschl\xE4gen in etwa den ersten vier Stunden des Schlafs, laut Polar. 60.000 \xF7 Intervall in ms ergibt den Puls.",
+    means: "L\xE4ngeres Intervall = niedrigerer Puls = meist besser erholt. K\xFCrzer als \xFCblich bedeutet dasselbe wie ein erh\xF6hter Ruhepuls.",
+    influence: RECOVERY_HABITS
+  },
+  breathingAvg: {
+    what: "Atemz\xFCge je Minute in etwa den ersten vier Stunden des Schlafs, von Polar aus den Schlag-zu-Schlag-Intervallen errechnet.",
+    means: "Bei Erwachsenen meist zwischen 12 und 20 je Minute, f\xFCr dich selbst aber sehr gleichbleibend. Ein Anstieg \xFCber deinen Normalbereich \u2013 etwa um 1 je Minute oder mehr \u2013 kann fr\xFCh auf einen Infekt, Fieber oder starke Belastung hindeuten.",
+    influence: "Kaum direkt \u2013 der Wert ist vor allem ein Warnsignal. Bei Krankheitszeichen Training aussetzen; kein Alkohol am Abend."
+  },
+  ansCharge: {
+    what: "Polars Zahl daf\xFCr, wie gut sich dein autonomes Nervensystem in den ersten Stunden des Schlafs beruhigt hat \u2013 aus Puls, HRV und Atemfrequenz im Vergleich zu deinen letzten 28 Tagen.",
+    means: "Um 0 = wie \xFCblich, positiv = besser erholt als \xFCblich, negativ = schlechter. Ein einzelner Wert sagt wenig, mehrere negative N\xE4chte in Folge schon.",
+    influence: RECOVERY_HABITS
+  },
+  rechargeStatus: {
+    what: "Polars Gesamturteil, wie erholsam die Nacht war \u2013 aus ANS Charge (Nervensystem) und Sleep Charge (Schlaf).",
+    means: "Sechs Stufen: sehr schlecht, schlecht, beeintr\xE4chtigt, OK, gut, sehr gut \u2013 jeweils gegen deine \xFCblichen Werte der letzten 28 Tage.",
+    influence: `\xDCber den Schlaf und die Erholung des Nervensystems. ${RECOVERY_HABITS}`
+  },
+  ppiRmssd: {
+    what: "Herzfrequenzvariabilit\xE4t von Schlag zu Schlag (Wurzel aus dem Mittel der quadrierten Differenzen aufeinanderfolgender Intervalle), gerechnet aus allen verwertbaren Intervallen zwischen Einschlafen und Aufwachen. Vor allem ein Ma\xDF f\xFCr den Parasympathikus (Vagus).",
+    means: `${HRV_MEANS} Polars HRV unter Nightly Recharge gilt nur f\xFCr etwa die ersten vier Stunden und weicht deshalb meist etwas ab.`,
+    influence: RECOVERY_HABITS
+  },
+  ppiSdnn: {
+    what: "Standardabweichung aller verwertbaren Intervalle der Nacht \u2013 die Gesamtvariabilit\xE4t. Sie enth\xE4lt Parasympathikus und Sympathikus und auch langsame Schwankungen, etwa durch den Wechsel der Schlafphasen.",
+    means: "H\xF6her ist grunds\xE4tzlich g\xFCnstig. SDNN h\xE4ngt stark von der Dauer der Aufzeichnung ab, deshalb nur N\xE4chte \xE4hnlicher L\xE4nge vergleichen. Allgemein g\xFCltige Normwerte f\xFCr eine Nacht gibt es nicht; die bekannten Grenzwerte gelten f\xFCr das 24-Stunden-EKG. Am besten zusammen mit RMSSD lesen.",
+    influence: "Langfristig \xFCber Ausdauerfitness, ausreichenden Schlaf und K\xF6rpergewicht; kurzfristig senken Alkohol, harte Belastung und Stress den Wert."
+  },
+  ppiPnn50: {
+    what: "Anteil der aufeinanderfolgenden Herzschl\xE4ge, deren Abstand sich um mehr als 50 ms \xE4ndert.",
+    means: "Wie RMSSD vor allem ein Ma\xDF f\xFCr den Parasympathikus: h\xF6her = mehr Erholung. Bei niedriger HRV oder mit h\xF6herem Alter liegt pNN50 oft nahe 0 % \u2013 dann ist RMSSD aussagekr\xE4ftiger.",
+    influence: RECOVERY_HABITS
+  },
+  ppiMeanNn: {
+    what: "Mittlerer Abstand zwischen zwei Herzschl\xE4gen \xFCber die ganze Nacht (Einschlafen bis Aufwachen), gerechnet aus den Rohdaten der Uhr.",
+    means: "L\xE4nger = niedrigerer Puls = meist besser erholt. Polars \xD8 Schlag-zu-Schlag-Intervall unter Nightly Recharge gilt nur f\xFCr etwa die ersten vier Stunden und liegt deshalb meist etwas anders.",
+    influence: RECOVERY_HABITS
+  },
+  ppiHr: {
+    what: "Mittlerer Puls der ganzen Nacht, umgerechnet aus dem \xD8 Intervall (60.000 \xF7 Intervall in ms).",
+    means: "Mit deinen \xFCblichen N\xE4chten vergleichen: ein Anstieg um etwa 3\u20135 Schl\xE4ge je Minute spricht f\xFCr Belastung, Alkohol, Infekt oder W\xE4rme. Er kann von Polars \xD8 Puls abweichen, der nur etwa die ersten vier Stunden umfasst.",
+    influence: RECOVERY_HABITS
+  }
+};
+var NIGHT_INFO_HEADS = {
+  what: "Was es misst:",
+  means: "So deutest du den Wert:",
+  influence: "So beeinflusst du ihn:"
+};
+var SLEEP_PART_INFO = {
+  scoreOwnTarget: "scoreOwnTarget",
+  scoreRecommendation: "scoreRecommendation",
+  scoreContinuity: "scoreContinuity",
+  scoreEfficiency: "scoreEfficiency",
+  scoreRem: "scoreRem",
+  scoreN3: "scoreN3",
+  scoreLongInterruptions: "scoreLongInterruptions"
+};
+function nightInfo(key) {
+  return NIGHT_INFO[key] ?? null;
+}
 export {
   ACTIVITY_ZONE_LABEL,
   CARB_GROUPS,
   MIN_GROUP,
   MIN_STEP_DAYS,
   MMOL_FACTOR,
+  NIGHT_INFO,
+  NIGHT_INFO_HEADS,
   OWN_BASELINE_DAYS,
   OWN_BASELINE_MIN_NIGHTS,
   RANGES,
+  SLEEP_PART_INFO,
   SLEEP_SCORE_PARTS,
   STAGE_LABEL,
   STEP_SLOTS,
@@ -1425,6 +1589,7 @@ export {
   minuteOfReading,
   mmol,
   nightAssociations,
+  nightInfo,
   nightLowestHr,
   nightSeries,
   nightStats,

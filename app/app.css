@@ -182,6 +182,15 @@ details.settings summary { color: var(--blue); font-size: .9rem; padding: 6px 0;
 .stat > div { min-width: 0; }
 .stat--wide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
 .stat--wide span { overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
+/* Info-Knopf an Kacheln und Erklärung darunter (1.226.0, „Eine Nacht im Detail“) */
+.stat > .stat-tile--info { position: relative; padding-right: 38px; }
+.stat-info { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--blue); cursor: pointer; }
+.stat-info svg { width: 18px; height: 18px; }
+.stat-info[aria-expanded="true"] { background: color-mix(in srgb, var(--blue) 12%, transparent); }
+.night-info { margin: 8px 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border-left: 3px solid var(--blue); }
+.night-info p { margin: 0 0 6px; font-size: .86rem; line-height: 1.45; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
+.night-info p:last-child { margin-bottom: 0; }
+.night-info__title { font-weight: 700; }
 .meal-item > span:first-child { min-width: 0; }
 .meal-item__side { text-align: right; white-space: nowrap; flex-shrink: 0; }
 .empty { text-align: center; padding: 24px 10px; color: var(--muted); }

@@ -252,7 +252,8 @@ export function viewSleep() {
       if (!evening.length && !night.length) return null;
       return D.caffeine.nightCaffeineLevels(evening, night, ts, caffeineSettings().halfLifeH);
     },
-  }) });
+    // offene Erklärung einer Kachel in „Eine Nacht im Detail“ (1.226.0)
+  }, S.nightInfo ?? null) });
   // Koffein vor dem Schlafen (1.45.5, wie SleepCaffeineCard am PC)
   cards.push({ id: "caffeine", node: sleepCaffeineHtml(logs, t) });
   // Verbindungen: Schlaf-Hebel am Vorabend und Alkohol (1.185.0, wie PC 1.0.254; auch in Insights)
@@ -840,6 +841,12 @@ export const logsActions = {
   ...strapActions,
   "night-caffeine": () => {
     X.S.nightCaffeine = !X.S.nightCaffeine;
+    X.rerender();
+  },
+  // Info-Knopf einer Kachel in „Eine Nacht im Detail“: Erklärung auf- bzw. zuklappen (1.226.0 wie PC 1.0.293)
+  "night-info": (el) => {
+    const key = el.dataset.arg;
+    X.S.nightInfo = X.S.nightInfo === key ? null : key;
     X.rerender();
   },
   "sleep-new": () => {

@@ -286,7 +286,7 @@ export function workoutsTab() {
             const s = row.status;
             return `<li class="train-row train-row--day"><span class="train-row__date">${fmtDate(s.date)}</span>
               <span class="train-row__main"><span class="day-pill day-pill--${s.kind}">${s.kind === "rest" ? "🛏" : "🌡"} ${KIND_LABELS[s.kind]}</span>
-              <span class="muted small">${s.kind === "rest" ? "kein Training – Regeneration" : "kein Training wegen Krankheit"}</span></span>
+              <span class="muted small">${s.kind === "rest" ? (s.autoFilled ? "automatisch – an diesem Tag kein Training eingetragen" : "kein Training – Regeneration") : "kein Training wegen Krankheit"}</span></span>
               <button class="linkbtn" data-act="train-day-clear" data-arg="${esc(s.date)}">Entfernen</button></li>`;
           }
           const w = row.workout;

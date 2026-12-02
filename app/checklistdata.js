@@ -40,9 +40,12 @@ function merged(catalog, local, key) {
   return [...m.values()];
 }
 
+/** Spalten einer Zeile: dazu `auto_filled` bei Tageshinweisen, wenn die Zeile das Feld kennt (PC ab Schema 100). */
+const columnsOf = (key, row) => [...COLUMNS[key], ...(key === "status" && "auto_filled" in row ? ["auto_filled"] : [])];
+
 function put(local, key, row) {
   local[key] ??= {};
-  local[key][row.id] = { row: Object.fromEntries(COLUMNS[key].map((c) => [c, row[c] ?? null])), sent: false };
+  local[key][row.id] = { row: Object.fromEntries(columnsOf(key, row).map((c) => [c, row[c] ?? null])), sent: false };
   delete local.deleted[`${TABLES[key]}:${row.id}`];
 }
 
@@ -177,7 +180,8 @@ export function dayStatusOf(catalog, local, from, to) {
   return merged(catalog, local, "status")
     .filter((s) => s.date >= from && s.date <= to)
     .sort((a, b) => a.date.localeCompare(b.date))
-    .map((s) => ({ date: s.date, kind: s.kind, createdAt: s.created_at, updatedAt: s.updated_at }));
+    // autoFilled: vom PC automatisch eingetragener Restday (Tag ohne Training, seit PC 1.0.293 / Handy 1.226.0)
+    .map((s) => ({ date: s.date, kind: s.kind, autoFilled: Number(s.auto_filled) === 1, createdAt: s.created_at, updatedAt: s.updated_at }));
 }
 
 /** Hinweis setzen (`rest`/`sick`) oder entfernen (`null`) wie `day_status::set` – höchstens einer je Tag. */
@@ -190,7 +194,9 @@ export function setDayStatus(catalog, local, date, kind, { uuid, now = new Date(
     return;
   }
   if (!STATUS_KINDS.includes(kind)) throw new Error("Unbekannte Angabe für den Tag.");
-  put(local, "status", old ? { ...old, kind, updated_at: iso } : { id: uuid(), date, kind, notes: null, created_at: iso, updated_at: iso });
+  // Eigene Angabe: ein vom PC automatisch eingetragener Restday wird zur eigenen (auto_filled 0, Schema 100 / PC 1.0.293)
+  const own = old && "auto_filled" in old ? { auto_filled: 0 } : {};
+  put(local, "status", old ? { ...old, kind, ...own, updated_at: iso } : { id: uuid(), date, kind, notes: null, created_at: iso, updated_at: iso });
 }
 
 // ------------------------------------------------------------------ Übertragung an den PC
@@ -211,7 +217,8 @@ export function checklistTables(local, { all = false } = {}) {
   for (const [key, table] of Object.entries(TABLES)) {
     const rows = Object.values(l[key] ?? {})
       .filter((e) => all || !e.sent)
-      .map((e) => Object.fromEntries(COLUMNS[key].map((c) => [c, e.row[c] ?? null])));
+      // auto_filled nur mitschicken, wenn die Zeile es vom PC kennt (PC ab Schema 100) – ältere PCs kennen das Feld nicht
+      .map((e) => Object.fromEntries(columnsOf(key, e.row).map((c) => [c, e.row[c] ?? null])));
     if (rows.length) out[table] = rows;
   }
   const del = Object.values(l.deleted)

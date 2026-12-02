@@ -2815,6 +2815,18 @@ Maschinendatenbank“ zeigte 65 ähnliche Maschinen statt genau dieser.
   `machineKeywords` in `domain/searchInfo.ts`); im Training benutzte Maschinen stehen weiter oben.
 - PC: Der Direktlink zeigt nur noch diese eine Maschine mit offenen Details („Filter zurücksetzen“ zeigt alle).
 
+## Version 1.226.0 (02.12.2026): Erklärung je Kachel in „Eine Nacht im Detail“, automatischer Restday (wie PC 1.0.293)
+
+- Sleep → Letzte Nacht im Detail (`heart.js`): jede Kachel (Schlafwert, Kontinuität, Zyklen, Effizienz,
+  Hauttemperatur, Teilwerte, Nightly Recharge, Herzschlag-Intervalle) hat einen Info-Knopf (`data-act="night-info"`,
+  `logs.js`); darunter klappt auf, was das Feld misst, wie der Wert zu deuten ist und wie man ihn beeinflusst. Texte
+  aus `src/domain/nightInfo.ts` über `wearabledata.js` (neu erzeugt). Hauttemperatur als Kachel wie am PC.
+- Training: Restdays, die der PC automatisch an Tagen ohne Training einträgt (Schema 100, `auto_filled`), stehen mit
+  „automatisch – an diesem Tag kein Training eingetragen“ in der Liste (`checklistdata.js` `dayStatusOf` liefert
+  `autoFilled`). Eigene Angabe am Handy macht ihn zur eigenen (`auto_filled` 0 – nur mitgeschickt, wenn die Zeile das
+  Feld vom PC kennt). Test in `checklistdata.test.mjs`.
+- `startpaket.json` neu (Schema 100), `app.bundle.js` neu erzeugt.
+
 ## Version 1.225.0 (02.12.2026): Herzschlag-Intervalle (PPI), Recovery-Indikator, Westside „Plyo Swing“ (wie PC 1.0.293)
 
 - Sleep → Letzte Nacht im Detail (`heart.js`): Block „Herzschlag-Intervalle (PPI) der Nacht“ (`ppiHtml`, Kennzahlen

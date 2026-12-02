@@ -2814,6 +2814,30 @@ Maschinendatenbank“ zeigte 65 ähnliche Maschinen statt genau dieser.
   `machineKeywords` in `domain/searchInfo.ts`); im Training benutzte Maschinen stehen weiter oben.
 - PC: Der Direktlink zeigt nur noch diese eine Maschine mit offenen Details („Filter zurücksetzen“ zeigt alle).
 
+## Version 1.217.0 (02.12.2026): Longevity-Gesamtbild, PhenoAge, Maschinen blättern (wie PC 1.0.283)
+
+- Body & Longevity → Überblick: neue Karten „Gesamtbild nach Bereichen“ (7 Bereiche mit Grenze und Quelle je Wert,
+  neu Taille, Taille/Größe, Blutdruck, HbA1c, Nüchternglukose, hs-CRP, ApoB, LDL, Lp(a), Triglyceride) und
+  „Phänotypisches Alter (PhenoAge)“ nach Levine 2018 (`longevityview.js` `areasHtml`, `phenoHtml`; Rechnung
+  `pcdomain.js` `longevityAreas`, `phenoAge`). Ampel und Einordnung nur mit Einwilligung.
+- Health → Parameter: Vorgabebereiche für Omega-3-Index, Albumin, Lymphozyten (%), MCV, RDW, AP und Homocystein mit
+  genannter Quelle (Zentrallabor MHH bzw. Harris & von Schacky); Feld heißt jetzt „Vorgabebereich“.
+- Maschinendatenbank (Meldung des Nutzers mit Video 02.12.2026): „Weitere anzeigen“ funktioniert wieder (die Aktion
+  hieß wie der Knopf „Anderes Training, Cardio oder nachtragen“ – `train-more` – und wurde überdeckt; jetzt
+  `train-db-more`, neuer Test `actions.test.mjs` prüft, dass jeder Aktionsname nur einmal vorkommt). Miniaturen in
+  der Liste öffnen das Bild groß (`MI.thumbButton`). In den Details: „‹ Zurück zur Datenbank“ unter dem Bild, Knöpfe
+  ‹ › mit „x von y“ und Wischen nach links/rechts zur nächsten bzw. vorigen Maschine der gefilterten Liste
+  (`dayswipe.js` gilt jetzt für jedes Element mit `data-day-swipe`, Schlüssel `machine`); „Zurück“ springt zur
+  zuletzt angesehenen Maschine in der Liste.
+
+## Version 1.216.0 (02.12.2026): Belastung und Erholung (wie PC 1.0.282)
+
+Recovery → neue Karte „Belastung und Erholung“ (`connections.js` `loadRecoveryCard`, Rechnung `pcdomain.js`
+`loadRecovery`): 8 Wochen mit Belastung und Veränderung zur Vorwoche, ACWR, HRV und Ruhepuls gegen den eigenen
+Normalbereich, Erholungswert und Muskelkater je Region. Stufe („Im üblichen Bereich“, „Beobachten“, „Entlasten“) und
+Empfehlung nur mit Einwilligung, sonst nur Werte. Am Handy je Woche eine kurze Liste (2 Spalten bei 390 px) statt der
+Tabelle des PCs. Uhrdaten kommen wie bisher mit der PC-Datei.
+
 ## Version 1.215.1 (02.12.2026): Kachelnamen ohne Einzelbuchstaben
 
 Fund der Layout-Prüfung am PC des Nutzers (Edge unter Windows trennt Deutsch nicht selbst): In Body & Longevity →

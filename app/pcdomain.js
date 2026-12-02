@@ -4168,12 +4168,12 @@ function parseLayout(json2) {
   }
 }
 function orderedIds(defaults, layout) {
-  const known = layout.order.filter((id4) => defaults.includes(id4));
+  const known = layout.order.filter((id6) => defaults.includes(id6));
   const result = [...known];
-  defaults.forEach((id4, i) => {
-    if (result.includes(id4)) return;
+  defaults.forEach((id6, i) => {
+    if (result.includes(id6)) return;
     const before = defaults.slice(0, i).reverse().find((x) => result.includes(x));
-    result.splice(before ? result.indexOf(before) + 1 : 0, 0, id4);
+    result.splice(before ? result.indexOf(before) + 1 : 0, 0, id6);
   });
   return result;
 }
@@ -8208,7 +8208,7 @@ var FLY_PROFILE = FLY_PROFILES.wide.pronated;
 var REVERSE_FLY_PROFILE = REVERSE_FLY_PROFILES.wide.pronated;
 var PATTERN_OF = new Map(
   Object.entries(PATTERN_MACHINE_IDS).flatMap(
-    ([pattern, ids]) => [...ids].map((id4) => [id4, pattern])
+    ([pattern, ids]) => [...ids].map((id6) => [id6, pattern])
   )
 );
 function comboHint(exerciseName, machineName) {
@@ -8571,8 +8571,8 @@ function focusReference(focus) {
   const totals4 = /* @__PURE__ */ new Map();
   let top = entries[0];
   for (const f of entries) {
-    const id4 = groupOf(f.muscle).id;
-    totals4.set(id4, (totals4.get(id4) ?? 0) + Math.min(100, f.percent));
+    const id6 = groupOf(f.muscle).id;
+    totals4.set(id6, (totals4.get(id6) ?? 0) + Math.min(100, f.percent));
     if (Math.min(100, f.percent) > Math.min(100, top.percent)) top = f;
   }
   const topGroup = Math.max(...totals4.values());
@@ -8605,7 +8605,7 @@ function exerciseMuscles(muscleGroup, machineMuscleGroups = [], exerciseFocus, m
       return;
     }
     const factor = i === 0 ? 1 : SECONDARY_FACTOR;
-    for (const id4 of ids) factors[id4] = Math.max(factors[id4] ?? 0, factor);
+    for (const id6 of ids) factors[id6] = Math.max(factors[id6] ?? 0, factor);
   });
   return { factors, unmapped };
 }
@@ -8700,9 +8700,9 @@ function muscleMapData(log, exercises, machines, include, focus = NO_FOCUS) {
       continue;
     }
     const volume = setVolumeKg(s);
-    for (const [id4, factor] of entries) {
-      sets2[id4] += factor;
-      volumeKg[id4] += volume * factor;
+    for (const [id6, factor] of entries) {
+      sets2[id6] += factor;
+      volumeKg[id6] += volume * factor;
     }
   }
   return {
@@ -8990,7 +8990,7 @@ function metricSections(metrics) {
     }
     const placed = /* @__PURE__ */ new Set();
     const groups = subsections.map((s) => {
-      const list3 = s.ids.map((id4) => inCategory.find((m) => m.id === id4)).filter((m) => m !== void 0);
+      const list3 = s.ids.map((id6) => inCategory.find((m) => m.id === id6)).filter((m) => m !== void 0);
       for (const m of list3) placed.add(m.id);
       return { label: s.label, metrics: list3 };
     });
@@ -9014,8 +9014,8 @@ function ansPercent(value2) {
 function previousMean(values, date) {
   const before = values.filter((v) => v.date < date);
   if (before.length === 0) return null;
-  const mean13 = before.reduce((s, v) => s + v.value, 0) / before.length;
-  return { mean: Math.round(mean13 * 10) / 10, count: before.length };
+  const mean14 = before.reduce((s, v) => s + v.value, 0) / before.length;
+  return { mean: Math.round(mean14 * 10) / 10, count: before.length };
 }
 
 // src/domain/bodyDashboard.ts
@@ -9148,13 +9148,13 @@ var MIN_PART = 3;
 var MIN_WORD = 12;
 function hyphenateWord(word) {
   if (word.length <= MIN_WORD) return word;
-  const lower = word.toLocaleLowerCase("de-DE");
+  const lower2 = word.toLocaleLowerCase("de-DE");
   const cuts = /* @__PURE__ */ new Set();
   for (const part of PARTS) {
-    let at = lower.indexOf(part, MIN_PART);
+    let at = lower2.indexOf(part, MIN_PART);
     while (at !== -1) {
       if (at >= MIN_PART && word.length - at >= MIN_PART) cuts.add(at);
-      at = lower.indexOf(part, at + 1);
+      at = lower2.indexOf(part, at + 1);
     }
   }
   const sorted = [...cuts].sort((a2, b) => a2 - b);
@@ -10103,8 +10103,8 @@ function item(key, label, have, need, benefit, status = `an ${days(have)} von ${
 function coverage(data, today) {
   const from = shiftDays(today, -(COVERAGE_DAYS - 1));
   const weekly = MIN_WEEK_VALUES * WEEKS;
-  const metricDays = (id4) => distinctDays(
-    data.measurements.filter((m) => m.metricId === id4).map((m) => m.date),
+  const metricDays = (id6) => distinctDays(
+    data.measurements.filter((m) => m.metricId === id6).map((m) => m.date),
     from,
     today
   );
@@ -10352,8 +10352,8 @@ var MAX_ML = 3e3;
 var MAX_MG = 1e3;
 var DAY_MIN = 24 * 60;
 var TIME3 = /^([01]\d|2[0-3]):([0-5]\d)$/;
-function findDrink(id4) {
-  return CAFFEINE_DRINKS.find((d) => d.id === id4);
+function findDrink(id6) {
+  return CAFFEINE_DRINKS.find((d) => d.id === id6);
 }
 function mgPer100Ml(drink2) {
   if (drink2.portionMl === null || drink2.portionMg === null) return null;
@@ -10566,9 +10566,9 @@ function relativePerformanceSeries(workouts) {
   const byDay = /* @__PURE__ */ new Map();
   for (const list3 of groups.values()) {
     if (list3.length < MIN_SAME_TITLE) continue;
-    const mean13 = list3.reduce((a2, w) => a2 + w.volumeKg, 0) / list3.length;
+    const mean14 = list3.reduce((a2, w) => a2 + w.volumeKg, 0) / list3.length;
     for (const w of list3)
-      byDay.set(w.date, [...byDay.get(w.date) ?? [], w.volumeKg / mean13 * 100]);
+      byDay.set(w.date, [...byDay.get(w.date) ?? [], w.volumeKg / mean14 * 100]);
   }
   return [...byDay.entries()].map(([date, values]) => ({ date, value: values.reduce((a2, b) => a2 + b, 0) / values.length })).sort((a2, b) => a2.date.localeCompare(b.date));
 }
@@ -10871,7 +10871,7 @@ function sleepEntryRows(logs, naps) {
 // src/domain/dayStatus.ts
 function dayStatus(overview2, supplementIntakes) {
   const day2 = overview2.date;
-  const vital = (id4) => overview2.vitalsLast7Days.find((m) => m.metricId === id4 && m.date === day2) ?? null;
+  const vital = (id6) => overview2.vitalsLast7Days.find((m) => m.metricId === id6 && m.date === day2) ?? null;
   const weight = overview2.weightLast30Days.find((m) => m.date === day2) ?? null;
   const hrv2 = vital(HRV_METRIC_ID);
   const hr = vital(RESTING_HR_METRIC_ID);
@@ -12507,7 +12507,7 @@ function parseCycleProfile(raw) {
   if (!raw) return { ...EMPTY_PROFILE };
   try {
     const p = JSON.parse(raw);
-    const num7 = (v, min2, max) => typeof v === "number" && Number.isFinite(v) && v >= min2 && v <= max ? Math.round(v) : null;
+    const num8 = (v, min2, max) => typeof v === "number" && Number.isFinite(v) && v >= min2 && v <= max ? Math.round(v) : null;
     const str4 = (v) => typeof v === "string" ? v : "";
     const date = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "";
     return {
@@ -12519,8 +12519,8 @@ function parseCycleProfile(raw) {
       lastChange: date(p.lastChange),
       changeDue: date(p.changeDue),
       diagnoses: Array.isArray(p.diagnoses) ? p.diagnoses.filter((d) => DIAGNOSES.some((x) => x.key === d)) : [],
-      typicalCycle: num7(p.typicalCycle, 15, 90),
-      typicalPeriod: num7(p.typicalPeriod, 1, 15)
+      typicalCycle: num8(p.typicalCycle, 15, 90),
+      typicalPeriod: num8(p.typicalPeriod, 1, 15)
     };
   } catch {
     return { ...EMPTY_PROFILE };
@@ -13172,7 +13172,7 @@ var SORENESS_RULES = {
   openAt: 1
 };
 var REGION_BY_ID = new Map(SORENESS_REGIONS.map((r2) => [r2.id, r2]));
-var regionLabel = (id4) => REGION_BY_ID.get(id4)?.label ?? id4;
+var regionLabel = (id6) => REGION_BY_ID.get(id6)?.label ?? id6;
 function regionOfPart(part) {
   return SORENESS_REGIONS.find((r2) => r2.parts.includes(part)) ?? null;
 }
@@ -13248,7 +13248,7 @@ function regionsError(regions) {
   return null;
 }
 function sortRegions(list3) {
-  const pos = (id4) => SORENESS_REGIONS.findIndex((r2) => r2.id === id4);
+  const pos = (id6) => SORENESS_REGIONS.findIndex((r2) => r2.id === id6);
   return [...list3].sort((a2, b) => pos(a2.region) - pos(b.region));
 }
 function suggestedTotal(regions) {
@@ -13668,8 +13668,8 @@ for (const s of SUBSTANCES) {
 function findSubstance(hormone) {
   return BY_NAME.get(normalizeName(hormone)) ?? null;
 }
-function substanceById(id4) {
-  return SUBSTANCES.find((s) => s.id === id4) ?? null;
+function substanceById(id6) {
+  return SUBSTANCES.find((s) => s.id === id6) ?? null;
 }
 var DEFAULT_TIME = "08:00";
 function wallClockMs(date, time2) {
@@ -13964,9 +13964,9 @@ function parseRange(text3) {
     const high = toNumber(upper[1] ?? "");
     return high === null ? null : { low: null, high };
   }
-  const lower = new RegExp(`^(?:>|ab|\xFCber)\\s*(${NUMBER})$`, "i").exec(t);
-  if (lower) {
-    const low3 = toNumber(lower[1] ?? "");
+  const lower2 = new RegExp(`^(?:>|ab|\xFCber)\\s*(${NUMBER})$`, "i").exec(t);
+  if (lower2) {
+    const low3 = toNumber(lower2[1] ?? "");
     return low3 === null ? null : { low: low3, high: null };
   }
   return null;
@@ -14555,6 +14555,55 @@ var AKH_REFERENCES = {
     ]
   }
 };
+var MHH_SOURCE = "Zentrallabor der MHH, Leistungsverzeichnis Referenzbereiche, Version 7.0 (18.06.2025)";
+var MHH_URL = "https://www.mhh.de/fileadmin/mhh/zentrallabor-zla/downloads/LVZ_ZLA_Referenzbereiche.pdf";
+var OMEGA3_SOURCE = "Harris WS, von Schacky C, Prev Med 2004;39:212\u2013220 (Zielbereich, kein Laborreferenzbereich)";
+var ADULT18 = { ageMin: 18 };
+var OTHER_REFERENCES = {
+  // Omega-3-Index: unter 4 % ungünstig, ab 8 % Zielbereich
+  [id(152)]: {
+    unit: "%",
+    rows: [{ ...ADULT18, low: 8, high: null }],
+    note: "Zielbereich ab 8 %, unter 4 % ung\xFCnstig",
+    source: OMEGA3_SOURCE
+  },
+  // Albumin: MHH 35–52 g/l
+  [id(153)]: {
+    unit: "g/dl",
+    rows: [{ ...ADULT18, low: 3.5, high: 5.2 }],
+    note: "umgerechnet aus 35\u201352 g/l",
+    source: MHH_SOURCE
+  },
+  // Lymphozyten relativ
+  [id(154)]: { unit: "%", rows: [{ ...ADULT18, low: 20, high: 44 }], source: MHH_SOURCE },
+  // MCV: bis 65 Jahre 80–99 fl, darüber 80–101 fl
+  [id(155)]: {
+    unit: "fl",
+    rows: [
+      { ageMin: 18, ageMax: 66, low: 80, high: 99 },
+      { ageMin: 66, low: 80, high: 101 }
+    ],
+    source: MHH_SOURCE
+  },
+  // RDW-CV
+  [id(156)]: { unit: "%", rows: [{ ...ADULT18, low: 11.5, high: 15 }], source: MHH_SOURCE },
+  // Alkalische Phosphatase
+  [id(157)]: {
+    unit: "U/l",
+    rows: [
+      { sex: "male", ...ADULT18, low: 40, high: 129 },
+      { sex: "female", ...ADULT18, low: 35, high: 104 }
+    ],
+    source: MHH_SOURCE
+  },
+  // Homocystein: bis 12 µmol/l (unter Therapie Ziel unter 10)
+  [id(158)]: {
+    unit: "\xB5mol/l",
+    rows: [{ ...ADULT18, low: null, high: 12 }],
+    note: "unter Therapie Ziel unter 10 \xB5mol/l",
+    source: MHH_SOURCE
+  }
+};
 function akhRange(analyte, person) {
   return entryRange(AKH_REFERENCES[analyte.id], analyte, person);
 }
@@ -14575,8 +14624,14 @@ function entryRange(entry2, analyte, person) {
 function withDefaultRanges(analytes, person) {
   return analytes.map((a2) => {
     if (a2.refLow !== null || a2.refHigh !== null) return a2;
-    const r2 = akhRange(a2, person);
-    return r2 ? { ...a2, defaultRange: { low: r2.low, high: r2.high, note: r2.note } } : a2;
+    const akh = akhRange(a2, person);
+    if (akh) return { ...a2, defaultRange: { low: akh.low, high: akh.high, note: akh.note } };
+    const other = OTHER_REFERENCES[a2.id];
+    const r2 = entryRange(other, a2, person);
+    return r2 && other ? {
+      ...a2,
+      defaultRange: { low: r2.low, high: r2.high, note: r2.note, source: other.source ?? null }
+    } : a2;
   });
 }
 
@@ -15083,7 +15138,7 @@ function applyProduct(d, p) {
     concentrationMgMl: num3(p.concentrationMgMl)
   };
 }
-function productFromDraft(d, id4 = null) {
+function productFromDraft(d, id6 = null) {
   const p = new FormParser();
   const hormone = p.required(
     "hormone",
@@ -15095,7 +15150,7 @@ function productFromDraft(d, id4 = null) {
   return p.ok ? {
     ok: true,
     input: {
-      id: id4,
+      id: id6,
       hormone,
       manufacturer: textOrNull(d.manufacturer),
       batch: textOrNull(d.batch),
@@ -15415,14 +15470,14 @@ function parseItems(value2) {
   const seen = /* @__PURE__ */ new Set();
   for (const v of value2) {
     if (!v || typeof v !== "object") continue;
-    const { id: id4, text: text3, t, done, d } = v;
-    if (typeof id4 !== "string" || !id4 || seen.has(id4)) continue;
-    const raw = typeof text3 === "string" ? text3 : typeof t === "string" ? t : TEMPLATE_TEXT.get(id4);
+    const { id: id6, text: text3, t, done, d } = v;
+    if (typeof id6 !== "string" || !id6 || seen.has(id6)) continue;
+    const raw = typeof text3 === "string" ? text3 : typeof t === "string" ? t : TEMPLATE_TEXT.get(id6);
     if (typeof raw !== "string") continue;
     const clean2 = raw.trim().slice(0, ITEM_MAX_LENGTH);
     if (!clean2) continue;
-    seen.add(id4);
-    out.push({ id: id4, text: clean2, done: done === true || d === 1 });
+    seen.add(id6);
+    out.push({ id: id6, text: clean2, done: done === true || d === 1 });
   }
   return out;
 }
@@ -15459,37 +15514,37 @@ var update = (list3, section, items) => ({
   ...list3,
   [section]: items
 });
-function addItem(list3, section, text3, id4) {
+function addItem(list3, section, text3, id6) {
   const clean2 = text3.trim().slice(0, ITEM_MAX_LENGTH);
-  if (!clean2 || list3[section].some((i) => i.id === id4)) return list3;
-  return update(list3, section, [...list3[section], { id: id4, text: clean2, done: false }]);
+  if (!clean2 || list3[section].some((i) => i.id === id6)) return list3;
+  return update(list3, section, [...list3[section], { id: id6, text: clean2, done: false }]);
 }
-function editItem(list3, section, id4, text3) {
+function editItem(list3, section, id6, text3) {
   const clean2 = text3.trim().slice(0, ITEM_MAX_LENGTH);
   if (!clean2) return list3;
   return update(
     list3,
     section,
-    list3[section].map((i) => i.id === id4 ? { ...i, text: clean2 } : i)
+    list3[section].map((i) => i.id === id6 ? { ...i, text: clean2 } : i)
   );
 }
-function removeItem(list3, section, id4) {
+function removeItem(list3, section, id6) {
   return update(
     list3,
     section,
-    list3[section].filter((i) => i.id !== id4)
+    list3[section].filter((i) => i.id !== id6)
   );
 }
-function toggleItem(list3, section, id4) {
+function toggleItem(list3, section, id6) {
   return update(
     list3,
     section,
-    list3[section].map((i) => i.id === id4 ? { ...i, done: !i.done } : i)
+    list3[section].map((i) => i.id === id6 ? { ...i, done: !i.done } : i)
   );
 }
-function moveItem(list3, section, id4, direction) {
+function moveItem(list3, section, id6, direction) {
   const items = [...list3[section]];
-  const index = items.findIndex((i) => i.id === id4);
+  const index = items.findIndex((i) => i.id === id6);
   const target = index + direction;
   if (index < 0 || target < 0 || target >= items.length) return list3;
   const [item2] = items.splice(index, 1);
@@ -16143,10 +16198,10 @@ function findPdfImage(bytes2) {
   const re = /<<((?:(?!>>\s*stream)[\s\S])*?\/Subtype\s*\/Image[\s\S]*?)>>\s*stream\r?\n/g;
   for (let m = re.exec(text3); m; m = re.exec(text3)) {
     const dict = m[1] ?? "";
-    const num7 = (key) => Number(new RegExp(`/${key}\\s+(\\d+)`).exec(dict)?.[1] ?? NaN);
-    const width = num7("Width");
-    const height = num7("Height");
-    const bitsPerComponent = num7("BitsPerComponent");
+    const num8 = (key) => Number(new RegExp(`/${key}\\s+(\\d+)`).exec(dict)?.[1] ?? NaN);
+    const width = num8("Width");
+    const height = num8("Height");
+    const bitsPerComponent = num8("BitsPerComponent");
     const filter = /\/Filter\s*\/(\w+)/.exec(dict)?.[1];
     if (!Number.isFinite(width) || !Number.isFinite(height)) continue;
     if (filter !== "DCTDecode" && filter !== "FlateDecode") continue;
@@ -16281,8 +16336,8 @@ function glucoseStats(readings) {
       ranges
     };
   }
-  const mean13 = values.reduce((a2, b) => a2 + b, 0) / n3;
-  const sd3 = n3 > 1 ? Math.sqrt(values.reduce((a2, b) => a2 + (b - mean13) ** 2, 0) / (n3 - 1)) : null;
+  const mean14 = values.reduce((a2, b) => a2 + b, 0) / n3;
+  const sd3 = n3 > 1 ? Math.sqrt(values.reduce((a2, b) => a2 + (b - mean14) ** 2, 0) / (n3 - 1)) : null;
   for (const v of values) {
     const r2 = RANGES.find((x) => v < x.max);
     ranges[r2.key] += 100 / n3;
@@ -16291,10 +16346,10 @@ function glucoseStats(readings) {
   return {
     count: n3,
     days: days3,
-    mean: mean13,
+    mean: mean14,
     sd: sd3,
-    cv: sd3 !== null && mean13 > 0 ? sd3 / mean13 * 100 : null,
-    gmi: days3 >= 10 ? 3.31 + 0.02392 * mean13 : null,
+    cv: sd3 !== null && mean14 > 0 ? sd3 / mean14 * 100 : null,
+    gmi: days3 >= 10 ? 3.31 + 0.02392 * mean14 : null,
     min: Math.min(...values),
     max: Math.max(...values),
     ranges
@@ -16659,10 +16714,10 @@ endstream`;
   });
   let out = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";
   const offsets = [];
-  for (let id4 = 1; id4 < objects.length; id4++) {
-    offsets[id4] = out.length;
-    out += `${id4} 0 obj
-${objects[id4]}
+  for (let id6 = 1; id6 < objects.length; id6++) {
+    offsets[id6] = out.length;
+    out += `${id6} 0 obj
+${objects[id6]}
 endobj
 `;
   }
@@ -16671,8 +16726,8 @@ endobj
 0 ${objects.length}
 0000000000 65535 f 
 `;
-  for (let id4 = 1; id4 < objects.length; id4++) {
-    out += `${String(offsets[id4]).padStart(10, "0")} 00000 n 
+  for (let id6 = 1; id6 < objects.length; id6++) {
+    out += `${String(offsets[id6]).padStart(10, "0")} 00000 n 
 `;
   }
   out += `trailer
@@ -17317,20 +17372,20 @@ endstream`;
     });
     const xobjects = this.images.length > 0 ? ` /XObject << ${this.images.map((_, i) => `/Im${i + 1} ${imageBase + i} 0 R`).join(" ")} >> /ExtGState << /GSmul << /Type /ExtGState /BM /Multiply >> >>` : "";
     this.pages.forEach((p, i) => {
-      const id4 = 6 + i * 2;
+      const id6 = 6 + i * 2;
       const content = p.ops.join("\n");
-      objects[id4] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${num4(A4_W)} ${num4(A4_H)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xobjects} >> /Contents ${id4 + 1} 0 R >>`;
-      objects[id4 + 1] = `<< /Length ${content.length} >>
+      objects[id6] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${num4(A4_W)} ${num4(A4_H)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xobjects} >> /Contents ${id6 + 1} 0 R >>`;
+      objects[id6 + 1] = `<< /Length ${content.length} >>
 stream
 ${content}
 endstream`;
     });
     let out = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";
     const offsets = [];
-    for (let id4 = 1; id4 < objects.length; id4++) {
-      offsets[id4] = out.length;
-      out += `${id4} 0 obj
-${objects[id4]}
+    for (let id6 = 1; id6 < objects.length; id6++) {
+      offsets[id6] = out.length;
+      out += `${id6} 0 obj
+${objects[id6]}
 endobj
 `;
     }
@@ -17339,8 +17394,8 @@ endobj
 0 ${objects.length}
 0000000000 65535 f 
 `;
-    for (let id4 = 1; id4 < objects.length; id4++) {
-      out += `${String(offsets[id4]).padStart(10, "0")} 00000 n 
+    for (let id6 = 1; id6 < objects.length; id6++) {
+      out += `${String(offsets[id6]).padStart(10, "0")} 00000 n 
 `;
     }
     out += `trailer
@@ -19807,16 +19862,16 @@ function trainingReview(log, exercises, count2 = REVIEW_SESSIONS) {
   const order = workoutOrder(log);
   const recent = order.slice(-count2);
   const before = order.slice(-2 * count2, -count2);
-  const recentIndex = new Map(recent.map((id4, i) => [id4, i]));
+  const recentIndex = new Map(recent.map((id6, i) => [id6, i]));
   const beforeSet = new Set(before);
   const groupOf2 = new Map(
     exercises.map((e) => [e.id, e.muscleGroup?.trim() ? e.muscleGroup.trim() : NO_MUSCLE_GROUP])
   );
-  const sessions2 = recent.map((id4) => {
-    const sets2 = log.filter((s) => s.workoutId === id4);
+  const sessions2 = recent.map((id6) => {
+    const sets2 = log.filter((s) => s.workoutId === id6);
     const working = sets2.filter((s) => !s.isWarmup);
     return {
-      workoutId: id4,
+      workoutId: id6,
       date: sets2[0]?.date ?? "",
       title: sets2[0]?.workoutTitle ?? "",
       exercises: new Set(sets2.map((s) => s.exerciseId)).size,
@@ -20063,16 +20118,16 @@ function underTargetMuscles(log, exercises, machines, targets, today, focus = NO
   for (const g2 of MUSCLE_GROUPS) for (const p of g2.parts) groupLabel2.set(p, g2.label);
   const below = [];
   const untrained = [];
-  for (const id4 of MUSCLE_IDS) {
-    const target = targets[id4]?.build ?? 0;
+  for (const id6 of MUSCLE_IDS) {
+    const target = targets[id6]?.build ?? 0;
     if (!(target > 0)) continue;
-    const weekly = maps.map((m, i) => Math.round((m.sets[id4] + (extra[i]?.[id4] ?? 0)) * 10) / 10);
+    const weekly = maps.map((m, i) => Math.round((m.sets[id6] + (extra[i]?.[id6] ?? 0)) * 10) / 10);
     if (!weekly.every((v) => v < target)) continue;
     const average = weekly.reduce((a2, b) => a2 + b, 0) / weekly.length;
     const entry2 = {
-      id: id4,
-      label: MUSCLE_LABELS[id4],
-      group: groupLabel2.get(id4) ?? MUSCLE_LABELS[id4],
+      id: id6,
+      label: MUSCLE_LABELS[id6],
+      group: groupLabel2.get(id6) ?? MUSCLE_LABELS[id6],
       weekly,
       average,
       target
@@ -20104,7 +20159,7 @@ var FOCUS_SHARE = 0.5;
 function regionsOf(group) {
   const out = /* @__PURE__ */ new Set();
   for (const term of splitMuscleText(group)) {
-    for (const id4 of muscleIdsForTerm(term) ?? []) out.add(groupOf(id4).id);
+    for (const id6 of muscleIdsForTerm(term) ?? []) out.add(groupOf(id6).id);
   }
   return out;
 }
@@ -20937,7 +20992,7 @@ function compile(profile) {
   for (const [term, percent] of profile) {
     const ids = muscleIdsForTerm(term);
     if (!ids) throw new Error(`Cardio-Muskelverteilung: unbekannter Begriff \u201E${term}\u201C`);
-    for (const id4 of ids) out[id4] = Math.max(out[id4] ?? 0, percent / 100);
+    for (const id6 of ids) out[id6] = Math.max(out[id6] ?? 0, percent / 100);
   }
   return out;
 }
@@ -21048,15 +21103,15 @@ function cardioMuscleLoad(log, ctx, include) {
       sum = {};
       perWorkout.set(s.workoutId, sum);
     }
-    for (const [id4, share2] of Object.entries(shares)) {
-      sum[id4] = (sum[id4] ?? 0) + eq * share2;
+    for (const [id6, share2] of Object.entries(shares)) {
+      sum[id6] = (sum[id6] ?? 0) + eq * share2;
     }
   }
   for (const sum of perWorkout.values()) {
-    for (const id4 of MUSCLE_IDS) {
-      const v = sum[id4] ?? 0;
+    for (const id6 of MUSCLE_IDS) {
+      const v = sum[id6] ?? 0;
       if (v > ctx.settings.cap) out.capped = true;
-      out.sets[id4] += Math.min(v, ctx.settings.cap);
+      out.sets[id6] += Math.min(v, ctx.settings.cap);
     }
   }
   out.withoutProfile = [...skipped.entries()].map(([name, blocks]) => ({ name, blocks })).sort((a2, b) => b.blocks - a2.blocks || a2.name.localeCompare(b.name, "de"));
@@ -21064,7 +21119,7 @@ function cardioMuscleLoad(log, ctx, include) {
 }
 function addMuscleValues(a2, b) {
   const out = emptyMuscleValues();
-  for (const id4 of MUSCLE_IDS) out[id4] = a2[id4] + b[id4];
+  for (const id6 of MUSCLE_IDS) out[id6] = a2[id6] + b[id6];
   return out;
 }
 function cardioLoadHasData(load2) {
@@ -21088,7 +21143,7 @@ function cardioMachineOptions(machines, kind, current2 = null, recent = []) {
   const fits = (m) => kind !== "other" && sameCardioDevice(machineCardioKind(m), kind);
   const label = (m) => m.displayName || m.name;
   const byId = new Map(cardio.map((m) => [m.id, m]));
-  const recentList = [...new Set(recent)].map((id4) => byId.get(id4)).filter((m) => m !== void 0).slice(0, RECENT_MACHINES);
+  const recentList = [...new Set(recent)].map((id6) => byId.get(id6)).filter((m) => m !== void 0).slice(0, RECENT_MACHINES);
   const recentIds = new Set(recentList.map((m) => m.id));
   const rest = cardio.filter((m) => !recentIds.has(m.id));
   const out = [
@@ -22293,8 +22348,8 @@ function usageFromLog(log) {
 function usageOf(index, exerciseIds) {
   const workouts = /* @__PURE__ */ new Set();
   let last = null;
-  for (const id4 of exerciseIds) {
-    const u = index.get(id4);
+  for (const id6 of exerciseIds) {
+    const u = index.get(id6);
     if (!u) continue;
     for (const w of u.workouts) workouts.add(w);
     if (last === null || u.last > last) last = u.last;
@@ -22560,14 +22615,14 @@ function weeklyNutritionDetail(days3, foods, bls) {
     }
   const meals = [...groups.entries()].map(([label, e]) => {
     const count2 = e.protein.length;
-    const mean13 = e.protein.reduce((a2, b) => a2 + b, 0) / count2;
+    const mean14 = e.protein.reduce((a2, b) => a2 + b, 0) / count2;
     const min2 = Math.min(...e.protein);
     const max = Math.max(...e.protein);
     const covered = e.leuTotal > 0 ? e.leuKnown / e.leuTotal : 0;
     return {
       label,
       count: count2,
-      protein: g(mean13),
+      protein: g(mean14),
       leucine: e.leuKnown > 0 ? g(e.leucine / count2) : "\u2013",
       sub: `${count2 === 1 ? "1 Mahlzeit" : `${count2} Mahlzeiten`}${count2 > 1 ? `, Eiwei\xDF ${g(min2)}\u2013${g(max)}` : ""} \xB7 Leucin-Angabe f\xFCr ${pct(covered)} des Eiwei\xDFes`
     };
@@ -22886,7 +22941,7 @@ function chartSvg(chart, label) {
 var list = (items, cls = "wr-list") => items.length ? `<ul class="${cls}">${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : "";
 var box = (title, body, kind = "") => `<div class="wr-box${kind ? ` wr-box--${kind}` : ""}"><h4>${esc(title)}</h4>${body}</div>`;
 var card = (title, body, note = "") => `<div class="wr-card"><h4>${esc(title)}</h4>${body}${note ? `<p class="wr-note">${esc(note)}</p>` : ""}</div>`;
-var head = (num7, title, sub) => `<div class="wr-head"><span class="wr-head__num">${num7}</span><div><h3>${esc(title)}</h3><p>${esc(sub)}</p></div></div>`;
+var head = (num8, title, sub) => `<div class="wr-head"><span class="wr-head__num">${num8}</span><div><h3>${esc(title)}</h3><p>${esc(sub)}</p></div></div>`;
 var table = (cols, rows3, cls = "") => `<table class="wr-table${cls ? ` ${cls}` : ""}"><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows3.map((r2) => `<tr>${r2.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 function nutritionDetailHtml(r2) {
   const d = r2.nutrition.detail;
@@ -23212,10 +23267,10 @@ var Writer = class {
     if (this.y + h > BOTTOM2) this.newPage();
   }
   // ------------------------------------------------------------ Bausteine
-  section(num7, title, sub) {
+  section(num8, title, sub) {
     this.newPage();
     const p = this.page;
-    p.text(M2, this.y + 30, num7, { size: 32, bold: true, color: C.orange });
+    p.text(M2, this.y + 30, num8, { size: 32, bold: true, color: C.orange });
     p.text(M2 + 56, this.y + 16, safe(title), { size: 18, bold: true, color: C.navy });
     p.text(M2 + 56, this.y + 30, safe(sub), { size: 8.5, color: C.muted });
     this.y += 50;
@@ -24043,7 +24098,7 @@ function missingValues(input) {
   const metricById = new Map(input.metrics.map((m) => [m.id, m]));
   const anchor = lastCompositionDay(
     input.measurements,
-    (id4) => metricById.get(id4)?.category,
+    (id6) => metricById.get(id6)?.category,
     today
   );
   const onAnchor = new Set(
@@ -24094,7 +24149,7 @@ function missingValues(input) {
     }
   }
   const position = new Map(orderedMetrics(input.metrics).map((o, i) => [o.metric.id, i]));
-  const at = (id4) => position.get(id4) ?? Number.MAX_SAFE_INTEGER;
+  const at = (id6) => position.get(id6) ?? Number.MAX_SAFE_INTEGER;
   return out.sort((a2, b) => {
     if (a2.date !== b.date) return a2.date < b.date ? 1 : -1;
     const diff = at(a2.metricId) - at(b.metricId);
@@ -24155,13 +24210,13 @@ function parseMainGoals(raw) {
   try {
     const data = JSON.parse(raw);
     if (!Array.isArray(data)) return [];
-    return MAIN_GOALS.map((g2) => g2.id).filter((id4) => data.includes(id4));
+    return MAIN_GOALS.map((g2) => g2.id).filter((id6) => data.includes(id6));
   } catch {
     return [];
   }
 }
 function serializeMainGoals(goals) {
-  const list3 = MAIN_GOALS.map((g2) => g2.id).filter((id4) => goals.includes(id4));
+  const list3 = MAIN_GOALS.map((g2) => g2.id).filter((id6) => goals.includes(id6));
   return list3.length ? JSON.stringify(list3) : null;
 }
 var AI_CONSENT_KEY = "ui.ai_consent";
@@ -25159,16 +25214,16 @@ var HRV_ID = "00000000-0000-7000-8000-000000000019";
 var round1 = (v) => Math.round(v * 10) / 10;
 function goalSuggestions(i) {
   const end = shiftDays(i.today, SUGGEST_WEEKS * 7);
-  const has3 = (kind, id4) => i.existing.some(
-    (g2) => !g2.archived && g2.kind === kind && (g2.metricId === id4 || g2.exerciseId === id4)
+  const has3 = (kind, id6) => i.existing.some(
+    (g2) => !g2.archived && g2.kind === kind && (g2.metricId === id6 || g2.exerciseId === id6)
   );
   const out = [];
-  const metric = (mainGoal, id4, title, delta, unit) => {
-    const v = i.latest(id4);
-    if (v === null || has3("body_metric", id4)) return;
+  const metric = (mainGoal, id6, title, delta, unit) => {
+    const v = i.latest(id6);
+    if (v === null || has3("body_metric", id6)) return;
     const target = round1(delta(v));
     out.push({
-      key: `${mainGoal}:${id4}`,
+      key: `${mainGoal}:${id6}`,
       mainGoal,
       text: `${title}: von ${String(round1(v)).replace(".", ",")} auf ${String(target).replace(".", ",")} ${unit} in ${SUGGEST_WEEKS} Wochen`,
       input: {
@@ -25176,7 +25231,7 @@ function goalSuggestions(i) {
         title,
         kind: "body_metric",
         exerciseId: null,
-        metricId: id4,
+        metricId: id6,
         startDate: i.today,
         startValue: v,
         targetValue: target,
@@ -25355,17 +25410,17 @@ var numberIn = (t) => {
 function parseOneInput(text3, ctx) {
   const t = norm4(text3);
   if (t === "") return { ok: false, error: `Beispiele: ${ONE_INPUT_EXAMPLES}` };
-  const num7 = numberIn(t);
+  const num8 = numberIn(t);
   if (/\bkg\b/.test(t) || /^gewicht\b/.test(t) || /^\d+(?:[.,]\d+)?$/.test(t)) {
-    if (num7 === null) return { ok: false, error: "Bitte ein Gewicht eingeben, z. B. 82,4 kg." };
-    const w = parseWeight(String(num7));
+    if (num8 === null) return { ok: false, error: "Bitte ein Gewicht eingeben, z. B. 82,4 kg." };
+    const w = parseWeight(String(num8));
     return w.ok ? { ok: true, intent: { kind: "weight", kg: w.kg } } : { ok: false, error: w.error };
   }
   for (const d of ctx.drinks ?? CAFFEINE_DRINKS) {
     const words2 = DRINK_WORDS[d.id] ?? [norm4(d.label)];
     if (!words2.some((w) => t.includes(w))) continue;
     const free = d.portionMl === null;
-    const amount = num7 ?? (free ? d.portionMg : d.portionMl);
+    const amount = num8 ?? (free ? d.portionMg : d.portionMl);
     if (amount === null || !(amount > 0))
       return { ok: false, error: `${d.label}: bitte die Menge angeben.` };
     return { ok: true, intent: { kind: "caffeine", drinkId: d.id, label: d.label, amount } };
@@ -25376,21 +25431,21 @@ function parseOneInput(text3, ctx) {
     if (ml) {
       const v = Number(ml[1].replace(",", ".")) * (ml[2] === "l" ? 1e3 : 1);
       glasses = Math.max(1, Math.round(v / Math.max(1, ctx.glassMl)));
-    } else glasses = num7 !== null ? Math.round(num7) : 1;
+    } else glasses = num8 !== null ? Math.round(num8) : 1;
     if (!(glasses >= 1 && glasses <= 20))
       return { ok: false, error: "Wasser: 1 bis 20 Gl\xE4ser auf einmal." };
     return { ok: true, intent: { kind: "water", glasses } };
   }
-  if (num7 !== null) {
+  if (num8 !== null) {
     const words2 = t.replace(/(\d+(?:[.,]\d+)?)\s*(g|mg|µg|kcal)?/g, " ").trim();
     const hit2 = ctx.nutrients.find((n3) => {
       const l = norm4(n3.label);
       return words2.length >= 3 && (l === words2 || l.startsWith(words2) || words2.startsWith(l));
     });
-    if (hit2 && num7 > 0)
+    if (hit2 && num8 > 0)
       return {
         ok: true,
-        intent: { kind: "fast", key: hit2.key, label: hit2.label, unit: hit2.unit, amount: num7 }
+        intent: { kind: "fast", key: hit2.key, label: hit2.label, unit: hit2.unit, amount: num8 }
       };
   }
   const stacks = ctx.stacks.filter((s) => norm4(s.name).includes(t) || t.includes(norm4(s.name)));
@@ -25535,12 +25590,12 @@ function mealSuggestions(history, key, today, { days: days3 = 60, limit = 5 } = 
     const g2 = groups.get(sig) ?? { order: ids, amounts: /* @__PURE__ */ new Map(), dates: /* @__PURE__ */ new Set() };
     const perDay = /* @__PURE__ */ new Map();
     for (const i of items) perDay.set(i.foodId, (perDay.get(i.foodId) ?? 0) + i.amount);
-    for (const [id4, a2] of perDay) g2.amounts.set(id4, [...g2.amounts.get(id4) ?? [], a2]);
+    for (const [id6, a2] of perDay) g2.amounts.set(id6, [...g2.amounts.get(id6) ?? [], a2]);
     g2.dates.add(date);
     groups.set(sig, g2);
   }
   return [...groups.values()].filter((g2) => g2.dates.size >= 2).map((g2) => ({
-    items: g2.order.map((id4) => ({ foodId: id4, amount: usualAmount(g2.amounts.get(id4) ?? []) })),
+    items: g2.order.map((id6) => ({ foodId: id6, amount: usualAmount(g2.amounts.get(id6) ?? []) })),
     count: g2.dates.size,
     lastDate: [...g2.dates].sort().at(-1) ?? ""
   })).sort((a2, b) => b.count - a2.count || b.lastDate.localeCompare(a2.lastDate)).slice(0, limit);
@@ -25570,7 +25625,7 @@ function favoriteFoods(history, today, { days: days3 = 90, limit = 15, key } = {
   });
   const first = [...inMeal.entries()].sort(order).map(toFav);
   const taken = new Set(first.map((f) => f.foodId));
-  const rest = [...all.entries()].filter(([id4, s]) => s.amounts.length >= 2 && !taken.has(id4)).sort(order).map(toFav);
+  const rest = [...all.entries()].filter(([id6, s]) => s.amounts.length >= 2 && !taken.has(id6)).sort(order).map(toFav);
   return [...first, ...rest].slice(0, limit);
 }
 var FAVORITE_NAME_MAX = 24;
@@ -25813,7 +25868,7 @@ function planEaten(recipeFoodIds, dayMeals) {
   if (!recipeFoodIds.length) return false;
   return dayMeals.some((m) => {
     const ids = new Set(m.items.map((i) => i.foodId));
-    return recipeFoodIds.every((id4) => ids.has(id4));
+    return recipeFoodIds.every((id6) => ids.has(id6));
   });
 }
 function planItems(recipe, servings) {
@@ -25876,7 +25931,7 @@ function quickIsEmpty(f) {
 var round12 = (x) => Math.round(x * 10) / 10;
 function checkQuick(f, strict = false) {
   const errors = {};
-  const num7 = {};
+  const num8 = {};
   const missing = [];
   for (const d of QUICK_FIELDS) {
     const text3 = f[d.field].trim();
@@ -25891,30 +25946,30 @@ function checkQuick(f, strict = false) {
     if (!Number.isFinite(v)) errors[d.field] = "keine Zahl";
     else if (v < 0) errors[d.field] = "nicht negativ";
     else if (v > QUICK_MAX) errors[d.field] = "zu gro\xDF";
-    else num7[d.field] = v;
+    else num8[d.field] = v;
   }
-  if (num7.saturatedFat !== void 0 && num7.fat !== void 0 && num7.saturatedFat > num7.fat) {
+  if (num8.saturatedFat !== void 0 && num8.fat !== void 0 && num8.saturatedFat > num8.fat) {
     errors.saturatedFat = "mehr als Fett";
   }
-  if (num7.sugar !== void 0 && num7.carbs !== void 0 && num7.sugar > num7.carbs) {
+  if (num8.sugar !== void 0 && num8.carbs !== void 0 && num8.sugar > num8.carbs) {
     errors.sugar = "mehr als KH";
   }
-  let kcal3 = num7.kcal ?? null;
+  let kcal3 = num8.kcal ?? null;
   let kcalDerived = false;
-  if (kcal3 === null && num7.kj !== void 0) {
-    kcal3 = round12(num7.kj / KJ_PER_KCAL);
+  if (kcal3 === null && num8.kj !== void 0) {
+    kcal3 = round12(num8.kj / KJ_PER_KCAL);
     kcalDerived = true;
   }
-  if (kcal3 === null && num7.fat !== void 0 && num7.carbs !== void 0 && num7.protein !== void 0) {
-    kcal3 = Math.round(9 * num7.fat + 4 * num7.carbs + 4 * num7.protein + 2 * (num7.fiber ?? 0));
+  if (kcal3 === null && num8.fat !== void 0 && num8.carbs !== void 0 && num8.protein !== void 0) {
+    kcal3 = Math.round(9 * num8.fat + 4 * num8.carbs + 4 * num8.protein + 2 * (num8.fiber ?? 0));
     kcalDerived = true;
   }
-  const kj = num7.kj ?? (kcal3 !== null ? Math.round(kcal3 * KJ_PER_KCAL) : null);
+  const kj = num8.kj ?? (kcal3 !== null ? Math.round(kcal3 * KJ_PER_KCAL) : null);
   const ok = missing.length === 0 && Object.keys(errors).length === 0;
   const values = {};
   if (ok) {
     for (const d of QUICK_FIELDS) {
-      const v = num7[d.field];
+      const v = num8[d.field];
       if (d.key && d.key !== "energy" && v !== void 0) values[d.key] = v;
     }
     if (kcal3 !== null) values.energy = kcal3;
@@ -26093,8 +26148,8 @@ __export(foodCaffeine_exports, {
   foodCaffeineMg: () => foodCaffeineMg
 });
 var FOOD_CAFFEINE_MAX = 1e5;
-var drink = (id4) => {
-  const d = CAFFEINE_DRINKS.find((x) => x.id === id4);
+var drink = (id6) => {
+  const d = CAFFEINE_DRINKS.find((x) => x.id === id6);
   const mg = d ? mgPer100Ml(d) : null;
   return mg === null ? 0 : mg;
 };
@@ -29653,10 +29708,10 @@ function pickByIds(machines, ids, trained, inGym) {
   const byId = new Map(machines.map((m) => [m.id, m]));
   const seen = /* @__PURE__ */ new Set();
   const out = [];
-  for (const id4 of ids) {
-    const m = byId.get(id4);
-    if (!m || seen.has(id4)) continue;
-    seen.add(id4);
+  for (const id6 of ids) {
+    const m = byId.get(id6);
+    if (!m || seen.has(id6)) continue;
+    seen.add(id6);
     out.push(toOption(m, trained, inGym));
   }
   return out;
@@ -32805,10 +32860,10 @@ var KIND_PRIORITY = {
   workout: 12,
   note: 13
 };
-function entry(kind, id4, label, href, detail, usage, extra) {
+function entry(kind, id6, label, href, detail, usage, extra) {
   return {
     kind,
-    id: `${kind}:${id4}`,
+    id: `${kind}:${id6}`,
     label,
     href,
     priority: KIND_PRIORITY[kind],
@@ -33128,7 +33183,7 @@ function metricInfo2(m, text3) {
 function analyteInfo(a2, latest) {
   const own = rangeText3(a2.refLow, a2.refHigh, a2.unit);
   const def = a2.defaultRange ? rangeText3(a2.defaultRange.low, a2.defaultRange.high, a2.unit) : null;
-  const ref = own ? `${own} (eigener Bereich)` : def ? `${def} (AKH Wien${a2.defaultRange?.note ? `, ${a2.defaultRange.note}` : ""})` : "nicht hinterlegt";
+  const ref = own ? `${own} (eigener Bereich)` : def ? `${def} (${a2.defaultRange?.source ?? "AKH Wien"}${a2.defaultRange?.note ? `, ${a2.defaultRange.note}` : ""})` : "nicht hinterlegt";
   const last = latest ? `${latest.comparator ? `${latest.comparator} ` : ""}${withUnit(fmtNum(latest.value), a2.unit)} (${fmtDay(latest.date)})` : "noch keiner";
   return {
     rows: rows2([
@@ -33402,8 +33457,8 @@ var POSITIONS = {
   wide: ["wide", "breit"],
   narrow: ["narrow", "close", "eng"]
 };
-var POS_TERMS = Object.entries(POSITIONS).map(([id4, list3]) => ({
-  id: `p:${id4}`,
+var POS_TERMS = Object.entries(POSITIONS).map(([id6, list3]) => ({
+  id: `p:${id6}`,
   terms: new Set(list3.map(compactSearch))
 }));
 var GROUP_TERMS = SYNONYM_GROUPS.map((g2, i) => ({
@@ -33411,8 +33466,8 @@ var GROUP_TERMS = SYNONYM_GROUPS.map((g2, i) => ({
   first: i,
   terms: g2.map(compactSearch).filter((t) => t.length >= 3)
 }));
-var MOVE_TERMS = Object.entries(MOVEMENTS).map(([id4, list3]) => ({
-  id: `m:${id4}`,
+var MOVE_TERMS = Object.entries(MOVEMENTS).map(([id6, list3]) => ({
+  id: `m:${id6}`,
   terms: list3.map(compactSearch)
 }));
 function concepts(text3) {
@@ -33721,9 +33776,9 @@ function parseSetupState(raw) {
     return { ...DEFAULT_SETUP_STATE, manual: [] };
   }
 }
-function toggleManual(state, id4) {
-  const has3 = state.manual.includes(id4);
-  return { ...state, manual: has3 ? state.manual.filter((m) => m !== id4) : [...state.manual, id4] };
+function toggleManual(state, id6) {
+  const has3 = state.manual.includes(id6);
+  return { ...state, manual: has3 ? state.manual.filter((m) => m !== id6) : [...state.manual, id6] };
 }
 function setupProgress(status, state) {
   const steps = SETUP_STEPS.map((s) => {
@@ -33855,7 +33910,7 @@ function changeOf(series2) {
     if (p.value > max.value) max = p;
     sum += p.value;
   }
-  const mean13 = sum / pts.length;
+  const mean14 = sum / pts.length;
   let change2 = null;
   let base = null;
   let basis;
@@ -33884,7 +33939,7 @@ function changeOf(series2) {
     last,
     min: min2,
     max,
-    mean: mean13,
+    mean: mean14,
     change: change2,
     changePercent: change2 !== null && base !== null && base !== 0 ? change2 / Math.abs(base) * 100 : null,
     basis
@@ -37232,20 +37287,20 @@ function mostUsedGym(workouts, today, valid2, days3 = GYM_PRESELECT_DAYS) {
   const from = shiftIso2(today, -(days3 - 1));
   const count2 = /* @__PURE__ */ new Map();
   for (const w of workouts) {
-    const id4 = w.gymId;
-    if (!id4 || w.date < from || w.date > today) continue;
-    if (valid2 && !valid2.has(id4)) continue;
-    const c = count2.get(id4) ?? { n: 0, last: "" };
+    const id6 = w.gymId;
+    if (!id6 || w.date < from || w.date > today) continue;
+    if (valid2 && !valid2.has(id6)) continue;
+    const c = count2.get(id6) ?? { n: 0, last: "" };
     c.n += 1;
     if (w.date > c.last) c.last = w.date;
-    count2.set(id4, c);
+    count2.set(id6, c);
   }
   let best = null;
   let bestN = 0;
   let bestLast = "";
-  for (const [id4, c] of count2) {
+  for (const [id6, c] of count2) {
     if (c.n > bestN || c.n === bestN && c.last > bestLast) {
-      best = id4;
+      best = id6;
       bestN = c.n;
       bestLast = c.last;
     }
@@ -37253,7 +37308,7 @@ function mostUsedGym(workouts, today, valid2, days3 = GYM_PRESELECT_DAYS) {
   return best;
 }
 function preselectGym(input) {
-  const ok = (id4) => Boolean(id4) && (!input.valid || input.valid.has(id4));
+  const ok = (id6) => Boolean(id6) && (!input.valid || input.valid.has(id6));
   if (ok(input.planGymId)) return input.planGymId;
   if (input.manual && input.manual.date === input.today && ok(input.manual.gymId)) {
     return input.manual.gymId;
@@ -37541,8 +37596,8 @@ function median(values) {
 }
 function sampleSd2(values) {
   if (values.length < 2) return 0;
-  const mean13 = values.reduce((a2, v) => a2 + v, 0) / values.length;
-  const sq = values.reduce((a2, v) => a2 + (v - mean13) ** 2, 0);
+  const mean14 = values.reduce((a2, v) => a2 + v, 0) / values.length;
+  const sq = values.reduce((a2, v) => a2 + (v - mean14) ** 2, 0);
   return Math.sqrt(sq / (values.length - 1));
 }
 function positionOf(value2, low3, high) {
@@ -37844,7 +37899,7 @@ function matchPlanDay(exerciseIds, days3) {
     const planned = new Set(d.exerciseIds);
     if (!planned.size) continue;
     let shared = 0;
-    for (const id4 of own) if (planned.has(id4)) shared += 1;
+    for (const id6 of own) if (planned.has(id6)) shared += 1;
     const score = shared / Math.max(own.size, planned.size);
     if (shared < MATCH_MIN || score < MATCH_SHARE) continue;
     if (!best || score > bestScore || score === bestScore && shared > best.shared) {
@@ -38054,8 +38109,8 @@ function findCandidates(theirs, mine, {
   theirNumber = null,
   numberOf = () => null
 } = {}) {
-  const num7 = theirNumber?.trim() || null;
-  return mine.filter((m) => !m.archived && m.id !== theirs.id).map((m) => similarity(theirs, m, !!num7 && numberOf(m.id)?.trim() === num7)).filter((c) => c.score >= MIN_SCORE).sort((a2, b) => b.score - a2.score || a2.id.localeCompare(b.id)).slice(0, limit);
+  const num8 = theirNumber?.trim() || null;
+  return mine.filter((m) => !m.archived && m.id !== theirs.id).map((m) => similarity(theirs, m, !!num8 && numberOf(m.id)?.trim() === num8)).filter((c) => c.score >= MIN_SCORE).sort((a2, b) => b.score - a2.score || a2.id.localeCompare(b.id)).slice(0, limit);
 }
 function defaultAction(candidates) {
   const best = candidates[0];
@@ -38115,7 +38170,7 @@ function reviewItems(bundle, mine, aliases, numberOf = () => null) {
     const w = where.get(m.id);
     const candidates = findCandidates(asMatch(m), mine, {
       theirNumber: w.number,
-      numberOf: (id4) => numberOf(w.studio.id, id4)
+      numberOf: (id6) => numberOf(w.studio.id, id6)
     });
     return {
       machine: m,
@@ -38198,29 +38253,29 @@ function parseArrange(json2) {
 }
 function arrangedIds(natural, entry2) {
   if (!entry2 || entry2.order.length === 0) return [...natural];
-  const result = entry2.order.filter((id4) => natural.includes(id4));
-  natural.forEach((id4, i) => {
-    if (result.includes(id4)) return;
+  const result = entry2.order.filter((id6) => natural.includes(id6));
+  natural.forEach((id6, i) => {
+    if (result.includes(id6)) return;
     const before = natural.slice(0, i).reverse().find((x) => result.includes(x));
-    result.splice(before ? result.indexOf(before) + 1 : 0, 0, id4);
+    result.splice(before ? result.indexOf(before) + 1 : 0, 0, id6);
   });
   return result;
 }
-function moveCard(entry2, natural, id4, target, after) {
+function moveCard(entry2, natural, id6, target, after) {
   const base = entry2 ?? { order: [], hidden: [] };
-  if (id4 === target) return base;
-  const list3 = arrangedIds(natural, base).filter((x) => x !== id4);
+  if (id6 === target) return base;
+  const list3 = arrangedIds(natural, base).filter((x) => x !== id6);
   const at = list3.indexOf(target);
   if (at < 0) return base;
-  list3.splice(after ? at + 1 : at, 0, id4);
+  list3.splice(after ? at + 1 : at, 0, id6);
   const others = base.order.filter((x) => !natural.includes(x));
   return { order: [...others, ...list3], hidden: base.hidden };
 }
-function toggleCardHidden(entry2, id4) {
+function toggleCardHidden(entry2, id6) {
   const base = entry2 ?? { order: [], hidden: [] };
   return {
     order: base.order,
-    hidden: base.hidden.includes(id4) ? base.hidden.filter((x) => x !== id4) : [...base.hidden, id4]
+    hidden: base.hidden.includes(id6) ? base.hidden.filter((x) => x !== id6) : [...base.hidden, id6]
   };
 }
 function withPage(state, page, entry2) {
@@ -38276,11 +38331,11 @@ function collectGroups(root) {
   const keys = uniqueKeys(raw.map((r2, i) => fixed[i] ? `id ${fixed[i]}` : r2.title));
   const byContainer = /* @__PURE__ */ new Map();
   raw.forEach((r2, i) => {
-    const id4 = keys[i];
-    if (!id4) return;
+    const id6 = keys[i];
+    if (!id6) return;
     const c = r2.el.parentElement;
     const list3 = byContainer.get(c) ?? [];
-    list3.push({ el: r2.el, card: r2.card, id: id4 });
+    list3.push({ el: r2.el, card: r2.card, id: id6 });
     byContainer.set(c, list3);
   });
   return [...byContainer.entries()].filter(([, units]) => units.length >= 2).map(([container, units]) => ({ container, units }));
@@ -38318,12 +38373,12 @@ function startArranger(o) {
     for (const g2 of collectGroups(o.root)) {
       const natural = g2.units.map((u) => u.id);
       const ordered2 = e && e.order.length ? arrangedIds(natural, e) : natural;
-      const changed = ordered2.some((id4, i) => id4 !== natural[i]);
+      const changed = ordered2.some((id6, i) => id6 !== natural[i]);
       const children = Array.from(g2.container.children);
       const slots = g2.units.map((u) => children.indexOf(u.el));
       const orderOf = /* @__PURE__ */ new Map();
-      ordered2.forEach((id4, k) => {
-        const u = g2.units.find((x) => x.id === id4);
+      ordered2.forEach((id6, k) => {
+        const u = g2.units.find((x) => x.id === id6);
         if (u) orderOf.set(u.el, slots[k] ?? k);
       });
       children.forEach((child, i) => {
@@ -38376,8 +38431,8 @@ function startArranger(o) {
     layer.addEventListener("click", (ev) => {
       const b = ev.target.closest("[data-arrange-eye]");
       if (!b) return;
-      const id4 = b.dataset.arrangeEye ?? "";
-      setEntry(toggleCardHidden(entry2(), id4), true);
+      const id6 = b.dataset.arrangeEye ?? "";
+      setEntry(toggleCardHidden(entry2(), id6), true);
       apply();
     });
     document.body.append(bar, layer);
@@ -38711,7 +38766,7 @@ function areaOfMuscle(m) {
 function areasOfExercise(muscleGroup) {
   const out = /* @__PURE__ */ new Set();
   for (const term of splitMuscleText(muscleGroup ?? "")) {
-    for (const id4 of muscleIdsForTerm(term) ?? []) out.add(areaOfMuscle(id4));
+    for (const id6 of muscleIdsForTerm(term) ?? []) out.add(areaOfMuscle(id6));
   }
   return [...out];
 }
@@ -42710,22 +42765,22 @@ var SOURCES2 = new Map(TRAINING_CATALOG.sources.map((s) => [s.id, s]));
 var SPLITS = new Map(TRAINING_CATALOG.splits.map((s) => [s.id, s]));
 var MODELS = new Map(TRAINING_CATALOG.models.map((m) => [m.id, m]));
 var isApproved = (x) => x.status === "freigegeben";
-function approvedRule(id4) {
-  const r2 = RULES3.get(id4);
+function approvedRule(id6) {
+  const r2 = RULES3.get(id6);
   return r2 && isApproved(r2) ? r2 : null;
 }
-function approvedSplit(id4) {
-  const s = SPLITS.get(id4);
+function approvedSplit(id6) {
+  const s = SPLITS.get(id6);
   return s && isApproved(s) ? s : null;
 }
-function approvedModel(id4) {
-  const m = MODELS.get(id4);
+function approvedModel(id6) {
+  const m = MODELS.get(id6);
   return m && isApproved(m) ? m : null;
 }
 var guardRules = () => TRAINING_CATALOG.rules.filter((r2) => r2.group === GUARD_GROUP && isApproved(r2));
 function ruleSources(rule) {
-  return rule.sourceIds.flatMap((id4) => {
-    const s = SOURCES2.get(id4);
+  return rule.sourceIds.flatMap((id6) => {
+    const s = SOURCES2.get(id6);
     return s ? [s] : [];
   });
 }
@@ -44334,14 +44389,14 @@ function completeWeeks(today, count2) {
     return { start, end: shiftDays(start, 6) };
   });
 }
-var groupLabel = (id4) => MUSCLE_GROUPS.find((g2) => g2.id === id4)?.label ?? id4;
+var groupLabel = (id6) => MUSCLE_GROUPS.find((g2) => g2.id === id6)?.label ?? id6;
 var hit = (rule, basis, items = []) => ({
   rule,
   basis,
   items
 });
 var hasGoal = (c, g2) => c.goals.includes(g2);
-var hasModel = (c, id4) => c.models.some((m) => m.id === id4);
+var hasModel = (c, id6) => c.models.some((m) => m.id === id6);
 var labels = (patterns) => patterns.map((p) => PATTERN_LABELS[p]).join(", ");
 var QUAD = ["leg_press", "hack_squat", "belt_squat"];
 var CHEST_PRESS = ["press_flat", "press_incline", "press_decline"];
@@ -44560,7 +44615,7 @@ function weekLoads(c, count2) {
     return { ...w, sets: sets2, sessions: sessions2 };
   });
 }
-var weeksText = (weeks, id4) => weeks.map((w) => F3(w.sets[id4] ?? 0, 1)).reverse().join(" \xB7 ");
+var weeksText = (weeks, id6) => weeks.map((w) => F3(w.sets[id6] ?? 0, 1)).reverse().join(" \xB7 ");
 function volumeHits(c) {
   const A = ADVISOR;
   const out = [];
@@ -44583,13 +44638,13 @@ function volumeHits(c) {
   }
   const rule002 = approvedRule("TR-VO-002");
   if (rule002 && hasGoal(c, "muscle") && c.inp.profile.experience !== "beginner" && !c.inDiet && !hasModel(c, "HIT")) {
-    const mean13 = (id4) => weeks.slice(0, A.growthWeeks).reduce((a2, w) => a2 + (w.sets[id4] ?? 0), 0) / A.growthWeeks;
-    const low3 = trained.filter((g2) => !hit001.has(g2.id) && mean13(g2.id) < A.growthMin);
+    const mean14 = (id6) => weeks.slice(0, A.growthWeeks).reduce((a2, w) => a2 + (w.sets[id6] ?? 0), 0) / A.growthWeeks;
+    const low3 = trained.filter((g2) => !hit001.has(g2.id) && mean14(g2.id) < A.growthMin);
     if (low3.length)
       hit2(
         rule002,
         `Im Mittel der letzten ${A.growthWeeks} vollen Wochen lagen die harten S\xE4tze unter ${A.growthMin} je Woche.`,
-        low3.map((g2) => `${g2.label}: \xD8 ${F3(mean13(g2.id), 1)} S\xE4tze je Woche`)
+        low3.map((g2) => `${g2.label}: \xD8 ${F3(mean14(g2.id), 1)} S\xE4tze je Woche`)
       );
   }
   const rule003 = approvedRule("TR-VO-003");
@@ -44701,10 +44756,10 @@ function byExercise(c) {
   for (const s of c.sessions) {
     const groups = /* @__PURE__ */ new Map();
     for (const x of s.sets) groups.set(x.exerciseId, [...groups.get(x.exerciseId) ?? [], x]);
-    for (const [id4, sets2] of groups) {
-      const e = out.get(id4) ?? { name: sets2[0]?.exerciseName ?? id4, sessions: [] };
+    for (const [id6, sets2] of groups) {
+      const e = out.get(id6) ?? { name: sets2[0]?.exerciseName ?? id6, sessions: [] };
       e.sessions.push(sets2);
-      out.set(id4, e);
+      out.set(id6, e);
     }
   }
   return out;
@@ -44731,8 +44786,8 @@ function intensityHits(c) {
   if (r2) {
     const hitModel = hasModel(c, "HIT");
     const items = [];
-    for (const [id4, e] of exercises) {
-      const eq = equipment.get(id4);
+    for (const [id6, e] of exercises) {
+      const eq = equipment.get(id6);
       const free = e.sessions[0]?.[0]?.machineId == null;
       const applies = hitModel ? free && (isBarbell(e.name, eq) || isDumbbell(e.name, eq)) : free && isBarbell(e.name, eq) && MAIN_LIFTS.some((l) => l.test.test(e.name));
       if (!applies) continue;
@@ -44873,8 +44928,8 @@ function detectModels(c, stats2) {
     ids.push("KRAFT");
   if (!hitModel && stats2.setsPerExercise >= A.volSets && stats2.rpe79Share !== null && stats2.rpe79Share > 0.5)
     ids.push("VOL");
-  return ids.flatMap((id4) => {
-    const m = approvedModel(id4);
+  return ids.flatMap((id6) => {
+    const m = approvedModel(id6);
     return m ? [m] : [];
   });
 }
@@ -44917,12 +44972,12 @@ function kindOf(c, s, base) {
   const load2 = c.groupSets(s.sets);
   const total = MUSCLE_GROUPS.reduce((a2, g2) => a2 + (load2[g2.id] ?? 0), 0);
   if (total <= 0) return base?.type ?? "unknown";
-  const share2 = (ids) => ids.reduce((a2, id4) => a2 + (load2[id4] ?? 0), 0) / total;
+  const share2 = (ids) => ids.reduce((a2, id6) => a2 + (load2[id6] ?? 0), 0) / total;
   const top = MUSCLE_GROUPS.map((g2) => ({ id: g2.id, v: (load2[g2.id] ?? 0) / total })).sort(
     (a2, b) => b.v - a2.v
   )[0];
   const LEGS = MUSCLE_GROUPS.map((g2) => g2.id).filter(
-    (id4) => !["chest", "shoulders", "arms", "back", "core", "forearms", "neck"].includes(id4)
+    (id6) => !["chest", "shoulders", "arms", "back", "core", "forearms", "neck"].includes(id6)
   );
   const type = base?.type ?? "unknown";
   if (type === "legs" || type === "core" || type === "unknown") return type;
@@ -44946,46 +45001,46 @@ function detectSplit(c) {
   const parts2 = [...new Set(kinds.map((k) => k.kind).filter((k) => k.startsWith("part:")))];
   const partShare = kinds.filter((k) => k.kind.startsWith("part:")).length / kinds.length;
   const upperLike = n3("upper") + n3("torso");
-  let id4 = null;
+  let id6 = null;
   const power = (list3) => list3.filter((k) => {
     const reps = k.s.sets.flatMap((x) => x.reps !== null ? [x.reps] : []).sort((a2, b) => a2 - b);
     return reps.length > 0 && (reps[Math.floor(reps.length / 2)] ?? 99) <= A.heavyReps;
   }).length;
-  if (n3("torso") && n3("limbs") && share2("torso", "limbs") >= 0.75) id4 = "TL";
+  if (n3("torso") && n3("limbs") && share2("torso", "limbs") >= 0.75) id6 = "TL";
   else if (n3("push") && n3("pull") && n3("legs")) {
-    if (share2("push", "pull", "legs") >= 0.75) id4 = "PPL";
+    if (share2("push", "pull", "legs") >= 0.75) id6 = "PPL";
     if (upperLike && share2("push", "pull", "legs") < 0.9 && share2("push", "pull", "legs", "upper", "torso") >= 0.85)
-      id4 = "PPLUL";
+      id6 = "PPLUL";
     else if (n3("full") && share2("push", "pull", "legs") < 0.9 && share2("push", "pull", "legs", "full") >= 0.85)
-      id4 = "PPLGK";
+      id6 = "PPLGK";
   } else if (upperLike && n3("legs") && share2("upper", "torso", "legs") >= 0.75) {
-    id4 = "UL";
+    id6 = "UL";
     const ul = kinds.filter((k) => k.kind === "upper" || k.kind === "torso" || k.kind === "legs");
     const upper = ul.filter((k) => k.kind !== "legs");
-    const lower = ul.filter((k) => k.kind === "legs");
+    const lower2 = ul.filter((k) => k.kind === "legs");
     const pu = power(upper);
-    const pl = power(lower);
-    if (pu > 0 && pu < upper.length && pl > 0 && pl < lower.length) id4 = "PHUL";
+    const pl = power(lower2);
+    if (pu > 0 && pu < upper.length && pl > 0 && pl < lower2.length) id6 = "PHUL";
   } else if (upperLike && n3("legs") && n3("full") && share2("upper", "torso", "legs", "full") >= 0.85)
-    id4 = "ULGK";
-  else if (share2("full") >= 0.6) id4 = "GK";
-  if (!id4 && partShare >= 0.5 && parts2.length >= 3) {
+    id6 = "ULGK";
+  else if (share2("full") >= 0.6) id6 = "GK";
+  if (!id6 && partShare >= 0.5 && parts2.length >= 3) {
     const heavy = power(kinds);
     const distinct2 = parts2.length + (n3("legs") ? 1 : 0);
-    if (heavy >= 2 && upperLike && n3("legs")) id4 = "PHAT";
-    else if (distinct2 >= 5) id4 = "S5";
-    else if (distinct2 === 4) id4 = "S4";
-    else id4 = "S3";
+    if (heavy >= 2 && upperLike && n3("legs")) id6 = "PHAT";
+    else if (distinct2 >= 5) id6 = "S5";
+    else if (distinct2 === 4) id6 = "S4";
+    else id6 = "S3";
   }
-  if (!id4) {
+  if (!id6) {
     const counts = /* @__PURE__ */ new Map();
     for (const k of kinds) counts.set(k.kind, (counts.get(k.kind) ?? 0) + 1);
     const recurring = [...counts.values()].filter((v) => v >= 2);
     const covered = recurring.reduce((a2, v) => a2 + v, 0) / kinds.length;
     if (covered >= 0.8 && recurring.length >= 2 && recurring.length <= 5)
-      id4 = recurring.length === 5 ? "S5" : `S${recurring.length}`;
+      id6 = recurring.length === 5 ? "S5" : `S${recurring.length}`;
   }
-  return id4 ? approvedSplit(id4) : null;
+  return id6 ? approvedSplit(id6) : null;
 }
 function ordered(hits) {
   const groups = [...new Set(TRAINING_CATALOG.rules.map((r2) => r2.group))];
@@ -45049,8 +45104,8 @@ function gymPatternSet(gymMachineIds, machines, exercises) {
   if (gymMachineIds.length === 0) return null;
   const names = new Map(machines.map((m) => [m.id, m.name ?? null]));
   const out = /* @__PURE__ */ new Set();
-  for (const id4 of gymMachineIds) {
-    const p = gripPatternOf(id4, names.get(id4) ?? null);
+  for (const id6 of gymMachineIds) {
+    const p = gripPatternOf(id6, names.get(id6) ?? null);
     if (p) out.add(p);
   }
   for (const e of exercises) {
@@ -45625,7 +45680,7 @@ function parseTcx(text3) {
   if (!act) return null;
   const sport = act[1] ?? "Other";
   const body = act[2] ?? "";
-  const id4 = /<Id>([^<]+)<\/Id>/i.exec(body)?.[1]?.trim();
+  const id6 = /<Id>([^<]+)<\/Id>/i.exec(body)?.[1]?.trim();
   const laps = [...body.matchAll(/<Lap\b([^>]*)>([\s\S]*?)<\/Lap>/gi)];
   if (laps.length === 0) return null;
   let time2 = 0;
@@ -45661,7 +45716,7 @@ function parseTcx(text3) {
     const mx = num5(/<MaximumHeartRateBpm>\s*<Value>([^<]+)</i.exec(b)?.[1]);
     if (mx !== null) hrMax = Math.max(hrMax ?? 0, mx);
   }
-  const start = firstStart ?? id4 ?? null;
+  const start = firstStart ?? id6 ?? null;
   const ms = start ? Date.parse(start) : NaN;
   if (!Number.isFinite(ms) || time2 <= 0) return null;
   return {
@@ -46037,6 +46092,18 @@ var CONN_SOURCES = {
   ),
   deload: src2("masterclass", "T01-131", "Brauche ich regelm\xE4\xDFig eine Deload-Woche?", [51, 52, 59]),
   overtraining: src2("longevity", "L02-075", "Woran erkenne ich \xDCbertraining?", [135]),
+  loadRamp: src2(
+    "masterclass",
+    "T04-056",
+    "Wie schnell darf ich mein Training nach einer Verletzung steigern?",
+    [167]
+  ),
+  soreRecovered: src2(
+    "masterclass",
+    "T01-045",
+    "Bin ich noch nicht erholt, solange ich Muskelkater habe?",
+    [22, 23]
+  ),
   weeklySets: src2(
     "masterclass",
     "T01-033",
@@ -46208,12 +46275,12 @@ function compValue(inp, metricId, date, flat) {
   const today = points2.find((p) => p.date === date);
   if (!today) return null;
   const prior = valuesIn(points2, shiftDays(date, -7), shiftDays(date, -1));
-  const mean13 = prior.length >= JUMP_LIMITS.compMinValues ? avg(prior) : null;
-  if (mean13 === null) return null;
+  const mean14 = prior.length >= JUMP_LIMITS.compMinValues ? avg(prior) : null;
+  if (mean14 === null) return null;
   return {
     today: today.value,
-    mean: mean13,
-    delta: today.value - mean13,
+    mean: mean14,
+    delta: today.value - mean14,
     trend: trendBefore(points2, date, flat).trend
   };
 }
@@ -46231,14 +46298,14 @@ function weightJump(inp) {
   if (!last || daysBetween(last.date, inp.today) - 1 > 1)
     return noData(base, "Keine Wiegung von heute oder gestern.");
   const prior = valuesIn(weights, shiftDays(last.date, -7), shiftDays(last.date, -1));
-  const mean13 = prior.length >= lim.meanMinWeighIns ? avg(prior) : null;
+  const mean14 = prior.length >= lim.meanMinWeighIns ? avg(prior) : null;
   const { trend, found } = trendBefore(weights, last.date);
-  if (mean13 === null && trend === null)
+  if (mean14 === null && trend === null)
     return noData(
       base,
       `F\xFCr den Vergleich braucht es mindestens ${lim.meanMinWeighIns} Wiegungen in den 7 Tagen davor.`
     );
-  const reference = trend ? trend.expected : mean13 ?? last.value;
+  const reference = trend ? trend.expected : mean14 ?? last.value;
   const diff = last.value - reference;
   const when2 = last.date === inp.today ? "Heute" : `Am ${formatDate(last.date)}`;
   const missing = lim.trendWeighIns - found;
@@ -46265,14 +46332,14 @@ function weightJump(inp) {
       }
     );
   }
-  if (mean13 !== null)
+  if (mean14 !== null)
     rows3.push({
       label: "Mittel der 7 Tage davor",
-      value: `${F4(mean13, 1)} kg`,
+      value: `${F4(mean14, 1)} kg`,
       note: `${prior.length} Wiegungen`
     });
   const M6 = JUMP_METRICS;
-  const comp = (id4, flat) => compValue(inp, id4, last.date, flat);
+  const comp = (id6, flat) => compValue(inp, id6, last.date, flat);
   const icw = comp(M6.icw, 0.2);
   const ecw = comp(M6.ecw, 0.2);
   const waterPct = comp(M6.waterPct, 0.3);
@@ -46295,8 +46362,8 @@ function weightJump(inp) {
   compRow("K\xF6rperfettanteil", fatPct, "%");
   compRow("Skelettmuskelmasse", muscle, "kg");
   compRow("Magermasse", lean, "kg");
-  const waterDeltaL = icw && ecw ? icw.delta + ecw.delta : waterPct && mean13 !== null ? waterPct.today / 100 * last.value - waterPct.mean / 100 * mean13 : null;
-  const fatDeltaKg = fatMass?.delta ?? (fatPct && mean13 !== null ? fatPct.today / 100 * last.value - fatPct.mean / 100 * mean13 : null);
+  const waterDeltaL = icw && ecw ? icw.delta + ecw.delta : waterPct && mean14 !== null ? waterPct.today / 100 * last.value - waterPct.mean / 100 * mean14 : null;
+  const fatDeltaKg = fatMass?.delta ?? (fatPct && mean14 !== null ? fatPct.today / 100 * last.value - fatPct.mean / 100 * mean14 : null);
   const compParts = [];
   if (waterDeltaL !== null)
     compParts.push(
@@ -47062,15 +47129,15 @@ function microGapList(inp) {
   const group = referenceGroup(inp.profile ?? null, t);
   const gaps = [];
   for (const [key, info] of Object.entries(inp.nutrients)) {
-    const mean13 = avg(days3.map((d) => d.values[key] ?? 0)) ?? 0;
-    const pct2 = nutrientPercents(key, mean13, info.unit, group).reference.percent;
+    const mean14 = avg(days3.map((d) => d.values[key] ?? 0)) ?? 0;
+    const pct2 = nutrientPercents(key, mean14, info.unit, group).reference.percent;
     if (pct2 === null || pct2 >= MICRO_GAPS.share) continue;
     const foods = (inp.ownFoods ?? []).flatMap((f) => {
       const v = f.values[key] ?? 0;
       const p = v > 0 ? nutrientPercents(key, v, info.unit, group).reference.percent : null;
       return p !== null && p >= 5 ? [{ name: f.name, amount: f.amount, unit: f.unit, percent: p }] : [];
     }).sort((a2, b) => b.percent - a2.percent).slice(0, MICRO_GAPS.maxFoods);
-    gaps.push({ key, label: info.label, unit: info.unit, mean: mean13, percent: pct2, foods });
+    gaps.push({ key, label: info.label, unit: info.unit, mean: mean14, percent: pct2, foods });
   }
   gaps.sort((a2, b) => a2.percent - b.percent);
   return { gaps, days: days3.length, logged: all.length };
@@ -47352,8 +47419,8 @@ function sessionsByExercise(log, from, to) {
     out.set(s.exerciseId, e);
   }
   return new Map(
-    [...out].map(([id4, e]) => [
-      id4,
+    [...out].map(([id6, e]) => [
+      id6,
       {
         name: e.name,
         sessions: [...e.best.values()].sort((a2, b) => a2.date.localeCompare(b.date))
@@ -47982,7 +48049,7 @@ function doseResponse(inp) {
   const trends = strengthTrends(inp.setLog, t, DOSE.weeks);
   const rows3 = [];
   const raise = [];
-  const lower = [];
+  const lower2 = [];
   for (const r2 of weeks.rows) {
     const perWeek = r2.sets.slice(firstWeek).reduce((a2, b) => a2 + b, 0) / counted;
     if (perWeek < 0.5) continue;
@@ -47995,7 +48062,7 @@ function doseResponse(inp) {
     });
     if (change2 !== null && change2 < DOSE.progressPct) {
       if (perWeek < DOSE.minimum) raise.push(r2.label);
-      else if (perWeek > DOSE.high) lower.push(r2.label);
+      else if (perWeek > DOSE.high) lower2.push(r2.label);
     }
   }
   if (!rows3.length)
@@ -48004,14 +48071,14 @@ function doseResponse(inp) {
       "Die trainierten \xDCbungen sind keinem Muskel zugeordnet (Muskelgruppe oder Muskelfokus der \xDCbung bzw. Maschine fehlt)."
     );
   const summary = `Wochens\xE4tze und Kraftentwicklung der letzten ${counted} Wochen f\xFCr ${rows3.length} Muskelgruppen.`;
-  if (raise.length || lower.length)
+  if (raise.length || lower2.length)
     return {
       ...base,
       status: "act",
       summary,
       advice: [
         raise.length ? `Ohne Fortschritt bei weniger als ${DOSE.minimum} Wochens\xE4tzen: ${raise.join(", ")} \u2013 erh\xF6he auf 6\u201310 harte S\xE4tze je Woche.` : "",
-        lower.length ? `Ohne Fortschritt bei \xFCber ${DOSE.high} Wochens\xE4tzen: ${lower.join(", ")} \u2013 weniger S\xE4tze, daf\xFCr n\xE4her am Versagen.` : ""
+        lower2.length ? `Ohne Fortschritt bei \xFCber ${DOSE.high} Wochens\xE4tzen: ${lower2.join(", ")} \u2013 weniger S\xE4tze, daf\xFCr n\xE4her am Versagen.` : ""
       ].filter(Boolean).join(" "),
       rows: rows3
     };
@@ -48560,6 +48627,799 @@ function verdictShort(v) {
   return v.score !== null ? `${v.label} (${v.score} von 100)` : v.label;
 }
 
+// src/domain/loadRecovery.ts
+var loadRecovery_exports = {};
+__export(loadRecovery_exports, {
+  LR_ACTIONS: () => LR_ACTIONS,
+  LR_LEVEL_LABELS: () => LR_LEVEL_LABELS,
+  LR_LITERATURE: () => LR_LITERATURE,
+  LR_METHOD: () => LR_METHOD,
+  LR_RISE_PCT: () => LR_RISE_PCT,
+  LR_SORE_DAYS: () => LR_SORE_DAYS,
+  LR_SOURCES: () => LR_SOURCES,
+  LR_WEEKS: () => LR_WEEKS,
+  levelOf: () => levelOf2,
+  loadRecoveryWeeks: () => loadRecoveryWeeks
+});
+var LR_WEEKS = 8;
+var LR_RISE_PCT = 20;
+var LR_SORE_DAYS = 2;
+var LR_LEVEL_LABELS = {
+  ok: "Im \xFCblichen Bereich",
+  watch: "Beobachten",
+  high: "Entlasten"
+};
+var LR_ACTIONS = {
+  ok: "Belastung wie geplant weiter steigern \u2013 h\xF6chstens um 10\u201320 % je Woche.",
+  watch: "Belastung diese Woche halten, nicht weiter steigern, und den markierten Bereich im Blick behalten.",
+  high: "Eine leichtere Woche einplanen: Volumen um etwa ein Drittel senken (weniger S\xE4tze, mehr Wiederholungen in Reserve), H\xE4ufigkeit und \xDCbungen beibehalten."
+};
+var LR_SOURCES = [
+  CONN_SOURCES.loadRamp,
+  CONN_SOURCES.hrvOwn,
+  CONN_SOURCES.soreRecovered,
+  CONN_SOURCES.overtraining,
+  CONN_SOURCES.deload
+];
+var LR_LITERATURE = "Gabbett 2016 (Br J Sports Med 50:273\u2013280); Kritik am ACWR: Impellizzeri et al. 2020 (Int J Sports Physiol Perform 15:907\u2013913); HRV im Wochenmittel: Plews et al. 2013 (Sports Med 43:773\u2013781); Ruhepuls und HRV als Erholungszeichen: Buchheit 2014 (Front Physiol 5:73)";
+var LR_METHOD = `Je Woche (gleitend, die j\xFCngste endet heute): Belastung = Summe aus Dauer \xD7 Anstrengung der Einheiten; ACWR = Belastung der Woche geteilt durch die mittlere Woche der letzten 28 Tage. HRV und Ruhepuls: Mittel der Woche gegen deinen Normalbereich der 28 Tage davor (Mittel \xB1 eine Streuung). Muskelkater aus deiner Selbsteinsch\xE4tzung je Region. Hinweise: ACWR \xFCber ${formatNumber(ACWR_COMMON_RANGE.high, 1)} oder mehr als ${LR_RISE_PCT} % \xFCber der Vorwoche; HRV unter bzw. Ruhepuls \xFCber deinem Bereich; an ${LR_SORE_DAYS} Tagen eine Region ab ${SORENESS_RULES.avoid} oder Schmerz. Ein Bereich mit Hinweis = \u201EBeobachten\u201C, zwei oder mehr oder ACWR \xFCber ${formatNumber(ACWR_COMMON_RANGE.steep, 1)} = \u201EEntlasten\u201C.`;
+var mean13 = (xs) => xs.reduce((a2, b) => a2 + b, 0) / xs.length;
+var pctOf = (v, b) => v === null || !b || b.mean === 0 ? null : (v - b.mean) / b.mean * 100;
+function levelOf2(flags, ratio, hasData) {
+  if (!hasData) return null;
+  if (ratio !== null && ratio > ACWR_COMMON_RANGE.steep) return "high";
+  const areas = new Set(flags.map((f) => f.area));
+  if (areas.size >= 2) return "high";
+  return areas.size === 1 ? "watch" : "ok";
+}
+function weekOf(inp, workouts, logs, to) {
+  const from = shiftDays(to, -(ACUTE_DAYS - 1));
+  const load2 = acwr(workouts, to);
+  const previous = acwr(workouts, shiftDays(to, -ACUTE_DAYS)).acute;
+  const risePct = previous > 0 ? (load2.acute - previous) / previous * 100 : null;
+  const days3 = recoveryDays(inp, from, to);
+  const hrvs = days3.map((d) => d.hrv).filter((v) => v !== null);
+  const rhrs = days3.map((d) => d.restingHr).filter((v) => v !== null);
+  const scores = days3.map((d) => d.score).filter((v) => v !== null);
+  const hrv2 = hrvs.length ? mean13(hrvs) : null;
+  const rhr = rhrs.length ? mean13(rhrs) : null;
+  const hrvBase = days3[0]?.hrvBase ?? null;
+  const rhrBase = days3[0]?.restingHrBase ?? null;
+  let soreLogged = 0;
+  let soreHighDays = 0;
+  let painDays = 0;
+  let soreMax = null;
+  const soreNames = /* @__PURE__ */ new Set();
+  for (let d = from; d <= to; d = shiftDays(d, 1)) {
+    const regions = parseRegions(logs.get(d)?.sorenessRegions ?? []);
+    if (!regions.length) continue;
+    soreLogged += 1;
+    let high2 = false;
+    let pain = false;
+    for (const r2 of regions) {
+      soreMax = Math.max(soreMax ?? 0, r2.value);
+      if (r2.kind === "doms" && r2.value >= SORENESS_RULES.avoid) {
+        high2 = true;
+        soreNames.add(regionLabel(r2.region));
+      }
+      if (r2.kind !== "doms") {
+        pain = true;
+        soreNames.add(regionLabel(r2.region));
+      }
+    }
+    if (high2) soreHighDays += 1;
+    if (pain) painDays += 1;
+  }
+  const flags = [];
+  const { high, steep } = ACWR_COMMON_RANGE;
+  if (load2.ratio !== null && load2.ratio > high) {
+    flags.push({
+      area: "load",
+      text: `ACWR ${formatNumber(load2.ratio, 2)} \u2013 \xFCber ${formatNumber(load2.ratio > steep ? steep : high, 1)}`
+    });
+  } else if (risePct !== null && risePct > LR_RISE_PCT) {
+    flags.push({
+      area: "load",
+      text: `Belastung ${formatNumber(risePct, 0)} % \xFCber der Vorwoche`
+    });
+  }
+  if (hrv2 !== null && hrvBase && hrv2 < hrvBase.mean - hrvBase.sd) {
+    flags.push({
+      area: "hrv",
+      text: `HRV im Wochenmittel ${formatNumber(hrv2, 0)} ms \u2013 unter deinem Bereich (${formatNumber(hrvBase.mean - hrvBase.sd, 0)}\u2013${formatNumber(hrvBase.mean + hrvBase.sd, 0)} ms)`
+    });
+  }
+  if (rhr !== null && rhrBase && rhr > rhrBase.mean + rhrBase.sd) {
+    flags.push({
+      area: "rhr",
+      text: `Ruhepuls im Wochenmittel ${formatNumber(rhr, 0)} /min \u2013 \xFCber deinem Bereich (${formatNumber(rhrBase.mean - rhrBase.sd, 0)}\u2013${formatNumber(rhrBase.mean + rhrBase.sd, 0)} /min)`
+    });
+  }
+  if (soreHighDays >= LR_SORE_DAYS || painDays > 0) {
+    const parts2 = [];
+    if (soreHighDays >= LR_SORE_DAYS)
+      parts2.push(`an ${soreHighDays} Tagen Muskelkater ab ${SORENESS_RULES.avoid}`);
+    if (painDays > 0) parts2.push(`an ${painDays} ${painDays === 1 ? "Tag" : "Tagen"} Schmerz`);
+    flags.push({
+      area: "soreness",
+      text: `${parts2.join(" und ")} (${[...soreNames].join(", ")})`
+    });
+  }
+  const hasData = load2.ratio !== null || load2.acute > 0 || hrv2 !== null || rhr !== null || soreLogged > 0;
+  return {
+    from,
+    to,
+    load: load2,
+    previous,
+    risePct,
+    hrv: hrv2,
+    hrvBase,
+    hrvPct: pctOf(hrv2, hrvBase),
+    rhr,
+    rhrBase,
+    rhrPct: pctOf(rhr, rhrBase),
+    score: scores.length ? Math.round(mean13(scores)) : null,
+    soreLogged,
+    soreHighDays,
+    painDays,
+    soreRegions: [...soreNames],
+    soreMax,
+    flags,
+    level: levelOf2(flags, load2.ratio, hasData)
+  };
+}
+function loadRecoveryWeeks(inp, workouts, today, weeks = LR_WEEKS) {
+  const logs = new Map(inp.recoveryLogs.map((l) => [l.date, l]));
+  const out = [];
+  for (let i = weeks - 1; i >= 0; i--)
+    out.push(weekOf(inp, workouts, logs, shiftDays(today, -7 * i)));
+  return out;
+}
+
+// src/domain/phenoAge.ts
+var phenoAge_exports = {};
+__export(phenoAge_exports, {
+  PHENO_AGE_COEF: () => PHENO_AGE_COEF,
+  PHENO_INPUTS: () => PHENO_INPUTS,
+  PHENO_INTERCEPT: () => PHENO_INTERCEPT,
+  PHENO_LITERATURE: () => PHENO_LITERATURE,
+  PHENO_METHOD: () => PHENO_METHOD,
+  PHENO_MIN_AGE: () => PHENO_MIN_AGE,
+  PHENO_SOURCE: () => PHENO_SOURCE,
+  PHENO_STUDY_MAX_AGE: () => PHENO_STUDY_MAX_AGE,
+  PHENO_URL: () => PHENO_URL,
+  PHENO_VERDICT_TEXT: () => PHENO_VERDICT_TEXT,
+  normUnit: () => normUnit,
+  phenoAge: () => phenoAge,
+  phenoAgeCourse: () => phenoAgeCourse,
+  phenoAgeOfDraw: () => phenoAgeOfDraw,
+  phenoVerdict: () => phenoVerdict,
+  toFormulaUnit: () => toFormulaUnit
+});
+var id4 = (n3) => `00000000-0000-7000-8000-000000000${n3}`;
+var PHENO_INPUTS = [
+  {
+    key: "albumin",
+    label: "Albumin",
+    ids: [id4(153)],
+    names: ["albumin"],
+    unit: "g/l",
+    factors: { "g/dl": 10, "g/l": 1 },
+    coef: -0.0336
+  },
+  {
+    key: "creatinine",
+    label: "Kreatinin",
+    ids: [id4(130)],
+    names: ["kreatinin", "creatinin", "creatinine"],
+    unit: "\xB5mol/l",
+    factors: { "mg/dl": 88.42, "\xB5mol/l": 1 },
+    coef: 95e-4
+  },
+  {
+    key: "glucose",
+    label: "Glukose (n\xFCchtern)",
+    ids: [id4(123)],
+    names: ["glukose (n\xFCchtern)", "glukose", "glucose", "n\xFCchternglukose", "blutzucker"],
+    unit: "mmol/l",
+    factors: { "mg/dl": 1 / 18.016, "mmol/l": 1 },
+    coef: 0.1953
+  },
+  {
+    key: "crp",
+    label: "CRP",
+    ids: [id4(139), id4(138)],
+    names: ["hs-crp", "hscrp", "crp (hochsensitiv)", "crp"],
+    unit: "mg/dl",
+    factors: { "mg/l": 0.1, "mg/dl": 1 },
+    coef: 0.0954
+  },
+  {
+    key: "lymphocytes",
+    label: "Lymphozyten (%)",
+    ids: [id4(154)],
+    names: ["lymphozyten (%)", "lymphozyten %", "lymphozyten relativ", "lymphozyten"],
+    unit: "%",
+    factors: { "%": 1 },
+    coef: -0.012
+  },
+  {
+    key: "mcv",
+    label: "MCV",
+    ids: [id4(155)],
+    names: ["mcv"],
+    unit: "fl",
+    factors: { fl: 1, "\xB5m\xB3": 1, \u00B5m3: 1 },
+    coef: 0.0268
+  },
+  {
+    key: "rdw",
+    label: "RDW",
+    ids: [id4(156)],
+    names: ["rdw", "rdw-cv"],
+    unit: "%",
+    factors: { "%": 1 },
+    coef: 0.3306
+  },
+  {
+    key: "alp",
+    label: "Alkalische Phosphatase",
+    ids: [id4(157)],
+    names: ["alkalische phosphatase", "ap", "alp"],
+    unit: "U/l",
+    factors: { "u/l": 1, "iu/l": 1, "ie/l": 1, "\xB5kat/l": 60 },
+    coef: 188e-5
+  },
+  {
+    key: "wbc",
+    label: "Leukozyten",
+    ids: [id4(115)],
+    names: ["leukozyten", "leukocyten", "wbc"],
+    unit: "1000/\xB5l",
+    factors: {
+      "/nl": 1,
+      "g/l": 1,
+      "10^9/l": 1,
+      "x10^9/l": 1,
+      "10^3/\xB5l": 1,
+      "x10^3/\xB5l": 1,
+      "10\xB3/\xB5l": 1,
+      "tsd/\xB5l": 1,
+      "1000/\xB5l": 1,
+      "/\xB5l": 1e-3
+    },
+    coef: 0.0554
+  }
+];
+var PHENO_INTERCEPT = -19.907;
+var PHENO_AGE_COEF = 0.0804;
+var PHENO_MIN_AGE = 20;
+var PHENO_STUDY_MAX_AGE = 84;
+var PHENO_SOURCE = "Levine ME et al., Aging 2018;10(4):573\u2013591 (Formel wie in der Korrektur zu Liu Z et al., PLoS Med 2018)";
+var PHENO_URL = "https://doi.org/10.18632/aging.101414";
+var PHENO_METHOD = "Das ph\xE4notypische Alter (PhenoAge) rechnet neun Laborwerte einer Blutabnahme und das Alter in das Alter um, das im Bev\xF6lkerungsmodell (NHANES III, 20\u201384 Jahre, Erwachsene in den USA) zum selben Sterberisiko geh\xF6rt. Ben\xF6tigt werden Albumin, Kreatinin, Glukose (n\xFCchtern), CRP (bevorzugt hs-CRP), Lymphozyten (%), MCV, RDW, Alkalische Phosphatase und Leukozyten. Einheiten werden umgerechnet (Albumin g/l, Kreatinin \xB5mol/l, Glukose mmol/l, CRP mg/dl). Ein akuter Infekt (CRP, Leukozyten) verschiebt das Ergebnis stark \u2013 dann nach dem Infekt neu messen. Es ist ein Sch\xE4tzwert, kein Befund.";
+var PHENO_LITERATURE = [
+  "Levine ME, Lu AT, Quach A et al. An epigenetic biomarker of aging for lifespan and healthspan. Aging (Albany NY) 2018;10(4):573\u2013591.",
+  "Liu Z, Kuo PL, Horvath S et al. A new aging measure captures morbidity and mortality risk across diverse subpopulations from NHANES IV. PLoS Med 2018;15(12):e1002718; Korrektur PLoS Med 2019.",
+  "Kwon D, Belsky DW. A toolkit for quantification of biological age from blood chemistry and organ function test data: BioAge. GeroScience 2021;43:2795\u20132808."
+];
+function normUnit(unit) {
+  return unit.trim().toLowerCase().replace(/\s+/g, "").replace(/μ/g, "\xB5").replace(/^u(?=mol|kat|m)/, "\xB5").replace(/\/ul$/, "/\xB5l").replace(/×/g, "x").replace(/\*/g, "x");
+}
+function toFormulaUnit(def, value2, unit) {
+  const f = def.factors[normUnit(unit)];
+  return f === void 0 || !Number.isFinite(value2) ? null : value2 * f;
+}
+function phenoAge(values, age) {
+  if (!(values.crp > 0) || !Number.isFinite(age)) return null;
+  let xb = PHENO_INTERCEPT + PHENO_AGE_COEF * age;
+  for (const def of PHENO_INPUTS) {
+    const v = values[def.key];
+    if (!Number.isFinite(v)) return null;
+    xb += def.coef * (def.key === "crp" ? Math.log(v) : v);
+  }
+  const mortality = 1 - Math.exp(-1.51714 * Math.exp(xb) / 76927e-7);
+  if (!(mortality > 0 && mortality < 1)) return null;
+  const result = 141.50225 + Math.log(-553e-5 * Math.log(1 - mortality)) / 0.09165;
+  return Number.isFinite(result) ? { xb, mortality, phenoAge: result } : null;
+}
+var lower = (s) => s.trim().toLowerCase();
+function phenoAgeOfDraw(draw, age) {
+  const inputs = [];
+  const missing = [];
+  const notes = [];
+  for (const def of PHENO_INPUTS) {
+    const byId = def.ids.flatMap((i) => draw.results.filter((r3) => r3.analyteId === i));
+    const byName3 = draw.results.filter(
+      (r3) => !def.ids.includes(r3.analyteId) && def.names.includes(lower(r3.analyteName))
+    );
+    byName3.sort(
+      (a2, b) => def.names.indexOf(lower(a2.analyteName)) - def.names.indexOf(lower(b.analyteName))
+    );
+    const candidates = [...byId, ...byName3];
+    const hit2 = candidates.map((r3) => ({ r: r3, converted: toFormulaUnit(def, r3.value, r3.unit) })).find((c) => c.converted !== null);
+    if (!hit2 || hit2.converted === null) {
+      missing.push(def.label);
+      const first = candidates[0];
+      if (first) notes.push(`${def.label}: Einheit \u201E${first.unit}\u201C kann nicht umgerechnet werden.`);
+      continue;
+    }
+    const { r: r2, converted } = hit2;
+    inputs.push({
+      key: def.key,
+      label: def.label,
+      analyteName: r2.analyteName,
+      value: r2.value,
+      comparator: r2.comparator,
+      unit: r2.unit,
+      converted
+    });
+    if (r2.comparator)
+      notes.push(
+        `${r2.analyteName}: Wert \u201E${r2.comparator} ${r2.value}\u201C mit dem Grenzwert gerechnet.`
+      );
+    if (def.key === "crp" && r2.analyteId === id4(138))
+      notes.push("Standard-CRP statt hs-CRP: kleine Werte sind ungenauer.");
+  }
+  let result = null;
+  if (missing.length === 0 && age !== null) {
+    if (age < PHENO_MIN_AGE) notes.push(`Erst ab ${PHENO_MIN_AGE} Jahren berechnet.`);
+    else {
+      if (age > PHENO_STUDY_MAX_AGE)
+        notes.push(`Studienpopulation 20\u2013${PHENO_STUDY_MAX_AGE} Jahre \u2013 Ergebnis unsicherer.`);
+      const values = Object.fromEntries(inputs.map((i) => [i.key, i.converted]));
+      result = phenoAge(values, age);
+      if (!result) notes.push("Mit diesen Werten nicht berechenbar (z. B. CRP 0).");
+    }
+  }
+  if (missing.length === 0 && age === null)
+    notes.push("F\xFCr die Rechnung fehlt das Geburtsdatum bzw. Geburtsjahr im Profil.");
+  return {
+    drawId: draw.id,
+    date: draw.date,
+    age,
+    inputs,
+    missing,
+    notes,
+    phenoAge: result ? result.phenoAge : null,
+    diff: result && age !== null ? result.phenoAge - age : null
+  };
+}
+function phenoAgeCourse(draws, ageAt2) {
+  return [...draws].sort((a2, b) => (a2.date + (a2.time ?? "")).localeCompare(b.date + (b.time ?? ""))).map((d) => phenoAgeOfDraw(d, ageAt2(d.date))).filter((r2) => r2.inputs.length > 0 || r2.notes.length > 0);
+}
+function phenoVerdict(diff) {
+  if (diff <= -2) return "younger";
+  if (diff >= 2) return "older";
+  return "same";
+}
+var PHENO_VERDICT_TEXT = {
+  younger: "G\xFCnstig: Die Laborwerte entsprechen einem j\xFCngeren Alter. Halten \u2013 Werte nach 6\u201312 Monaten wieder messen.",
+  same: "Im Bereich deines kalendarischen Alters.",
+  older: "Ung\xFCnstig: Die Laborwerte entsprechen einem h\xF6heren Alter. H\xE4ufige Ursachen sind ein Infekt (CRP, Leukozyten), erh\xF6hte Glukose oder ein erh\xF6hter RDW \u2013 mit der \xC4rztin bzw. dem Arzt besprechen und nach einem Infekt neu messen."
+};
+
+// src/domain/longevityAreas.ts
+var longevityAreas_exports = {};
+__export(longevityAreas_exports, {
+  AREA_LABELS: () => AREA_LABELS,
+  AREA_METHOD: () => AREA_METHOD,
+  AREA_METRICS: () => AREA_METRICS,
+  AREA_ORDER: () => AREA_ORDER,
+  AREA_SOURCES: () => AREA_SOURCES,
+  AREA_STATUS_LABELS: () => AREA_STATUS_LABELS,
+  classifyApoB: () => classifyApoB,
+  classifyBp: () => classifyBp,
+  classifyGlucose: () => classifyGlucose,
+  classifyHba1c: () => classifyHba1c,
+  classifyHsCrp: () => classifyHsCrp,
+  classifyLdl: () => classifyLdl,
+  classifyLpa: () => classifyLpa,
+  classifyRank: () => classifyRank,
+  classifyTg: () => classifyTg,
+  classifyWaist: () => classifyWaist,
+  classifyWhtr: () => classifyWhtr,
+  labInUnit: () => labInUnit,
+  latestAreaLabs: () => latestAreaLabs,
+  longevityAreas: () => longevityAreas
+});
+var id5 = (n3) => `00000000-0000-7000-8000-000000000${n3}`;
+var AREA_LABELS = {
+  endurance: "Ausdauer",
+  strength: "Kraft",
+  cardio: "Herz-Kreislauf",
+  composition: "K\xF6rperzusammensetzung",
+  metabolism: "Stoffwechsel",
+  inflammation: "Entz\xFCndung",
+  lipids: "Lipide"
+};
+var AREA_ORDER = [
+  "endurance",
+  "strength",
+  "cardio",
+  "composition",
+  "metabolism",
+  "inflammation",
+  "lipids"
+];
+var AREA_STATUS_LABELS = {
+  good: "g\xFCnstig",
+  mid: "Grenzbereich",
+  poor: "ung\xFCnstig"
+};
+var RANK = { good: 0, mid: 1, poor: 2 };
+var AREA_METRICS = {
+  waist: "00000000-0000-7000-8000-000000000004",
+  systolic: "00000000-0000-7000-8000-000000000014",
+  diastolic: "00000000-0000-7000-8000-000000000015"
+};
+var AREA_SOURCES = {
+  percentile: "Altersnormen wie im \xDCberblick (FRIEND-Register, NHANES, Lifelines, Cooper-Normen, SOEP); Ampel nach F\xFCnfteln der Altersgruppe als Festlegung der App",
+  bp: "ESC-Leitlinie erh\xF6hter Blutdruck und Hypertonie 2024 (McEvoy et al., Eur Heart J 2024;45:3912\u20134018)",
+  waist: "WHO Expert Consultation \u201EWaist circumference and waist\u2013hip ratio\u201C (Genf 2008, ver\xF6ffentlicht 2011)",
+  whtr: "NICE-Leitlinie NG246 \u201EOverweight and obesity management\u201C (2025)",
+  ada: "ADA Standards of Care in Diabetes 2025, Kapitel 2 (Diabetes Care 2025;48 Suppl 1)",
+  crp: "AHA/CDC-Stellungnahme, Pearson et al., Circulation 2003;107:499\u2013511",
+  escLipid: "ESC/EAS-Leitlinie Dyslipid\xE4mien 2019 (Mach et al., Eur Heart J 2020;41:111\u2013188)",
+  ahaChol: "AHA/ACC-Leitlinie Cholesterin 2018 (Grundy et al., Circulation 2019;139:e1082\u2013e1143)",
+  lpa: "EAS-Konsensus Lp(a) 2022 (Kronenberg et al., Eur Heart J 2022;43:3925\u20133946)"
+};
+function classifyBp(sys, dia) {
+  if (sys >= 135 || dia >= 85) return { status: "poor", text: "Bluthochdruck (Selbstmessung)" };
+  if (sys >= 120 || dia >= 70) return { status: "mid", text: "erh\xF6ht" };
+  return { status: "good", text: "nicht erh\xF6ht" };
+}
+function classifyWaist(cm, sex) {
+  const [inc, sub] = sex === "male" ? [94, 102] : [80, 88];
+  if (cm >= sub) return { status: "poor", text: "deutlich erh\xF6htes Risiko" };
+  if (cm >= inc) return { status: "mid", text: "erh\xF6htes Risiko" };
+  return { status: "good", text: "kein erh\xF6htes Risiko" };
+}
+function classifyWhtr(ratio) {
+  if (ratio >= 0.6) return { status: "poor", text: "hohe zentrale Adipositas" };
+  if (ratio >= 0.5) return { status: "mid", text: "erh\xF6hte zentrale Adipositas" };
+  return { status: "good", text: "unter 0,5" };
+}
+function classifyHba1c(pct2) {
+  if (pct2 >= 6.5) return { status: "poor", text: "Diabetesbereich" };
+  if (pct2 >= 5.7) return { status: "mid", text: "Pr\xE4diabetes-Bereich" };
+  return { status: "good", text: "normal" };
+}
+function classifyGlucose(mgdl) {
+  if (mgdl >= 126) return { status: "poor", text: "Diabetesbereich" };
+  if (mgdl >= 100) return { status: "mid", text: "gest\xF6rte N\xFCchternglukose" };
+  return { status: "good", text: "normal" };
+}
+function classifyHsCrp(mgl) {
+  if (mgl > 10) return null;
+  if (mgl > 3) return { status: "poor", text: "hohes Herz-Kreislauf-Risiko" };
+  if (mgl >= 1) return { status: "mid", text: "mittleres Herz-Kreislauf-Risiko" };
+  return { status: "good", text: "niedriges Herz-Kreislauf-Risiko" };
+}
+function classifyApoB(mgdl) {
+  if (mgdl >= 130) return { status: "poor", text: "risikoerh\xF6hend" };
+  if (mgdl >= 100) return { status: "mid", text: "\xFCber dem Ziel bei moderatem Risiko" };
+  return { status: "good", text: "unter dem Ziel bei moderatem Risiko" };
+}
+function classifyLdl(mgdl) {
+  if (mgdl >= 160) return { status: "poor", text: "risikoerh\xF6hend" };
+  if (mgdl >= 100) return { status: "mid", text: "\xFCber dem Ziel bei moderatem Risiko" };
+  return { status: "good", text: "unter dem Ziel bei moderatem Risiko" };
+}
+function classifyLpa(value2, unit) {
+  const [lo, hi] = unit === "nmol/l" ? [75, 125] : [30, 50];
+  if (value2 > hi) return { status: "poor", text: "risikoerh\xF6hend" };
+  if (value2 >= lo) return { status: "mid", text: "Graubereich" };
+  return { status: "good", text: "Risiko unwahrscheinlich" };
+}
+function classifyTg(mgdl) {
+  if (mgdl >= 175) return { status: "poor", text: "risikoerh\xF6hend" };
+  if (mgdl >= 150) return { status: "mid", text: "leicht erh\xF6ht" };
+  return { status: "good", text: "g\xFCnstig" };
+}
+function classifyRank(betterThan) {
+  if (betterThan >= 40) return "good";
+  if (betterThan >= 20) return "mid";
+  return "poor";
+}
+var AREA_LABS = [
+  { key: "hba1c", label: "HbA1c", ids: [id5(124)], names: ["hba1c"] },
+  {
+    key: "glucose",
+    label: "Glukose (n\xFCchtern)",
+    ids: [id5(123)],
+    names: ["glukose (n\xFCchtern)", "glukose", "n\xFCchternglukose"]
+  },
+  { key: "crp", label: "hs-CRP", ids: [id5(139), id5(138)], names: ["hs-crp", "hscrp", "crp"] },
+  { key: "apoB", label: "Apolipoprotein B", ids: [id5(122)], names: ["apolipoprotein b", "apob"] },
+  {
+    key: "ldl",
+    label: "LDL-Cholesterin",
+    ids: [id5(118)],
+    names: ["ldl-cholesterin", "ldl", "ldl-c"]
+  },
+  { key: "lpa", label: "Lipoprotein(a)", ids: [id5(121)], names: ["lipoprotein(a)", "lp(a)"] },
+  { key: "tg", label: "Triglyceride", ids: [id5(120)], names: ["triglyceride", "triglyzeride"] }
+];
+function latestAreaLabs(draws) {
+  const sorted = [...draws].sort(
+    (a2, b) => (b.date + (b.time ?? "")).localeCompare(a2.date + (a2.time ?? ""))
+  );
+  const out = {};
+  for (const def of AREA_LABS) {
+    for (const d of sorted) {
+      const byId = def.ids.flatMap((i) => d.results.filter((r3) => r3.analyteId === i));
+      const byName3 = d.results.filter(
+        (r3) => def.names.includes(r3.analyteName.trim().toLowerCase())
+      );
+      const r2 = byId[0] ?? byName3[0];
+      if (r2) {
+        out[def.key] = {
+          analyteId: r2.analyteId,
+          name: r2.analyteName,
+          value: r2.value,
+          comparator: r2.comparator,
+          unit: r2.unit,
+          date: d.date
+        };
+        break;
+      }
+    }
+  }
+  return out;
+}
+function labInUnit(key, value2, unit) {
+  const u = normUnit(unit);
+  switch (key) {
+    case "hba1c":
+      if (u === "%") return value2;
+      if (u === "mmol/mol") return value2 * 0.09148 + 2.152;
+      return null;
+    case "glucose":
+      if (u === "mg/dl") return value2;
+      if (u === "mmol/l") return value2 * 18.016;
+      return null;
+    case "crp":
+      if (u === "mg/l") return value2;
+      if (u === "mg/dl") return value2 * 10;
+      return null;
+    case "apoB":
+      if (u === "mg/dl") return value2;
+      if (u === "g/l") return value2 * 100;
+      return null;
+    case "ldl":
+      if (u === "mg/dl") return value2;
+      if (u === "mmol/l") return value2 * 38.67;
+      return null;
+    case "tg":
+      if (u === "mg/dl") return value2;
+      if (u === "mmol/l") return value2 * 88.57;
+      return null;
+    case "lpa":
+      return u === "nmol/l" || u === "mg/dl" ? value2 : null;
+  }
+}
+var num6 = (v, d) => formatNumber(v, d);
+var TILE_AREA = {
+  vo2max: "endurance",
+  grip: "strength",
+  muscle: "strength",
+  rhr: "cardio",
+  hrv: "cardio",
+  fat: "composition"
+};
+var TILE_LINK = {
+  vo2max: "00000000-0000-7000-8000-000000000016",
+  rhr: "00000000-0000-7000-8000-000000000018",
+  hrv: "00000000-0000-7000-8000-000000000019",
+  fat: "00000000-0000-7000-8000-000000000002",
+  muscle: "00000000-0000-7000-8000-000000000003"
+};
+function tileMarker(t) {
+  const status = t.rank ? classifyRank(t.rank.betterThan) : null;
+  return {
+    key: t.key,
+    label: t.label,
+    valueText: t.current ? `${num6(t.current.value, t.decimals)} ${t.unit}` : null,
+    date: t.current?.date ?? null,
+    facts: t.current ? [t.currentNote, t.rank?.text].filter((s) => !!s) : [],
+    norm: t.key === "muscle" ? "Keine vergleichbare Altersnorm f\xFCr Waagenwerte \u2013 entscheidend ist der eigene Verlauf." : "Altersnorm: gr\xFCn ab \u201Ebesser als 40 %\u201C, gelb 20\u201339 %, rot darunter.",
+    source: t.key === "muscle" ? "Eigener Verlauf" : AREA_SOURCES.percentile,
+    status,
+    statusText: t.rank && status ? AREA_STATUS_LABELS[status] : null,
+    link: t.key === "grip" ? { kind: "grip" } : { kind: "metric", id: TILE_LINK[t.key] ?? "" }
+  };
+}
+function bpMarker(input) {
+  const sys = recentMean(input.systolic, 7);
+  const dia = recentMean(input.diastolic, 7);
+  const c = sys && dia ? classifyBp(sys.value, dia.value) : null;
+  return {
+    key: "bp",
+    label: "Blutdruck",
+    valueText: sys && dia ? `${num6(sys.value, 0)}/${num6(dia.value, 0)} mmHg` : null,
+    date: sys && dia ? sys.date > dia.date ? sys.date : dia.date : null,
+    facts: sys && dia ? ["Mittel der letzten 7 Messtage"] : [],
+    norm: "Selbstmessung: nicht erh\xF6ht unter 120/70, erh\xF6ht 120\u2013134/70\u201384, Bluthochdruck ab 135/85 mmHg (in der Praxis ab 140/90).",
+    source: AREA_SOURCES.bp,
+    status: c?.status ?? null,
+    statusText: c?.text ?? null,
+    link: { kind: "metric", id: AREA_METRICS.systolic }
+  };
+}
+function waistMarkers(input) {
+  const last = input.waist.at(-1) ?? null;
+  const c = last && input.sex ? classifyWaist(last.value, input.sex) : null;
+  const norm7 = input.sex === "male" ? "M\xE4nner: erh\xF6htes Risiko ab 94 cm, deutlich erh\xF6ht ab 102 cm." : input.sex === "female" ? "Frauen: erh\xF6htes Risiko ab 80 cm, deutlich erh\xF6ht ab 88 cm." : "M\xE4nner ab 94 bzw. 102 cm, Frauen ab 80 bzw. 88 cm (Geschlecht im Profil fehlt).";
+  const waist = {
+    key: "waist",
+    label: "Taillenumfang",
+    valueText: last ? `${num6(last.value, 1)} cm` : null,
+    date: last?.date ?? null,
+    facts: [],
+    norm: norm7,
+    source: AREA_SOURCES.waist,
+    status: c?.status ?? null,
+    statusText: c?.text ?? null,
+    link: { kind: "metric", id: AREA_METRICS.waist }
+  };
+  const h = input.heightCm;
+  const ratio = last && h && h > 0 ? last.value / h : null;
+  const r2 = ratio !== null ? classifyWhtr(ratio) : null;
+  const whtr = {
+    key: "whtr",
+    label: "Taille/Gr\xF6\xDFe",
+    valueText: ratio !== null ? num6(ratio, 2) : null,
+    date: ratio !== null ? last?.date ?? null : null,
+    facts: ratio !== null && last && h ? [`${num6(last.value, 1)} cm Taille \xF7 ${num6(h, 0)} cm Gr\xF6\xDFe`] : last && !h ? ["K\xF6rpergr\xF6\xDFe im Profil fehlt"] : [],
+    norm: "Unter 0,5 g\xFCnstig, 0,5\u20130,59 erh\xF6htes, ab 0,6 deutlich erh\xF6htes Risiko (f\xFCr BMI unter 35).",
+    source: AREA_SOURCES.whtr,
+    status: r2?.status ?? null,
+    statusText: r2?.text ?? null,
+    link: h ? { kind: "metric", id: AREA_METRICS.waist } : { kind: "profile" }
+  };
+  return [waist, whtr];
+}
+var LAB_SPECS = [
+  {
+    key: "hba1c",
+    label: "HbA1c",
+    unit: "%",
+    decimals: 1,
+    norm: "Unter 5,7 % normal, 5,7\u20136,4 % Pr\xE4diabetes-Bereich, ab 6,5 % Diabetesbereich.",
+    source: AREA_SOURCES.ada,
+    classify: (v) => classifyHba1c(v)
+  },
+  {
+    key: "glucose",
+    label: "N\xFCchternglukose",
+    unit: "mg/dl",
+    decimals: 0,
+    norm: "N\xFCchtern unter 100 mg/dl normal, 100\u2013125 gest\xF6rte N\xFCchternglukose, ab 126 Diabetesbereich.",
+    source: AREA_SOURCES.ada,
+    classify: (v) => classifyGlucose(v)
+  },
+  {
+    key: "crp",
+    label: "hs-CRP",
+    unit: "mg/l",
+    decimals: 1,
+    norm: "Unter 1 mg/l niedriges, 1\u20133 mittleres, \xFCber 3 hohes Herz-Kreislauf-Risiko; \xFCber 10 mg/l meist ein Infekt \u2013 nach dem Abklingen wiederholen.",
+    source: AREA_SOURCES.crp,
+    classify: (v) => classifyHsCrp(v)
+  },
+  {
+    key: "apoB",
+    label: "ApoB",
+    unit: "mg/dl",
+    decimals: 0,
+    norm: "Ziel bei moderatem Gesamtrisiko unter 100 mg/dl (bei hohem Risiko unter 80, sehr hohem unter 65); ab 130 mg/dl risikoerh\xF6hend.",
+    source: `${AREA_SOURCES.escLipid}; ${AREA_SOURCES.ahaChol}`,
+    classify: (v) => classifyApoB(v)
+  },
+  {
+    key: "ldl",
+    label: "LDL-Cholesterin",
+    unit: "mg/dl",
+    decimals: 0,
+    norm: "Ziel bei niedrigem Gesamtrisiko unter 116, bei moderatem unter 100 mg/dl (strenger bei h\xF6herem Risiko); ab 160 mg/dl risikoerh\xF6hend.",
+    source: `${AREA_SOURCES.escLipid}; ${AREA_SOURCES.ahaChol}`,
+    classify: (v) => classifyLdl(v)
+  },
+  {
+    key: "lpa",
+    label: "Lp(a)",
+    unit: "",
+    decimals: 0,
+    norm: "Unter 75 nmol/l (30 mg/dl) Risiko unwahrscheinlich, 75\u2013125 nmol/l (30\u201350 mg/dl) Graubereich, dar\xFCber risikoerh\xF6hend. Meist einmal im Leben messen.",
+    source: AREA_SOURCES.lpa,
+    classify: (v, lab) => classifyLpa(v, normUnit(lab.unit) === "mg/dl" ? "mg/dl" : "nmol/l")
+  },
+  {
+    key: "tg",
+    label: "Triglyceride",
+    unit: "mg/dl",
+    decimals: 0,
+    norm: "Unter 150 mg/dl g\xFCnstig; ab 175 mg/dl (wiederholt gemessen) risikoerh\xF6hend.",
+    source: `${AREA_SOURCES.escLipid}; ${AREA_SOURCES.ahaChol}`,
+    classify: (v) => classifyTg(v)
+  }
+];
+var LAB_AREA = {
+  hba1c: "metabolism",
+  glucose: "metabolism",
+  crp: "inflammation",
+  apoB: "lipids",
+  ldl: "lipids",
+  lpa: "lipids",
+  tg: "lipids"
+};
+var LAB_DEFAULT_ID = {
+  hba1c: id5(124),
+  glucose: id5(123),
+  crp: id5(139),
+  apoB: id5(122),
+  ldl: id5(118),
+  lpa: id5(121),
+  tg: id5(120)
+};
+function labMarker(spec, lab) {
+  const base = {
+    key: spec.key,
+    label: spec.label,
+    norm: spec.norm,
+    source: spec.source,
+    link: { kind: "lab", id: lab?.analyteId ?? LAB_DEFAULT_ID[spec.key] }
+  };
+  if (!lab)
+    return { ...base, valueText: null, date: null, facts: [], status: null, statusText: null };
+  const shown = `${formatLabValue(lab.value, lab.comparator)} ${lab.unit}`;
+  const v = labInUnit(spec.key, lab.value, lab.unit);
+  const facts = [];
+  if (spec.key === "crp" && lab.analyteId === id5(138))
+    facts.push("Standard-CRP \u2013 f\xFCr die Einordnung ist hs-CRP genauer");
+  if (v !== null && spec.unit && normUnit(lab.unit) !== normUnit(spec.unit))
+    facts.push(`= ${num6(v, spec.decimals)} ${spec.unit}`);
+  if (v === null) facts.push(`Einheit \u201E${lab.unit}\u201C kann nicht eingeordnet werden`);
+  let c = v !== null ? spec.classify(v, lab) : null;
+  if (c && lab.comparator === ">" && c.status !== "poor") c = null;
+  if (c && lab.comparator === "<" && c.status !== "good") c = null;
+  if (spec.key === "crp" && v !== null && v > 10)
+    facts.push("\xFCber 10 mg/l \u2013 f\xFCr das Gef\xE4\xDFrisiko nicht auswertbar");
+  return {
+    ...base,
+    valueText: shown,
+    date: lab.date,
+    facts,
+    status: c?.status ?? null,
+    statusText: c?.text ?? null
+  };
+}
+function longevityAreas(input) {
+  const markers = [];
+  for (const t of input.tiles) {
+    const area = TILE_AREA[t.key];
+    if (area) markers.push({ area, marker: tileMarker(t) });
+  }
+  markers.push({ area: "cardio", marker: bpMarker(input) });
+  for (const m of waistMarkers(input)) markers.push({ area: "composition", marker: m });
+  for (const spec of LAB_SPECS)
+    markers.push({ area: LAB_AREA[spec.key], marker: labMarker(spec, input.labs[spec.key]) });
+  return AREA_ORDER.map((key) => {
+    const list3 = markers.filter((m) => m.area === key).map((m) => m.marker);
+    const rated = list3.map((m) => m.status).filter((s) => s !== null);
+    const status = rated.length ? rated.reduce((worst, s) => RANK[s] > RANK[worst] ? s : worst, "good") : null;
+    return {
+      key,
+      label: AREA_LABELS[key],
+      markers: list3,
+      status,
+      measured: list3.filter((m) => m.valueText !== null).length
+    };
+  });
+}
+var AREA_METHOD = "Je Bereich die Leitwerte mit ihrer Grenze und Quelle. Altersnormen ordnen gegen Menschen gleichen Geschlechts und Alters ein; Leitlinien-Grenzen gelten f\xFCr Erwachsene. Blutdruck: Mittel der letzten 7 Messtage mit den Grenzen f\xFCr Selbstmessung. Laborwerte: letzter Wert, Einheiten werden umgerechnet. Die Ampel eines Bereichs zeigt den ung\xFCnstigsten eingeordneten Wert; eine Gesamtzahl \xFCber alle Bereiche gibt es bewusst nicht.";
+
 // src/domain/chestStrap.ts
 var chestStrap_exports = {};
 __export(chestStrap_exports, {
@@ -48896,7 +49756,7 @@ function localTime2(d) {
 function validDate(d) {
   return d instanceof Date && !Number.isNaN(d.getTime());
 }
-function num6(v) {
+function num7(v) {
   if (typeof v === "number") return Number.isFinite(v) ? v : null;
   if (typeof v !== "string") return null;
   const t = v.trim().replace(",", ".");
@@ -49091,7 +49951,7 @@ var DayCollector = class {
       ...this.steps.keys(),
       ...this.weight.keys()
     ]);
-    const mean13 = (a2) => a2 && a2.length > 0 ? a2.reduce((x, y) => x + y, 0) / a2.length : null;
+    const mean14 = (a2) => a2 && a2.length > 0 ? a2.reduce((x, y) => x + y, 0) / a2.length : null;
     return [...dates].filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().map((date) => {
       const n3 = this.nights.get(date);
       const day2 = { date };
@@ -49106,9 +49966,9 @@ var DayCollector = class {
           efficiencyPct: n3.efficiencyPct ?? null
         };
       }
-      const r2 = mean13(this.rhr.get(date));
+      const r2 = mean14(this.rhr.get(date));
       if (r2 !== null) day2.restingHr = Math.round(r2 * 10) / 10;
-      const h = mean13(this.hrv.get(date));
+      const h = mean14(this.hrv.get(date));
       if (h !== null) day2.hrvMs = Math.round(h * 10) / 10;
       const s = this.steps.get(date);
       if (s !== void 0) day2.steps = s;
@@ -49191,13 +50051,13 @@ async function parseApple(file, onProgress) {
         return;
       }
       case "HKQuantityTypeIdentifierRestingHeartRate":
-        c.addRestingHr(localDate(start), num6(a2.value));
+        c.addRestingHr(localDate(start), num7(a2.value));
         return;
       case "HKQuantityTypeIdentifierHeartRateVariabilitySDNN":
         sdnn++;
         return;
       case "HKQuantityTypeIdentifierStepCount": {
-        const v = num6(a2.value);
+        const v = num7(a2.value);
         if (v === null) return;
         const day2 = localDate(start);
         const map = stepsBySource.get(source) ?? /* @__PURE__ */ new Map();
@@ -49230,7 +50090,7 @@ async function parseApple(file, onProgress) {
         return;
       }
       case "HKQuantityTypeIdentifierBloodGlucose": {
-        const v = num6(a2.value);
+        const v = num7(a2.value);
         if (v === null) return;
         const mgDl = /mmol/i.test(a2.unit ?? "") ? v * 18.016 : v;
         if (mgDl < 10 || mgDl > 700) return;
@@ -49246,7 +50106,7 @@ async function parseApple(file, onProgress) {
         return;
       }
       case "HKQuantityTypeIdentifierHeartRate": {
-        const v = num6(a2.value);
+        const v = num7(a2.value);
         if (v === null || v < 25 || v > 250) return;
         const ls = localStamp(start);
         const day2 = heart.get(ls.date) ?? /* @__PURE__ */ new Map();
@@ -49256,7 +50116,7 @@ async function parseApple(file, onProgress) {
         return;
       }
       case "HKQuantityTypeIdentifierBodyMass": {
-        const v = num6(a2.value);
+        const v = num7(a2.value);
         if (v === null) return;
         const kg2 = a2.unit === "lb" ? v * 0.45359237 : a2.unit === "g" ? v / 1e3 : v;
         c.addWeight(localDate(start), kg2, start.getTime());
@@ -49369,13 +50229,13 @@ function hrvOf(o) {
   if (Array.isArray(metrics)) {
     for (const m of metrics) {
       if (m && typeof m === "object" && String(m.type ?? "").toUpperCase() === "HRV") {
-        const v = num6(m.value);
+        const v = num7(m.value);
         if (v !== null) return v;
       }
     }
   }
   for (const key of ["lastNightAvg", "hrvValue", "avgOvernightHrv", "overnightHrv"]) {
-    const v = num6(o[key]);
+    const v = num7(o[key]);
     if (v !== null) return v;
   }
   return null;
@@ -49396,7 +50256,7 @@ async function parseGarmin(files) {
     for (const o of list2(json2)) {
       if (kind === "sleep") {
         const s = (k) => {
-          const v = num6(o[k]);
+          const v = num7(o[k]);
           return v === null ? null : v / 60;
         };
         c.addNight(
@@ -49413,21 +50273,21 @@ async function parseGarmin(files) {
           )
         );
         const d = day(o.calendarDate);
-        const h = num6(o.avgOvernightHrv);
+        const h = num7(o.avgOvernightHrv);
         if (d && h !== null) c.addHrv(d, h);
       } else if (kind === "uds") {
         const d = day(o.calendarDate);
         if (!d) continue;
-        const steps = num6(o.totalSteps);
+        const steps = num7(o.totalSteps);
         if (steps !== null && steps > 0) c.addSteps(d, steps);
-        c.addRestingHr(d, num6(o.restingHeartRate));
+        c.addRestingHr(d, num7(o.restingHeartRate));
       } else if (kind === "health") {
         const d = day(o.calendarDate);
         if (d) c.addHrv(d, hrvOf(o));
       } else {
         const meta = o.metaData ?? {};
         const d = day(meta.calendarDate) ?? day(o.calendarDate);
-        const w = num6(o.weight);
+        const w = num7(o.weight);
         if (d && w !== null)
           c.addWeight(d, w > 1e3 ? w / 1e3 : w, toDate(meta.timestampGMT)?.getTime() ?? 0);
       }
@@ -49487,9 +50347,9 @@ async function parseGenericCsv(files) {
       const bed = hhmm2(get("bed"));
       const wake = hhmm2(get("wake"));
       if (bed && wake && bed !== wake) {
-        const deep = num6(get("deep"));
-        const light = num6(get("light"));
-        const rem = num6(get("rem"));
+        const deep = num7(get("deep"));
+        const light = num7(get("light"));
+        const rem = num7(get("rem"));
         const staged = (deep ?? 0) + (light ?? 0) + (rem ?? 0) > 0;
         const [bh, bm] = bed.split(":").map(Number);
         const [wh, wm] = wake.split(":").map(Number);
@@ -49498,7 +50358,7 @@ async function parseGenericCsv(files) {
           date: d,
           bedTime: bed,
           wakeTime: wake,
-          awakeMin: num6(get("awake")),
+          awakeMin: num7(get("awake")),
           deepMin: staged ? deep : null,
           lightMin: staged ? light : null,
           remMin: staged ? rem : null,
@@ -49507,10 +50367,10 @@ async function parseGenericCsv(files) {
         };
         c.addNight(night);
       }
-      c.addRestingHr(d, num6(get("rhr")));
-      c.addHrv(d, num6(get("hrv")));
-      c.addSteps(d, num6(get("steps")));
-      c.addWeight(d, num6(get("weight")));
+      c.addRestingHr(d, num7(get("rhr")));
+      c.addHrv(d, num7(get("hrv")));
+      c.addSteps(d, num7(get("steps")));
+      c.addWeight(d, num7(get("weight")));
     }
   }
   return { vendor: "csv", days: c.days(), files: used, notes: [] };
@@ -49547,7 +50407,7 @@ async function parseFitbit(files) {
     if (kind === "hrv") {
       for (const r2 of csvObjects(parseCsv2(await f.text(), ","))) {
         const d = fitbitDay(r2.timestamp ?? "");
-        if (d) c.addHrv(d, num6(r2.rmssd));
+        if (d) c.addHrv(d, num7(r2.rmssd));
       }
       continue;
     }
@@ -49563,7 +50423,7 @@ async function parseFitbit(files) {
       if (kind === "sleep") {
         if (item2.mainSleep === false) continue;
         const summary = item2.levels?.summary ?? {};
-        const m = (k) => num6(summary[k]?.minutes);
+        const m = (k) => num7(summary[k]?.minutes);
         c.addNight(
           nightFromTotals(
             localText(String(item2.startTime ?? "")),
@@ -49572,8 +50432,8 @@ async function parseFitbit(files) {
               deep: m("deep"),
               light: m("light"),
               rem: m("rem"),
-              awake: m("wake") ?? num6(item2.minutesAwake),
-              efficiency: num6(item2.efficiency)
+              awake: m("wake") ?? num7(item2.minutesAwake),
+              efficiency: num7(item2.efficiency)
             },
             fitbitDay(item2.dateOfSleep) ?? void 0
           )
@@ -49581,17 +50441,17 @@ async function parseFitbit(files) {
       } else if (kind === "rhr") {
         const value2 = item2.value ?? {};
         const d = fitbitDay(value2.date ?? item2.dateTime);
-        if (d) c.addRestingHr(d, num6(value2.value));
+        if (d) c.addRestingHr(d, num7(value2.value));
       } else if (kind === "steps") {
         const d = fitbitDay(item2.dateTime);
-        const n3 = num6(item2.value);
+        const n3 = num7(item2.value);
         if (d && n3 !== null) steps.set(d, (steps.get(d) ?? 0) + n3);
       } else {
         const d = fitbitDay(item2.date);
         if (d)
           c.addWeight(
             d,
-            num6(item2.weight),
+            num7(item2.weight),
             Date.parse(`${d}T${String(item2.time ?? "00:00:00")}`) || 0
           );
       }
@@ -49662,13 +50522,13 @@ async function parseHuawei(files) {
           }
         } else if (r2.type === 10006 || key === "WEIGHT_BODYFAT_BROAD") {
           const v = valueObj(p.value);
-          const w = num6(v?.bodyWeight);
+          const w = num7(v?.bodyWeight);
           if (w !== null) {
             c.addWeight(localDate(start), w, start.getTime());
             any = true;
           }
         } else if (/REST/i.test(key) && /HEART/i.test(key)) {
-          const v = num6(p.value) ?? num6(valueObj(p.value)?.value);
+          const v = num7(p.value) ?? num7(valueObj(p.value)?.value);
           if (v !== null && v >= 25 && v <= 150) {
             c.addRestingHr(localDate(start), v);
             any = true;
@@ -49739,7 +50599,7 @@ async function parseSamsung(files) {
       for (const o of objects) {
         const g2 = getter(o);
         const d = dayOf(g2("day_time"));
-        const count2 = num6(g2("count"));
+        const count2 = num7(g2("count"));
         if (!d || count2 === null) continue;
         const all = g2("source_type").trim() === "-2";
         const prev = best.get(d);
@@ -49754,23 +50614,23 @@ async function parseSamsung(files) {
       if (type === "com.samsung.shealth.sleep") {
         c.addNight(
           nightFromTotals(instant(g2("start_time")), instant(g2("end_time")), {
-            deep: num6(g2("factor_02")),
-            light: num6(g2("total_light_duration")),
-            rem: num6(g2("total_rem_duration")),
-            awake: num6(g2("factor_05")),
-            efficiency: num6(g2("efficiency"))
+            deep: num7(g2("factor_02")),
+            light: num7(g2("total_light_duration")),
+            rem: num7(g2("total_rem_duration")),
+            awake: num7(g2("factor_05")),
+            efficiency: num7(g2("efficiency"))
           })
         );
       } else if (type === "com.samsung.health.weight") {
         const at = instant(g2("start_time"));
-        if (at) c.addWeight(localDate(at), num6(g2("weight")), at.getTime());
+        if (at) c.addWeight(localDate(at), num7(g2("weight")), at.getTime());
       } else {
         const d = dayOf(g2("day_time"));
         if (!d) continue;
-        const shr = num6(g2("shr_value"));
+        const shr = num7(g2("shr_value"));
         if (shr !== null) rhrSeen = true;
         c.addRestingHr(d, shr);
-        if (num6(g2("shrv_value")) !== null) hrvSeen = true;
+        if (num7(g2("shrv_value")) !== null) hrvSeen = true;
       }
     }
   }
@@ -49803,10 +50663,10 @@ function json(v) {
 function addSleepObject(c, o) {
   c.addNight(
     nightFromTotals(toDate(o.bedtime), toDate(o.wake_up_time), {
-      deep: num6(o.sleep_deep_duration),
-      light: num6(o.sleep_light_duration),
-      rem: num6(o.sleep_rem_duration),
-      awake: num6(o.sleep_awake_duration)
+      deep: num7(o.sleep_deep_duration),
+      light: num7(o.sleep_light_duration),
+      rem: num7(o.sleep_rem_duration),
+      awake: num7(o.sleep_awake_duration)
     })
   );
 }
@@ -49828,40 +50688,40 @@ async function parseXiaomi(files) {
         if (key === "sleep") {
           const segs = Array.isArray(v.segment_details) ? v.segment_details : [];
           for (const s of segs) addSleepObject(c, s);
-          if (num6(v.avg_hrv) !== null) hrv2 = true;
+          if (num7(v.avg_hrv) !== null) hrv2 = true;
         } else if (key === "watch_night_sleep") {
           addSleepObject(c, v);
-          if (num6(v.avg_hrv) !== null) hrv2 = true;
+          if (num7(v.avg_hrv) !== null) hrv2 = true;
         } else if (key === "resting_heart_rate") {
           const at = toDate(v.date_time ?? r2.Time);
-          if (at) c.addRestingHr(localDate(at), num6(v.bpm));
+          if (at) c.addRestingHr(localDate(at), num7(v.bpm));
         } else if (key === "steps") {
           const at = toDate(v.time ?? r2.Time);
-          const n3 = num6(v.steps);
+          const n3 = num7(v.steps);
           if (at && n3 !== null) steps.set(localDate(at), (steps.get(localDate(at)) ?? 0) + n3);
         } else if (key === "weight") {
           const at = toDate(r2.Time);
-          if (at) c.addWeight(localDate(at), num6(v.weight), at.getTime());
+          if (at) c.addWeight(localDate(at), num7(v.weight), at.getTime());
         }
       } else if (kind === "zepp-sleep") {
         const fix = (t) => t.trim().replace(" ", "T").replace(/([+-]\d{2})(\d{2})$/, "$1:$2");
         c.addNight(
           nightFromTotals(toDate(fix(r2.start ?? "")), toDate(fix(r2.stop ?? "")), {
-            deep: num6(r2.deepSleepTime),
-            light: num6(r2.shallowSleepTime),
-            rem: num6(r2.REMTime),
-            awake: num6(r2.wakeTime)
+            deep: num7(r2.deepSleepTime),
+            light: num7(r2.shallowSleepTime),
+            rem: num7(r2.REMTime),
+            awake: num7(r2.wakeTime)
           })
         );
       } else if (kind === "zepp-activity") {
         const d = /^\d{4}-\d{2}-\d{2}$/.test((r2.date ?? "").trim()) ? r2.date.trim() : null;
-        const n3 = num6(r2.steps);
+        const n3 = num7(r2.steps);
         if (d && n3 !== null && n3 > 0) c.addSteps(d, n3);
       } else {
         const at = toDate(
           (r2.time ?? "").trim().replace(" ", "T").replace(/([+-]\d{2})(\d{2})$/, "$1:$2")
         );
-        if (at) c.addWeight(localDate(at), num6(r2.weight), at.getTime());
+        if (at) c.addWeight(localDate(at), num7(r2.weight), at.getTime());
       }
     }
   }
@@ -49918,14 +50778,14 @@ async function parseWithings(files) {
     for (const r2 of rows3) {
       if (kind === "steps") {
         const d = /^\d{4}-\d{2}-\d{2}/.exec(col(r2, "date") ?? "")?.[0];
-        if (d) c.addSteps(d, num6(col(r2, "value")));
+        if (d) c.addSteps(d, num7(col(r2, "value")));
         continue;
       }
       if (kind === "sleep") {
         const start = localText(col(r2, "from") ?? "");
         const end = localText(col(r2, "to") ?? "");
         const m = (key) => {
-          const v = num6(col(r2, key));
+          const v = num7(col(r2, key));
           return v === null ? null : v / 60;
         };
         c.addNight(
@@ -49943,15 +50803,15 @@ async function parseWithings(files) {
       const date = localDate(at);
       const time2 = localTime2(at);
       if (kind === "weight") {
-        const kg2 = num6(col(r2, "weight"));
+        const kg2 = num7(col(r2, "weight"));
         c.addWeight(date, kg2, at.getTime());
-        const fat2 = num6(col(r2, "fat mass"));
+        const fat2 = num7(col(r2, "fat mass"));
         if (kg2 && fat2 && fat2 > 0 && fat2 < kg2) {
           keep({ date, time: time2, metric: "fatPct", value: Math.round(fat2 / kg2 * 1e3) / 10 });
         }
       } else {
-        const sys = num6(col(r2, "systolic"));
-        const dia = num6(col(r2, "diastolic"));
+        const sys = num7(col(r2, "systolic"));
+        const dia = num7(col(r2, "diastolic"));
         if (sys && dia && sys > dia && sys <= 300 && dia >= 20) {
           keep({ date, time: time2, metric: "systolic", value: Math.round(sys) });
           keep({ date, time: time2, metric: "diastolic", value: Math.round(dia) });
@@ -49980,7 +50840,7 @@ function looksLikeOura(head3) {
 }
 var arr = (v) => Array.isArray(v) ? v.filter((x) => !!x && typeof x === "object") : [];
 var min = (sec2) => {
-  const v = num6(sec2);
+  const v = num7(sec2);
   return v === null ? null : v / 60;
 };
 function addJson(c, json2) {
@@ -49993,17 +50853,17 @@ function addJson(c, json2) {
       deep: min(s.deep_sleep_duration ?? s.deep),
       rem: min(s.rem_sleep_duration ?? s.rem),
       awake: min(s.awake_time ?? s.awake),
-      efficiency: num6(s.efficiency)
+      efficiency: num7(s.efficiency)
     });
     c.addNight(night);
     const date = night?.date ?? day2;
     if (!date) continue;
-    c.addHrv(date, num6(s.average_hrv ?? s.rmssd));
-    c.addRestingHr(date, num6(s.lowest_heart_rate ?? s.hr_lowest));
+    c.addHrv(date, num7(s.average_hrv ?? s.rmssd));
+    c.addRestingHr(date, num7(s.lowest_heart_rate ?? s.hr_lowest));
   }
   for (const a2 of [...arr(json2.daily_activity), ...arr(json2.activity)]) {
     const day2 = (typeof a2.day === "string" ? a2.day : null) ?? (typeof a2.summary_date === "string" ? a2.summary_date : null);
-    if (day2 && /^\d{4}-\d{2}-\d{2}$/.test(day2)) c.addSteps(day2, num6(a2.steps));
+    if (day2 && /^\d{4}-\d{2}-\d{2}$/.test(day2)) c.addSteps(day2, num7(a2.steps));
   }
 }
 function col2(row2, key) {
@@ -50017,14 +50877,14 @@ function addCsv(c, text3) {
       deep: min(col2(r2, "deep sleep duration")),
       rem: min(col2(r2, "rem sleep duration")),
       awake: min(col2(r2, "awake time")),
-      efficiency: num6(col2(r2, "sleep efficiency"))
+      efficiency: num7(col2(r2, "sleep efficiency"))
     });
     c.addNight(night);
     const day2 = /^\d{4}-\d{2}-\d{2}/.exec(col2(r2, "date") ?? "")?.[0] ?? night?.date ?? null;
     if (!day2) continue;
-    c.addHrv(night?.date ?? day2, num6(col2(r2, "average hrv")));
-    c.addRestingHr(night?.date ?? day2, num6(col2(r2, "lowest resting heart rate")));
-    c.addSteps(day2, num6(col2(r2, "steps")));
+    c.addHrv(night?.date ?? day2, num7(col2(r2, "average hrv")));
+    c.addRestingHr(night?.date ?? day2, num7(col2(r2, "lowest resting heart rate")));
+    c.addSteps(day2, num7(col2(r2, "steps")));
   }
 }
 async function parseOura(files) {
@@ -50080,18 +50940,18 @@ async function parseWhoop(files) {
       const start = localText(col3(r2, "sleep onset") ?? "");
       const end = localText(col3(r2, "wake onset") ?? "");
       const night = nightFromTotals(start, end, {
-        light: num6(col3(r2, "light sleep duration")),
-        deep: num6(col3(r2, "deep")),
-        rem: num6(col3(r2, "rem duration")),
-        awake: num6(col3(r2, "awake duration")),
-        efficiency: num6(col3(r2, "sleep efficiency"))
+        light: num7(col3(r2, "light sleep duration")),
+        deep: num7(col3(r2, "deep")),
+        rem: num7(col3(r2, "rem duration")),
+        awake: num7(col3(r2, "awake duration")),
+        efficiency: num7(col3(r2, "sleep efficiency"))
       });
       c.addNight(night);
       if (kind === "cycles") {
         const date = night?.date ?? (end ? localDate(end) : null);
         if (!date) continue;
-        c.addRestingHr(date, num6(col3(r2, "resting heart rate")));
-        c.addHrv(date, num6(col3(r2, "heart rate variability")));
+        c.addRestingHr(date, num7(col3(r2, "resting heart rate")));
+        c.addHrv(date, num7(col3(r2, "heart rate variability")));
       }
     }
   }
@@ -50158,9 +51018,9 @@ async function listZip2(blob) {
     let e = p + 46 + nameLen;
     const extraEnd = e + extraLen;
     while (e + 4 <= extraEnd) {
-      const id4 = cd.getUint16(e, true);
+      const id6 = cd.getUint16(e, true);
       const len = cd.getUint16(e + 2, true);
-      if (id4 === 1) {
+      if (id6 === 1) {
         let q = e + 4;
         if (size === 4294967295) {
           size = u64(cd, q);
@@ -50278,13 +51138,13 @@ async function classify(file) {
   }
   if (whoopKind(file.name) && looksLikeWhoop(await head2(file, 2048))) return "whoop";
   if (ouraKind(file.name)) return "oura";
-  const lower = file.name.toLowerCase();
-  if (lower.endsWith(".json") && file.size < 3e8) {
+  const lower2 = file.name.toLowerCase();
+  if (lower2.endsWith(".json") && file.size < 3e8) {
     const start = await head2(file);
     if (looksLikeHuawei(start)) return "huawei";
     if (looksLikeOura(start)) return "oura";
   }
-  if (lower.endsWith(".csv") && file.size < 1e8) {
+  if (lower2.endsWith(".csv") && file.size < 1e8) {
     const start = await head2(file, 2048);
     if (looksLikeOura(start)) return "oura";
     if (looksLikeGenericCsv(start)) return "csv";
@@ -50432,10 +51292,12 @@ export {
   LIFE_PHASE_OPTIONS,
   MACRO_KEYS,
   MAX_DATES,
+  MHH_URL,
   MUSCLE_LABELS,
   MUSCLE_MAP_SETTINGS_KEY,
   OPTIONAL_KEYS,
   OPTIONAL_LABELS,
+  OTHER_REFERENCES,
   OVERVIEW_LAYOUT_KEY,
   PLAN_ICONS,
   PLAN_SLOTS,
@@ -50610,8 +51472,10 @@ export {
   legendLabels,
   lifestyleCategoryLabel,
   lifetime_exports as lifetime,
+  loadRecovery_exports as loadRecovery,
   loadVsNextDay,
   longevity_exports as longevity,
+  longevityAreas_exports as longevityAreas,
   machineMatch_exports as machineMatch,
   machinesByMuscle_exports as machinesByMuscle,
   machines_exports as machinesDomain,
@@ -50671,6 +51535,7 @@ export {
   percentText,
   periodReview_exports as periodReview,
   periodReviewPdf_exports as periodReviewPdf,
+  phenoAge_exports as phenoAge,
   planDayMatch_exports as planDayMatch,
   planDraft_exports as planDraft,
   planIconKey,

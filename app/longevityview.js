@@ -3,6 +3,9 @@
 // gegen Altersnormen, dazu die wichtigsten Laborwerte gegen ihren Referenzbereich. Rechnung und Quellen:
 // `src/domain/longevity.ts` über pcdomain.js (D.longevity), Griffkraft wie am PC über `evaluateGrip`.
 // Daten: buildDb() (PC + Handy), Laborwerte wie Health (healthdata.js).
+// 1.217.0 (wie am PC 1.0.283): Gesamtbild nach sieben Bereichen mit Grenze und Quelle je Wert
+// (`D.longevityAreas`) und Phänotypisches Alter nach Levine 2018 (`D.phenoAge`). Ampel und Einordnung nur
+// mit KI-Einwilligung (`ui.ai_consent`), sonst nur Werte und Grenzen.
 
 import * as D from "./pcdomain.js";
 import * as H from "./healthdata.js";
@@ -199,7 +202,106 @@ export function longevityData(db, analytes, draws, day) {
     const points = D.lab.seriesFor(draws, analyte);
     return { analyte, why, last: points.at(-1) ?? null, prev: points.length > 1 ? points.at(-2) : null };
   }).filter(Boolean);
-  return { tiles, labRows, day };
+  const A = D.longevityAreas;
+  const areas = A.longevityAreas({
+    sex: sexOf(profile),
+    heightCm: profile?.height_cm ?? null,
+    tiles,
+    waist: seriesOf(db, A.AREA_METRICS.waist),
+    systolic: seriesOf(db, A.AREA_METRICS.systolic),
+    diastolic: seriesOf(db, A.AREA_METRICS.diastolic),
+    labs: A.latestAreaLabs(draws),
+  });
+  const course = D.phenoAge.phenoAgeCourse(draws, (date) => ageOn(profile, date));
+  const consent = D.goalAdvice.parseConsent(db.settings?.get(D.goalAdvice.AI_CONSENT_KEY) ?? null) !== null;
+  return { tiles, labRows, day, areas, course, consent };
+}
+
+const AREA_CLASS = { good: "is-good", mid: "is-mid", poor: "is-poor" };
+
+/** Antippen eines Werts im Gesamtbild: Verlauf bzw. Erfassen (wie die Kacheln). */
+function areaOpen(link, key) {
+  if (link.kind === "lab") return link.id ? `data-act="lng-lab" data-arg="${esc(link.id)}"` : `data-act="lng-labs"`;
+  if (link.kind === "grip") return `data-act="lng-grip"`;
+  if (link.kind === "metric" && link.id) return `data-go="body-metric" data-arg="${esc(link.id)}"`;
+  return "";
+}
+
+/** Gesamtbild nach Bereichen (wie am PC `AreasCard`). */
+export function areasHtml(areas, consent) {
+  const A = D.longevityAreas;
+  return `<section class="card lng-areas-card">
+    <h3>Gesamtbild nach Bereichen</h3>
+    <p class="muted small card-info">${esc(A.AREA_METHOD)} Grenzen und Quellen stehen bei jedem Wert unter „Grenze und Quelle“.</p>
+    ${consent ? "" : `<p class="muted small">Werte und Grenzen ohne Bewertung. Ampel und Einordnung gibt es mit Einwilligung unter Settings → Hauptziele.</p>`}
+    <div class="lng-areas">${areas
+      .map(
+        (a) => `<section class="lng-area ${consent && a.status ? AREA_CLASS[a.status] : "is-none"}" aria-label="${esc(a.label)}">
+        <div class="lng-area__head"><h4 class="lng-area__title">${esc(D.softHyphenate(a.label))}</h4>${consent && a.status ? `<span class="lng-area__status">${esc(A.AREA_STATUS_LABELS[a.status])}</span>` : ""}</div>
+        <p class="muted small">${a.measured} von ${a.markers.length} erfasst</p>
+        <ul class="lng-area__list">${a.markers
+          .map((m) => {
+            const open = areaOpen(m.link, m.key);
+            const meta = [m.date ? D.formatDate(m.date) : null, ...m.facts].filter(Boolean).join(" · ");
+            const head = `<span class="lng-marker__label">${esc(D.softHyphenate(m.label))}</span><span class="lng-marker__value">${m.valueText ? esc(m.valueText) : "–"}</span>`;
+            return `<li class="lng-marker ${consent && m.status ? AREA_CLASS[m.status] : ""}">
+            ${open ? `<button class="lng-marker__open" ${open} aria-label="${esc(m.label)}: ${m.valueText ? "Verlauf" : "Erfassen"}">${head}</button>` : `<div class="lng-marker__open">${head}</div>`}
+            ${meta ? `<p class="muted small">${esc(meta)}</p>` : ""}
+            ${consent && m.statusText ? `<p class="lng-marker__status small">${esc(m.statusText)}</p>` : ""}
+            ${!m.valueText && open ? `<p class="muted small">Noch kein Wert – antippen zum Erfassen.</p>` : ""}
+            <details class="lng-marker__norm"><summary>Grenze und Quelle</summary><p class="small">${esc(m.norm)}</p><p class="muted small">Quelle: ${esc(m.source)}</p></details>
+          </li>`;
+          })
+          .join("")}</ul>
+      </section>`,
+      )
+      .join("")}</div>
+  </section>`;
+}
+
+const years = (v) => `${fmt(v, 1)} Jahre`;
+
+function diffText(diff) {
+  if (Math.abs(diff) < 0.05) return "gleich dem kalendarischen Alter";
+  return `${fmt(Math.abs(diff), 1)} Jahre ${diff < 0 ? "unter" : "über"} dem kalendarischen Alter`;
+}
+
+/** Phänotypisches Alter (wie am PC `PhenoAgeCard`). */
+export function phenoHtml(course, consent) {
+  const P = D.phenoAge;
+  const done = course.filter((c) => c.phenoAge !== null);
+  const latest = done.at(-1) ?? null;
+  const lastAny = course.at(-1) ?? null;
+  const pending = lastAny && lastAny.phenoAge === null ? lastAny : null;
+  const now =
+    latest && latest.age !== null
+      ? `<div class="pheno-now">
+        <p class="pheno-now__value">${esc(years(latest.phenoAge))}</p>
+        <p class="small">Blutabnahme ${esc(D.formatDate(latest.date))} · kalendarisch ${latest.age} Jahre${latest.diff !== null ? ` · ${esc(diffText(latest.diff))}` : ""}</p>
+        ${consent && latest.diff !== null ? `<p class="pheno-now__verdict small">${esc(P.PHENO_VERDICT_TEXT[P.phenoVerdict(latest.diff)])}</p>` : ""}
+        ${latest.notes.length ? `<p class="muted small">${esc(latest.notes.join(" "))}</p>` : ""}
+        <details class="pheno-now__inputs"><summary>Verwendete Werte</summary><dl class="pheno-inputs">${latest.inputs
+          .map((i) => `<div><dt>${esc(i.analyteName)}</dt><dd>${esc(D.lab.formatLabValue(i.value, i.comparator))} ${esc(i.unit)}</dd></div>`)
+          .join("")}</dl></details>
+      </div>`
+      : `<p class="muted small">Noch keine Blutabnahme mit allen neun Werten. Benötigt: ${esc(P.PHENO_INPUTS.map((d) => d.label).join(", "))}.</p><button class="btn block" data-act="lng-labs">Blutabnahme eintragen</button>`;
+  const rest = pending
+    ? `<p class="muted small">Blutabnahme ${esc(D.formatDate(pending.date))}: ${esc(pending.missing.length ? `es fehlen ${pending.missing.join(", ")}.` : "alle Werte vorhanden.")} ${esc(pending.notes.join(" "))}</p>`
+    : "";
+  const list =
+    done.length > 1
+      ? `<ul class="pheno-list">${[...done]
+          .reverse()
+          .map(
+            (c) => `<li><span>${esc(D.formatDate(c.date))}</span><span><b>${esc(fmt(c.phenoAge, 1))}</b> <span class="muted small">bei ${c.age} Jahren · ${c.diff > 0 ? "+" : c.diff < 0 ? "−" : "±"}${esc(fmt(Math.abs(c.diff), 1))}</span></span></li>`,
+          )
+          .join("")}</ul>`
+      : "";
+  return `<section class="card pheno">
+    <h3>Phänotypisches Alter (PhenoAge)</h3>
+    <div class="muted small card-info"><p>${esc(P.PHENO_METHOD)}</p><p>Quelle: ${esc(P.PHENO_SOURCE)}.</p><ul>${P.PHENO_LITERATURE.map((l) => `<li>${esc(l)}</li>`).join("")}</ul></div>
+    ${now}${rest}${list}
+  </section>`;
 }
 
 /** Inhalt des Reiters „Überblick“. */
@@ -210,7 +312,7 @@ export function longevityTabHtml() {
   }
   const day = today();
   const db = buildDb();
-  const { tiles, labRows } = longevityData(db, H.analytesOf(S.catalog, S.health, day), H.drawsOf(S.catalog, S.health), day);
+  const { tiles, labRows, areas, course, consent } = longevityData(db, H.analytesOf(S.catalog, S.health, day), H.drawsOf(S.catalog, S.health), day);
   const rated = tiles.filter((t) => t.rank);
   const good = rated.filter((t) => t.rank.betterThan >= 60).length;
   const measured = labRows.filter((r) => r.last);
@@ -226,9 +328,11 @@ export function longevityTabHtml() {
       <p class="muted small card-info">Eingeordnet wird jeweils gegen Menschen gleichen Geschlechts und Alters aus großen Studien (Quelle in jeder Kachel). Normen stammen aus Labor- bzw. Praxismessungen; Uhr und Waage messen anders – entscheidend ist dein eigener Verlauf. Die Leiste zeigt „besser als x %“: links ungünstig, rechts günstig.</p>
       <div class="lng__grid">${tiles.map(tileHtml).join("")}</div>
     </section>
+    ${areasHtml(areas, consent)}
+    ${phenoHtml(course, consent)}
     <section class="card lng-labs">
       <h3>Laborwerte für die Lebensspanne</h3>
-      <p class="muted small card-info">Letzter Wert gegen den Referenzbereich (laut Befund, eigener Bereich oder Vorgabe AKH Wien nach Geschlecht und Alter). Eintragen und Verläufe unter Health → Blutabnahmen.</p>
+      <p class="muted small card-info">Letzter Wert gegen den Referenzbereich (laut Befund, eigener Bereich oder Vorgabebereich nach Geschlecht und Alter). Eintragen und Verläufe unter Health → Blutabnahmen.</p>
       ${
         measured.length
           ? `<ul class="lng-labs__list">${measured
@@ -237,7 +341,7 @@ export function longevityTabHtml() {
                 <span class="lng-labs__name"><b>${esc(analyte.name)}</b><span class="muted small">${esc(why)}</span></span>
                 <span class="lng-labs__val"><b>${esc(L.formatLabValue(last.value, last.comparator))}</b> <span class="muted small">${esc(last.unit)}</span>
                   <span class="lab-flag lab-flag--${last.flag}">${esc(L.FLAG_MARKS[last.flag])} ${esc(L.FLAG_LABELS[last.flag])}</span></span>
-                <span class="muted small">${esc(D.formatDate(last.date))} · Ref. ${esc(L.formatRange(last.range))}${prev ? ` · vorher ${esc(L.formatLabValue(prev.value, prev.comparator))} (${esc(D.formatDate(prev.date))})` : ""}</span>
+                <span class="muted small">${esc(D.formatDate(last.date))}${L.formatRange(last.range) ? ` · Ref. ${esc(L.formatRange(last.range))}` : ""}${prev ? ` · vorher ${esc(L.formatLabValue(prev.value, prev.comparator))} (${esc(D.formatDate(prev.date))})` : ""}</span>
               </button>${masterclassLinkHtml(analyte.name)}</li>`,
               )
               .join("")}</ul>`

@@ -4,7 +4,8 @@
  * anderen Seite herein. Die Scrollhöhe bleibt erhalten (`rerender` hält sie), man sieht also den neuen
  * Tag an derselben Stelle.
  *
- * Eine Seite macht mit, indem ihr `<main>` `data-day-swipe="<schlüssel>"` trägt; zu jedem Schlüssel
+ * Eine Seite macht mit, indem ihr `<main>` (oder seit 1.217.0 eine Karte, z. B. die Maschinen-Details)
+ * `data-day-swipe="<schlüssel>"` trägt; zu jedem Schlüssel
  * gehört ein Eintrag in `handlers` mit `canShift(delta)` (false z. B. bei „vor“ am heutigen Tag – dann
  * federt der Inhalt nur zurück) und `shift(delta)`.
  *
@@ -39,7 +40,7 @@ function blocked(target, main) {
 export function initDaySwipe(handlers, rerender) {
   let g = null; // laufende Geste
 
-  const mainOf = (t) => t?.closest?.("main[data-day-swipe]");
+  const mainOf = (t) => t?.closest?.("[data-day-swipe]");
 
   document.addEventListener(
     "touchstart",
@@ -98,7 +99,7 @@ export function initDaySwipe(handlers, rerender) {
     const finish = () => {
       handlers[cur.key].shift(delta);
       rerender();
-      const next = document.querySelector("main[data-day-swipe]");
+      const next = document.querySelector(`[data-day-swipe="${cur.key}"]`);
       if (!next || reduceMotion()) return;
       // neuer Tag kommt von der Seite, zu der gewischt wurde
       next.style.transition = "none";

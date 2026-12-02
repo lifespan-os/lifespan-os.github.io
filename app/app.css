@@ -1865,6 +1865,10 @@ body.is-searching main.wrap:has(.food-search) { padding-bottom: 100vh; }
 .machine-photo__img { display: block; width: 100%; max-height: 42vh; object-fit: contain; }
 .machine-photo { position: relative; }
 .machine-photo__count { position: absolute; right: 8px; bottom: 8px; padding: 2px 10px; border-radius: 999px; background: rgba(15,27,45,.72); color: #fff; font-size: .8rem; font-weight: 700; }
+.machine-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin: 0 0 6px; }
+.machine-nav__step { display: inline-flex; align-items: center; gap: 8px; }
+.machine-nav__step .btn { min-width: 44px; }
+.machine-nav__hint { margin: 0 0 8px; }
 .lightbox__nav { position: absolute; top: 50%; z-index: 2; width: 44px; height: 64px; margin-top: -32px; border: 0; border-radius: 12px; background: rgba(255,255,255,.14); color: #fff; font-size: 2rem; line-height: 1; }
 .lightbox__nav--prev { left: 8px; }
 .lightbox__nav--next { right: 8px; }
@@ -1958,6 +1962,34 @@ body.mapzoom-open { overflow: hidden; }
 .lng-labs__row { display: grid; gap: 2px; width: 100%; min-height: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--fg); font-weight: 400; text-align: left; }
 .lng-labs__name { display: grid; }
 .lng-labs__val { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+/* Gesamtbild nach Bereichen und PhenoAge (1.217.0) */
+.lng-areas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 10px; }
+.lng-area { --area-level: var(--line); display: grid; align-content: start; gap: 6px; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-top: 3px solid var(--area-level); border-radius: 12px; background: var(--surface); }
+.lng-area.is-good, .lng-marker.is-good { --area-level: var(--ok); }
+.lng-area.is-mid, .lng-marker.is-mid { --area-level: var(--orange-text); }
+.lng-area.is-poor, .lng-marker.is-poor { --area-level: var(--danger); }
+.lng-area__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; }
+.lng-area__title { min-width: 0; margin: 0; font-size: .95rem; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+.lng-area__status { font-size: .76rem; font-weight: 700; color: var(--area-level); }
+.lng-area.is-good .lng-area__status, .lng-marker.is-good .lng-marker__status { color: var(--ok-text); }
+.lng-area__list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.lng-marker { --area-level: var(--line); display: grid; gap: 2px; min-width: 0; padding-left: 10px; border-left: 3px solid var(--area-level); }
+.lng-marker__open { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; width: 100%; min-height: 0; padding: 2px 0; border: 0; background: transparent; color: var(--fg); font-weight: 400; text-align: left; }
+.lng-marker__label { min-width: 0; font-weight: 650; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+.lng-marker__value { font-weight: 750; font-variant-numeric: tabular-nums; }
+.lng-marker__status { font-weight: 650; color: var(--area-level); }
+.lng-marker__norm summary { cursor: pointer; font-size: .8rem; color: var(--muted); }
+.lng-marker__norm p { margin-top: 4px; }
+.pheno-now { display: grid; gap: 4px; }
+.pheno-now__value { font-size: 1.6rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pheno-now__verdict { font-weight: 650; }
+.pheno-now__inputs summary { cursor: pointer; font-size: .85rem; }
+.pheno-inputs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 4px 12px; margin: 6px 0 0; }
+.pheno-inputs div { min-width: 0; }
+.pheno-inputs dt { font-size: .78rem; color: var(--muted); }
+.pheno-inputs dd { margin: 0; font-weight: 650; }
+.pheno-list { display: grid; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+.pheno-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; padding: 6px 0; border-top: 1px solid var(--line); }
 .lab-flag--normal { color: var(--ok); }
 .lab-flag--none { color: var(--muted); }
 
@@ -3162,3 +3194,26 @@ button.cycle-cal__day.is-selected { outline: 2px solid var(--blue); outline-offs
 .cycle-link { padding: 8px 0; border-top: 1px solid var(--line); }
 .cycle-link__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; margin-top: 4px; }
 .cycle-link__row > span { min-width: 0; overflow-wrap: anywhere; }
+
+/* Belastung und Erholung über Wochen (1.216.0, wie PC 1.0.282) */
+.lr-now { display: grid; gap: 4px; padding: 10px 12px; border-radius: var(--radius); border-left: 4px solid var(--lr-level, var(--line)); background: color-mix(in srgb, var(--lr-level, var(--line)) 10%, var(--surface)); margin-bottom: 10px; }
+.lr-now p { margin: 0; }
+.lr-now__label { font-weight: 600; }
+.lr-now__action { color: var(--muted); }
+.lr-now__flags { margin: 4px 0 0; padding-left: 1.2em; color: var(--muted); font-size: .9em; }
+.lr-level--ok { --lr-level: var(--ok); }
+.lr-level--watch { --lr-level: var(--orange); }
+.lr-level--high { --lr-level: var(--danger); }
+.lr-weeks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.lr-week { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.lr-week:last-child { border-bottom: 0; padding-bottom: 0; }
+.lr-week__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.lr-week__head .lr-pill { margin-left: auto; }
+.lr-bar { display: block; height: 6px; margin: 6px 0; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.lr-bar > span { display: block; height: 100%; background: var(--blue); }
+.lr-week__facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.5em), 1fr)); gap: 4px 12px; margin: 0; }
+.lr-week__facts > div { min-width: 0; }
+.lr-week__facts dt { color: var(--muted); font-size: .8em; }
+.lr-week__facts dd { margin: 0; overflow-wrap: anywhere; hyphens: auto; }
+.lr-pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .85em; font-weight: 700; white-space: nowrap; background: color-mix(in srgb, var(--lr-level) 18%, var(--surface)); }
+.lr-warn { color: var(--orange-text); }

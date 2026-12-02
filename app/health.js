@@ -673,11 +673,11 @@ function analyteDraft(a) {
 
 function akhText(a) {
   const own = a.refLow !== null || a.refHigh !== null;
-  const known = D.AKH_REFERENCES[a.id];
+  const known = D.AKH_REFERENCES[a.id] ?? D.OTHER_REFERENCES[a.id];
   if (own && known) return `<span class="muted">eigener Bereich gilt</span>`;
   const r = own ? null : a.defaultRange;
   if (!r) return `<span class="muted">${esc(known && known.unit !== a.unit ? `nur für ${known.unit}` : known ? (known.note ?? "für Profil (Geschlecht/Alter) nicht angegeben") : "–")}</span>`;
-  return `${esc(L().formatRange(r))}${r.note ? ` <span class="muted">${esc(r.note)}</span>` : ""}`;
+  return `${esc(L().formatRange(r))}${r.note ? ` <span class="muted">${esc(r.note)}</span>` : ""}${r.source ? ` <span class="muted">Quelle: ${esc(r.source)}</span>` : ""}`;
 }
 
 function intlText(a, person) {
@@ -717,7 +717,7 @@ function analyteEditor(f) {
     <div class="field"><label for="an-measurand">Wirkstoffspiegel (Superhuman)</label><select id="an-measurand" data-an="measurand"><option value="">nicht verknüpft</option>${HL.MEASURAND_ORDER.map(
       (m) => `<option value="${m}" ${m === d.measurand ? "selected" : ""}>${esc(HL.MEASURAND_LABELS[m])}</option>`,
     ).join("")}</select></div>
-    <p class="muted small">Der eigene Bereich gilt nur für Werte, deren Befund keinen Bereich nennt; ohne eigenen Bereich gilt der Bereich des AKH Wien (nach Geschlecht und Alter laut Profil). Mit dem Wirkstoffspiegel verknüpfte Werte stellen den geschätzten Verlauf in echten Einheiten dar.</p>
+    <p class="muted small">Der eigene Bereich gilt nur für Werte, deren Befund keinen Bereich nennt; ohne eigenen Bereich gilt der Vorgabebereich (AKH Wien, für einzelne Parameter eine genannte andere Quelle; nach Geschlecht und Alter laut Profil). Mit dem Wirkstoffspiegel verknüpfte Werte stellen den geschätzten Verlauf in echten Einheiten dar.</p>
     ${d.id ? `<label class="hrt-check__item"><input type="checkbox" data-an="archived" ${d.archived ? "checked" : ""}><span>Archiviert (bei neuen Werten nicht mehr zur Auswahl)</span></label>` : ""}
     ${f.message ? `<p class="field-error">${esc(f.message)}</p>` : ""}
     ${autoSaveHtml("an-save", { mode: d.id ? "edit" : "new" })}
@@ -735,7 +735,7 @@ function analytesTab({ analytes, draws }) {
   const allCollapsed = groups.length > 0 && groups.every((c) => collapsed.has(c));
   return `<section class="card">
       <div class="wo-head"><h3>Laborparameter</h3><button class="btn sm primary" data-act="an-new" aria-label="Neuer Parameter">+ Parameter</button></div>
-      <p class="card__note">Normbereiche hängen von Labor, Methode, Geschlecht und Alter ab. Es gilt der Bereich aus dem Befund, sonst dein eigener Bereich, sonst der Bereich des AKH Wien für dein Geschlecht und Alter laut Profil.</p>
+      <p class="card__note">Normbereiche hängen von Labor, Methode, Geschlecht und Alter ab. Es gilt der Bereich aus dem Befund, sonst dein eigener Bereich, sonst der Vorgabebereich (AKH Wien, für einzelne Parameter eine genannte andere Quelle) für dein Geschlecht und Alter laut Profil.</p>
       <div class="row-actions"><button class="btn sm" data-act="an-all">${allCollapsed ? "Alle aufklappen" : "Alle zuklappen"}</button></div>
       ${S.anError ? `<p class="field-error">${esc(S.anError)}</p>` : ""}
     </section>
@@ -756,7 +756,7 @@ function analytesTab({ analytes, draws }) {
             <div class="muted small">${a.archived ? "archiviert · " : !a.builtin ? "eigener Parameter · " : ""}${a.resultCount} ${a.resultCount === 1 ? "Wert" : "Werte"}${a.measurand ? ` · Wirkstoffspiegel: ${esc(D.hormoneLevel.MEASURAND_LABELS[a.measurand])}` : ""}</div>
             <dl class="lab-analytes__refs">
               <div><dt>Eigener Bereich</dt><dd>${esc(L().formatRange({ low: a.refLow, high: a.refHigh })) || `<span class="muted">–</span>`}</dd></div>
-              <div><dt>Referenz AKH Wien</dt><dd>${akhText(a)}</dd></div>
+              <div><dt>Vorgabebereich</dt><dd>${akhText(a)}</dd></div>
               <div><dt>Int. Referenzwerte</dt><dd>${intlText(a, person)}</dd></div>
             </dl>
             ${rangeBar(a, person, latest.get(a.id) ?? null)}
@@ -770,6 +770,7 @@ function analytesTab({ analytes, draws }) {
       })
       .join("")}
     <p class="muted small">Referenz AKH Wien: Klinisches Institut für Labormedizin, Referenzwerte-Katalog (${esc(D.REFERENCE_URL)}), Stand 10.11.2026 – Erwachsene, nach Geschlecht und Alter laut Profil. Bereiche hängen von Labor und Methode ab – der Bereich auf deinem Befund geht immer vor.</p>
+    <p class="muted small">Andere Quellen: Albumin, Lymphozyten (%), MCV, RDW, Alkalische Phosphatase und Homocystein nach dem Zentrallabor der Medizinischen Hochschule Hannover (Leistungsverzeichnis Referenzbereiche, Version 7.0 vom 18.06.2025, ${esc(D.MHH_URL)}); Omega-3-Index als Zielbereich ab 8 % nach Harris &amp; von Schacky (Prev Med 2004). Die Quelle steht jeweils unter dem Bereich.</p>
     <p class="muted small">Int. Referenzwerte: ${esc(D.labIntl.INTL_SOURCE)} – niedrigste Untergrenze und höchste Obergrenze aus Laborkatalogen in Österreich, Deutschland, Großbritannien, den USA, Japan und China. Die Spanne ist kein Referenzintervall eines einzelnen Labors und dient nur der Einordnung. Der Balken ordnet den letzten Wert ein: der helle Abschnitt ist der internationale Bereich, links davon liegt darunter, rechts darüber.</p>`;
 }
 

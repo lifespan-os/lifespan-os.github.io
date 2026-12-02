@@ -332,3 +332,77 @@ export function verdictLineHtml(data) {
   return `<p class="verdict-line"><strong>Tagesaussage heute:</strong> ${esc(D.dayVerdict.verdictShort(v))}${v.band && consent && v.action ? ` – ${esc(v.action)}` : ""}${consent && v.ongoing.length ? ` Dauerthemen: ${esc(v.ongoing.map((o) => o.title).join(", "))}.` : ""}</p>`;
 }
 
+
+// ------------------------------------------------------------------ Belastung gegen Erholung (1.216.0, wie PC 1.0.282)
+
+const LR_CLASS = { ok: "lr-level--ok", watch: "lr-level--watch", high: "lr-level--high" };
+
+/**
+ * Karte „Belastung und Erholung“ in Recovery: 8 Wochen Belastung, ACWR, HRV und Ruhepuls gegen den
+ * eigenen Bereich, Erholungswert und Muskelkater – Rechnung `loadRecovery.ts`. Stufe und Empfehlung
+ * nur mit Einwilligung.
+ */
+export function loadRecoveryCard(card, db = buildDb(), t = today()) {
+  const LR = D.loadRecovery;
+  const sh = D.trends.shiftDays;
+  const data = O.insightsFor(db, sh(t, -89), t);
+  const inputs = {
+    measurements: data.measurements,
+    recoveryLogs: data.recovery,
+    sleepLogs: data.sleep,
+    wearableRecovery: watchRows(X.S.catalog, "wearable_recovery") ?? [],
+    wearableSleep: watchRows(X.S.catalog, "wearable_sleep") ?? [],
+    sleepTargetMin: data.goal?.sleepMin ?? null,
+  };
+  const G = D.goalAdvice;
+  const consent = G.parseConsent(db.settings.get(G.AI_CONSENT_KEY) ?? null) !== null;
+  const weeks = LR.loadRecoveryWeeks(inputs, data.workouts, t);
+  const now = weeks.at(-1);
+  const n = (v, d = 0) => D.formatNumber(v, d);
+  const pct = (v) => {
+    const r = Math.round(v);
+    return `${r > 0 ? "+" : r < 0 ? "−" : "±"}${n(Math.abs(r))} %`;
+  };
+  const label = (w) => `${D.formatDate(w.from).slice(0, 6)}–${D.formatDate(w.to).slice(0, 6)}`;
+  const max = Math.max(1, ...weeks.map((w) => w.load.acute));
+  const flags = (w) => (w.flags.length ? `<ul class="lr-now__flags">${w.flags.map((f) => `<li>${esc(f.text)}</li>`).join("")}</ul>` : "");
+  const has = (w, a) => w.flags.some((f) => f.area === a);
+  let body;
+  if (!weeks.some((w) => w.level !== null)) {
+    body = `<p class="muted">Noch keine Werte: Einheiten mit Dauer und Anstrengung, HRV, Ruhepuls oder Muskelkater je Region erscheinen hier je Woche.</p>`;
+  } else {
+    const head =
+      now.level !== null && consent
+        ? `<div class="lr-now ${LR_CLASS[now.level]}"><p class="lr-now__label">Diese Woche: <strong>${esc(LR.LR_LEVEL_LABELS[now.level])}</strong></p><p class="lr-now__action">${esc(LR.LR_ACTIONS[now.level])}</p>${flags(now)}</div>`
+        : flags(now);
+    const rows = [...weeks]
+      .reverse()
+      .map((w) => {
+        const sore =
+          w.soreLogged === 0
+            ? "–"
+            : w.soreHighDays + w.painDays === 0
+              ? `bis ${w.soreMax ?? 0}`
+              : [w.soreHighDays ? `${w.soreHighDays} × ab 7` : "", w.painDays ? `${w.painDays} × Schmerz` : ""].filter(Boolean).join(", ");
+        return `<li class="lr-week">
+          <div class="lr-week__head"><b>${esc(label(w))}</b>${w.to === t ? `<span class="muted small">bis heute</span>` : ""}${consent && w.level !== null ? `<span class="lr-pill ${LR_CLASS[w.level]}">${esc(LR.LR_LEVEL_LABELS[w.level])}</span>` : ""}</div>
+          <span class="lr-bar" aria-hidden="true"><span style="width:${((w.load.acute / max) * 100).toFixed(1)}%"></span></span>
+          <dl class="lr-week__facts">
+            <div><dt>Belastung</dt><dd>${n(w.load.acute)}${w.risePct !== null ? ` <span class="small ${w.risePct > LR.LR_RISE_PCT ? "lr-warn" : "muted"}">${pct(w.risePct)}</span>` : ""}</dd></div>
+            <div><dt>ACWR</dt><dd>${w.load.ratio !== null ? n(w.load.ratio, 2) : "–"}</dd></div>
+            <div><dt>HRV</dt><dd>${w.hrv !== null ? `${n(w.hrv)} ms` : "–"}${w.hrvPct !== null ? ` <span class="small ${has(w, "hrv") ? "lr-warn" : "muted"}">${pct(w.hrvPct)}</span>` : ""}</dd></div>
+            <div><dt>Ruhepuls</dt><dd>${w.rhr !== null ? `${n(w.rhr)} /min` : "–"}${w.rhrPct !== null ? ` <span class="small ${has(w, "rhr") ? "lr-warn" : "muted"}">${pct(w.rhrPct)}</span>` : ""}</dd></div>
+            <div><dt>Erholung</dt><dd>${w.score ?? "–"}</dd></div>
+            <div><dt>Muskelkater</dt><dd>${esc(sore)}${w.soreRegions.length ? ` <span class="muted small">${esc(w.soreRegions.join(", "))}</span>` : ""}</dd></div>
+          </dl></li>`;
+      })
+      .join("");
+    body = `${head}<ul class="lr-weeks">${rows}</ul>${consent ? "" : `<p class="muted small">Stufe und Empfehlung je Woche gibt es mit Einwilligung unter Settings → Hauptziele.</p>`}`;
+  }
+  return card(
+    "Belastung und Erholung",
+    `${weeks.length} Wochen`,
+    `${body}<div class="card-info"><p>${esc(LR.LR_METHOD)}</p><p>${LR.LR_SOURCES.map(link).join(" ")}</p><p>Studienlage: ${esc(LR.LR_LITERATURE)}. Orientierung, keine ärztliche Beratung.</p></div>`,
+    "recovery",
+  );
+}

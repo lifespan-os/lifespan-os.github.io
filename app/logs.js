@@ -5,7 +5,7 @@
 // Logik: logsdata.js (wie der Rust-Kern), Rechenregeln aus pcdomain.js (= src/domain).
 // Änderungen gehen mit „Körperwerte senden“ an den PC.
 
-import { connData, connectionsCard, influenceCard, verdictCardBody, verdictData } from "./connections.js";
+import { connData, connectionsCard, influenceCard, loadRecoveryCard, verdictCardBody, verdictData } from "./connections.js";
 import { arrangeCards } from "./layoutedit.js";
 import * as P from "./pcdb.js";
 import * as O from "./pcoverview.js";
@@ -667,6 +667,8 @@ export function viewRecovery() {
   const cards = [];
   // Tagesaussage (1.185.0, wie PC 1.0.254): dieselbe Aussage wie Overview und Insights
   cards.push({ id: "verdict", node: card("Tagesaussage", "Heute", verdictCardBody(verdictData(db, t)), "recovery") });
+  // Belastung gegen Erholung über 8 Wochen (1.216.0, wie PC 1.0.282)
+  cards.push({ id: "rc-load", node: loadRecoveryCard(card, db, t) });
   if (!logs.length) {
     out += card("Keine Einschätzungen in diesem Zeitraum", "", `<p class="muted">Schätze täglich ein, wie erholt, müde, verkatert oder gestresst du dich fühlst. Es wird nichts berechnet oder bewertet.</p>`, "recovery");
   } else {

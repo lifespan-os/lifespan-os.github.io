@@ -53,7 +53,7 @@ import * as DP from "./devprefs.js";
 import { enhanceInfo, initInfoNotes } from "./infonotes.js";
 import { failed as trainFailed, initTraining, persistTrain, setNotice as trainSetNotice, trainingChange, trainingInput, viewTrainingSection } from "./training.js";
 import { initTrainingStats } from "./trainingstats.js";
-import { initTrainingDb, saveExerciseRow } from "./trainingdb.js";
+import { initTrainingDb, machineNeighbor, saveExerciseRow, stepMachine } from "./trainingdb.js";
 import * as TR from "./trainingdata.js";
 import * as HX from "./hyrox.js";
 import * as GY from "./gymsui.js";
@@ -505,6 +505,11 @@ initDaySwipe(
     ov: {
       canShift: (delta) => delta < 0 || Boolean(S.ovDate && S.ovDate < todayIso()),
       shift: (delta) => shiftOverviewDay(delta),
+    },
+    // Maschinen-Details (1.217.0): nach links = nächste, nach rechts = vorige Maschine
+    machine: {
+      canShift: (delta) => machineNeighbor(delta) !== null,
+      shift: (delta) => stepMachine(delta),
     },
   },
   rerenderKeepScroll,

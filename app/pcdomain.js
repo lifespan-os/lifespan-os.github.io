@@ -9553,8 +9553,10 @@ var LISTED_PATTERN_MACHINE_IDS = {
     // EliteFTS – Monster Mondo Leg Press
     "atlantis-c201",
     // Atlantis – Pivot press (zugeordnet 13.11.2026)
-    "panatta-luiz-machine"
+    "panatta-luiz-machine",
     // Panatta – Luiz machine (zugeordnet 13.11.2026)
+    "westside-plyo-swing"
+    // Westside – Plyo Swing (Muskelfokus Beinpresse, Wunsch des Nutzers 02.12.2026)
   ]),
   hack_squat: /* @__PURE__ */ new Set([
     "prime-plate-loaded-hack-squat",

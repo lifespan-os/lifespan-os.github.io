@@ -2814,6 +2814,13 @@ Maschinendatenbank“ zeigte 65 ähnliche Maschinen statt genau dieser.
   `machineKeywords` in `domain/searchInfo.ts`); im Training benutzte Maschinen stehen weiter oben.
 - PC: Der Direktlink zeigt nur noch diese eine Maschine mit offenen Details („Filter zurücksetzen“ zeigt alle).
 
+## Version 1.215.1 (02.12.2026): Kachelnamen ohne Einzelbuchstaben
+
+Fund der Layout-Prüfung am PC des Nutzers (Edge unter Windows trennt Deutsch nicht selbst): In Body & Longevity →
+Überblick brach „Skelettmuskelmasse“ bei 390 px so um, dass ein einzelner Buchstabe allein stand. Die Kachelnamen
+laufen jetzt über `softHyphenate` (`longevityview.js`, wie die Dashboard-Kacheln) und trennen an Wortfugen
+(„Skelett-muskel-masse“). PC 1.0.281: Kacheltitel im Longevity-Überblick ebenso.
+
 ## Version 1.215.0 (02.12.2026): Layout-Durchgang (wie PC 1.0.281)
 
 Die Layout-Prüfung (`scripts/tools/layout/app-layout.mjs`) öffnet jetzt auch zugeklappte Bereiche und die

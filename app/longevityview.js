@@ -153,7 +153,7 @@ function tileHtml(tile) {
     : `<p class="muted small">Noch kein Wert – antippen zum Erfassen.</p>`;
   return `<article class="lng-tile ${cls}">
     <button class="lng-tile__open" ${open} aria-label="${esc(tile.label)}: Verlauf und Erfassen">
-      <span class="lng-tile__head"><span class="lng-tile__title">${esc(tile.label)}</span>${tile.rank ? `<span class="lng-tile__level">${esc(LG().NORM_LEVEL_LABELS[tile.rank.level])}</span>` : ""}</span>
+      <span class="lng-tile__head"><span class="lng-tile__title">${esc(D.softHyphenate(tile.label))}</span>${tile.rank ? `<span class="lng-tile__level">${esc(LG().NORM_LEVEL_LABELS[tile.rank.level])}</span>` : ""}</span>
       ${body}
     </button>
     ${masterclassLinkHtml(tile.label, { withText: true }) ? `<div class="lng-tile__mc">${masterclassLinkHtml(tile.label, { withText: true })}</div>` : ""}

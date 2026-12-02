@@ -3,6 +3,7 @@
 // und „Verlauf“ (Energie je Tag). Rechnung: pcdb.js (wie der Rust-Kern) und pcdomain.js (wie
 // src/domain). Wasser kann am Handy bearbeitet werden und geht mit der Ernährung an den PC.
 // Seit 1.75.0 aufgeteilt: Supplements und Fasttracking in diarysupp.js, Aktionen und Eingaben in diaryactions.js.
+import { primeCardList, primeTabList } from "./primemode.js";
 import * as P from "./pcdb.js";
 import * as C from "./core.js";
 import * as PS from "./pcsettings.js";
@@ -102,6 +103,11 @@ export function buildDb() {
     fast: FT.phoneFast(S.fast),
     // Vorlagen & Rezepte am Handy bearbeitet (1.147.0)
     recipes: food ? RC.phoneRecipes(food) : null,
+    // Koffein vom Handy, damit seine ml im Wasserhaushalt zählen (1.219.0)
+    caffeine: {
+      rows: Object.values(S.caffeine?.rows ?? {}).map((e) => e.row),
+      deleted: Object.keys(S.caffeine?.deleted ?? {}),
+    },
   });
   // Mahlzeitenliste wie am PC (Settings → Mahlzeiten: meal_name.*, meal_hidden, meal_extra)
   D.setMealList(N.setMealConfig(db.settings));
@@ -193,7 +199,7 @@ export function nutritionTabs(active) {
   }
   const marked = (subs) => subs.some(([v]) => marks.has(v));
   const subs = group[2];
-  return `<nav class="tabs" aria-label="Nutrition">${GROUPS_N.map(
+  return `<nav class="tabs" aria-label="Nutrition">${primeTabList("nutrition", GROUPS_N, group[0]).map(
     ([g, l, list]) =>
       `<button class="tab ${g === group[0] ? "active" : ""}" data-go="${list[0][0]}" ${g === group[0] ? 'aria-current="page"' : ""}>${l}${marked(list) ? dotHtml() : ""}</button>`,
   ).join("")}</nav>${
@@ -319,7 +325,8 @@ export function viewDiary() {
     { id: "meals", node: mealsCard(slots, fast, date, db) },
     { id: "supplements", node: supplementsCard(intakes, suppMacros, hasSuppMacros) },
   ];
-  const ordered = arrangeCards(db, "ui.diary_layout", cards).filter((c) => c.node);
+  // Prime (1.219.0, wie PC 1.0.285): Tagebuch ohne Mikronährstoffe, auch im Anpassen-Fenster
+  const ordered = arrangeCards(db, "ui.diary_layout", primeCardList("diary", cards)).filter((c) => c.node);
 
   return `${X.header("Nutrition")}<main class="wrap diary">
     ${nutritionTabs("diary")}

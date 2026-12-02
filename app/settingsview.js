@@ -19,6 +19,7 @@ import { cropPhoto } from "./photocrop.js";
 import { QUICK } from "./nav.js";
 import { LAYOUT_PAGES, setLayoutEditing } from "./layoutedit.js";
 import { faqCardHtml } from "./searchview.js";
+import { modeSwitchHtml } from "./primemode.js";
 
 let X = null; // { S, esc, header, toast, store, rerender, go, saveNow, accountsCard, applyPrefs, pageTitle }
 
@@ -376,6 +377,8 @@ function appearanceCard() {
   const p = X.S.prefs;
   return `<section class="card" id="set-appearance">
     <h3>Darstellung</h3>
+    <div class="field"><span class="field-label">Ansicht der App</span>${modeSwitchHtml()}
+      <p class="muted small card-info">Prime: ${esc(D.appMode.APP_MODE_HINTS.prime)} Charged: ${esc(D.appMode.APP_MODE_HINTS.charged)} Der Schalter steht auch oben im Menü. Gilt nur auf diesem Handy.</p></div>
     <div class="field"><span class="field-label">Design</span>${segmented("pref-theme", DP.THEMES, p.theme)}</div>
     <div class="field"><span class="field-label">Untere Leiste zeigt</span>${segmented("pref-barlabels", DP.BAR_LABELS, p.barLabels)}</div>
     <div class="field"><span class="field-label">Overview</span>${segmented("pref-ovmode", [["reduced", "Reduziert"], ["full", "Ausführlich"]], p.overviewMode ?? "reduced")}
@@ -744,6 +747,12 @@ export const settingsActions = {
   },
   "pref-theme": async (el) => {
     X.S.prefs.theme = el.dataset.arg;
+    await savePrefs();
+    X.rerender();
+  },
+  // Prime | Charged (1.219.0): Hauptmenü oben und Darstellung
+  "app-mode": async (el) => {
+    X.S.prefs.appMode = el.dataset.arg === "prime" ? "prime" : "charged";
     await savePrefs();
     X.rerender();
   },

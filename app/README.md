@@ -20,6 +20,7 @@ damit die Dateien direkt auf GitHub Pages laufen.
 | `protocolsview.js` | Body & Longevity → Protocols: Longevity-Protokolle, 7-Wochen-Start, Tägliches Dutzend (1.79.0) |
 | `cardiomap.js` | Cardio in der Muskel-Körperkarte: Satz-Äquivalente, Schalter „Kraft + Cardio“, Schraffur, Kennzahlen (1.85.0) |
 | `longevityview.js` | Body & Longevity → Überblick: Leitwerte gegen Altersnormen, Laborwerte (1.77.0) |
+| `primemode.js` | Prime \| Charged (1.219.0): Ansicht dieses Handys, Filter für Reiter und Karten, Schalter |
 | `store.js` | Speicher auf dem Gerät (IndexedDB) |
 | `sw.js` | Service Worker: App offline verfügbar (nur App-Dateien, nie Nutzerdaten); seit 1.158.0 Start aus dem Speicher (cache first) |
 | `app.bundle.js` | Alle Module in einer Datei (1.158.0) – **erzeugt**, nicht von Hand ändern: `scripts/tools/handy/handy-buendeln.cmd` (auch am Ende von `pcdomain-erzeugen.cmd`); `index.html` lädt nur diese Datei |
@@ -2813,6 +2814,41 @@ Maschinendatenbank“ zeigte 65 ähnliche Maschinen statt genau dieser.
   und werden auch über die Übungen an ihnen, Serie, Nummern, Schlagworte und Muskeln gefunden (`machineLabel`,
   `machineKeywords` in `domain/searchInfo.ts`); im Training benutzte Maschinen stehen weiter oben.
 - PC: Der Direktlink zeigt nur noch diese eine Maschine mit offenen Details („Filter zurücksetzen“ zeigt alle).
+
+## Version 1.219.0 (02.12.2026): Prime | Charged (wie PC 1.0.285)
+
+Wunsch des Nutzers (01.12.2026, Variante C freigegeben): zwei Ansichten der ganzen App. **Charged** ist die App wie
+bisher; **Prime** ist ruhig und fest – Erfassen geht überall wie gewohnt, ausgeblendet werden nur Auswertungen,
+Diagramme und Zusatzreiter. Regeln für PC und Handy in `src/domain/appMode.ts` und `primeView.ts` (pcdomain
+`appMode`, `primeView`), am Handy in `primemode.js`.
+
+- Schalter „Prime | Charged“ im Menü unter „Suchen“ und unter Settings → Darstellung. Die Wahl gilt nur für dieses
+  Handy (`S.prefs.appMode`, geht nicht an den PC); Voreinstellung „Charged“.
+- Overview in Prime: Erholungswert mit einem Satz (Farbe, Einordnung und Empfehlung nur mit Einwilligung unter
+  Settings → Hauptziele), Schlaf, HRV und Gewicht, Tagesliste Training, Ernährung und Supplemente, „Hinweis des Tages“
+  (sonst der erste offene Punkt mit „Öffnen“).
+- Sleep: „Letzte Nacht und 7 Tage“ und die Einträge. Recovery: Tagesaussage, ANS-Werte und Einschätzungen.
+  Nutrition → Tagebuch ohne Mikronährstoffe. Body → Überblick: Gewicht, Körperfett und Taille mit Trend. Health:
+  „Auf einen Blick“ (nächster Termin, auffällige Laborwerte) über den Blutabnahmen. Insights: höchstens drei
+  wichtigste Aussagen. Reiter mit Auswertungen fehlen in Prime (Training Cardio und Review, Nutrition Verlauf, Body
+  Dashboard, Protocols, Vergleich, Health Verlauf, Heart, Bericht); der gerade offene Reiter bleibt.
+- „Seite anpassen“ zeigt in Prime nur die Karten der Kurzansicht.
+- Koffein (Wunsch des Nutzers 02.12.2026): Neu eingetragene Getränke zählen mit ihrer Menge (ml) zum Wasserhaushalt,
+  wie am PC in Schnellerfassung und Tagebuch – im Tagebuch, im Tagesverlauf, in der Eingabe für alles und im
+  Koffein-Zeitstrahl (`caffeinedata.addIntake` setzt `in_water`). Der Wasserhaushalt rechnet dafür jetzt auch die
+  Koffein-Einträge vom Handy mit (`pcdb.makeDb` `caffeine`), vorher nur die vom PC. Die Meldung nennt die ml.
+
+## Version 1.218.1 (02.12.2026): Eigene Eagle-Geräte mit dem Katalog zusammengelegt
+
+- `startpaket.json` neu (3.106 Maschinen): 5 eigene Eagle-Geräte (dasGym 75, 39, 47, 57, 123) tragen jetzt Name,
+  Serie, Nummer, Maße und Bild aus dem Katalog; ihre IDs, dasGym-Nummern und der Trainingsverlauf bleiben, die 5
+  doppelten Katalogeinträge sind entfernt. Bilder im Maschinenbilder-Nachtrag 02.12.2026 10:58.
+
+## Version 1.218.0 (02.12.2026): Startpaket mit Cybex Eagle
+
+- `startpaket.json` neu (Schema 95, 3.111 Maschinen: +20 Cybex Eagle aus dem Katalog „Eagle Selectorized
+  Strength“, z. B. Chest Press 11000, Leg Press 11040, Glute 11170; Maße, Gewicht und Katalogpunkte in
+  Besonderheiten und Notiz). Bilder dazu im Maschinenbilder-Nachtrag 02.12.2026 10:23.
 
 ## Version 1.217.0 (02.12.2026): Longevity-Gesamtbild, PhenoAge, Maschinen blättern (wie PC 1.0.283)
 

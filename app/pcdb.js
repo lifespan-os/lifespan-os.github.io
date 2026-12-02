@@ -318,7 +318,8 @@ export function makeDb(catalog, phone = {}) {
     nutrientFields: [...t("nutrient_field").filter((f) => !phoneFieldKeys.has(f.key)), ...(ps.fields ?? [])],
     water: waterRows,
     waterByDate: groupBy(waterRows, "date"),
-    caffeine: t("caffeine_intake"),
+    // Koffein (Wasserhaushalt): Einträge vom Handy ersetzen die vom PC, Löschvermerke blenden aus (1.219.0)
+    caffeine: merge(t("caffeine_intake"), phone.caffeine?.rows ?? [], new Set(phone.caffeine?.deleted ?? [])),
     // Tagesziele (1.28.0): Zielstände vom Handy ersetzen bzw. löschen die vom PC
     goals: merge(t("daily_goal"), phone.goals?.rows ?? [], new Set(phone.goals?.deleted ?? [])).sort((a, b) => cmp(b.valid_from, a.valid_from)),
     // Profil: am Handy geändert (1.48.0) gilt vor dem Stand vom PC

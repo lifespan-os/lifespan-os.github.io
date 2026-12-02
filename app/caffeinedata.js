@@ -142,7 +142,11 @@ export function dayIntakes(stored, day) {
 
 const round = (v, d) => Math.round(v * 10 ** d) / 10 ** d;
 
-/** Neue Einnahme speichern wie `caffeine::save` (ohne Wasserhaushalt und Supplement-Eintrag). */
+/**
+ * Neue Einnahme speichern wie `caffeine::save`. Die Menge (ml) zählt zum Wasserhaushalt (`in_water`, Wunsch des
+ * Nutzers 02.12.2026, wie am PC Schnellerfassung und Tagebuch; ohne ml nicht; `inWater: false` schaltet es ab).
+ * Ohne Supplement-Eintrag.
+ */
 export function addIntake(catalog, local, input, { uuid, now = new Date() }) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date ?? "")) throw new Error("Bitte ein gültiges Datum angeben.");
   const time = String(input.time ?? "").trim();
@@ -156,21 +160,23 @@ export function addIntake(catalog, local, input, { uuid, now = new Date() }) {
   const mg = round(Number(input.mg), 1);
   if (!Number.isFinite(mg) || mg < 1 || mg > 1000) throw new Error("Das Koffein muss zwischen 1 und 1000 mg liegen.");
   const iso = now.toISOString();
-  const row = { id: uuid(), date: input.date, time, drink_id: drink, label, ml, mg, in_water: 0, supplement_intake_id: null, created_at: iso, updated_at: iso };
+  const inWater = ml !== null && input.inWater !== false ? 1 : 0;
+  const row = { id: uuid(), date: input.date, time, drink_id: drink, label, ml, mg, in_water: inWater, supplement_intake_id: null, created_at: iso, updated_at: iso };
   local.rows[row.id] = { row, sent: false };
   return row.id;
 }
 
 /**
- * Einnahme ändern (1.100.0, Tagebuch → Mahlzeiten → „Koffein“): Getränk, Uhrzeit, Menge. Einträge
- * der PC-Schnellerfassung mit Supplement-Eintrag werden am PC geändert (sonst stimmt der
- * verknüpfte Supplement-Eintrag nicht mehr).
+ * Einnahme ändern (1.100.0, Tagebuch → Mahlzeiten → „Koffein“): Getränk, Uhrzeit, Menge. Einträge der
+ * PC-Schnellerfassung mit Supplement-Eintrag (nur Koffein, `caffeine::save` am PC) gehen seit 1.193.0 auch am
+ * Handy: wie am PC wird der verknüpfte Supplement-Eintrag entfernt (`dropLinked(intakeId)`), die Koffein-
+ * Einnahme zählt dann allein. Ohne `dropLinked` bleibt es beim Hinweis.
  */
-export function updateIntake(catalog, local, id, input, now = new Date()) {
+export function updateIntake(catalog, local, id, input, now = new Date(), { dropLinked = null } = {}) {
   const old = merged(catalog, local).find((x) => x.id === id);
   if (!old) throw new Error("Den Eintrag gibt es nicht mehr.");
-  if (old.supplement_intake_id) {
-    throw new Error("Dieser Eintrag stammt aus der Schnellerfassung am PC und steht auch unter Nutrition → Supplemente. Bitte am PC ändern.");
+  if (old.supplement_intake_id && !dropLinked) {
+    throw new Error("Dieser Eintrag steht auch unter Nutrition → Supplemente – bitte die App neu laden und erneut versuchen.");
   }
   const time = String(input.time ?? "").trim();
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) throw new Error("Uhrzeit als HH:MM eingeben.");
@@ -182,17 +188,22 @@ export function updateIntake(catalog, local, id, input, now = new Date()) {
   if (ml !== null && (!Number.isFinite(ml) || ml < 1 || ml > 3000)) throw new Error("Die Menge muss zwischen 1 und 3000 ml liegen.");
   const mg = round(Number(input.mg), 1);
   if (!Number.isFinite(mg) || mg < 1 || mg > 1000) throw new Error("Das Koffein muss zwischen 1 und 1000 mg liegen.");
-  const row = { ...old, time, drink_id: drink, label, ml, mg, updated_at: now.toISOString() };
+  if (old.supplement_intake_id) dropLinked(old.supplement_intake_id);
+  const row = { ...old, time, drink_id: drink, label, ml, mg, supplement_intake_id: null, updated_at: now.toISOString() };
   local.rows[id] = { row, sent: false };
   return id;
 }
 
-/** Einnahme löschen; vom PC oder schon gesendet → Löschvermerk. */
-export function deleteIntake(catalog, local, id, now = new Date()) {
+/**
+ * Einnahme löschen; vom PC oder schon gesendet → Löschvermerk. Wie am PC entfällt ein verknüpfter
+ * Supplement-Eintrag mit (`dropLinked`, seit 1.193.0).
+ */
+export function deleteIntake(catalog, local, id, now = new Date(), { dropLinked = null } = {}) {
   const r = merged(catalog, local).find((x) => x.id === id);
   if (!r) return;
   if (r.supplement_intake_id) {
-    throw new Error("Dieser Eintrag stammt aus der Schnellerfassung am PC und steht auch unter Nutrition → Supplemente. Bitte am PC löschen.");
+    if (!dropLinked) throw new Error("Dieser Eintrag steht auch unter Nutrition → Supplemente – bitte die App neu laden und erneut versuchen.");
+    dropLinked(r.supplement_intake_id);
   }
   const own = local.rows[id];
   delete local.rows[id];

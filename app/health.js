@@ -5,6 +5,7 @@
 // Logik: healthdata.js (wie repo/lab.rs, repo/lifetime.rs). Änderungen gehen mit der Datei
 // „Körperwerte“ an den PC.
 
+import { isPrime, primeTabList } from "./primemode.js";
 import * as PS from "./pcsettings.js";
 import * as H from "./healthdata.js";
 import * as D from "./pcdomain.js";
@@ -85,7 +86,7 @@ function analyteOptions(analytes, value, keepId = "") {
 export function viewHealth() {
   const S = X.S;
   const nav = (active) =>
-    `<nav class="tabs" aria-label="Health">${TABS.map(
+    `<nav class="tabs" aria-label="Health">${primeTabList("health", TABS, active).map(
       ([v, l]) => `<button class="tab ${v === active ? "active" : ""}" data-act="health-tab" data-arg="${v}" ${v === active ? 'aria-current="page"' : ""}>${l}</button>`,
     ).join("")}</nav>`;
   // Termine (1.54.0, wie am PC unter Health → Termine) – nur Ansicht, angelegt wird am PC
@@ -107,7 +108,7 @@ export function viewHealth() {
   if ((S.healthTab === "heart" || (!S.catalog?.pc?.lab_analyte?.length && hasWearable(S.catalog))) && S.catalog?.pc) {
     S.healthTab = "heart";
     return `${X.header("Health", { intro: "Herzdaten deiner Uhr: Tagesverlauf, niedrigste Herzfrequenz der Nacht, HRV, Zeit in den Trainingszonen, nächtliche Erholung und Trainings der Uhr." })}<main class="wrap">
-    <nav class="tabs" aria-label="Health">${TABS.map(
+    <nav class="tabs" aria-label="Health">${primeTabList("health", TABS, "heart").map(
       ([v, l]) => `<button class="tab ${v === "heart" ? "active" : ""}" data-act="health-tab" data-arg="${v}" ${v === "heart" ? 'aria-current="page"' : ""}>${l}</button>`,
     ).join("")}</nav>
     ${heartTabHtml(S.catalog, S.heartView ?? {})}
@@ -122,12 +123,46 @@ export function viewHealth() {
   const views = { trend: trendTab, report: reportTab, lifetime: lifetimeTab, import: importTab, analytes: analytesTab };
   const body = (views[tab] ?? drawsTab)(d);
   return `${X.header("Health", tab === "draws" ? { intro: "Laborwerte mit Referenzbereichen: Blutabnahmen erfassen oder aus CSV/Excel übernehmen, Verläufe mit Normbereich und markierten Ausreißern, Bericht für den Arzttermin und einmalig bestimmte Angaben wie Blutgruppe oder Gentests." } : {})}<main class="wrap">
-    <nav class="tabs" aria-label="Health">${TABS.map(
+    <nav class="tabs" aria-label="Health">${primeTabList("health", TABS, tab).map(
       ([v, l]) => `<button class="tab ${v === tab ? "active" : ""}" data-act="health-tab" data-arg="${v}" ${v === tab ? 'aria-current="page"' : ""}>${l}</button>`,
     ).join("")}</nav>
     ${pending ? `<p class="muted small">${pending} ${pending === 1 ? "Änderung" : "Änderungen"} in Health noch nicht am PC · <button class="linkbtn" data-go="send">An den PC senden</button></p>` : ""}
     ${body}
   </main>`;
+}
+
+/** So viele auffällige Werte stehen in der Prime-Karte, der Rest unter „Blutabnahmen“ */
+const PRIME_MAX_FLAGS = 8;
+
+/**
+ * Health in Prime (1.219.0, wie PrimeHealthCard.tsx am PC 1.0.285): nächster Termin und auffällige Laborwerte
+ * (je Parameter der neueste Wert außerhalb seines Bereichs, Rechnung in primeView.ts).
+ */
+function primeHealthHtml({ draws, byId }) {
+  const t = today();
+  const db = buildDb();
+  const A = D.appointments;
+  const next = D.primeView.nextAppointment(db.pc.appointment ?? [], t);
+  const flags = D.primeView.primeLabFlags(draws, byId);
+  const nextHtml = next
+    ? `<p><strong>${esc(next.title)}</strong> – ${esc(D.formatDate(next.date))}${next.time ? `, ${esc(next.time)} Uhr` : ""} (${esc(A.whenText(next.date, t))})${(() => {
+        const detail = A.appointmentDetail({ kind: next.kind, location: next.location ?? null, fasting: !!next.fasting });
+        return detail ? `<br><span class="muted small">${esc(detail)}</span>` : "";
+      })()}</p>`
+    : `<p class="muted">Kein Termin geplant. Termine legst du am PC unter Health → Termine an.</p>`;
+  const flagsHtml = flags.length
+    ? `<ul class="plain-list prime-health__flags">${flags
+        .slice(0, PRIME_MAX_FLAGS)
+        .map(
+          (f) => `<li><span>${esc(f.name)}</span><span class="num"><strong>${esc(L().formatLabValue(f.value, f.comparator))} ${esc(f.unit)}</strong> <span class="lab-flag lab-flag--${f.flag}" title="${esc(L().FLAG_LABELS[f.flag])}">${L().FLAG_MARKS[f.flag]} ${f.flag === "high" ? "erhöht" : "erniedrigt"}</span><br><span class="muted small">${esc(D.formatDate(f.date))}</span></span></li>`,
+        )
+        .join("")}</ul>${flags.length > PRIME_MAX_FLAGS ? `<p class="muted small">und ${flags.length - PRIME_MAX_FLAGS} weitere unter „Blutabnahmen“.</p>` : ""}`
+    : `<p class="muted">${draws.length ? "Kein neuester Wert liegt außerhalb seines Bereichs." : "Noch keine Blutabnahme erfasst."}</p>`;
+  return `<section class="card card--body"><h3>Auf einen Blick</h3>
+    <div class="prime-health"><div><h4 class="lab-group__title">Nächster Termin</h4>${nextHtml}</div>
+      <div><h4 class="lab-group__title">Auffällige Laborwerte</h4>${flagsHtml}</div></div>
+    <p class="card__note">Bereich laut Befund, sonst dein eigener Bereich des Parameters, sonst der Vorgabebereich. Eine Blutabnahme trägst du unten mit „Neue Blutabnahme“ ein.</p>
+  </section>`;
 }
 
 function drawsTab({ draws, byId }) {
@@ -145,7 +180,7 @@ function drawsTab({ draws, byId }) {
         })
         .join("")}</ul>`
     : `<p class="muted">Noch keine Laborwerte. Trage eine Blutabnahme ein – Referenzbereiche übernimmst du aus dem Befund.</p>`;
-  return `<section class="card">
+  return `${isPrime() ? primeHealthHtml({ draws, byId }) : ""}<section class="card">
       <div class="wo-head"><h3>Blutabnahmen</h3><button class="btn sm primary" data-act="lab-new">+ Neue Blutabnahme</button></div>
       ${list}
     </section>

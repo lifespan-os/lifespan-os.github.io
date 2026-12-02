@@ -20,7 +20,8 @@ import { dataQualityCard, goalAdviceCard } from "./extras.js";
 import { targetGoalsCard } from "./goalsparity.js";
 import { periodReviewCard } from "./reviewparity.js";
 import { reportCard } from "./pdfparity.js";
-import { connData, connectionsCard, influenceCard, verdictData, verdictLineHtml } from "./connections.js";
+import { connData, connectionsCard, influenceCard, primeInsightsCard, verdictData, verdictLineHtml } from "./connections.js";
+import { isPrime } from "./primemode.js";
 import { legacyHits, trainingAdviceHtml } from "./trainingadvice.js";
 
 let X = null; // { S, esc, header, rerender }
@@ -375,6 +376,14 @@ export function viewInsights() {
   const S = X.S;
   if (!S.catalog?.pc) return `${X.header("Insights")}<main class="wrap"><section class="card"><p class="warn">Für Insights wie am PC fehlen noch Daten: Bitte am PC einen neuen Export erstellen und hier unter Import/Export „Neue Exportdatei laden“.</p></section></main>`;
   const t = today();
+  // Prime (1.219.0, wie PC 1.0.285): höchstens drei wichtigste Aussagen statt aller Karten
+  if (isPrime()) {
+    const db = buildDb();
+    return `${X.header("Insights", { intro: "Die wichtigsten Beobachtungen aus deinen erfassten Daten." })}<main class="wrap">
+    <p class="muted small">Auswertungen nur aus deinen Einträgen – keine ärztliche Beratung.</p>
+    ${primeInsightsCard(card, connData(db, t), t)}
+  </main>`;
+  }
   const currentWeek = D.trends.weekStart(t);
   // Voreinstellung: letzte vollständige Woche (1.118.0, wie PC 1.0.194)
   const week = S.insightsWeek && S.insightsWeek <= currentWeek ? S.insightsWeek : D.trends.shiftDays(currentWeek, -7);

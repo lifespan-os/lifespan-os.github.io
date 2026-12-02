@@ -7,6 +7,7 @@
 
 import { connData, connectionsCard, influenceCard, loadRecoveryCard, verdictCardBody, verdictData } from "./connections.js";
 import { arrangeCards } from "./layoutedit.js";
+import { isPrime, primeCardList } from "./primemode.js";
 import * as P from "./pcdb.js";
 import * as O from "./pcoverview.js";
 import * as D from "./pcdomain.js";
@@ -104,9 +105,12 @@ function card(title, meta, body, area = "", open = "") {
 }
 const note = (t) => (t ? `<p class="card__note">${t}</p>` : "");
 
-/** Karten in der Anordnung vom PC (1.47.0: Sleep/Recovery → Seite anpassen, `ui.*_layout`). */
-function arranged(db, key, cards) {
-  return arrangeCards(db, key, cards, { emptyLast: false })
+/**
+ * Karten in der Anordnung vom PC (1.47.0: Sleep/Recovery → Seite anpassen, `ui.*_layout`). In Prime nur die
+ * Karten der Kurzansicht (1.219.0, wie PC 1.0.285; Liste in appMode.ts), auch im Anpassen-Fenster.
+ */
+function arranged(db, key, cards, page) {
+  return arrangeCards(db, key, primeCardList(page, cards), { emptyLast: false })
     .map((c) => c.node)
     .join("");
 }
@@ -222,7 +226,9 @@ export function viewSleep() {
       ${open ? `<p class="muted small">${open} ${open === 1 ? "Änderung" : "Änderungen"} bei Schlaf/Regeneration noch nicht am PC · <button class="linkbtn" data-go="send">An den PC senden</button></p>` : ""}
     </section>`;
   // Grafische Karten der gemessenen Nächte (1.180.0, wie SleepVisualCards.tsx am PC) – oben
-  const cards = sleepVizCards(wearableOf(S.catalog), { from, to: t, logs, goalMin: goal?.sleepMin ?? null, pick: S.sleepHypno ?? null });
+  const vizCards = sleepVizCards(wearableOf(S.catalog), { from, to: t, logs, goalMin: goal?.sleepMin ?? null, pick: S.sleepHypno ?? null });
+  // Prime (1.219.0, wie PC 1.0.285): Kurzfassung „Letzte Nacht und 7 Tage“ ganz oben
+  const cards = [...(isPrime() ? [{ id: "prime-summary", node: primeSleepCard(logs, t, goal?.sleepMin ?? null) }] : []), ...vizCards];
   if (!logs.length) {
     out += card("Keine Einträge in diesem Zeitraum", "", `<p class="muted">Erfasse eine Nacht mit „Nacht erfassen“. Als Datum gilt der Tag des Aufwachens.</p>`, "sleep");
   } else {
@@ -253,8 +259,28 @@ export function viewSleep() {
   if (logs.length) cards.push({ id: "connections-sleep", node: connectionsCard((id, title, meta, body, o = {}) => card(title, meta, body, o.area ?? ""), "sleep", connData(db, t), t) });
   if (logs.length) cards.push({ id: "influence-matrix", node: influenceCard((id, title, meta, body, o = {}) => card(title, meta, body, o.area ?? ""), connData(db, t), t) });
   if (logs.length || naps.length) cards.push({ id: "entries", node: entriesCard(logs, naps, napMin) });
-  out += arranged(db, "ui.sleep_layout", cards);
+  out += arranged(db, "ui.sleep_layout", cards, "sleep");
   return `${out}</main>`;
+}
+
+/** Sleep in Prime: letzte Nacht und Schnitt der letzten 7 Tage – nur Werte (wie PrimeSleepCard.tsx am PC). */
+function primeSleepCard(logs, t, goalMin) {
+  const s = D.primeView.primeSleep(logs, t);
+  const last = s.last;
+  const fig = (label, value, meta) =>
+    `<div class="prime-figure"><span class="prime-figure__label">${esc(label)}</span><span class="prime-figure__value">${esc(value)}</span><span class="prime-figure__meta">${esc(meta)}</span></div>`;
+  const weekMeta = `${s.week.nights} ${s.week.nights === 1 ? "Nacht" : "Nächte"}${s.week.avgQuality !== null ? ` · Qualität ${D.formatNumber(s.week.avgQuality, 1)} / 10` : ""}${goalMin !== null ? ` · Ziel ${dur(goalMin)}` : ""}`;
+  return card(
+    "Letzte Nacht und 7 Tage",
+    "",
+    `<div class="prime-figures">${fig(
+      "Letzte Nacht",
+      last ? dur(last.sleepMin) : "–",
+      last ? `${D.formatDate(last.date)} · ${last.bedTime}–${last.wakeTime}${last.quality !== null ? ` · Qualität ${last.quality} / 10` : ""}` : "noch keine Nacht erfasst",
+    )}${fig("Schnitt 7 Tage", s.week.avgMin !== null ? dur(Math.round(s.week.avgMin)) : "–", weekMeta)}</div>
+    ${note("Schlafdauer der Nacht (Zeit im Bett ohne Einschlafdauer und Wachzeit), ohne Nickerchen. Alle Auswertungen zeigt die Ansicht „Charged“.")}`,
+    "sleep",
+  );
 }
 
 function phasesCard(logs) {
@@ -684,7 +710,7 @@ export function viewRecovery() {
   }
   cards.push({ id: "vitals", node: vitalsCard(data) });
   if (logs.length) cards.push({ id: "list", node: recoveryListCard(logs, data) });
-  out += arranged(db, "ui.recovery_layout", cards);
+  out += arranged(db, "ui.recovery_layout", cards, "recovery");
   return `${out}</main>`;
 }
 

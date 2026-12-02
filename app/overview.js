@@ -19,6 +19,7 @@ import { buildDb } from "./diary.js";
 import { openItemsNow, phoneTab } from "./openitems.js";
 import { withCarbCycle } from "./carbcycle.js";
 import { autoAttrs, autoSaveHtml } from "./autosave.js";
+import { isPrime } from "./primemode.js";
 
 let X = null; // { S, buildDb, rerender, today }
 
@@ -98,8 +99,8 @@ function keyFigures(data, sleepMin) {
   };
 }
 
-/** Block „Heute“ der reduzierten Overview */
-function todayBlockHtml(data, widgets, isToday) {
+/** Eingaben der Zeilen „Heute“ (reduzierte Overview und Prime) und die Schlafdauer mit Nickerchen */
+function todayInputOf(data, widgets, isToday) {
   const goal = data.goal ? D.withProteinFromWeight(data.goal, data.stepEnergyToday.weightKg) : null;
   const need = D.dailyNeed(goal, data.stepEnergyToday.kcal, data.energyToday);
   const macros = goal ? D.dayMacroGoals(goal, need, data.energyToday) : null;
@@ -132,6 +133,12 @@ function todayBlockHtml(data, widgets, isToday) {
     steps: data.neatToday?.steps ?? null,
     stepGoal: data.goal?.steps ?? null,
   };
+  return { todayInput, sleepMin };
+}
+
+/** Block „Heute“ der reduzierten Overview */
+function todayBlockHtml(data, widgets, isToday) {
+  const { todayInput, sleepMin } = todayInputOf(data, widgets, isToday);
   const lines = D.overviewToday.overviewToday(todayInput);
   // Geführter Tagesablauf (1.120.0, wie PC 1.0.196): Wiegen nur, wer sich in 30 Tagen gewogen hat
   const weights = data.weightLast30Days ?? [];
@@ -552,9 +559,47 @@ function storedMode(fallback) {
 
 const setsText = (n) => `${F(n, 1)} ${n === 1 ? "Satz" : "Sätze"}`;
 
+/**
+ * Ebene „Muskelkater“ (1.198.0, wie PC 1.0.265): jüngster Eintrag mit Regionen von heute oder gestern,
+ * je Muskelteil; null ohne Eintrag.
+ */
+export function sorenessLayer() {
+  const SR = D.soreness;
+  const t = X.today ? X.today() : new Date().toISOString().slice(0, 10);
+  let db;
+  try {
+    db = buildDb();
+  } catch {
+    return null;
+  }
+  const logs = (db.recovery ?? []).map((r) => ({ date: r.date, readiness: r.readiness ?? null, sorenessRegions: SR.parseRegions(r.soreness_regions) }));
+  const sore = SR.currentSoreness(logs, t, P.addDays(t, -1));
+  return sore ? { date: sore.date, parts: SR.sorenessByPart(sore.regions) } : null;
+}
+
 /** Muskel-Körperkarte (Vorder- und Rückansicht, Legende) wie `MuscleHeatmap.tsx`. */
-export function heatmapHtml({ levels, describe, sex, active = null, act, legend, cardioShare = null }) {
+export function heatmapHtml({ levels, describe: describeBase, sex, active = null, act, legend, cardioShare = null, soreness }) {
   const model = REGIONS[sex] ?? REGIONS.male;
+  const SR = D.soreness;
+  const sore = soreness === undefined ? sorenessLayer() : soreness;
+  const hasSore = Boolean(sore && Object.keys(sore.parts).length);
+  const soreOn = hasSore && X.S.mapSoreHidden !== true;
+  const describe = (m) => {
+    const p = soreOn ? sore.parts[m] : null;
+    return `${describeBase(m)}${p ? ` · ${SR.sorePartText(p)}` : ""}`;
+  };
+  const soreLayerSvg = (regions) =>
+    soreOn
+      ? `<g class="muscle-map__sore" aria-hidden="true">${regions
+          .map((r) => {
+            const p = SR.soreOnSide(sore.parts[r.muscle], r.side);
+            return p ? `<path d="${r.d}" class="${p.kind === "doms" ? "muscle-map__sore-line" : "muscle-map__pain-line"}" stroke-width="${SR.soreStroke(p.value)}"/>` : "";
+          })
+          .join("")}</g>`
+      : "";
+  const soreSwitch = hasSore
+    ? `<label class="muscle-map__sore-switch"><input type="checkbox" data-act="map-sore" ${soreOn ? "checked" : ""}> Muskelkater vom ${esc(D.formatDate(sore.date))}</label>`
+    : "";
   // Cardio-Anteil schraffiert (1.85.0, wie MuscleHeatmap.tsx am PC)
   const hatch = CM.hasHatch(cardioShare);
   const hatchId = `hatch-${act}`;
@@ -571,15 +616,15 @@ export function heatmapHtml({ levels, describe, sex, active = null, act, legend,
             const fill = level > 0 ? HEAT[level - 1] : COLOR.training;
             return `<path d="${r.d}" fill="${fill}" fill-opacity="${level > 0 ? (on ? 1 : 0.85) : 0}" stroke="${on ? COLOR.training : "none"}" stroke-width="3" data-act="${act}" data-arg="${esc(r.muscle)}"><title>${esc(describe(r.muscle))}</title></path>`;
           })
-          .join("")}</g>${hatch ? CM.hatchLayer(vd.regions, levels, cardioShare, `${hatchId}-${v}`) : ""}</svg>`;
+          .join("")}</g>${hatch ? CM.hatchLayer(vd.regions, levels, cardioShare, `${hatchId}-${v}`) : ""}${soreLayerSvg(vd.regions)}</svg>`;
     })
     .join("");
   // 1.73.0: angetippter Muskel ohne Belastung nur als Umriss (blaue Füllung sah wie ein Wert aus); Lupe öffnet `mapzoom.js`
-  return `<div class="muscle-map"><div class="muscle-map__views">${views}<button type="button" class="muscle-map__zoom" data-map-zoom aria-label="Karte vergrößern" title="Vergrößern"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/><path d="M11 8v6M8 11h6"/></svg></button></div>
+  return `<div class="muscle-map">${soreSwitch}<div class="muscle-map__views">${views}<button type="button" class="muscle-map__zoom" data-map-zoom aria-label="Karte vergrößern" title="Vergrößern"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/><path d="M11 8v6M8 11h6"/></svg></button></div>
       <p class="muscle-map__hover" aria-live="polite">${esc(active ? describe(active) : "Muskel antippen")}</p>
       <ul class="muscle-map__legend" aria-label="Legende">${legend.map((l, i) => `<li><span class="muscle-map__swatch" style="background:${HEAT[i]}"></span>${esc(l)}</li>`).join("")}${
         hatch ? `<li><span class="muscle-map__swatch muscle-map__swatch--hatch"></span>Anteil aus Cardio</li>` : ""
-      }</ul></div>`;
+      }${soreOn ? `<li><span class="muscle-map__swatch muscle-map__swatch--sore"></span>Muskelkater (Rand je Stärke)</li><li><span class="muscle-map__swatch muscle-map__swatch--pain"></span>Schmerz (Warnhinweis)</li>` : ""}</ul></div>`;
 }
 
 // ------------------------------------------------------------------ Zielwerte „Individuell“ (1.99.0, wie PC MuscleTargetsEditor)
@@ -1072,9 +1117,69 @@ export function heroSteps(steps, goal, entryDate = null) {
       </${tag}>`;
 }
 
+const PRIME_BAND = { high: "verdict--high", normal: "verdict--normal", low: "verdict--low" };
+
+/**
+ * Overview in Prime (1.219.0, wie PrimeOverview.tsx am PC 1.0.285, Variante C): Erholungswert mit einem Satz
+ * (Einordnung und Farbe nur mit Einwilligung), Schlaf, HRV und Gewicht, die Tagesliste Training und Ernährung
+ * plus Supplemente und ein Hinweis des Tages. Fest, ohne eigene Anpassung.
+ */
+function primeOverviewHtml(db, data, widgets, date, isToday) {
+  const { todayInput } = todayInputOf(data, widgets, isToday);
+  const { verdict: v, consent: consentRaw } = verdictData(db, date);
+  const consent = consentRaw !== null;
+  const weight = data.weightLast30Days?.at(-1) ?? null;
+  const lines = D.overviewToday.overviewToday(todayInput).filter((l) => l.key === "training" || l.key === "food");
+  const intakes = P.intakesOn(db, date);
+  const supp = intakes.length
+    ? `${intakes.length} ${intakes.length === 1 ? "Einnahme" : "Einnahmen"}: ${intakes
+        .slice(0, 3)
+        .map((i) => i.name)
+        .join(", ")}${intakes.length > 3 ? " …" : ""}`
+    : "heute noch keine";
+  const open = isToday ? openItemsNow() : [];
+  const hint = D.primeView.primeHint(open.map((o) => o.label), consent && v.band ? v.action : null);
+  const first = open[0];
+  const fig = (label, value, meta = "") =>
+    `<div class="prime-figure"><span class="prime-figure__label">${esc(label)}</span><span class="prime-figure__value">${esc(value)}</span>${meta ? `<span class="prime-figure__meta">${esc(meta)}</span>` : ""}</div>`;
+  const plain =
+    v.score !== null
+      ? "Erholungswert aus Schlaf, HRV, Ruhepuls und deiner Einschätzung (0–100)."
+      : "Noch kein Erholungswert – Schlaf, HRV oder Einschätzung fehlen.";
+  const line = (key, state, label, value) =>
+    `<li class="ov-today__line is-${state}"><span class="ov-today__label">${esc(label)}</span><span class="ov-today__value">${esc(value)}</span></li>`;
+  return `<div class="prime-today">
+    <section class="card card--recovery prime-hero"><h3>${isToday ? "Heute" : esc(D.formatDate(date))}</h3>
+      <div class="verdict prime-hero__verdict ${consent && v.band ? PRIME_BAND[v.band] : ""}">
+        <span class="verdict__score" role="img" aria-label="${v.score !== null ? `Erholungswert ${v.score} von 100` : "Kein Erholungswert"}">${v.score ?? "–"}</span>
+        <div class="prime-hero__text">${
+          v.band && consent
+            ? `<p class="verdict__label">${esc(v.label)}</p>${v.action ? `<p class="verdict__action">${esc(v.action)}</p>` : ""}`
+            : `<p class="prime-hero__plain">${esc(plain)}</p>`
+        }</div>
+      </div>
+      <div class="prime-figures">${fig("Schlaf", todayInput.sleepMin !== null && todayInput.sleepMin > 0 ? dur(todayInput.sleepMin) : "–")}${fig(
+        "HRV",
+        todayInput.hrvMs !== null ? `${F(todayInput.hrvMs)} ms` : "–",
+      )}${fig("Gewicht", weight ? `${F(weight.value, 1)} kg` : "–", weight ? D.formatDate(weight.date) : "")}</div>
+    </section>
+    <section class="card ov-today"><h3>Tagesliste</h3>
+      <ul class="ov-today__lines">${lines.map((l) => line(l.key, l.state, l.label, l.value)).join("")}${line("supplements", intakes.length ? "ok" : "open", "Supplemente", supp)}</ul>
+    </section>
+    <section class="card"><h3>Hinweis des Tages</h3>
+      <p class="prime-hint__text">${esc(hint)}${
+        !(consent && v.action) && first ? ` <button class="linkbtn" data-act="menu-go" data-arg="${esc(first.section)}"${phoneTab(first) ? ` data-tab="${esc(phoneTab(first))}"` : ""}>Öffnen</button>` : ""
+      }</p>
+      <p class="card__note">Alle Karten, Diagramme und Auswertungen zeigt die Ansicht „Charged“ (Schalter im Menü). ${link("recovery", "Recovery")}</p>
+    </section>
+  </div>`;
+}
+
 /** Alle Karten der Overview in der Anordnung vom PC (ausgeblendete fehlen, leere ans Ende). */
 export function overviewCardsHtml(db, catalog, date, today) {
   const { data, week, widgets } = overviewData(db, catalog, date);
+  // Prime (1.219.0, wie PC 1.0.285): feste Kurzansicht statt der Karten
+  if (isPrime()) return primeOverviewHtml(db, data, widgets, date, date === today);
   const layout = D.parseLayout(db.settings.get(D.OVERVIEW_LAYOUT_KEY) ?? null);
   // Ansicht dieses Handys (Settings → Darstellung, 1.118.0)
   const reduced = (X.S.prefs?.overviewMode ?? "reduced") === "reduced";
@@ -1176,6 +1281,11 @@ export const overviewActions = {
   },
   "ov-body-cardio": (el) => {
     CM.setCardioShow(el.dataset.arg === "1");
+    X.rerender();
+  },
+  // Ebene „Muskelkater“ der Karte ein- und ausblenden (1.198.0)
+  "map-sore": () => {
+    X.S.mapSoreHidden = !X.S.mapSoreHidden;
     X.rerender();
   },
   "ov-muscle": (el) => {

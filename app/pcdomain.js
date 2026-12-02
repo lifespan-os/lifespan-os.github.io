@@ -8919,6 +8919,7 @@ function serializeMuscleMapSettings(s) {
 // src/domain/models.ts
 var WEIGHT_METRIC_ID = "00000000-0000-7000-8000-000000000001";
 var BODY_FAT_METRIC_ID = "00000000-0000-7000-8000-000000000002";
+var WAIST_METRIC_ID = "00000000-0000-7000-8000-000000000004";
 var RESTING_HR_METRIC_ID = "00000000-0000-7000-8000-000000000018";
 var HRV_METRIC_ID = "00000000-0000-7000-8000-000000000019";
 var BREATHING_RATE_METRIC_ID = "00000000-0000-7000-8000-000000000020";
@@ -9746,12 +9747,12 @@ function afterTrainingComparison(loads, values) {
   for (const v of values) {
     (trained.has(shiftDays(v.date, -1)) ? after : notAfter).push(v.value);
   }
-  const avg2 = (xs) => xs.length > 0 ? xs.reduce((a2, b) => a2 + b, 0) / xs.length : null;
+  const avg3 = (xs) => xs.length > 0 ? xs.reduce((a2, b) => a2 + b, 0) / xs.length : null;
   return {
     withCount: after.length,
     withoutCount: notAfter.length,
-    withMean: avg2(after),
-    withoutMean: avg2(notAfter)
+    withMean: avg3(after),
+    withoutMean: avg3(notAfter)
   };
 }
 var inRange = (date, from, to) => date >= from && date <= to;
@@ -11536,12 +11537,12 @@ function weeklyGoals(input) {
   const sleepGoal = own.sleepMin ?? data.goal?.sleepMin ?? null;
   const nights = data.sleep.filter((s) => inWeek2(s.date));
   if (sleepGoal) {
-    const avg2 = nights.length > 0 ? mean3(nights.map((s) => s.sleepMin)) : 0;
+    const avg3 = nights.length > 0 ? mean3(nights.map((s) => s.sleepMin)) : 0;
     out.push({
       key: "sleep",
       label: "Schlaf",
-      share: Math.min(1, avg2 / sleepGoal),
-      value: nights.length > 0 ? `\xD8 ${formatDuration(Math.round(avg2))}` : "noch keine Nacht",
+      share: Math.min(1, avg3 / sleepGoal),
+      value: nights.length > 0 ? `\xD8 ${formatDuration(Math.round(avg3))}` : "noch keine Nacht",
       note: `${own.sleepMin !== null ? "Eigenes Ziel" : "Ziel"} ${formatDuration(sleepGoal)} \xB7 ${nights.length} ${nights.length === 1 ? "Nacht" : "N\xE4chte"}`
     });
   }
@@ -11755,8 +11756,8 @@ function formatClock3(minutes2) {
   return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
 }
 function sd(values) {
-  const avg2 = mean3(values);
-  return Math.sqrt(mean3(values.map((v) => (v - avg2) ** 2)));
+  const avg3 = mean3(values);
+  return Math.sqrt(mean3(values.map((v) => (v - avg3) ** 2)));
 }
 function sleepRegularity(sleep2, today, days3 = 14) {
   const from = shiftDays(today, -(days3 - 1));
@@ -11832,13 +11833,13 @@ function extrasCheck(extras) {
   const days3 = extras.filter((d) => d.items > 0);
   if (days3.length < MIN_EXTRA_DAYS) return { days: days3.length, checks: [] };
   const items = days3.reduce((a2, d) => a2 + d.items, 0);
-  const avg2 = (f) => mean3(days3.map(f));
-  const kcal3 = avg2((d) => d.energyKcal);
+  const avg3 = (f) => mean3(days3.map(f));
+  const kcal3 = avg3((d) => d.energyKcal);
   const share2 = (missing) => days3.reduce((a2, d) => a2 + missing(d), 0) / items;
-  const fiber = avg2((d) => d.fiberG);
-  const salt = avg2((d) => d.saltG);
-  const sugarPct = kcal3 > 0 ? avg2((d) => d.sugarG) * 4 / kcal3 * 100 : 0;
-  const satPct = kcal3 > 0 ? avg2((d) => d.saturatedFatG) * 9 / kcal3 * 100 : 0;
+  const fiber = avg3((d) => d.fiberG);
+  const salt = avg3((d) => d.saltG);
+  const sugarPct = kcal3 > 0 ? avg3((d) => d.sugarG) * 4 / kcal3 * 100 : 0;
+  const satPct = kcal3 > 0 ? avg3((d) => d.saturatedFatG) * 9 / kcal3 * 100 : 0;
   return {
     days: days3.length,
     checks: [
@@ -11855,7 +11856,7 @@ function extrasCheck(extras) {
         label: "Zucker",
         level: sugarPct <= 10 ? "good" : sugarPct <= 15 ? "caution" : "low",
         value: `\xD8 ${formatNumber(
-          avg2((d) => d.sugarG),
+          avg3((d) => d.sugarG),
           0
         )} g \xB7 ${formatNumber(sugarPct, 0)} % der Energie`,
         reference: "unter 10 % der Energie (WHO, freie Zucker)",
@@ -11866,7 +11867,7 @@ function extrasCheck(extras) {
         label: "Ges\xE4ttigte Fetts\xE4uren",
         level: satPct <= 10 ? "good" : satPct <= 13 ? "caution" : "low",
         value: `\xD8 ${formatNumber(
-          avg2((d) => d.saturatedFatG),
+          avg3((d) => d.saturatedFatG),
           0
         )} g \xB7 ${formatNumber(satPct, 0)} % der Energie`,
         reference: "unter 10 % der Energie (WHO)",
@@ -11984,8 +11985,8 @@ function bedMinute(s) {
 }
 function spread(values) {
   if (values.length < 3) return null;
-  const avg2 = values.reduce((a2, b) => a2 + b, 0) / values.length;
-  const variance = values.reduce((a2, b) => a2 + (b - avg2) ** 2, 0) / (values.length - 1);
+  const avg3 = values.reduce((a2, b) => a2 + b, 0) / values.length;
+  const variance = values.reduce((a2, b) => a2 + (b - avg3) ** 2, 0) / (values.length - 1);
   return Math.sqrt(variance);
 }
 
@@ -12019,10 +12020,10 @@ function phaseAverage(sleep2) {
     (s) => s.deepS != null && s.lightS != null && s.remS != null
   );
   if (nights.length === 0) return null;
-  const avg2 = (pick3) => nights.reduce((a2, s) => a2 + pick3(s), 0) / nights.length;
-  const deep = avg2((s) => sec(s.deepS));
-  const light = avg2((s) => sec(s.lightS));
-  const rem = avg2((s) => sec(s.remS));
+  const avg3 = (pick3) => nights.reduce((a2, s) => a2 + pick3(s), 0) / nights.length;
+  const deep = avg3((s) => sec(s.deepS));
+  const light = avg3((s) => sec(s.lightS));
+  const rem = avg3((s) => sec(s.remS));
   const total = deep + light + rem;
   if (total <= 0) return null;
   const pct2 = (x) => Math.round(x / total * 1e3) / 10;
@@ -12031,7 +12032,7 @@ function phaseAverage(sleep2) {
     deepMin: Math.round(deep),
     lightMin: Math.round(light),
     remMin: Math.round(rem),
-    wakeMin: Math.round(avg2((s) => sec(s.interruptionS))),
+    wakeMin: Math.round(avg3((s) => sec(s.interruptionS))),
     deepPct: pct2(deep),
     lightPct: pct2(light),
     remPct: pct2(rem)
@@ -35227,7 +35228,7 @@ function overview(l, days3) {
     );
   }
   const sums = periodSums(days3);
-  const avg2 = averageTotals(days3);
+  const avg3 = averageTotals(days3);
   const avgNeed = averageNeed(days3);
   const dayCount2 = (n3) => `${n3} ${n3 === 1 ? "Tag" : "Tage"}`;
   if (sums) {
@@ -35247,17 +35248,17 @@ function overview(l, days3) {
       { bold: true, fill: tint3(NAVY4, 0.92), colors: balanceColors(sums.balance) }
     );
   }
-  if (avg2) {
+  if (avg3) {
     const avgBalance = sums && sums.balance !== null ? sums.balance / sums.needDays : null;
     row2(
       [
-        `\xD8 (${dayCount2(avg2.days)})`,
-        formatKcal(avg2.energyKcal),
+        `\xD8 (${dayCount2(avg3.days)})`,
+        formatKcal(avg3.energyKcal),
         avgNeed ? formatKcal(avgNeed.need) : "\u2013",
         avgBalance === null ? "\u2013" : balanceText(avgBalance),
-        formatGrams(avg2.proteinG),
-        formatGrams(avg2.carbsG),
-        formatGrams(avg2.fatG),
+        formatGrams(avg3.proteinG),
+        formatGrams(avg3.carbsG),
+        formatGrams(avg3.fatG),
         "",
         "",
         ""
@@ -43582,8 +43583,8 @@ function sleepMean(m, days3, minNights) {
   const nights = (m.c.inp.sleep ?? []).filter(
     (s) => s.date >= from && s.date <= m.today && s.minutes > 0
   );
-  const avg2 = mean12(nights.map((s) => s.minutes));
-  return avg2 === null || nights.length < minNights ? null : { hours: avg2 / 60, n: nights.length };
+  const avg3 = mean12(nights.map((s) => s.minutes));
+  return avg3 === null || nights.length < minNights ? null : { hours: avg3 / 60, n: nights.length };
 }
 var inDietOrFatLoss = (c) => c.inDiet || hasGoal(c, "fat_loss");
 function restHits(m) {
@@ -43979,12 +43980,12 @@ function cardioHits(m, blocks) {
     const days3 = (c.inp.steps ?? []).filter(
       (s) => s.date >= from && s.date <= m.today && s.steps > 0
     );
-    const avg2 = mean12(days3.map((s) => s.steps));
-    if (avg2 !== null && days3.length >= A.stepsMinDays && avg2 < A.stepsMin)
+    const avg3 = mean12(days3.map((s) => s.steps));
+    if (avg3 !== null && days3.length >= A.stepsMinDays && avg3 < A.stepsMin)
       m.out.push(
         hit(
           r4,
-          `Mittel der letzten ${A.stepsDays} Tage: ${F2(avg2, 0)} Schritte (${days3.length} Tage mit Werten).`
+          `Mittel der letzten ${A.stepsDays} Tage: ${F2(avg3, 0)} Schritte (${days3.length} Tage mit Werten).`
         )
       );
   }
@@ -45708,9 +45709,9 @@ function parseTcx(text3) {
       kcal3 += c;
       hasKcal = true;
     }
-    const avg2 = num5(/<AverageHeartRateBpm>\s*<Value>([^<]+)</i.exec(b)?.[1]);
-    if (avg2 !== null && t > 0) {
-      hrWeighted += avg2 * t;
+    const avg3 = num5(/<AverageHeartRateBpm>\s*<Value>([^<]+)</i.exec(b)?.[1]);
+    if (avg3 !== null && t > 0) {
+      hrWeighted += avg3 * t;
       hrTime += t;
     }
     const mx = num5(/<MaximumHeartRateBpm>\s*<Value>([^<]+)</i.exec(b)?.[1]);
@@ -49420,6 +49421,161 @@ function longevityAreas(input) {
 }
 var AREA_METHOD = "Je Bereich die Leitwerte mit ihrer Grenze und Quelle. Altersnormen ordnen gegen Menschen gleichen Geschlechts und Alters ein; Leitlinien-Grenzen gelten f\xFCr Erwachsene. Blutdruck: Mittel der letzten 7 Messtage mit den Grenzen f\xFCr Selbstmessung. Laborwerte: letzter Wert, Einheiten werden umgerechnet. Die Ampel eines Bereichs zeigt den ung\xFCnstigsten eingeordneten Wert; eine Gesamtzahl \xFCber alle Bereiche gibt es bewusst nicht.";
 
+// src/domain/appMode.ts
+var appMode_exports = {};
+__export(appMode_exports, {
+  APP_MODES: () => APP_MODES,
+  APP_MODE_HINTS: () => APP_MODE_HINTS,
+  APP_MODE_KEY: () => APP_MODE_KEY,
+  APP_MODE_LABELS: () => APP_MODE_LABELS,
+  DEFAULT_APP_MODE: () => DEFAULT_APP_MODE,
+  PRIME_BODY_METRICS: () => PRIME_BODY_METRICS,
+  PRIME_CARDS: () => PRIME_CARDS,
+  PRIME_HIDDEN_SUBS: () => PRIME_HIDDEN_SUBS,
+  PRIME_HIDDEN_TABS: () => PRIME_HIDDEN_TABS,
+  PRIME_OWN_VIEW: () => PRIME_OWN_VIEW,
+  parseAppMode: () => parseAppMode,
+  primeCards: () => primeCards,
+  primeShowsCard: () => primeShowsCard,
+  primeSubFor: () => primeSubFor,
+  primeSubs: () => primeSubs,
+  primeTabs: () => primeTabs
+});
+var APP_MODES = ["prime", "charged"];
+var APP_MODE_LABELS = { prime: "Prime", charged: "Charged" };
+var APP_MODE_HINTS = {
+  prime: "Ruhige Ansicht: eine \xDCbersicht \u201EHeute\u201C und je Bereich das Wichtigste. Erfassen geht wie gewohnt.",
+  charged: "Alle Auswertungen, Diagramme und Reiter."
+};
+var APP_MODE_KEY = "lifespan.app.mode";
+var DEFAULT_APP_MODE = "charged";
+function parseAppMode(raw, fallback = DEFAULT_APP_MODE) {
+  return raw === "prime" || raw === "charged" ? raw : fallback;
+}
+var PRIME_OWN_VIEW = /* @__PURE__ */ new Set(["overview", "insights"]);
+var PRIME_HIDDEN_TABS = {
+  training: ["cardio"],
+  nutrition: ["history"],
+  body: ["dashboard", "protocols", "compare"],
+  health: ["trend", "heart", "report"]
+};
+var PRIME_HIDDEN_SUBS = {
+  training: ["review"]
+};
+var PRIME_CARDS = {
+  recovery: [
+    // PC (Recovery-Cockpit und Karten)
+    "rc-hero",
+    "rc-hrv",
+    "rc-rhr",
+    "rc-self",
+    "rc-muscles",
+    "today",
+    // Handy (noch ohne Cockpit)
+    "verdict",
+    // beide
+    "vitals",
+    "list"
+  ],
+  sleep: ["prime-summary", "entries"],
+  diary: ["totals", "water", "extras", "fasttrack", "meals", "supplements"]
+};
+var PRIME_BODY_METRICS = [
+  WEIGHT_METRIC_ID,
+  BODY_FAT_METRIC_ID,
+  WAIST_METRIC_ID
+];
+function primeShowsCard(mode, page, cardId) {
+  if (mode !== "prime") return true;
+  const allowed = PRIME_CARDS[page];
+  return !allowed || allowed.includes(cardId);
+}
+function primeCards(mode, page, cards) {
+  return cards.filter((c) => primeShowsCard(mode, page, c.id));
+}
+function primeTabs(mode, area, tabs, active) {
+  if (mode !== "prime") return [...tabs];
+  const hidden = PRIME_HIDDEN_TABS[area] ?? [];
+  return tabs.filter((t) => t.id === active || !hidden.includes(t.id));
+}
+function primeSubs(mode, area, subs, active) {
+  if (mode !== "prime") return [...subs];
+  const hidden = PRIME_HIDDEN_SUBS[area] ?? [];
+  const kept = subs.filter((s) => s === active || !hidden.includes(s));
+  return kept.length ? kept : [...subs];
+}
+function primeSubFor(mode, area, subs, wanted) {
+  if (mode !== "prime") return wanted;
+  const hidden = PRIME_HIDDEN_SUBS[area] ?? [];
+  if (!hidden.includes(wanted)) return wanted;
+  return subs.find((s) => !hidden.includes(s)) ?? wanted;
+}
+
+// src/domain/primeView.ts
+var primeView_exports = {};
+__export(primeView_exports, {
+  PRIME_FINDINGS: () => PRIME_FINDINGS,
+  nextAppointment: () => nextAppointment,
+  primeFindings: () => primeFindings,
+  primeHint: () => primeHint,
+  primeLabFlags: () => primeLabFlags,
+  primeSleep: () => primeSleep
+});
+var avg2 = (xs) => xs.length ? xs.reduce((a2, b) => a2 + b, 0) / xs.length : null;
+function primeSleep(logs, today) {
+  const past = logs.filter((l) => l.date <= today && l.sleepMin > 0);
+  const sorted = [...past].sort((a2, b) => b.date.localeCompare(a2.date));
+  const top = sorted[0];
+  const from = shiftDays(today, -6);
+  const week = past.filter((l) => l.date >= from);
+  const q = week.map((l) => l.quality).filter((x) => x !== null);
+  return {
+    last: top ? {
+      date: top.date,
+      sleepMin: top.sleepMin,
+      bedTime: top.bedTime,
+      wakeTime: top.wakeTime,
+      quality: top.quality
+    } : null,
+    week: { nights: week.length, avgMin: avg2(week.map((l) => l.sleepMin)), avgQuality: avg2(q) }
+  };
+}
+function primeLabFlags(draws, analytes) {
+  const out = [];
+  for (const [id6, { draw, result }] of latestResults(draws)) {
+    const flag = flagOf(result.value, result.comparator, rangeFor(result, analytes.get(id6)));
+    if (flag !== "low" && flag !== "high") continue;
+    out.push({
+      analyteId: id6,
+      name: result.analyteName,
+      value: result.value,
+      comparator: result.comparator,
+      unit: result.unit,
+      flag,
+      date: draw.date
+    });
+  }
+  return out.sort((a2, b) => b.date.localeCompare(a2.date) || a2.name.localeCompare(b.name, "de"));
+}
+function nextAppointment(appointments, today) {
+  const open = appointments.filter((a2) => !a2.done && a2.date >= today).sort((a2, b) => `${a2.date}${a2.time ?? ""}`.localeCompare(`${b.date}${b.time ?? ""}`));
+  return open[0] ?? null;
+}
+var PRIME_FINDINGS = 3;
+var STATUS_ORDER = { act: 0, info: 1, ok: 2, nodata: 3 };
+function primeFindings(all, n3 = PRIME_FINDINGS) {
+  return Object.values(all).flat().filter((f) => f.status !== "nodata").map((f, i) => ({ f, i })).sort((a2, b) => STATUS_ORDER[a2.f.status] - STATUS_ORDER[b.f.status] || a2.i - b.i).slice(0, n3).map((x) => x.f);
+}
+function primeHint(openLabels, action) {
+  if (action) return action;
+  const first = openLabels[0];
+  if (first) {
+    const more = openLabels.length - 1;
+    return more > 0 ? `Noch offen: ${first} (und ${more} weitere)` : `Noch offen: ${first}`;
+  }
+  return "F\xFCr heute ist alles erfasst.";
+}
+
 // src/domain/chestStrap.ts
 var chestStrap_exports = {};
 __export(chestStrap_exports, {
@@ -51324,6 +51480,7 @@ export {
   amountFromPortions,
   ansPercent,
   appFaq_exports as appFaq,
+  appMode_exports as appMode,
   appointments_exports as appointments,
   arrange,
   associationItem,
@@ -51546,6 +51703,7 @@ export {
   planTodos,
   portionsFromAmount,
   previousMean,
+  primeView_exports as primeView,
   profileToDraft2 as profileToDraft,
   progressText,
   protocol_exports as protocol,

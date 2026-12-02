@@ -1,5 +1,5 @@
 // LIFESPAN OS Mobil – iCoach.me wie am PC (1.16.0, ICoachPage.tsx): Evolve (Module; Videos aus dem
-// Video-Ordner gibt es nur am PC), Ask iCoach.me (Fragen & Antworten zu den vier Büchern mit Suche,
+// Video-Ordner gibt es nur am PC), Ask iCoach.me (Fragen & Antworten zu den fünf Büchern mit Suche,
 // AskTab.tsx), Downloads (die Bücher als PDF – mit Passwort geschützt), Magazin (Magazine und
 // Reports als PDF, MagazineTab.tsx) und Widgets (Koffein-Zeitstrahl, CaffeineWidget.tsx).
 // Inhalte liegen unter `icoach/` und werden erst beim Öffnen geladen; Rechnung aus pcdomain.js
@@ -8,6 +8,7 @@
 import * as D from "./pcdomain.js";
 import * as CF from "./caffeinedata.js";
 import { buildDb, today } from "./diary.js";
+import { linkedSuppDropper } from "./diarysupp.js";
 import * as P from "./pcdb.js";
 
 let X = null; // { S, esc, header, toast, store, uuid, rerender, go, confirmTwice }
@@ -40,6 +41,7 @@ const BOOK_FILES = {
   blutwerte: `${MEDIA}books/iCoachMe_Die_Masterclass_Blutwerte_Plus.pdf`,
   longevity: `${MEDIA}books/iCoachMe_Die_Masterclass_Longevity.pdf`,
   schlaf: `${MEDIA}books/iCoachMe_Die_Masterclass_Schlaf.pdf`,
+  biomechanik: `${MEDIA}books/iCoachMe_Die_Masterclass_Biomechanik.pdf`,
 };
 const magazinePdf = (id) => `${MEDIA}magazin/${encodeURIComponent(id)}.pdf`;
 const FAQ_FILES = [
@@ -47,6 +49,7 @@ const FAQ_FILES = [
   ["blutwerte", "icoach/icoachme-faq-blutwerte-plus.json"],
   ["longevity", "icoach/icoachme-faq-longevity.json"],
   ["schlaf", "icoach/icoachme-faq-schlaf.json"],
+  ["biomechanik", "icoach/icoachme-faq-biomechanik.json"],
 ];
 const PAGE = 40;
 
@@ -616,8 +619,10 @@ export const icoachActions = {
   "cf-delete": async (el) => {
     if (!X.confirmTwice(el, "Entfernen?")) return;
     try {
-      CF.deleteIntake(X.S.catalog, X.S.caffeine, el.dataset.arg);
+      const link = linkedSuppDropper();
+      CF.deleteIntake(X.S.catalog, X.S.caffeine, el.dataset.arg, new Date(), link);
       await persistCaffeine();
+      await link.flush();
     } catch (e) {
       X.toast(e.message, true);
     }

@@ -22591,9 +22591,26 @@ var BOOKS = {
     parts: 10,
     edition: "Stand November 2026",
     collection: "Masterclass Schlaf"
+  },
+  biomechanik: {
+    id: "biomechanik",
+    title: "Die Masterclass Biomechanik",
+    brand: "iCoach.Me",
+    subtitle: "Kraft, Hebel und Widerstandskurven: \xDCbungen und Ger\xE4te verstehen",
+    description: "4 Teile mit 32 Kapiteln: die Physik des Trainings (Hebel, Drehmoment, Wirkungslinie, Kraft- und Widerstandskurven, Tr\xE4gheit, Gelenkkr\xE4fte, Muskelaktivierung und Muskell\xE4nge), Kraftger\xE4te verstehen (Bauarten, Merkmale guter Ger\xE4te, Ger\xE4te im Portr\xE4t, Ger\xE4te selbst verbessern), \xDCbungen nach Muskelgruppe von Brust bis Bein und die Praxis mit Training ohne Studio, Lernwegen, Intensit\xE4tstechniken, Planung, Checklisten und h\xE4ufigen Fragen. Dazu Glossar und Quellenverzeichnis.",
+    pages: 97,
+    parts: 5,
+    edition: "Stand Dezember 2026",
+    collection: "Masterclass Biomechanik"
   }
 };
-var BOOK_ORDER = ["masterclass", "blutwerte", "longevity", "schlaf"];
+var BOOK_ORDER = [
+  "masterclass",
+  "blutwerte",
+  "longevity",
+  "schlaf",
+  "biomechanik"
+];
 var BOOK = BOOKS.masterclass;
 function firstPage(pages, book = "masterclass") {
   const max = BOOKS[book].pages;

@@ -107,7 +107,7 @@ var SLEEP_SCORE_PARTS = [
   { key: "scoreEfficiency", label: "Effizienz" },
   { key: "scoreRem", label: "REM-Schlaf" },
   { key: "scoreN3", label: "Tiefschlaf (N3)" },
-  { key: "scoreLongInterruptions", label: "Lange Unterbrechungen" }
+  { key: "scoreLongInterruptions", label: "Lange Wachphasen" }
 ];
 function sleepScoreParts(s) {
   return SLEEP_SCORE_PARTS.flatMap((p) => {

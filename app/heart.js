@@ -586,6 +586,18 @@ function nightDetailHtml(n, w, caffeine = null) {
       <div><b>${recharge ? esc(recharge) : "–"}</b><span>Nightly Recharge</span></div>
     </div>
     ${ansStatus ? `<p class="muted small">ANS Charge: ${esc(ansStatus)}</p>` : ""}
+    ${(() => {
+      // Normalbereich laut Polar (AccessLink v4, seit 1.220.0 wie PC 1.0.288)
+      const rows = W.rechargeBaselines(rec);
+      return rows.length
+        ? `<ul class="list">${rows
+            .map(
+              (b) =>
+                `<li class="muted small">${esc(b.label)}: ${b.value !== null ? `${num(b.value, b.digits)} ${b.unit} · ` : ""}Normalbereich laut Polar ${num(b.mean, b.digits)} ${b.unit}${b.low !== null && b.high !== null ? ` (${num(b.low, b.digits)}–${num(b.high, b.digits)} ${b.unit})` : ""}</li>`,
+            )
+            .join("")}</ul>`
+        : "";
+    })()}
     <p class="muted small">Der Ø Puls stammt aus den ersten Stunden des Schlafs. Am PC wird er als Ruhepuls (nachts, Methode Polar) in Body &amp; Longevity eingetragen, wenn für den Tag noch keiner erfasst ist.</p>`
     : "";
   const swLines = sw
@@ -613,8 +625,17 @@ function nightDetailHtml(n, w, caffeine = null) {
         : ""
     }
     ${(() => {
+      // Teilwerte des Sleep Score (AccessLink v4)
+      const parts = W.sleepScoreParts(n);
+      return parts.length
+        ? `<div class="stat">${parts.map((p) => `<div><b>${num(p.value)}</b><span>${esc(p.label)} (Teilwert)</span></div>`).join("")}</div>`
+        : "";
+    })()}
+    ${(() => {
       const sleptMin = W.measuredSleepMin(n);
       const lines = [
+        W.interruptionCountText(n) &&
+          `Unterbrechungen laut Polar: ${esc(W.interruptionCountText(n))} – am PC als Wachphasen gesamt und über 90 s ins Schlafprotokoll übernommen (eigene Angaben bleiben)`,
         (n.shortInterruptionS != null || n.longInterruptionS != null) &&
           `Unterbrechungen: kurz (unter 90 s) ${n.shortInterruptionS != null ? dur(n.shortInterruptionS / 60) : "–"}, lang ${n.longInterruptionS != null ? dur(n.longInterruptionS / 60) : "–"}`,
         n.sleepGoalS > 0 &&

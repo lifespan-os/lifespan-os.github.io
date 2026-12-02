@@ -106,6 +106,29 @@ test("Wachphasen über 90 s wie sleep.rs (Schema 96)", () => {
   assert.deepEqual(Object.keys(t.sleep_log[0]), L.SLEEP_COLUMNS);
 });
 
+test("Herkunft der Wachphasen wie PC Schema 97", () => {
+  const cat = catalog();
+  // Nacht vom PC mit Polars Zählung
+  cat.pc.sleep_log = [
+    { id: "s-polar", date: "2026-11-11", bed_time: "23:00", wake_time: "07:00", awakenings: 23, awakenings_long: 6, awakenings_origin: "polar", awakenings_long_origin: "hypnogram", created_at: ts, updated_at: ts },
+  ];
+  const local = L.emptyLogsLocal();
+  const base = { ...night({ date: "2026-11-11", awakenings: "23", awakeningsLong: "6" }), id: "s-polar" };
+  // Andere Angabe geändert: Herkunft bleibt
+  let r = L.saveSleep(db(cat, local), local, { ...base, quality: "6" }, { uuid, now });
+  assert.deepEqual([r.row.awakenings_origin, r.row.awakenings_long_origin], ["polar", "hypnogram"]);
+  let t = L.logTables(local);
+  assert.deepEqual([t.sleep_log[0].awakenings_origin, t.sleep_log[0].awakenings_long_origin], ["polar", "hypnogram"]);
+  // Wert selbst geändert: eigene Angabe (Herkunft leer, nicht mitgeschickt)
+  r = L.saveSleep(db(cat, local), local, { ...base, awakeningsLong: "5" }, { uuid, now });
+  assert.deepEqual([r.row.awakenings_origin, r.row.awakenings_long_origin], ["polar", null]);
+  t = L.logTables(local);
+  assert.equal("awakenings_long_origin" in t.sleep_log[0], false);
+  // Neue Nacht: keine Herkunft
+  r = L.saveSleep(db(cat, local), local, night(), { uuid, now });
+  assert.deepEqual([r.row.awakenings_origin, r.row.awakenings_long_origin], [null, null]);
+});
+
 test("Nap und Einschätzung wie nap.rs und recovery.rs", () => {
   const cat = catalog();
   const local = L.emptyLogsLocal();

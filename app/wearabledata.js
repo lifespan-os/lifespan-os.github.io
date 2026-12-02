@@ -14,13 +14,24 @@ function describeSync(r) {
   const added = [];
   if (r.sleepLogNew > 0) added.push(`${r.sleepLogNew} neue N\xE4chte im Schlafprotokoll`);
   if (r.sleepLogCompleted > 0)
-    added.push(`${r.sleepLogCompleted}\xD7 eigene N\xE4chte erg\xE4nzt (Phasen, Effizienz, Qualit\xE4t)`);
+    added.push(
+      `${r.sleepLogCompleted}\xD7 eigene N\xE4chte erg\xE4nzt (Phasen, Effizienz, Qualit\xE4t, Wachphasen)`
+    );
   if (r.hrvNew > 0) added.push(`${r.hrvNew}\xD7 HRV in Body & Longevity`);
-  if ((r.restingHrNew ?? 0) > 0)
-    added.push(`${r.restingHrNew}\xD7 Ruhepuls in Body & Longevity`);
+  if ((r.restingHrNew ?? 0) > 0) added.push(`${r.restingHrNew}\xD7 Ruhepuls in Body & Longevity`);
+  if ((r.nightValuesNew ?? 0) > 0)
+    added.push(
+      `${r.nightValuesNew}\xD7 Atemfrequenz, Schlag-zu-Schlag-Intervall bzw. ANS-Status in Body & Longevity`
+    );
   if (r.stepsNew > 0) added.push(`${r.stepsNew}\xD7 Schritte in der Alltagsbewegung`);
   if (r.stepsUpdated > 0)
     added.push(`${r.stepsUpdated}\xD7 Schritte in der Alltagsbewegung aktualisiert`);
+  const v4n = r.v4Nights ?? 0;
+  const v4r = r.v4Recoveries ?? 0;
+  if (v4n + v4r > 0)
+    parts.push(
+      `\xFCber v4 ${v4n} ${v4n === 1 ? "Nacht" : "N\xE4chte"} mit Polars Z\xE4hlung und ${v4r}\xD7 Recharge-Normalbereich`
+    );
   return `Abgerufen (${formatShort(r.from)}\u2013${formatShort(r.to)}): ${parts.join(", ")}.${added.length ? ` Erg\xE4nzt: ${added.join(", ")}.` : ""}`;
 }
 function formatShort(iso) {
@@ -62,19 +73,80 @@ function nightLowestHr(s) {
   return values.length ? Math.min(...values) : null;
 }
 function measuredSleepMin(s) {
-  const parts = [s.lightS, s.deepS, s.remS, s.unrecognizedS].filter((x) => x !== null);
+  const parts = [s.lightS, s.deepS, s.remS, s.unrecognizedS].filter(
+    (x) => typeof x === "number"
+  );
   const sum = parts.reduce((a, b) => a + b, 0);
   return parts.length && sum > 0 ? Math.round(sum / 60) : null;
 }
 function sleepEfficiencyPct(s) {
   if (!s.sleepStart || !s.sleepEnd) return null;
-  const parts = [s.lightS, s.deepS, s.remS, s.unrecognizedS].filter((x) => x !== null && x !== void 0);
+  const parts = [s.lightS, s.deepS, s.remS, s.unrecognizedS].filter(
+    (x) => typeof x === "number"
+  );
   if (parts.length === 0) return null;
   const at = (t) => /[zZ]|[+-]\d{2}:?\d{2}$/.test(t) ? Date.parse(t) : Date.parse(`${t.slice(0, 19)}Z`);
   const span = (at(s.sleepEnd) - at(s.sleepStart)) / 1e3;
   if (!Number.isFinite(span) || span <= 0) return null;
   const pct = Math.round(parts.reduce((a, b) => a + b, 0) * 100 / span);
   return pct >= 1 && pct <= 100 ? pct : null;
+}
+function interruptionCountText(s) {
+  const total = s.interruptionCount;
+  if (typeof total !== "number") return null;
+  const parts = [];
+  if (typeof s.longInterruptionCount === "number")
+    parts.push(`${s.longInterruptionCount} \xFCber 90 s`);
+  if (typeof s.shortInterruptionCount === "number") parts.push(`${s.shortInterruptionCount} kurz`);
+  return parts.length ? `${total} (${parts.join(", ")})` : String(total);
+}
+var SLEEP_SCORE_PARTS = [
+  { key: "scoreOwnTarget", label: "Schlafdauer gegen eigenes Ziel" },
+  { key: "scoreRecommendation", label: "Schlafdauer gegen Empfehlung" },
+  { key: "scoreContinuity", label: "Kontinuit\xE4t" },
+  { key: "scoreEfficiency", label: "Effizienz" },
+  { key: "scoreRem", label: "REM-Schlaf" },
+  { key: "scoreN3", label: "Tiefschlaf (N3)" },
+  { key: "scoreLongInterruptions", label: "Lange Unterbrechungen" }
+];
+function sleepScoreParts(s) {
+  return SLEEP_SCORE_PARTS.flatMap((p) => {
+    const v = s[p.key];
+    return typeof v === "number" ? [{ label: p.label, value: v }] : [];
+  });
+}
+function rechargeBaselines(r) {
+  const rows = [];
+  const num = (x) => typeof x === "number" ? x : null;
+  const plain = (label, value, mean2, sd) => {
+    if (mean2 === null) return;
+    rows.push({
+      label,
+      unit: "ms",
+      digits: 0,
+      value,
+      mean: mean2,
+      low: sd !== null ? mean2 - sd : null,
+      high: sd !== null ? mean2 + sd : null
+    });
+  };
+  plain("HRV (RMSSD)", num(r.hrvMs), num(r.baselineRmssdMs), num(r.baselineRmssdSdMs));
+  plain("Schlag-zu-Schlag-Intervall", num(r.rrAvgMs), num(r.baselineRriMs), num(r.baselineRriSdMs));
+  const breath = num(r.baselineBreathMs);
+  const breathSd = num(r.baselineBreathSdMs);
+  if (breath !== null && breath > 0) {
+    const rate = (ms) => Math.round(6e4 / ms * 10) / 10;
+    rows.push({
+      label: "Atemfrequenz",
+      unit: "/min",
+      digits: 1,
+      value: num(r.breathingAvg),
+      mean: rate(breath),
+      low: breathSd !== null ? rate(breath + breathSd) : null,
+      high: breathSd !== null && breath - breathSd > 0 ? rate(breath - breathSd) : null
+    });
+  }
+  return rows;
 }
 function phaseShares(s) {
   if (s.lightS === null || s.deepS === null || s.remS === null) return null;
@@ -141,19 +213,45 @@ function zoneMinutes(samples, zones) {
 
 // src/lib/format.ts
 var LOCALE = "de-DE";
+var ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+function parseIsoDate(value) {
+  const match = ISO_DATE.exec(value);
+  if (!match) {
+    throw new Error(`Ung\xFCltiges Datum: "${value}" (erwartet JJJJ-MM-TT)`);
+  }
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(2e3, month - 1, day);
+  date.setFullYear(year, month - 1, day);
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+    throw new Error(`Ung\xFCltiges Datum: "${value}"`);
+  }
+  return date;
+}
 var dateFormatter = new Intl.DateTimeFormat(LOCALE, {
   day: "2-digit",
   month: "2-digit",
   year: "numeric"
 });
+function formatDate(value) {
+  const date = typeof value === "string" ? parseIsoDate(value) : value;
+  return dateFormatter.format(date);
+}
+var numberFormatters = /* @__PURE__ */ new Map();
 function formatNumber(value, fractionDigits = 0) {
   if (!Number.isFinite(value)) {
     return "\u2013";
   }
-  return new Intl.NumberFormat(LOCALE, {
-    minimumFractionDigits: fractionDigits,
-    maximumFractionDigits: fractionDigits
-  }).format(value);
+  let nf = numberFormatters.get(fractionDigits);
+  if (!nf) {
+    nf = new Intl.NumberFormat(LOCALE, {
+      minimumFractionDigits: fractionDigits,
+      maximumFractionDigits: fractionDigits
+    });
+    numberFormatters.set(fractionDigits, nf);
+  }
+  return nf.format(value);
 }
 var longDateFormatter = new Intl.DateTimeFormat(LOCALE, {
   weekday: "long",
@@ -211,6 +309,14 @@ function pairByDate(x, y, lagDays = 0) {
     return v === void 0 ? [] : [{ date: p.date, x: v, y: p.value }];
   });
 }
+function associationPeriod(pairs) {
+  const dates = pairs.map((p) => p.date).filter((d) => typeof d === "string");
+  if (dates.length !== pairs.length || dates.length === 0) return "";
+  const sorted = [...dates].sort();
+  const first = sorted[0];
+  const last = sorted[sorted.length - 1];
+  return first === last ? `, ${formatDate(first)}` : `, ${formatDate(first)}\u2013${formatDate(last)}`;
+}
 function describeAssociation(pairs, wording) {
   const n = pairs.length;
   if (n < MIN_PAIRS) {
@@ -227,7 +333,7 @@ function describeAssociation(pairs, wording) {
   if (r === null) {
     return { n, r, text: `Die Werte schwanken zu wenig f\xFCr eine Aussage (${n} Tage).` };
   }
-  const rText = `r = ${formatNumber(r, 2)}, ${n} Tage`;
+  const rText = `r = ${formatNumber(r, 2)}, ${n} Tage${associationPeriod(pairs)}`;
   if (Math.abs(r) < MIN_ABS_R) {
     return {
       n,
@@ -434,7 +540,7 @@ function recoveryToday(r, today) {
   );
   const sleepMin = r.sleep.flatMap((s) => {
     const v = measuredSleepMin(s);
-    return v === null ? [] : [{ date: s.date, value: v / 60 }];
+    return v === null || v <= 0 ? [] : [{ date: s.date, value: v / 60 }];
   });
   const breathing = r.recovery.flatMap(
     (x) => x.breathingAvg === null ? [] : [{ date: x.date, value: x.breathingAvg }]
@@ -1212,6 +1318,7 @@ export {
   MIN_STEP_DAYS,
   MMOL_FACTOR,
   RANGES,
+  SLEEP_SCORE_PARTS,
   STAGE_LABEL,
   STEP_SLOTS,
   bedMinute,
@@ -1233,6 +1340,7 @@ export {
   exerciseZones,
   glucoseStats,
   hypnogramSegments,
+  interruptionCountText,
   loadSeries,
   localClock,
   mealGlucoseRows,
@@ -1253,6 +1361,7 @@ export {
   polarDayLabels,
   polarLabel,
   recentVsBaseline,
+  rechargeBaselines,
   rechargeStatusLabel,
   recoveryToday,
   riseByCarbs,
@@ -1261,6 +1370,7 @@ export {
   sleepEfficiencyPct,
   sleepGlucoseRows,
   sleepRatingLabel,
+  sleepScoreParts,
   splitCsv,
   sportLabel,
   spread,

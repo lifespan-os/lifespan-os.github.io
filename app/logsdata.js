@@ -9,6 +9,8 @@
 // grip.rs).
 // Seit 1.197.0 Muskelkater je Region (Spalte soreness_regions, JSON-Text wie PC Schema 89).
 // Seit 1.220.0 Wachphasen über 90 Sekunden (Spalte awakenings_long, wie PC Schema 96).
+// Seit 1.221.0 Herkunft automatisch eingetragener Wachphasen (awakenings_origin, awakenings_long_origin wie PC
+// Schema 97): bleibt nur, solange der Wert unverändert ist; selbst geänderte Werte sind eigene Angaben (leer).
 
 import * as D from "./pcdomain.js";
 const SR = D.soreness;
@@ -161,6 +163,9 @@ export function saveSleep(db, local, draft, { uuid, now = new Date() }) {
   if (awakenings !== null && awakeningsLong !== null && awakeningsLong > awakenings && !errors.awakeningsLong) {
     errors.awakeningsLong = "Es kann nicht mehr Wachphasen über 90 Sekunden als Wachphasen insgesamt geben.";
   }
+  const keepOrigin = (value, oldValue, origin) => (value !== null && value === (oldValue ?? null) ? (origin ?? null) : null);
+  const awakeningsOrigin = keepOrigin(awakenings, old?.awakenings, old?.awakenings_origin);
+  const awakeningsLongOrigin = keepOrigin(awakeningsLong, old?.awakenings_long, old?.awakenings_long_origin);
   const quality = int(errors, "quality", "Die Schlafqualität", draft.quality, 1, 10);
   const notes = text(errors, "notes", draft.notes, 1000);
   const method = text(errors, "method", draft.method, 40);
@@ -203,6 +208,8 @@ export function saveSleep(db, local, draft, { uuid, now = new Date() }) {
     rem_min: phases.remMin ?? null,
     method,
     awakenings_long: awakeningsLong,
+    awakenings_origin: awakeningsOrigin,
+    awakenings_long_origin: awakeningsLongOrigin,
   };
   local.sleep[id] = { row, sent: false };
   delete local.deleted[`sleep_log:${id}`];
@@ -361,12 +368,15 @@ export function logTables(local, { all = false } = {}) {
     Object.values(l[kind])
       .filter((e) => all || !e.sent)
       .map((e) => pick(e.row, cols));
-  // awakenings_long nur mitschicken, wenn gesetzt: ältere PCs (vor Schema 96) kennen das Feld nicht.
+  // Neuere Felder nur mitschicken, wenn gesetzt: ältere PCs kennen sie nicht (awakenings_long vor Schema 96,
+  // Herkunft der Wachphasen vor Schema 97).
+  const OPTIONAL = ["awakenings_long", "awakenings_origin", "awakenings_long_origin"];
   const sleep = Object.values(l.sleep)
     .filter((e) => all || !e.sent)
     .map((e) => {
       const row = pick(e.row, SLEEP_COLUMNS);
-      return e.row.awakenings_long === null || e.row.awakenings_long === undefined ? row : { ...row, awakenings_long: e.row.awakenings_long };
+      for (const k of OPTIONAL) if (e.row[k] !== null && e.row[k] !== undefined) row[k] = e.row[k];
+      return row;
     });
   const naps = rows("naps", NAP_COLUMNS);
   // soreness_regions nur mitschicken, wenn gesetzt: ältere PCs (vor Schema 89) kennen das Feld nicht.

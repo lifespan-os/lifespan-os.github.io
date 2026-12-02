@@ -177,6 +177,13 @@ details.settings summary { color: var(--blue); font-size: .9rem; padding: 6px 0;
 .stat div { background: var(--surface-2); border-radius: 12px; padding: 10px; display: grid; }
 .stat b { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
 .stat span { font-size: .76rem; color: var(--muted); }
+/* Sleep und Heart (1.225.0): Kennzahlen in Spalten ab 9,5rem, die umbrechen statt sich zu quetschen
+   (Layout-Prüfung mit Uhr-Nächten in den Demodaten); rechte Spalte einer Nacht ohne Umbruch */
+.stat > div { min-width: 0; }
+.stat--wide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
+.stat--wide span { overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
+.meal-item > span:first-child { min-width: 0; }
+.meal-item__side { text-align: right; white-space: nowrap; flex-shrink: 0; }
 .empty { text-align: center; padding: 24px 10px; color: var(--muted); }
 @media (max-width: 360px) {
   .set, .set-head { grid-template-columns: 24px 1fr 1fr 54px 48px; gap: 6px; padding-left: 10px; padding-right: 10px; }

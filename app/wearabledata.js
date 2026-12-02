@@ -32,6 +32,11 @@ function describeSync(r) {
     parts.push(
       `\xFCber v4 ${v4n} ${v4n === 1 ? "Nacht" : "N\xE4chte"} mit Polars Z\xE4hlung und ${v4r}\xD7 Recharge-Normalbereich`
     );
+  const ppiDays = r.v4PpiDays ?? 0;
+  if (ppiDays > 0)
+    parts.push(`${ppiDays} ${ppiDays === 1 ? "Tag" : "Tage"} Herzschlag-Intervalle (PPI)`);
+  if ((r.ppiNights ?? 0) > 0)
+    added.push(`${r.ppiNights}\xD7 HRV aus den Herzschlag-Intervallen einer Nacht`);
   return `Abgerufen (${formatShort(r.from)}\u2013${formatShort(r.to)}): ${parts.join(", ")}.${added.length ? ` Erg\xE4nzt: ${added.join(", ")}.` : ""}`;
 }
 function formatShort(iso) {
@@ -249,6 +254,32 @@ function zoneMinutes(samples, zones) {
     else if (bpm < lowest) below += step;
   });
   return { byZone, below, total };
+}
+function ppiNight(n) {
+  if (n.ppiCount == null) return null;
+  const metrics = [];
+  const add = (label, value, digits, unit) => {
+    if (value != null && Number.isFinite(value)) metrics.push({ label, value, digits, unit });
+  };
+  add("RMSSD", n.ppiRmssdMs, 0, "ms");
+  add("SDNN", n.ppiSdnnMs, 0, "ms");
+  add("pNN50", n.ppiPnn50Pct, 0, "%");
+  add("\xD8 Intervall", n.ppiMeanNnMs, 0, "ms");
+  if (n.ppiMeanNnMs != null && n.ppiMeanNnMs > 0)
+    add("\xD8 Puls aus den Intervallen", Math.round(6e4 / n.ppiMeanNnMs * 10) / 10, 0, "/min");
+  return { count: n.ppiCount, validPct: n.ppiValidPct ?? null, metrics };
+}
+var RECHARGE_STEPS = ["sehr schlecht", "schlecht", "beeintr\xE4chtigt", "OK", "gut", "sehr gut"];
+function recoveryIndicatorText(r) {
+  const ind = r.recoveryIndicator;
+  if (ind == null) return null;
+  const step = ind >= 1 && ind <= 6 ? RECHARGE_STEPS[ind - 1] : void 0;
+  let text = step ? `${ind} von 6 (\u201E${step}\u201C)` : `${ind}`;
+  if (r.recoveryIndicatorSub != null) text += ` \xB7 Unterstufe ${r.recoveryIndicatorSub}`;
+  if (r.rechargeStatus != null && step) {
+    text += r.rechargeStatus === ind ? " \u2013 gleich dem Nightly-Recharge-Status" : ` \u2013 Nightly-Recharge-Status (v3) ist ${r.rechargeStatus}`;
+  }
+  return text;
 }
 
 // src/lib/format.ts
@@ -1403,9 +1434,11 @@ export {
   phaseShares,
   polarDayLabels,
   polarLabel,
+  ppiNight,
   recentVsBaseline,
   rechargeBaselines,
   rechargeStatusLabel,
+  recoveryIndicatorText,
   recoveryToday,
   riseByCarbs,
   secondsInZones,

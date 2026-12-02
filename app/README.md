@@ -2815,6 +2815,20 @@ Maschinendatenbank“ zeigte 65 ähnliche Maschinen statt genau dieser.
   `machineKeywords` in `domain/searchInfo.ts`); im Training benutzte Maschinen stehen weiter oben.
 - PC: Der Direktlink zeigt nur noch diese eine Maschine mit offenen Details („Filter zurücksetzen“ zeigt alle).
 
+## Version 1.225.0 (02.12.2026): Herzschlag-Intervalle (PPI), Recovery-Indikator, Westside „Plyo Swing“ (wie PC 1.0.293)
+
+- Sleep → Letzte Nacht im Detail (`heart.js`): Block „Herzschlag-Intervalle (PPI) der Nacht“ (`ppiHtml`, Kennzahlen
+  RMSSD, SDNN, pNN50, Ø Intervall, Ø Puls; gerechnet am PC, Spalten `ppi_*` in `wearable_sleep`, Schema 99) und
+  „Recovery-Indikator laut Polar (v4)“ im Nightly-Recharge-Block (`recoveryIndicatorText`); `wearabledata.js` neu.
+- Kennzahlen in Sleep/Heart als `.stat--wide` (`app.css`): Spalten ab 9,5rem, die umbrechen statt sich zu quetschen;
+  rechte Spalte der Nachtliste (`.meal-item__side`) ohne Umbruch. Layout-Prüfung jetzt mit einer Uhr-Nacht in den
+  Demodaten: 111 Ansichten, 0 Funde (vorher 50 Funde in Sleep, die ohne Uhr-Daten nicht auffielen).
+- Neuer Hersteller Westside mit „Plyo Swing“ (Plate Loaded, ID `westside-plyo-swing`), Muskelfokus wie Beinpresse
+  (Muster `leg_press` in `gripFocus.ts`; `pcdomain.js` und `focusdata.js` neu erzeugt).
+- `startpaket.json` neu (Schema 99, 3.107 Maschinen). Das Bild kommt mit dem Bilder-Nachtrag (Import/Export →
+  Maschinenbilder → „Alle laden“).
+- `app.bundle.js` neu erzeugt.
+
 ## Version 1.224.0 (02.12.2026): Buch „Die Masterclass Biomechanik“ und Teilwert „Lange Wachphasen“ (wie PC 1.0.293)
 
 - iCoach.me: fünftes Buch „Die Masterclass Biomechanik“ (97 Seiten, 4 Teile mit 32 Kapiteln, Glossar und

@@ -11968,7 +11968,9 @@ function nightLowestHr(s) {
   return values.length ? Math.min(...values) : null;
 }
 function measuredSleepMin(s) {
-  const parts2 = [s.lightS, s.deepS, s.remS, s.unrecognizedS].filter((x) => x !== null);
+  const parts2 = [s.lightS, s.deepS, s.remS, s.unrecognizedS].filter(
+    (x) => typeof x === "number"
+  );
   const sum = parts2.reduce((a2, b) => a2 + b, 0);
   return parts2.length && sum > 0 ? Math.round(sum / 60) : null;
 }

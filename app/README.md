@@ -2815,6 +2815,17 @@ Maschinendatenbank“ zeigte 65 ähnliche Maschinen statt genau dieser.
   `machineKeywords` in `domain/searchInfo.ts`); im Training benutzte Maschinen stehen weiter oben.
 - PC: Der Direktlink zeigt nur noch diese eine Maschine mit offenen Details („Filter zurücksetzen“ zeigt alle).
 
+## Version 1.221.0 (02.12.2026): Polar AccessLink v4 – Anzeige und Herkunft der Wachphasen (wie PC 1.0.288)
+
+- Sleep → Letzte Nacht im Detail (`heart.js`): Teilwerte des Sleep Score, „Unterbrechungen laut Polar“ (gesamt,
+  über 90 s, kurz) und bei Nightly Recharge der Normalbereich laut Polar (HRV, Schlag-zu-Schlag-Intervall,
+  Atemfrequenz, je Mittelwert und Bereich). Rechnungen aus `src/domain/wearable.ts` des PCs (`rechargeBaselines`,
+  `sleepScoreParts`, `interruptionCountText`); `wearabledata.js` neu gebündelt (bringt auch die Zeiträume bei
+  Zusammenhängen und die Prüfung „Dauer > 0“ vom PC mit). Die Daten holt der PC über die zusätzliche v4-Verbindung.
+- Herkunft der Wachphasen (`awakenings_origin`, `awakenings_long_origin`, wie PC Schema 97): `logsdata.saveSleep`
+  behält sie, solange der Wert unverändert ist, sonst gilt er als eigene Angabe. Formular-Hinweis „Von Polar
+  gezählt“ bzw. „Aus dem Hypnogramm der Uhr gezählt“. Die Rückgabe schickt die Felder nur, wenn gesetzt.
+
 ## Version 1.220.0 (02.12.2026): Wachphasen gesamt und über 90 s (wie PC 1.0.286)
 
 - Sleep → Nacht erfassen/bearbeiten: „Wachphasen gesamt“ und neu „Wachphasen über 90 s“ (0–50, höchstens so viele

@@ -3230,6 +3230,8 @@ button.cycle-cal__day.is-selected { outline: 2px solid var(--blue); outline-offs
 .drawer__mode .mode-switch > button { flex: 1 1 0; min-height: 40px; color: var(--on-navy-muted); font-weight: 650; }
 .drawer__mode .mode-switch > button + button { border-left-color: rgba(255, 255, 255, .22); }
 .drawer__mode .mode-switch > button.is-active { background: rgba(243, 154, 34, .16); color: #f7b65e; }
+/* „Charged“ gewählt: Schrift leuchtet orange (1.222.0, wie PC 1.0.291); das Menü hat immer dunklen Grund */
+.drawer__mode .mode-switch > button.is-active.mode-switch__charged { text-shadow: 0 0 6px var(--orange), 0 0 14px color-mix(in srgb, var(--orange) 60%, transparent); }
 /* Overview „Heute“: Erholungswert mit drei Kennzahlen, Tagesliste, Hinweis des Tages */
 .prime-today { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 12px; align-items: start; }
 .prime-today > .card { margin: 0; }

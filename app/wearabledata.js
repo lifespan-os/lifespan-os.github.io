@@ -115,11 +115,30 @@ function sleepScoreParts(s) {
     return typeof v === "number" ? [{ label: p.label, value: v }] : [];
   });
 }
-function rechargeBaselines(r) {
+var OWN_BASELINE_DAYS = 28;
+var OWN_BASELINE_MIN_NIGHTS = 3;
+function isoMinusDays(date, days) {
+  const [y, m, d] = date.split("-").map(Number);
+  const t = new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, (d ?? 1) - days));
+  const pad2 = (x) => String(x).padStart(2, "0");
+  return `${t.getUTCFullYear()}-${pad2(t.getUTCMonth() + 1)}-${pad2(t.getUTCDate())}`;
+}
+function rechargeBaselines(r, history = []) {
   const rows = [];
   const num = (x) => typeof x === "number" ? x : null;
-  const plain = (label, value, mean2, sd) => {
-    if (mean2 === null) return;
+  const from = isoMinusDays(r.date, OWN_BASELINE_DAYS);
+  const before = history.filter((h) => h.source === r.source && h.date >= from && h.date < r.date);
+  const plain = (label, value, polarMean, sd, pick) => {
+    let mean2 = polarMean !== null && polarMean > 0 ? polarMean : null;
+    let source = "polar";
+    let nights;
+    if (mean2 === null) {
+      const vals = before.map(pick).filter((x) => typeof x === "number" && x > 0);
+      if (vals.length < OWN_BASELINE_MIN_NIGHTS) return;
+      mean2 = Math.round(vals.reduce((a, x) => a + x, 0) / vals.length * 10) / 10;
+      source = "own";
+      nights = vals.length;
+    }
     rows.push({
       label,
       unit: "ms",
@@ -127,11 +146,25 @@ function rechargeBaselines(r) {
       value,
       mean: mean2,
       low: sd !== null ? mean2 - sd : null,
-      high: sd !== null ? mean2 + sd : null
+      high: sd !== null ? mean2 + sd : null,
+      source,
+      ...nights !== void 0 ? { nights } : {}
     });
   };
-  plain("HRV (RMSSD)", num(r.hrvMs), num(r.baselineRmssdMs), num(r.baselineRmssdSdMs));
-  plain("Schlag-zu-Schlag-Intervall", num(r.rrAvgMs), num(r.baselineRriMs), num(r.baselineRriSdMs));
+  plain(
+    "HRV (RMSSD)",
+    num(r.hrvMs),
+    num(r.baselineRmssdMs),
+    num(r.baselineRmssdSdMs),
+    (h) => num(h.hrvMs)
+  );
+  plain(
+    "Schlag-zu-Schlag-Intervall",
+    num(r.rrAvgMs),
+    num(r.baselineRriMs),
+    num(r.baselineRriSdMs),
+    (h) => num(h.rrAvgMs)
+  );
   const breath = num(r.baselineBreathMs);
   const breathSd = num(r.baselineBreathSdMs);
   if (breath !== null && breath > 0) {
@@ -143,10 +176,17 @@ function rechargeBaselines(r) {
       value: num(r.breathingAvg),
       mean: rate(breath),
       low: breathSd !== null ? rate(breath + breathSd) : null,
-      high: breathSd !== null && breath - breathSd > 0 ? rate(breath - breathSd) : null
+      high: breathSd !== null && breath - breathSd > 0 ? rate(breath - breathSd) : null,
+      source: "polar"
     });
   }
   return rows;
+}
+function baselineSourceText(b) {
+  if (b.source === "polar") return "laut Polar";
+  const n = b.nights ?? 0;
+  const base = `\xD8 deiner ${n} ${n === 1 ? "Nacht" : "N\xE4chte"} davor (eigene Rechnung)`;
+  return b.low !== null && b.high !== null ? `${base}, Streuung laut Polar` : base;
 }
 function phaseShares(s) {
   if (s.lightS === null || s.deepS === null || s.remS === null) return null;
@@ -1317,10 +1357,13 @@ export {
   MIN_GROUP,
   MIN_STEP_DAYS,
   MMOL_FACTOR,
+  OWN_BASELINE_DAYS,
+  OWN_BASELINE_MIN_NIGHTS,
   RANGES,
   SLEEP_SCORE_PARTS,
   STAGE_LABEL,
   STEP_SLOTS,
+  baselineSourceText,
   bedMinute,
   bedtimeOffset,
   biosensingOf,

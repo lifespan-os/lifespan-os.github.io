@@ -40,7 +40,7 @@ export function modeSwitchHtml(cls = "") {
   return `<div class="segmented mode-switch ${cls}" role="radiogroup" aria-label="Ansicht: Prime oder Charged">${["prime", "charged"]
     .map(
       (v) =>
-        `<button type="button" role="radio" aria-checked="${v === m}" class="${v === m ? "is-active" : ""}" data-act="app-mode" data-arg="${v}" title="${D.appMode.APP_MODE_LABELS[v]}: ${D.appMode.APP_MODE_HINTS[v]}">${D.appMode.APP_MODE_LABELS[v]}</button>`,
+        `<button type="button" role="radio" aria-checked="${v === m}" class="${[v === m ? "is-active" : "", v === "charged" ? "mode-switch__charged" : ""].filter(Boolean).join(" ")}" data-act="app-mode" data-arg="${v}" title="${D.appMode.APP_MODE_LABELS[v]}: ${D.appMode.APP_MODE_HINTS[v]}">${D.appMode.APP_MODE_LABELS[v]}</button>`,
     )
     .join("")}</div>`;
 }

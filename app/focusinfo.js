@@ -4,21 +4,9 @@
 // Angabe 100 %, weitere 50 %), 5. nichts hinterlegt.
 
 import { FOCUS_DATA as D } from "./focusdata.js";
-import { muscleMapAll as MM } from "./pcdomain.js";
+import { muscleMapAll as MM, gripPatternOf } from "./pcdomain.js";
 
-const COMBOS = D.combos.map((c) => ({
-  machines: new Map(Object.entries(c.machines)),
-  rules: c.rules.map(([src, flags, p]) => [new RegExp(src, flags), p]),
-  fallback: c.fallback,
-}));
-const NAMES = D.names.map(([src, flags, p]) => [new RegExp(src, flags), p]);
 const MUSCLE_ORDER = D.muscleGroups.flatMap((g) => g.parts);
-
-function comboHint(exerciseName, machineName) {
-  const name = (exerciseName ?? "").toLowerCase();
-  const machine = machineName.trim().toLowerCase();
-  return machine ? name.split(machine).join(" ") : name;
-}
 
 /** Übungsname ohne die Namen der Maschine (wie `nameHint` am PC, 1.5.4). */
 export function nameHint(exerciseName, machineNames = []) {
@@ -43,21 +31,13 @@ export function machineNamesOf(m) {
   return out;
 }
 
-/** Bewegungsmuster: Maschine (Kombigeräte nach Übungsname), sonst Übungsname ohne Maschinennamen; null = keins. */
+/**
+ * Bewegungsmuster: dieselbe Rechnung wie am PC (`gripPatternOf` aus `src/domain/gripFocus.ts`, über pcdomain.js,
+ * seit 1.223.0): bestätigte Listen und Kombigeräte, eigener Übungsname an der Maschine, Muster aus dem Gerätenamen
+ * für Maschinen auf keiner Liste; null = keins.
+ */
 export function patternOf(machineId, exerciseName, machineNames = []) {
-  if (machineId) {
-    for (const c of COMBOS) {
-      const machineName = c.machines.get(machineId);
-      if (machineName === undefined) continue;
-      const hint = comboHint(exerciseName, machineName);
-      for (const [rule, p] of c.rules) if (rule.test(hint)) return p;
-      return c.fallback;
-    }
-    if (D.patternOf[machineId]) return D.patternOf[machineId];
-  }
-  const name = nameHint(exerciseName, machineId ? machineNames : []);
-  for (const [rule, p] of NAMES) if (rule.test(name)) return p;
-  return null;
+  return gripPatternOf(machineId ?? null, exerciseName ?? null, machineNames);
 }
 
 /**

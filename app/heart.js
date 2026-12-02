@@ -587,13 +587,14 @@ function nightDetailHtml(n, w, caffeine = null) {
     </div>
     ${ansStatus ? `<p class="muted small">ANS Charge: ${esc(ansStatus)}</p>` : ""}
     ${(() => {
-      // Normalbereich laut Polar (AccessLink v4, seit 1.220.0 wie PC 1.0.288)
-      const rows = W.rechargeBaselines(rec);
+      // Normalbereich (AccessLink v4, seit 1.221.0 wie PC 1.0.288); fehlt Polars Mittelwert, der eigene Schnitt
+      // der 28 Tage davor mit Polars Streuung (1.222.0 wie PC 1.0.291)
+      const rows = W.rechargeBaselines(rec, w.recovery);
       return rows.length
         ? `<ul class="list">${rows
             .map(
               (b) =>
-                `<li class="muted small">${esc(b.label)}: ${b.value !== null ? `${num(b.value, b.digits)} ${b.unit} · ` : ""}Normalbereich laut Polar ${num(b.mean, b.digits)} ${b.unit}${b.low !== null && b.high !== null ? ` (${num(b.low, b.digits)}–${num(b.high, b.digits)} ${b.unit})` : ""}</li>`,
+                `<li class="muted small">${esc(b.label)}: ${b.value !== null ? `${num(b.value, b.digits)} ${b.unit} · ` : ""}Normalbereich ${num(b.mean, b.digits)} ${b.unit}${b.low !== null && b.high !== null ? ` (${num(b.low, b.digits)}–${num(b.high, b.digits)} ${b.unit})` : ""} ${esc(W.baselineSourceText(b))}</li>`,
             )
             .join("")}</ul>`
         : "";

@@ -4324,6 +4324,3111 @@ __export(muscleMap_exports, {
   validateTarget: () => validateTarget
 });
 
+// src/domain/machinePatternGuess.ts
+var SINGLE_REAR_FLY = /reverse[- ]?(butterfly|flye?)|(butterfly|flye?)[- ]?reverse|rear[- ]?delt(oid)?s?[- ]?flye?/gi;
+function isPecRearCombo(n3) {
+  if (/multi[- ]?flight|peck[- ]?back|brust[- ]?rücken/i.test(n3)) return true;
+  const rest = n3.replace(SINGLE_REAR_FLY, " ");
+  const chest = /pec|fly|chest|brust|butterfly/i.test(rest);
+  return chest && (rest !== n3 || /rear|reverse|rück|hintere/i.test(rest));
+}
+var COMBO_NAME_RULES = [
+  [isPecRearCombo, "Butterfly / Reverse Butterfly"],
+  [
+    /(lateral|seitheben).*(rear|hintere)|(rear|hintere).*(lateral|seitheben)/i,
+    "Seitheben / hintere Schulter"
+  ],
+  [
+    /(lateral[- ]?raise|seitheben).*(press|drück)|(press|drück).*(lateral[- ]?raise|seitheben)|double[- ]?shoulder/i,
+    "Seitheben / Schulterdr\xFCcken"
+  ],
+  [
+    /(extension|strecker).*(prone|lying|liegend)|(prone|lying|liegend).*(curl|beuger).*(extension|strecker)|(curl|beuger)\W*(prone|lying|liegend).*(extension|strecker)/i,
+    "Beinstrecker / Beinbeuger liegend"
+  ],
+  [
+    /(leg[- ]?ext(ension)?\b|beinstrecker).*(curl|beuger)|(leg[- ]?curl|beinbeuger).*(extension|strecker)/i,
+    "Beinstrecker / Beinbeuger sitzend"
+  ],
+  [
+    /ab(duction|duktor|ductor).*ad(duction|duktor|ductor)|ad(duction|duktor|ductor).*ab(duction|duktor|ductor)|inner.*outer|outer.*inner|hip ab\/ad/i,
+    "Adduktion / Abduktion"
+  ],
+  [/multi[- ]?hip|rotary[- ]?hip/i, "Multi-Hip"],
+  [
+    /(abdominal|\babs?\b|crunch|bauch).*(back|rücken|lumbar)|(back|rücken|lumbar).*(abdominal|\babs?\b|crunch|bauch)/i,
+    "Bauch / R\xFCckenstrecker"
+  ],
+  [
+    /(bi(ceps)?|curl).*\/.*tri|bi\/tri|(triceps|trizeps).*(biceps|bizeps)|(biceps|bizeps).*(triceps|trizeps)|curl.*(&|\/|und|and).*extension/i,
+    "Bizeps / Trizeps"
+  ],
+  [
+    /(chest|brust).*(shoulder|schulter)|(shoulder|schulter).*(chest|brust)/i,
+    "Brustpresse / Schulterpresse"
+  ],
+  [
+    /(lat[- ]?pull[- ]?down|pulldown|lat[- ]?pull|latzug).*(row|rudern)|(row|rudern).*(pull[- ]?down|latzug)/i,
+    "Latzug / Rudern"
+  ],
+  [/(press|presse).*(pec[- ]?d[eu]c?k?|fly)|double[- ]?chest/i, "Brustpresse / Butterfly"],
+  [
+    // „\bchin“: sonst trifft „Trizeps-Dip-Maschine“ (Mas-chin-e)
+    /(dip|barren).*(\bchin|klimmzug|pull)|(\bchin|klimmzug|pull[- ]?up).*(dip|barren)/i,
+    "Klimmzug / Dips"
+  ],
+  [
+    /dip.*(knee|leg|bein|knie)|(knee|leg|bein|knie).*dip|dip[- ]?station|captain'?s chair|vertical[- ]?knee/i,
+    "H\xFCftbeugen / Dips"
+  ],
+  [
+    /(leg[- ]?press|beinpresse).*(hack|squat)|(hack|squat).*(leg[- ]?press|beinpresse)/i,
+    "Beinpresse / Hack-Squat"
+  ],
+  [/(squat).*(calf|wade)/i, "Squat / Wade"],
+  [/(calf|wade).*(tib)|(tib).*(calf|wade)/i, "Wade / Tibialis"]
+];
+var SPECIFIC = [
+  [/abdominal[- ]?bench|bauchbank|sit[- ]?up|crunch[- ]?bench/i, "crunch"],
+  [/back[- ]?raise|hyper[- ]?extension|rückenstreck|roman chair/i, "back_extension"],
+  [
+    /glute\s?builder bench|hip[- ]?thrust|glute[- ]?bridge|buttocks bridge|glute[- ]?drive|booty/i,
+    "hip_thrust"
+  ],
+  [/preacher|scott|curl[- ]?bench|bizepsbank/i, "biceps_curl"],
+  [/seal[- ]?row|low[- ]?row|pulley[- ]?row|cable[- ]?row/i, "row"],
+  [/(leg[- ]?press|beinpresse).*(calf|wade)/i, "leg_press"],
+  [/calf|wade/i, "calf_standing"],
+  [
+    /glute[- ]?(trainer|machine)|rear[- ]?kick|kick[- ]?back|pomaschine|po[- ]?maschine|hip[- ]?extension/i,
+    "glute_kick"
+  ],
+  [/incline[- ]?bench[- ]?press|schrägbankdrücken/i, "press_incline"],
+  [/decline[- ]?bench[- ]?press/i, "press_decline"],
+  [/bench[- ]?press|bankdrücken/i, "press_flat"],
+  [/belt[- ]?squat|pit[- ]?shark/i, "belt_squat"],
+  [/leg[- ]?lift|beinhebe/i, "hip_flexion"],
+  [/hip[- ]?press|hip[- ]?&[- ]?back|hip and back/i, "hip_thrust"],
+  [/reverse[- ]?hyper/i, "reverse_hyper"],
+  [/tibia|tibialis/i, "tibialis"]
+];
+var STRONG_NONE = /\b(rack|rig|cage|käfig|jungle|monolift|synrgy)\b|rig\b|qube|multipower|squat[- ]?stand|adjustable[- ]?(cable|pulley)|dual[- ]?(adjustable[- ]?)?pulley|cable[- ]?cross|kabelzug[- ]?crossover|cable[- ]?(station|column|art)|multi[- ]?(gym|station|pulley)|\d[- ]?(st\b|station|stack)|stationen|turm\b|tower|tri[- ]?cable|high[- ]?low[- ]?pulley|low[- ]?pulley|universal[- ]?cable|smith|multipresse|multi[- ]?press|platform|plattform|power runner|pwr play|home gym|\bgym\b|functional|zugapparat|doppelzug|ständer|ablage|storage|kinesis|unica|power personal|flexability|perimeter|performancetrainer|plyo swing|tru pull|westside|leg package|pull lift|power pivot|rope pull|stall bars|\bversa\b|\binside\b|all in one|five business|faszien|trigger|feet 2|intercosti|super stretch|goflex|spagat|klappsitz|\bghd\b|double back superset|landmine|jammer|sled|schlitten/i;
+var BENCH_NONE = /bench|bank\b|bänke|\bboxes\b/i;
+var WEAK_NONE = /cable|kabel|seilzug|pulley|station|trainer|universal|mehrzweck|multifunktion|multi[- ]?hebe|multi[- ]?exercise|hub\b|module/i;
+var BEFORE_NAME = [
+  [
+    /incline.*(chest|brust|press)|(chest|brust).*incline|schräg\w*.*(brust|bank)|(brust|bank)\w*.*schräg/i,
+    "press_incline"
+  ],
+  [/decline.*(chest|brust|press)|(chest|brust).*decline|negativ/i, "press_decline"],
+  [/bent[- ]?over[- ]?lateral|bentover[- ]?lateral|rear[- ]?delt/i, "reverse_fly"]
+];
+var MACHINE_NAME_PATTERNS = [
+  [/ab(duction|duktor|ductor)|outer[- ]?thigh|außenseite/i, "abduction"],
+  [/ad(duction|duktor|ductor)|inner[- ]?thigh|innenseite/i, "adduction"],
+  [/pec[- ]?d[eu]c?k?\b|pectoral[- ]?fly|chest[- ]?fly|inclined? flight|arm[- ]?cross/i, "fly"],
+  [/pull[- ]?down|lat[- ]?machine|torso[- ]?arm|latissimus/i, "pulldown"],
+  [/high[- ]?row|rowing|incline[- ]?pull|rudermaschine|ruderzug/i, "row"],
+  [/abdominal|\babs\b|bauchmuskel|torso[- ]?flexion|trunk[- ]?flexion/i, "crunch"],
+  [/arm[- ]?extension|trizepsmaschine|tricep/i, "triceps"],
+  [/bicep/i, "biceps_curl"],
+  [/rotary|torso[- ]?rotation|drehmaschine|twist/i, "rotation"],
+  [/low(er)?[- ]?back|lumbar/i, "back_extension"],
+  [/schulterpresse|shoulder|deltoid[- ]?press|viking[- ]?press/i, "shoulder_press"],
+  [/squat/i, "hack_squat"],
+  [/chest|brust/i, "press_flat"],
+  [/glute|gluteus|gesäß/i, "glute_kick"],
+  [/hamstring|ghr\b/i, "leg_curl_lying"],
+  [/grip|griffkraft/i, "forearm"]
+];
+function guessMachinePattern(name, namePatterns) {
+  const n3 = name.trim();
+  if (!n3) return null;
+  const pat = (pattern, rule) => ({
+    kind: "pattern",
+    pattern,
+    rule
+  });
+  for (const [rule, label] of COMBO_NAME_RULES) {
+    const hit2 = typeof rule === "function" ? rule(n3) : rule.test(n3);
+    if (hit2 && !STRONG_NONE.test(n3)) return { kind: "combo", label };
+  }
+  for (const [rule, pattern] of SPECIFIC) {
+    if (!rule.test(n3)) continue;
+    if (pattern === "calf_standing") {
+      for (const [r2, p] of namePatterns) if (r2.test(n3)) return pat(p, "name");
+    }
+    return pat(pattern, "machine");
+  }
+  if (STRONG_NONE.test(n3) || BENCH_NONE.test(n3)) return { kind: "none" };
+  for (const [rule, pattern] of BEFORE_NAME) if (rule.test(n3)) return pat(pattern, "machine");
+  for (const [rule, pattern] of namePatterns) if (rule.test(n3)) return pat(pattern, "name");
+  for (const [rule, pattern] of MACHINE_NAME_PATTERNS)
+    if (rule.test(n3)) return pat(pattern, "machine");
+  if (WEAK_NONE.test(n3)) return { kind: "none" };
+  return null;
+}
+
+// src/domain/machinePatternsConfirmed.ts
+var CONFIRMED_PATTERNS = {
+  row: [
+    "cybex-eagle-11020",
+    // Cybex – Eagle | Incline Pull (11020)
+    "drax-pper-125",
+    // DRAX – PUREPLATE | Extreme Row (PPER-125)
+    "drax-ppfr-103",
+    // DRAX – PUREPLATE | Front Row (PPFR-103)
+    "drax-pplr-104",
+    // DRAX – PUREPLATE | Low Row (PPLR-104)
+    "drax-pplr-120",
+    // DRAX – PUREPLATE | ISO Linear Row (PPLR-120)
+    "drax-pptbr-114",
+    // DRAX – PUREPLATE | T Bar Row (PPTBR-114)
+    "drax-twf-214",
+    // DRAX – TWF | T-Bar Row (TWF 214)
+    "drax-twma-303",
+    // DRAX – TWMA | Low Cable Row (TWMA 303)
+    "drax-twma-311",
+    // DRAX – TWMA | Seated Row (TWMA 311)
+    "drax-twma-404-1",
+    // DRAX – TWMA | Multi Station-4ST (Lat Pulldown, Low Row, Triceps, Pulley) (TWMA 404-1)
+    "egym-smart-strength-series-3-seated-row",
+    // EGYM – Smart Strength Series 3 | Seated Row
+    "eleiko-seal-row-bench",
+    // Eleiko – Prestera | Seal Row Bench
+    "elitefts-elitefts-chest-supported-bent-over-row",
+    // EliteFTS – Chest Supported Bent Over Row
+    "elitefts-elitefts-low-row-machine-selectorized-bench",
+    // EliteFTS – Low Row with Bench - Selectorized
+    "elitefts-elitefts-prone-row-w-adjustable-j-cups",
+    // EliteFTS – Prone Row with Adjustable J Cups
+    "elitefts-elitefts-signature-seated-iso-row",
+    // EliteFTS – Signature Seated Iso Row
+    "elitefts-eliteftstm-signature-chest-supported-row",
+    // EliteFTS – Signature Chest Supported Row
+    "elitefts-lat-pulldown-w-low-row-selectorized",
+    // EliteFTS – Lat Pulldown w/ Low Row - Selectorized
+    "lifefitness-pwr-play-dual-cable-row",
+    // Life Fitness – PWR Play | Dual Cable Row
+    "lifefitness-pwr-play-row",
+    // Life Fitness – PWR Play | Row
+    "maxpump-bench-racks-a4000-39",
+    // Maxpump – Bench & Racks | T-Bar Row (A4000-39 / P-TR)
+    "maxpump-bench-racks-a4000-39a",
+    // Maxpump – Bench & Racks | V-Bar Row (A4000-39A)
+    "maxpump-elite-a5005",
+    // Maxpump – Elite | Seated Row (A5005)
+    "maxpump-evolution-a7008",
+    // Maxpump – Evolution | High Row & Low Row Superset (A7008)
+    "maxpump-evolution-a7096",
+    // Maxpump – Evolution | Classic Seated Cable Row (A7096)
+    "maxpump-evolution-a7100",
+    // Maxpump – Evolution | Ultra Iso Seated Row (A7100)
+    "maxpump-plate-loaded-a7014",
+    // Maxpump – Plate Loaded | Seated ISO Low Row (A7014)
+    "maxpump-plate-loaded-a7036",
+    // Maxpump – Plate Loaded | Classic Seated Long Row (A7036)
+    "maxpump-plate-loaded-a7038",
+    // Maxpump – Plate Loaded | Classic ISO Lateral Row (A7038)
+    "maxpump-plate-loaded-a7040",
+    // Maxpump – Plate Loaded | Max Multi Front Row (A7040)
+    "maxpump-plate-loaded-a7047",
+    // Maxpump – Plate Loaded | Supported Angle Row (A7047)
+    "maxpump-plate-loaded-a7048",
+    // Maxpump – Plate Loaded | Seated Middle Row (A7048)
+    "maxpump-plate-loaded-a7083",
+    // Maxpump – Plate Loaded | Pad Support Row (A7083)
+    "maxpump-plate-loaded-a7098",
+    // Maxpump – Plate Loaded | Seated Row (A7098)
+    "maxpump-plate-loaded-a7104",
+    // Maxpump – Plate Loaded | Crossover Seated Row (A7104)
+    "medx-strength-row",
+    // MedX – Strength | Row
+    "nautilus-1st-gen-compound-row-iii",
+    // Nautilus – 1st Gen | Compound Row III
+    "nautilus-1st-gen-rowing-back",
+    // Nautilus – 1st Gen | Rowing Back
+    "nautilus-2st-compound-row",
+    // Nautilus – 2ST | Compound Row
+    "nautilus-next-gen-compound-position-row",
+    // Nautilus – Next Gen | Compound Position Row
+    "nautilus-next-gen-rowing-back",
+    // Nautilus – Next Gen | Rowing Back
+    "nautilus-nitro-compound-row",
+    // Nautilus – Nitro | Compound Row
+    "nautilus-nitro-mid-row",
+    // Nautilus – Nitro | Mid Row
+    "nautilus-xpload-compound-row",
+    // Nautilus – XPload | Compound Row
+    "nautilus-xpload-t-bar-row",
+    // Nautilus – XPload | T-Bar Row
+    "realleader-fw-1005",
+    // Realleader USA – FW Line | T-Bar Rudern
+    "realleader-fw-1011",
+    // Realleader USA – FW Line | T-Bar Rudern, liegend
+    "realleader-fw-2012",
+    // Realleader USA – FW Line | T-Bar Rudern mit Brustauflage
+    "realleader-m2-1015",
+    // Realleader USA – M2 Line | Rudern / Hintere Schulter
+    "realleader-m2-1018",
+    // Realleader USA – M2 Line | Rudern im Sitzen
+    "realleader-m3-1015",
+    // Realleader USA – M3 Line | Rudern, sitzend
+    "realleader-m3-1015a",
+    // Realleader USA – M3 Line | Rudern, sitzend / Hintere Schulter
+    "realleader-m7-1009",
+    // Realleader USA – M7 Line | Rudern, sitzend (Dual)
+    "realleader-pro-1009",
+    // Realleader USA – RS Pro Line | Level Row
+    "realleader-rs-1004",
+    // Realleader USA – RS Line | Rudern
+    "rogers-pendulum-3-way-row",
+    // Rogers – Pendulum | 3-Way Row
+    "shua-sh-g6803",
+    // Shua Fitness – Seated Rowing (SH-G6803)
+    "shua-sh-g6868",
+    // Shua Fitness – Pulley Row (SH-G6868)
+    "shua-sh-g6904",
+    // Shua Fitness – ISO-Row (SH-G6904)
+    "shua-sh-g6921",
+    // Shua Fitness – T Bar Row (SH-G6921)
+    "shua-sh-g6922",
+    // Shua Fitness – ISO-High Row (SH-G6922)
+    "shua-sh-g6930",
+    // Shua Fitness – Low Row (SH-G6930)
+    "shua-sh-g6931",
+    // Shua Fitness – D.Y. Row (SH-G6931)
+    "shua-sh-g8804",
+    // Shua Fitness – Seated Row (SH-G8804)
+    "shua-sh-g8926",
+    // Shua Fitness – Seal Row Bench (SH-G8926)
+    "shua-sh-g9804",
+    // Shua Fitness – Seated Row (SH-G9804)
+    "strive-seated-row",
+    // Strive Fitness – Seated Row
+    "synergy-si-1-sr",
+    // Synergy Fitness – Infinity | Supported Row (SI-1-SR)
+    "technogym-mnwp"
+    // Technogym – Selection 900 Pulley
+  ],
+  pulldown: [
+    "cybex-eagle-11130",
+    // Cybex – Eagle | Lat Pulldown (11130)
+    "drax-pphr-102",
+    // DRAX – PUREPLATE | High Row (PPHR-102)
+    "drax-pprp-101",
+    // DRAX – PUREPLATE | Rotary Pulldown (PPRP-101)
+    "drax-twma-305",
+    // DRAX – TWMA | Lat Pull Down (TWMA 305)
+    "drax-twma-331",
+    // DRAX – TWMA | Long Pull - Lat Pull Down DUAL (TWMA 331)
+    "egym-smart-strength-series-3-lat-pulldown",
+    // EGYM – Smart Strength Series 3 | Lat Pulldown
+    "elitefts-elitefts-selectorized-lat-pulldown-machine",
+    // EliteFTS – Lat Pulldown – Selectorized
+    "elitefts-elitefts-signature-plate-loaded-lat-pulldown",
+    // EliteFTS – Signature Plate Loaded Lat Pulldown
+    "lifefitness-pwr-play-dual-cable-pulldown",
+    // Life Fitness – PWR Play | Dual Cable Pulldown
+    "lifefitness-pwr-play-pulldown",
+    // Life Fitness – PWR Play | Pulldown
+    "maxpump-elite-a5003",
+    // Maxpump – Elite | Lat Pulldown (High Pulley) (A5003)
+    "maxpump-evolution-a7035",
+    // Maxpump – Evolution | Seated Super Dual Pulldown (A7035)
+    "maxpump-plate-loaded-a7007",
+    // Maxpump – Plate Loaded | Classic Wide Pulldown (A7007)
+    "maxpump-plate-loaded-a7015",
+    // Maxpump – Plate Loaded | Seated Multi High Row (A7015)
+    "maxpump-plate-loaded-a7089",
+    // Maxpump – Plate Loaded | Crossover Lat Pulldown (A7089)
+    "maxpump-plate-loaded-a7093",
+    // Maxpump – Plate Loaded | Multi Front Lat Pulldown (A7093)
+    "medx-strength-torso-arm",
+    // MedX – Strength | Torso Arm
+    "nautilus-1st-gen-behind-neck-torso-arm",
+    // Nautilus – 1st Gen | Behind Neck/Torso Arm
+    "nautilus-1st-gen-torso-arm-ii",
+    // Nautilus – 1st Gen | Torso Arm II
+    "nautilus-1st-gen-torso-arm-iii",
+    // Nautilus – 1st Gen | Torso Arm III
+    "nautilus-early-series-behind-neck-torso-arm",
+    // Nautilus – Early Series | Behind Neck/Torso Arm
+    "nautilus-xpload-lat-pull",
+    // Nautilus – XPload | Lat Pull
+    "realleader-m2-1013",
+    // Realleader USA – M2 Line | Lat Pulldown
+    "realleader-m3-1013",
+    // Realleader USA – M3 Line | Lat Pulldown (Dual)
+    "realleader-m7-1008",
+    // Realleader USA – M7 Line | Pulldown
+    "realleader-pro-1006",
+    // Realleader USA – RS Pro Line | High Row (Dual)
+    "realleader-pro-1011",
+    // Realleader USA – RS Pro Line | Low Row
+    "realleader-pro-1012",
+    // Realleader USA – RS Pro Line | Front Lat Pulldown
+    "realleader-pro-1018",
+    // Realleader USA – RS Pro Line | Latzug von oben mit engem/weitem Griff
+    "realleader-rs-1005",
+    // Realleader USA – RS Line | Front Latzug, Untergriff
+    "realleader-rs-1006",
+    // Realleader USA – RS Line | High Row
+    "realleader-rs-1009",
+    // Realleader USA – RS Line | Low Row
+    "realleader-rs-1015",
+    // Realleader USA – RS Line | Lat Pulldown
+    "rogers-pendulum-lat-pull-pro",
+    // Rogers – Pendulum | Lat Pull Pro
+    "shua-sh-g6806",
+    // Shua Fitness – Lat Pulldown (SH-G6806)
+    "shua-sh-g6903",
+    // Shua Fitness – ISO-Lat Pulldown (SH-G6903)
+    "shua-sh-g6932",
+    // Shua Fitness – Lat Pulldown Circular (SH-G6932)
+    "shua-sh-g7703",
+    // Shua Fitness – Hybrid Lat Pulldown (SH-G7703)
+    "shua-sh-g7704",
+    // Shua Fitness – Hybrid Seated Row (SH-G7704)
+    "shua-sh-g8803",
+    // Shua Fitness – Lat Pulldown (SH-G8803)
+    "shua-sh-g8927",
+    // Shua Fitness – ISO-Lateral Lat Pulldown (SH-G8927)
+    "strive-lat-pulldown",
+    // Strive Fitness – Lat Pulldown
+    "synergy-si-1-lm"
+    // Synergy Fitness – Infinity | Lat Machine (SI-1-LM)
+  ],
+  press_flat: [
+    "cybex-eagle-11000",
+    // Cybex – Eagle | Chest Press (11000)
+    "drax-ppb-128",
+    // DRAX – PUREPLATE | Bench Press (PPB-128)
+    "drax-ppcp-105",
+    // DRAX – PUREPLATE | Chest Press (PPCP-105)
+    "drax-pplcp-127",
+    // DRAX – PUREPLATE | Leveraged Chest Press (PPLCP-127)
+    "drax-ppshp-116",
+    // DRAX – PUREPLATE | Super Horizontal Bench Press (PPSHP-116)
+    "drax-twf-210",
+    // DRAX – TWF | Supine Olympic Bench (TWF 210)
+    "drax-twf-210-1",
+    // DRAX – TWF | Supine Bench with Safety Bar (TWF 210-1)
+    "drax-twma-301",
+    // DRAX – TWMA | Chest Press (TWMA 301)
+    "drax-vt317",
+    // DRAX – VECTOR | Converging Chest Press (VT317)
+    "egym-smart-strength-series-3-chest-press",
+    // EGYM – Smart Strength Series 3 | Chest Press
+    "eigen-mwo1czys-oz2uv",
+    // Galaxy Sport – Brustpresse Chest Press
+    "eleiko-ipf-competition-combo-rack",
+    // Eleiko – Competition | IPF Competition Combo Rack
+    "eleiko-olympic-flat-bench",
+    // Eleiko – Prestera | Olympic Flat Bench
+    "eleiko-wppo-powerlifting-bench-press",
+    // Eleiko – Competition | WPPO Powerlifting Bench Press
+    "eleiko-wppo-powerlifting-bench-press-pallet",
+    // Eleiko – Competition | WPPO Powerlifting Bench Press Pallet
+    "elitefts-elitefts-flat-bench-competition-bench",
+    // EliteFTS – Flat Bench - Competition Bench
+    "elitefts-elitefts-flat-bench-deluxe-competition-bench",
+    // EliteFTS – Flat Bench - Deluxe Competition Bench
+    "elitefts-elitefts-signature-3-16-deluxe-competition-flat-bench",
+    // EliteFTS – Signature 3/16" Deluxe Competition Flat Bench
+    "elitefts-elitefts-signature-competition-bench",
+    // EliteFTS – Signature Competition Bench
+    "elitefts-elitefts-signature-competition-combo-rack",
+    // EliteFTS – Signature Competition Combo Rack
+    "elitefts-elitefts-signature-competition-olympic-bench-with-safeties-foot-lever-and-logo-p",
+    // EliteFTS – Signature Competition Olympic Bench with Safeties Foot Lever and Logo Panels
+    "elitefts-elitefts-signature-seated-chest-press-w-adjustable-handles",
+    // EliteFTS – Signature Seated Chest Press w/Adjustable Handles
+    "elitefts-elitefts-standing-chest-press",
+    // EliteFTS – Standing Chest Press
+    "gym80-4097",
+    // gym80 – 4097 Basic Drückbank
+    "hammerstrength-benches-racks-olympic-flat-bench",
+    // Hammer Strength – Benches & Racks | Olympic Flat Bench
+    "lifefitness-benches-racks-olympic-flat-bench",
+    // Life Fitness – Benches & Racks | Olympic Flat Bench
+    "maxpump-bench-racks-a4000-48a",
+    // Maxpump – Bench & Racks | Plate Flat Bench (A4000-48A)
+    "maxpump-elite-a5001",
+    // Maxpump – Elite | Seated Chest Press (A5001)
+    "maxpump-evolution-a7102",
+    // Maxpump – Evolution | Ultra Iso Chest Press (A7102)
+    "maxpump-plate-loaded-a7011",
+    // Maxpump – Plate Loaded | Classic Seated Chest Press (A7011)
+    "maxpump-plate-loaded-a7062",
+    // Maxpump – Plate Loaded | ISO Bench Press Pro (A7062)
+    "medx-strength-chest-press",
+    // MedX – Strength | Chest Press
+    "megamass-xpload-linear-press",
+    // MegaMass – Xpload | Xpload Linear Press
+    "nautilus-1st-gen-bench-press-iii",
+    // Nautilus – 1st Gen | Bench Press III
+    "nautilus-2st-bench-press",
+    // Nautilus – 2ST | Bench Press
+    "nautilus-2st-vertical-chest-press",
+    // Nautilus – 2ST | Vertical Chest Press
+    "nautilus-early-series-infimetric-bench",
+    // Nautilus – Early Series | Infimetric Bench
+    "nautilus-next-gen-bench-press",
+    // Nautilus – Next Gen | Bench Press
+    "nautilus-nitro-vertical-chest",
+    // Nautilus – Nitro | Vertical Chest
+    "realleader-fw-1001",
+    // Realleader USA – FW Line | OL Flachbank
+    "realleader-m2-1001",
+    // Realleader USA – M2 Line | Brustpresse
+    "realleader-m3-1001",
+    // Realleader USA – M3 Line | Brustpresse (Dual)
+    "realleader-m7-1001",
+    // Realleader USA – M7 Line | Brustpresse
+    "realleader-pro-1001",
+    // Realleader USA – RS Pro Line | Brustpresse (Dual)
+    "realleader-pro-1002",
+    // Realleader USA – RS Pro Line | Horizontale Brustpresse (Dual)
+    "realleader-pro-1010",
+    // Realleader USA – RS Pro Line | Wide Chest
+    "realleader-rs-1001",
+    // Realleader USA – RS Line | Bankdrücken
+    "realleader-rs-1007",
+    // Realleader USA – RS Line | Bankdrücken, horizontal
+    "realleader-rs-1014",
+    // Realleader USA – RS Line | Wide Chest
+    "rogers-pendulum-vertical-chest-press",
+    // Rogers – Pendulum | Vertical Chest Press
+    "shua-sh-g6371",
+    // Shua Fitness – Olympic Flat Bench (SH-G6371)
+    "shua-sh-g6801",
+    // Shua Fitness – Chest Press (SH-G6801)
+    "shua-sh-g6901",
+    // Shua Fitness – ISO-Chest Press (SH-G6901)
+    "shua-sh-g6918",
+    // Shua Fitness – ISO-Horizontal Bench Press (SH-G6918)
+    "shua-sh-g6928",
+    // Shua Fitness – Wide Chest Press (SH-G6928)
+    "shua-sh-g7701",
+    // Shua Fitness – Hybrid Chest Press (SH-G7701)
+    "shua-sh-g8801",
+    // Shua Fitness – Chest Press (SH-G8801)
+    "shua-sh-g8912",
+    // Shua Fitness – ISO-Lateral Chest Press (SH-G8912)
+    "shua-sh-g9801",
+    // Shua Fitness – Chest Press (SH-G9801)
+    "synergy-si-1-cp"
+    // Synergy Fitness – Infinity | Chest Press (SI-1-CP)
+  ],
+  press_incline: [
+    "cybex-eagle-11150",
+    // Cybex – Eagle | Incline Press (11150)
+    "drax-ppib-129",
+    // DRAX – PUREPLATE | Incline Bench Press (PPIB-129)
+    "drax-ppicp-113",
+    // DRAX – PUREPLATE | Incline Chest Press (PPICP-113)
+    "drax-twf-105",
+    // DRAX – TWF | Plate Loaded Incline Bench (TWF 105)
+    "drax-twma-312",
+    // DRAX – TWMA | Incline Chest Press (TWMA 312)
+    "drax-twma-315",
+    // DRAX – TWMA | Multi Press DUAL (TWMA 315)
+    "drax-vt318",
+    // DRAX – VECTOR | Converging Incline Chest Press (VT318)
+    "eleiko-olympic-incline-bench",
+    // Eleiko – Prestera | Olympic Incline Bench
+    "gym80-4096",
+    // gym80 – 4096 Basic Schrägbank
+    "gym80-4103",
+    // gym80 – 4103 Basic Drückbank verstellbar
+    "hammerstrength-benches-racks-olympic-incline-bench",
+    // Hammer Strength – Benches & Racks | Olympic Incline Bench
+    "lifefitness-benches-racks-olympic-incline-bench",
+    // Life Fitness – Benches & Racks | Olympic Incline Bench
+    "maxpump-bench-racks-a4000-31",
+    // Maxpump – Bench & Racks | Olympic Incline Bench (A4000-31 / F-OIB)
+    "maxpump-bench-racks-a4000-48",
+    // Maxpump – Bench & Racks | Plate Incline Bench (A4000-48)
+    "maxpump-elite-a5022",
+    // Maxpump – Elite | Incline Chest Press (A5022)
+    "maxpump-evolution-a7101",
+    // Maxpump – Evolution | Ultra Iso Incline Chest Press (A7101)
+    "maxpump-plate-loaded-a7010",
+    // Maxpump – Plate Loaded | Classic Incline Chest Press (A7010)
+    "maxpump-plate-loaded-a7046",
+    // Maxpump – Plate Loaded | Crossover Incline Chest Press (A7046)
+    "maxpump-plate-loaded-a7086",
+    // Maxpump – Plate Loaded | ISO Incline Chest Press (A7086)
+    "nautilus-1st-gen-40-chest-shoulder",
+    // Nautilus – 1st Gen | 40 Chest/Shoulder
+    "nautilus-2st-incline-press",
+    // Nautilus – 2ST | Incline Press
+    "nautilus-next-gen-incline-press",
+    // Nautilus – Next Gen | Incline Press
+    "nautilus-nitro-incline-press",
+    // Nautilus – Nitro | Incline Press
+    "nautilus-xpload-incline-press",
+    // Nautilus – XPload | Incline Press
+    "panatta-olympic-smith-machine-counterbalanced",
+    // Panatta – 1FW520 Olympic smith machine counterbalanced
+    "realleader-fw-1002",
+    // Realleader USA – FW Line | OL Incline Bank
+    "realleader-pro-1008",
+    // Realleader USA – RS Pro Line | Powersmith Dual, Incline Chest und Schulter
+    "realleader-pro-1015",
+    // Realleader USA – RS Pro Line | Incline Brustpresse
+    "realleader-rs-1008",
+    // Realleader USA – RS Line | Incline Brustpresse
+    "realleader-rs-1012a",
+    // Realleader USA – RS Line | Schulterpresse in Schräglage
+    "realleader-rs-1013",
+    // Realleader USA – RS Line | Super Incline Brustpresse
+    "shua-sh-g6873",
+    // Shua Fitness – Olympic Incline Bench (SH-G6873)
+    "shua-sh-g6917"
+    // Shua Fitness – ISO-Inclined Bench Press (SH-G6917)
+  ],
+  press_decline: [
+    "drax-ppdb-130",
+    // DRAX – PUREPLATE | Decline Bench Press (PPDB-130)
+    "hammerstrength-benches-racks-olympic-decline-bench",
+    // Hammer Strength – Benches & Racks | Olympic Decline Bench
+    "lifefitness-benches-racks-olympic-decline-bench",
+    // Life Fitness – Benches & Racks | Olympic Decline Bench
+    "maxpump-bench-racks-a4000-32",
+    // Maxpump – Bench & Racks | Olympic Decline Bench (A4000-32 / F-ODB)
+    "maxpump-bench-racks-a4000-48b",
+    // Maxpump – Bench & Racks | Plate Decline Bench (A4000-48B)
+    "maxpump-evolution-a7088",
+    // Maxpump – Evolution | Decline Pec Dec Fly (A7088)
+    "maxpump-plate-loaded-a7087",
+    // Maxpump – Plate Loaded | ISO Decline Chest Press (A7087)
+    "maxpump-plate-loaded-a7092",
+    // Maxpump – Plate Loaded | Decline Chest Press (A7092)
+    "nautilus-1st-gen-duo-decline-chest",
+    // Nautilus – 1st Gen | Duo Decline Chest
+    "nautilus-next-gen-duo-decline-press",
+    // Nautilus – Next Gen | Duo Decline Press
+    "realleader-fw-1003",
+    // Realleader USA – FW Line | OL Decline Bank
+    "realleader-rs-1003",
+    // Realleader USA – RS Line | Decline Brustpresse
+    "shua-sh-g6872",
+    // Shua Fitness – Olympic Decline Bench (SH-G6872)
+    "shua-sh-g6902"
+    // Shua Fitness – ISO-Leverage Decline Chest Press (SH-G6902)
+  ],
+  shoulder_press: [
+    "cybex-eagle-11010",
+    // Cybex – Eagle | Overhead Press (11010)
+    "drax-ppdps-119",
+    // DRAX – PUREPLATE | Dual Power Smith Shoulder (PPDPS-119)
+    "drax-ppsp-106",
+    // DRAX – PUREPLATE | Shoulder Press (PPSP-106)
+    "drax-ppvp-117",
+    // DRAX – PUREPLATE | Viking Press (PPVP-117)
+    "drax-twma-302",
+    // DRAX – TWMA | Shoulder Press (TWMA 302)
+    "drax-vt316",
+    // DRAX – VECTOR | Converging Shoulder Press (VT316)
+    "egym-smart-strength-series-3-shoulder-press",
+    // EGYM – Smart Strength Series 3 | Shoulder Press
+    "eigen-mwaicbt7-blapr",
+    // Gym80 – Total Shoulder
+    "eigen-mwkresan-rx8zj",
+    // Icarian – Shoulder Press
+    "eigen-mwmohmfe-3m3hz",
+    // Gym80 – Gen 1 | Schulterpresse
+    "elitefts-elitefts-signature-viking-press",
+    // EliteFTS – Signature Viking Press
+    "lifefitness-benches-racks-olympic-military-bench",
+    // Life Fitness – Benches & Racks | Olympic Military Bench
+    "maxpump-bench-racks-a7055",
+    // Maxpump – Bench & Racks | Safety with Pivot Shoulder Press Bench (A7055)
+    "maxpump-elite-a5004",
+    // Maxpump – Elite | Shoulder Press (A5004)
+    "maxpump-evolution-a7103",
+    // Maxpump – Evolution | Ultra Iso Shoulder Press (A7103)
+    "maxpump-plate-loaded-a7005",
+    // Maxpump – Plate Loaded | Supine Shoulder Press (A7005)
+    "maxpump-plate-loaded-a7042",
+    // Maxpump – Plate Loaded | Military Shoulder Press Pro (A7042)
+    "maxpump-plate-loaded-a7044",
+    // Maxpump – Plate Loaded | Crossover Multi Shoulder Press (A7044)
+    "maxpump-plate-loaded-a7053",
+    // Maxpump – Plate Loaded | Viking Press (A7053)
+    "maxpump-plate-loaded-a7060",
+    // Maxpump – Plate Loaded | Multi Shoulder Press (A7060)
+    "medx-strength-overhead-press",
+    // MedX – Strength | Overhead Press
+    "nautilus-1st-gen-70-shoulder",
+    // Nautilus – 1st Gen | 70 Shoulder
+    "nautilus-1st-gen-overhead-press-ii",
+    // Nautilus – 1st Gen | Overhead Press II
+    "nautilus-2st-overhead-press",
+    // Nautilus – 2ST | Overhead Press
+    "nautilus-next-gen-overhead-press",
+    // Nautilus – Next Gen | Overhead Press
+    "realleader-m2-1007",
+    // Realleader USA – M2 Line | Schulterpresse
+    "realleader-m3-1007",
+    // Realleader USA – M3 Line | Schulterpresse
+    "realleader-m7-1003",
+    // Realleader USA – M7 Line | Schulterpresse
+    "realleader-pro-1003",
+    // Realleader USA – RS Pro Line | Schulterpresse (Dual)
+    "realleader-rs-1012b",
+    // Realleader USA – RS Line | Schulterpresse, senkrecht
+    "rogers-pendulum-shoulder-incline",
+    // Rogers – Pendulum | Shoulder Incline
+    "shua-sh-g6804",
+    // Shua Fitness – Shoulder Press (SH-G6804)
+    "shua-sh-g6905",
+    // Shua Fitness – ISO-Shoulder Press (SH-G6905)
+    "shua-sh-g7705",
+    // Shua Fitness – Hybrid Shoulder Press (SH-G7705)
+    "shua-sh-g8802",
+    // Shua Fitness – Shoulder Press (SH-G8802)
+    "shua-sh-g8913",
+    // Shua Fitness – ISO-Lateral Shoulder Press (SH-G8913)
+    "shua-sh-g9802",
+    // Shua Fitness – Shoulder Press (SH-G9802)
+    "synergy-si-1-sp"
+    // Synergy Fitness – Infinity | Shoulder Press (SI-1-SP)
+  ],
+  dip: [
+    "drax-twma-313",
+    // DRAX – TWMA | Seated Dip (TWMA 313)
+    "lifefitness-pwr-play-dip",
+    // Life Fitness – PWR Play | Dip
+    "maxpump-elite-a5006",
+    // Maxpump – Elite | Seated Dip (A5006)
+    "maxpump-plate-loaded-a7061",
+    // Maxpump – Plate Loaded | Standing Tricep Extension & Dip (A7061)
+    "medx-strength-seated-dip",
+    // MedX – Strength | Seated Dip
+    "nautilus-1st-gen-seated-dip-iii",
+    // Nautilus – 1st Gen | Seated Dip III
+    "nautilus-2st-seated-dip",
+    // Nautilus – 2ST | Seated Dip
+    "nautilus-next-gen-seated-dip",
+    // Nautilus – Next Gen | Seated Dip
+    "nautilus-nitro-seated-dip",
+    // Nautilus – Nitro | Seated Dip
+    "nautilus-xpload-seated-dip",
+    // Nautilus – XPload | Seated Dip
+    "realleader-m2-1011b",
+    // Realleader USA – M2 Line | Trizeps-Dip
+    "realleader-m3-1011",
+    // Realleader USA – M3 Line | Trizeps-Dip
+    "realleader-m7-1006",
+    // Realleader USA – M7 Line | Trizeps-Dip
+    "realleader-pro-1016",
+    // Realleader USA – RS Pro Line | Sitzende Trizeps-Dip-Maschine
+    "realleader-rs-1031",
+    // Realleader USA – RS Line | Trizeps-Dip-Maschine
+    "synergy-si-1-sd"
+    // Synergy Fitness – Infinity | Seated Dip (SI-1-SD)
+  ],
+  fly: [
+    "drax-pppdf-115",
+    // DRAX – PUREPLATE | Pec Deck Fly (PPPDF-115)
+    "drax-pppf-118",
+    // DRAX – PUREPLATE | Pectoral Fly (PPPF-118)
+    "drax-twma-306",
+    // DRAX – TWMA | Butter Fly (Pec Fly) (TWMA 306)
+    "egym-smart-strength-series-3-butterfly",
+    // EGYM – Smart Strength Series 3 | Butterfly
+    "maxpump-evolution-a7009",
+    // Maxpump – Evolution | Pec Dec Fly Pro (A7009)
+    "maxpump-plate-loaded-a7017",
+    // Maxpump – Plate Loaded | Incline Pec Dec Fly (A7017)
+    "maxpump-plate-loaded-a7045",
+    // Maxpump – Plate Loaded | Crossover Flat Chest Press (A7045)
+    "maxpump-plate-loaded-a7078",
+    // Maxpump – Plate Loaded | Multi Flat Chest Fly (0-10 Degree) (A7078)
+    "medx-strength-arm-cross",
+    // MedX – Strength | Arm Cross
+    "nautilus-1st-gen-10-chest",
+    // Nautilus – 1st Gen | 10 Chest
+    "nautilus-1st-gen-men-s-chest",
+    // Nautilus – 1st Gen | Men's Chest
+    "nautilus-1st-gen-women-s-chest",
+    // Nautilus – 1st Gen | Women's Chest
+    "nautilus-2st-pec-fly",
+    // Nautilus – 2ST | Pec Fly
+    "nautilus-next-gen-10-chest",
+    // Nautilus – Next Gen | 10 Chest
+    "nautilus-next-gen-men-s-chest",
+    // Nautilus – Next Gen | Men's Chest
+    "nautilus-nitro-pec-fly",
+    // Nautilus – Nitro | Pec Fly
+    "realleader-fm-1008",
+    // Realleader USA – FM Line | Crossover-Station
+    "realleader-m2-1012",
+    // Realleader USA – M2 Line | Butterfly
+    "realleader-m3-1012",
+    // Realleader USA – M3 Line | Butterfly
+    "realleader-m7-1007",
+    // Realleader USA – M7 Line | Butterfly
+    "realleader-pro-1013",
+    // Realleader USA – RS Pro Line | Incline Pec Fly
+    "realleader-rs-1048",
+    // Realleader USA – RS Line | Butterfly Incline
+    "shua-sh-g6919",
+    // Shua Fitness – ISO-Inclined Flight Machine (SH-G6919)
+    "shua-sh-g7702"
+    // Shua Fitness – Hybrid Pectoral Fly (SH-G7702)
+  ],
+  reverse_fly: [
+    "egym-smart-strength-series-3-reverse-butterfly",
+    // EGYM – Smart Strength Series 3 | Reverse Butterfly
+    "maxpump-bench-racks-a4000-52",
+    // Maxpump – Bench & Racks | Bentover Lateral Raise (A4000-52)
+    "maxpump-plate-loaded-a7004"
+    // Maxpump – Plate Loaded | Seated Rear Deltoid (A7004)
+  ],
+  leg_press: [
+    "cybex-eagle-11040",
+    // Cybex – Eagle | Leg Press (11040)
+    "drax-pplp-108",
+    // DRAX – PUREPLATE | Power Leg Press (PPLP-108)
+    "drax-twf-501",
+    // DRAX – TWF | Linear Leg Press (TWF 501)
+    "drax-twma-101",
+    // DRAX – TWMA | Seated Leg Press (TWMA 101)
+    "egym-smart-strength-series-3-leg-press",
+    // EGYM – Smart Strength Series 3 | Leg Press
+    "eigen-mwj5ipb5-2lus9",
+    // Paramount – Squat Press
+    "eigen-mwm6vjpp-ubq4f",
+    // Hammer Strength – Plate Loaded | Plate Loaded Leg Press
+    "eigen-mwm6yn6a-masun",
+    // Hammer Strength – Plate Loaded | Plate Loaded Iso Lateral Leg Press
+    "eigen-mwm73wjp-3bglu",
+    // Gym80 – Gen 1 | Leg Press Beinpresse
+    "eigen-mwm76f2g-ftwc0",
+    // Icarian – Leg Press Beinpresse
+    "eigen-mwm79x6z-xrbk7",
+    // Nautilus – XPload | XPload Leg Press Beinpresse
+    "eigen-mwm7e5gx-ddp77",
+    // Schnell – Leg Press "Car"
+    "elitefts-elitefts-deluxe-lever-squat-press-machine-with-weight-storage",
+    // EliteFTS – Deluxe Lever Squat + Press Machine with Weight Storage
+    "elitefts-elitefts-leg-press",
+    // EliteFTS – Leg Press
+    "elitefts-elitefts-signature-iso-leg-press-small-footprint",
+    // EliteFTS – Signature Iso-Leg Press - Small Footprint
+    "elitefts-monster-mondo-leg-press",
+    // EliteFTS – Monster Mondo Leg Press
+    "elitefts-signature-power-pivot-machine",
+    // EliteFTS – Signature Power Pivot Machine
+    "elitefts-spirit-leg-press-calf",
+    // EliteFTS – Leg Press and Calf Extension
+    "hammerstrength-plate-loaded-h-squat",
+    // Hammer Strength – Plate Loaded | H-Squat
+    "maxpump-elite-a5009",
+    // Maxpump – Elite | Seated Leg Press (A5009)
+    "maxpump-evolution-a7022",
+    // Maxpump – Evolution | Leg Press & Extension Superset (A7022)
+    "maxpump-evolution-a7024",
+    // Maxpump – Evolution | Horizontal Multi Leg Press (A7024)
+    "maxpump-plate-loaded-a6017",
+    // Maxpump – Plate Loaded | Power Leg Press (A6017)
+    "maxpump-plate-loaded-a7016",
+    // Maxpump – Plate Loaded | Vertical Leg Press (A7016)
+    "maxpump-plate-loaded-a7051",
+    // Maxpump – Plate Loaded | 70-Degree Leg Press (A7051)
+    "maxpump-plate-loaded-a7112",
+    // Maxpump – Plate Loaded | Max Pivot Press (A7112)
+    "medx-strength-leg-press",
+    // MedX – Strength | Leg Press
+    "nautilus-1st-gen-compound-leg",
+    // Nautilus – 1st Gen | Compound Leg
+    "nautilus-1st-gen-duo-leg-press",
+    // Nautilus – 1st Gen | Duo Leg Press
+    "nautilus-2st-leg-press",
+    // Nautilus – 2ST | Leg Press
+    "nautilus-early-series-compound-leg-spider-cam",
+    // Nautilus – Early Series | Compound Leg (Spider Cam)
+    "nautilus-next-gen-leg-press",
+    // Nautilus – Next Gen | Leg Press
+    "nautilus-nitro-leg-press",
+    // Nautilus – Nitro | Leg Press
+    "realleader-fm-1024d",
+    // Realleader USA – FM Line | 45-Grad-Beinpresse
+    "realleader-fw-1018",
+    // Realleader USA – FW Line | Kniebeugenständer
+    "realleader-m2-1009",
+    // Realleader USA – M2 Line | Beinpresse, sitzend
+    "realleader-m3-1009",
+    // Realleader USA – M3 Line | Beinpresse, sitzend
+    "realleader-m7-2005",
+    // Realleader USA – M7 Line | Sitzende Beinpresse
+    "realleader-pf-1009",
+    // Realleader USA – PF Line | Beinpresse / Wadenmaschine
+    "realleader-pro-2011",
+    // Realleader USA – RS Pro Line | Beinpresse
+    "realleader-rs-1023",
+    // Realleader USA – RS Line | Beinpresse, sitzend (Dual)
+    "realleader-rs-1029",
+    // Realleader USA – RS Line | Schräge Beinpresse
+    "realleader-rs-1039",
+    // Realleader USA – RS Line | Vertikale Beinpresse
+    "shua-sh-g6809",
+    // Shua Fitness – Seated Leg Press (SH-G6809)
+    "shua-sh-g6975",
+    // Shua Fitness – Linear Leg Press (SH-G6975)
+    "shua-sh-g7707",
+    // Shua Fitness – Hybrid Leg Press (SH-G7707)
+    "shua-sh-g8805",
+    // Shua Fitness – Seated Leg Press (SH-G8805)
+    "shua-sh-g8919",
+    // Shua Fitness – ISO-Lateral Linear Leg Press (SH-G8919)
+    "shua-sh-g9805",
+    // Shua Fitness – Seated Leg Press (SH-G9805)
+    "strive-leg-press-s-108",
+    // Strive Fitness – Leg Press (S-108)
+    "synergy-sd-1-lp",
+    // Synergy Fitness – Dual | Dual Leg Press / Calf (SD-1-LP)
+    "synergy-si-1-olp",
+    // Synergy Fitness – Infinity | Omni Leg Press (SI-1-OLP)
+    "watson-pakulski-leg-package"
+    // Watson – PL Pakulski Leg Package
+  ],
+  hack_squat: [
+    "drax-pphp-131",
+    // DRAX – PUREPLATE | Hack Press (PPHP-131)
+    "drax-pphs-109",
+    // DRAX – PUREPLATE | Hack Squat (PPHS-109)
+    "egym-smart-strength-series-3-squat",
+    // EGYM – Smart Strength Series 3 | Squat
+    "eigen-mx2e3psz-lu8ii",
+    // Hammer Strength – Linear Hack Squat
+    "elitefts-elitefts-monster-hack-squat",
+    // EliteFTS – Monster Hack Squat
+    "elitefts-elitefts-power-squat",
+    // EliteFTS – Power Squat
+    "elitefts-elitefts-signature-pendulum-squat",
+    // EliteFTS – Signature Pendulum Squat
+    "hammerstrength-plate-loaded-v-squat",
+    // Hammer Strength – Plate Loaded | V-Squat
+    "lifefitness-benches-racks-olympic-squat-rack",
+    // Life Fitness – Benches & Racks | Olympic Squat Rack
+    "lifefitness-plate-loaded-ground-base-multi-squat",
+    // Hammer Strength – Ground Base Multi-Squat
+    "lifefitness-plate-loaded-squat-high-pull",
+    // Hammer Strength – Ground Base Squat / High Pull
+    "maxpump-glutemax-a7002",
+    // Maxpump – GluteMax | Squat Station Pro (A7002)
+    "maxpump-glutemax-a7073",
+    // Maxpump – GluteMax | Power Squat (A7073)
+    "maxpump-plate-loaded-a7049",
+    // Maxpump – Plate Loaded | Pendulum Squat Pro (A7049)
+    "maxpump-plate-loaded-a7072",
+    // Maxpump – Plate Loaded | Multi Hack Squat (A7072)
+    "maxpump-plate-loaded-a7080",
+    // Maxpump – Plate Loaded | 3D Safety Squat (A7080)
+    "maxpump-plate-loaded-a7081",
+    // Maxpump – Plate Loaded | Double Track Squat (A7081)
+    "maxpump-plate-loaded-a7090",
+    // Maxpump – Plate Loaded | Reverse Squat (A7090)
+    "panatta-power-runner",
+    // Panatta – 1FE098 Power runner
+    "panatta-power-runner-2",
+    // Panatta – 1FW098 Power runner
+    "realleader-fm-1024e",
+    // Realleader USA – FM Line | Hackenschmidt
+    "realleader-pro-2003",
+    // Realleader USA – RS Pro Line | Bothway Squat, Bodenplatte verstellbar
+    "realleader-pro-2006",
+    // Realleader USA – RS Pro Line | Pendulum
+    "realleader-rs-1026",
+    // Realleader USA – RS Line | Kniebeugenmaschine
+    "realleader-rs-1033",
+    // Realleader USA – RS Line | Hackenschmidt
+    "realleader-rs-1035",
+    // Realleader USA – RS Line | Bothway Squat
+    "rogers-pendulum-power-squat-pro",
+    // Rogers – Pendulum | Power Squat Pro
+    "rogers-pendulum-power-squat-pro-xt",
+    // Rogers – Pendulum | Power Squat Pro XT
+    "rogers-pendulum-seated-squat-pro",
+    // Rogers – Pendulum | Seated Squat Pro
+    "shua-sh-g6354",
+    // Shua Fitness – Squat Rack (SH-G6354)
+    "shua-sh-g6913",
+    // Shua Fitness – V Squat (SH-G6913)
+    "shua-sh-g6914",
+    // Shua Fitness – Linear Hack Press (SH-G6914)
+    "shua-sh-g6924",
+    // Shua Fitness – Pendulum Squat (SH-G6924)
+    "watson-westside-plyo-swing"
+    // Watson – PL Plyo Swing
+  ],
+  belt_squat: [
+    "drax-ppvs-107",
+    // DRAX – PUREPLATE | V-Squat (PPVS-107)
+    "elitefts-deluxe-belt-squat-compact-w-storage",
+    // EliteFTS – Deluxe Belt Squat Compact with Storage
+    "elitefts-the-elitefts-tiger-belt-squat",
+    // EliteFTS – Tiger Belt Squat
+    "maxpump-glutemax-a7001",
+    // Maxpump – GluteMax | Belt Squat (A7001)
+    "realleader-pro-2004",
+    // Realleader USA – RS Pro Line | Belt Squat
+    "rogers-pendulum-pit-shark-short",
+    // Rogers – Pendulum | Pit Shark (Short)
+    "rogers-pendulum-pit-shark-tall",
+    // Rogers – Pendulum | Pit Shark (Tall)
+    "shua-sh-g6920"
+    // Shua Fitness – Belt Squat (SH-G6920)
+  ],
+  leg_extension: [
+    "drax-twma-102",
+    // DRAX – TWMA | Leg Extension (TWMA 102)
+    "drax-twma-102-1",
+    // DRAX – TWMA | Leg Extension Adjustable (TWMA 102-1)
+    "egym-smart-strength-series-3-leg-extension",
+    // EGYM – Smart Strength Series 3 | Leg Extension
+    "eigen-mwm7lchj-b0xxf",
+    // Cybex – Eagle | Leg Extension (11051)
+    "eigen-mwm7mpw3-bu9u9",
+    // Galaxy Sport – Beinstrecker Leg Extension
+    "eigen-mwm7ov6k-4w41f",
+    // Gym80 – Gen 1 | Beinstrecker Leg Extension
+    "elitefts-elitefts-signature-deluxe-leg-extension-selectorized-w-250lb-weight-stack",
+    // EliteFTS – Signature Deluxe Leg Extension – Selectorized w/ 250lb Weight Stack
+    "maxpump-elite-a5010",
+    // Maxpump – Elite | Leg Extension (A5010)
+    "maxpump-evolution-a7064",
+    // Maxpump – Evolution | Classic Power Leg Extension (A7064)
+    "maxpump-plate-loaded-a7076",
+    // Maxpump – Plate Loaded | Iso Leg Extension (A7076)
+    "maxpump-plate-loaded-a7084",
+    // Maxpump – Plate Loaded | Leg Extension (A7084)
+    "medx-strength-leg-extension",
+    // MedX – Strength | Leg Extension
+    "nautilus-1st-gen-leg-extension-i",
+    // Nautilus – 1st Gen | Leg Extension I
+    "nautilus-1st-gen-leg-extension-ii",
+    // Nautilus – 1st Gen | Leg Extension II
+    "nautilus-2st-leg-extension",
+    // Nautilus – 2ST | Leg Extension
+    "nautilus-early-series-super-leg-extension-spider-cam",
+    // Nautilus – Early Series | Super Leg Extension (Spider Cam)
+    "nautilus-next-gen-leg-extension",
+    // Nautilus – Next Gen | Leg Extension
+    "nautilus-nitro-leg-extension",
+    // Nautilus – Nitro | Leg Extension
+    "nautilus-xpload-leg-extension",
+    // Nautilus – XPload | Leg Extension
+    "realleader-m2-1005",
+    // Realleader USA – M2 Line | Beinstrecker
+    "realleader-m3-1005",
+    // Realleader USA – M3 Line | Beinstrecker
+    "realleader-m7-2003",
+    // Realleader USA – M7 Line | Beinstrecker
+    "realleader-pro-2001",
+    // Realleader USA – RS Pro Line | Beinstrecker (Dual)
+    "realleader-rs-1022",
+    // Realleader USA – RS Line | Beinstrecker, sitzend (Dual)
+    "realleader-rs-1024",
+    // Realleader USA – RS Line | Beinstrecker
+    "rogers-pendulum-leg-extension",
+    // Rogers – Pendulum | Leg Extension
+    "shua-sh-g6810",
+    // Shua Fitness – Leg Extension (SH-G6810)
+    "shua-sh-g6908",
+    // Shua Fitness – ISO-Leg Extension (SH-G6908)
+    "shua-sh-g7708",
+    // Shua Fitness – Hybrid Leg Extension (SH-G7708)
+    "shua-sh-g8806",
+    // Shua Fitness – Leg Extension (SH-G8806)
+    "shua-sh-g9806",
+    // Shua Fitness – Leg Extension (SH-G9806)
+    "synergy-si-1-le"
+    // Synergy Fitness – Infinity | Leg Extension (SI-1-LE)
+  ],
+  leg_curl_seated: [
+    "drax-ppklc-121",
+    // DRAX – PUREPLATE | Kneeling Leg Curl (PPKLC-121)
+    "drax-twma-103",
+    // DRAX – TWMA | Seated Leg Curl (TWMA 103)
+    "drax-twma-103-2",
+    // DRAX – TWMA | Seated Leg Curl Adjustable (TWMA 103-2)
+    "egym-smart-strength-series-3-leg-curl",
+    // EGYM – Smart Strength Series 3 | Leg Curl
+    "eigen-mwm7htq8-sx7ro",
+    // Gym80 – Gen 1 | Beinbeuger sitzend Leg Curl seated
+    "elitefts-elitefts-seated-leg-curl-selectorized",
+    // EliteFTS – Seated Leg Curl - Selectorized
+    "maxpump-evolution-a7095",
+    // Maxpump – Evolution | Max Seated Leg Curl (A7095)
+    "maxpump-plate-loaded-a7018",
+    // Maxpump – Plate Loaded | Seated Leg Curl (A7018)
+    "medx-strength-seated-leg-curl",
+    // MedX – Strength | Seated Leg Curl
+    "nautilus-2st-seated-leg-curl",
+    // Nautilus – 2ST | Seated Leg Curl
+    "nautilus-next-gen-seated-leg-curl",
+    // Nautilus – Next Gen | Seated Leg Curl
+    "realleader-m2-1023",
+    // Realleader USA – M2 Line | Beinbeuger, sitzend
+    "realleader-m3-1018",
+    // Realleader USA – M3 Line | Sitzender Beinbeuger
+    "realleader-m7-2004",
+    // Realleader USA – M7 Line | Beinbeuger, sitzend
+    "shua-sh-g8827",
+    // Shua Fitness – Seated Leg Curl (SH-G8827)
+    "synergy-si-1-slc"
+    // Synergy Fitness – Infinity | Seated Leg Curl (SI-1-SLC)
+  ],
+  leg_curl_lying: [
+    "cybex-eagle-11141",
+    // Cybex – Eagle | Prone Leg Curl (11141)
+    "drax-twma-103-1",
+    // DRAX – TWMA | Lying Leg Curl (TWMA 103-1)
+    "eigen-mwm6lg9z-8fw7v",
+    // EliteFTS – Inverse Curl Nordic Ham
+    "eigen-mwm7gb68-nxown",
+    // Gym80 – Gen 1 | Beinbeuger liegend Leg Curl
+    "eigen-mwm7j363-o1p7s",
+    // Gym80 – Gen 1 | Beinbeuger stehend Leg Curl standing
+    "eigen-mwmoa3ja-9aavl",
+    // Flex – Hamflexor
+    "elitefts-assisted-resisted-ghr",
+    // EliteFTS – Signature Assisted GHR
+    "elitefts-elitefts-deluxe-selectorized-lying-leg-curl",
+    // EliteFTS – Deluxe Lying Leg Curl - Selectorized
+    "elitefts-elitefts-ghr-collegiate-glute-ham-raise",
+    // EliteFTS – (GHR) - Collegiate Glute Ham Raise
+    "elitefts-elitefts-ghr-deluxe-glute-ham-raise",
+    // EliteFTS – GHR - Deluxe Glute Ham Raise
+    "elitefts-elitefts-standing-leg-curl-machine-selectorized-150lb",
+    // EliteFTS – Signature Standing Leg Curl Selectorized with 150lb Weight Stack
+    "elitefts-eliteftstm-scholastic-floor-glute-ham-raise-ghr-with-wheels",
+    // EliteFTS – Scholastic Floor Glute Ham Raise (GHR) with Wheels
+    "elitefts-eliteftstm-scholastic-glute-ham-raise-ghr",
+    // EliteFTS – Scholastic Glute Ham Raise (GHR)
+    "elitefts-eliteftstm-scholastic-glute-ham-raise-ghr-with-split-pad",
+    // EliteFTS – Scholastic Glute Ham Raise with Split Pad
+    "maxpump-elite-a5011",
+    // Maxpump – Elite | Leg Curl (A5011)
+    "maxpump-evolution-a7054",
+    // Maxpump – Evolution | Standing ISO Multi Leg Curl (A7054)
+    "maxpump-glutemax-a7058",
+    // Maxpump – GluteMax | Multi Reverse Glute Ham (A7058)
+    "maxpump-plate-loaded-a7077",
+    // Maxpump – Plate Loaded | Iso Kneeling Leg Curl (A7077)
+    "maxpump-plate-loaded-a7085",
+    // Maxpump – Plate Loaded | Leg Curl (A7085)
+    "medx-strength-prone-leg-curl",
+    // MedX – Strength | Prone Leg Curl
+    "nautilus-1st-gen-leg-curl",
+    // Nautilus – 1st Gen | Leg Curl
+    "nautilus-1st-gen-side-leg-curl",
+    // Nautilus – 1st Gen | Side Leg Curl
+    "nautilus-2st-prone-leg-curl",
+    // Nautilus – 2ST | Prone Leg Curl
+    "nautilus-next-gen-leg-curl-prone",
+    // Nautilus – Next Gen | Leg Curl (Prone)
+    "nautilus-xpload-leg-curl-prone",
+    // Nautilus – XPload | Leg Curl (Prone)
+    "realleader-fw-2029",
+    // Realleader USA – FW Line | Glute Ham Raise
+    "realleader-m2-1006",
+    // Realleader USA – M2 Line | Beinbeuger, liegend
+    "realleader-m3-1006",
+    // Realleader USA – M3 Line | Beinbeuger, liegend
+    "realleader-m7-2009",
+    // Realleader USA – M7 Line | Beinbeuger, liegend
+    "realleader-pro-2002",
+    // Realleader USA – RS Pro Line | Beincurl, knieend (Dual)
+    "realleader-rs-1021",
+    // Realleader USA – RS Line | Beincurler, liegend (Dual)
+    "realleader-rs-1030",
+    // Realleader USA – RS Line | Beincurl, knieend (Dual)
+    "rogers-pendulum-glute-ham",
+    // Rogers – Pendulum | Glute-Ham
+    "rogers-pendulum-prone-leg-curl",
+    // Rogers – Pendulum | Prone Leg Curl
+    "shua-sh-g6812",
+    // Shua Fitness – Prone Leg Curl (SH-G6812)
+    "shua-sh-g6909",
+    // Shua Fitness – ISO-Kneeling Leg Curl (SH-G6909)
+    "shua-sh-g7709",
+    // Shua Fitness – Hybrid Prone Leg Curl (SH-G7709)
+    "shua-sh-g8807",
+    // Shua Fitness – Prone Leg Curl (SH-G8807)
+    "shua-sh-g8923",
+    // Shua Fitness – Floor Glute Ham Developer (SH-G8923)
+    "strive-lying-leg-curl"
+    // Strive Fitness – Lying Leg Curl
+  ],
+  adduction: [
+    "drax-twma-104",
+    // DRAX – TWMA | Hip Adductor (TWMA 104)
+    "egym-smart-strength-series-3-adductor",
+    // EGYM – Smart Strength Series 3 | Adductor
+    "medx-strength-hip-adduction",
+    // MedX – Strength | Hip Adduction
+    "nautilus-1st-gen-hip-adduction",
+    // Nautilus – 1st Gen | Hip Adduction
+    "nautilus-2st-hip-adduction",
+    // Nautilus – 2ST | Hip Adduction
+    "nautilus-next-gen-leg-adduction",
+    // Nautilus – Next Gen | Leg Adduction
+    "realleader-gl-1006",
+    // Realleader USA – Gluteleader | Stehender Adduktor
+    "realleader-m2-1004",
+    // Realleader USA – M2 Line | Hip Adductor
+    "realleader-m3-1004",
+    // Realleader USA – M3 Line | Adduktor
+    "realleader-m7-2002",
+    // Realleader USA – M7 Line | Adduktor
+    "realleader-pro-2010",
+    // Realleader USA – RS Pro Line | Stehender Adduktor
+    "shua-sh-g8824"
+    // Shua Fitness – Adductor (SH-G8824)
+  ],
+  abduction: [
+    "drax-pplab-123",
+    // DRAX – PUREPLATE | Linked Abduction (PPLAB-123)
+    "drax-ppsab-122",
+    // DRAX – PUREPLATE | Standing Abduction (PPSAB-122)
+    "drax-twma-107",
+    // DRAX – TWMA | Hip Abductor (TWMA 107)
+    "egym-smart-strength-series-3-abductor",
+    // EGYM – Smart Strength Series 3 | Abductor
+    "maxpump-evolution-a7106",
+    // Maxpump – Evolution | Standing Abductor (A7106)
+    "maxpump-glutemax-a7029",
+    // Maxpump – GluteMax | MAX 3D Abductor (A7029)
+    "maxpump-glutemax-a7065",
+    // Maxpump – GluteMax | Standing Abductor (A7065)
+    "medx-strength-hip-abduction",
+    // MedX – Strength | Hip Abduction
+    "nautilus-1st-gen-hip-abduction",
+    // Nautilus – 1st Gen | Hip Abduction
+    "nautilus-2st-hip-abduction",
+    // Nautilus – 2ST | Hip Abduction
+    "nautilus-next-gen-leg-abduction",
+    // Nautilus – Next Gen | Leg Abduction
+    "realleader-gl-1005",
+    // Realleader USA – Gluteleader | Stehender Abduktor
+    "realleader-m2-1003",
+    // Realleader USA – M2 Line | Hip Abductor
+    "realleader-m3-1003",
+    // Realleader USA – M3 Line | Abduktor
+    "realleader-m7-2001",
+    // Realleader USA – M7 Line | Abduktor
+    "realleader-pro-2009",
+    // Realleader USA – RS Pro Line | Abduktor
+    "realleader-rs-1038",
+    // Realleader USA – RS Line | Abduktor
+    "shua-sh-g6923",
+    // Shua Fitness – Standing Abductor (SH-G6923)
+    "shua-sh-g6926",
+    // Shua Fitness – Seated Hip Abductor (SH-G6926)
+    "shua-sh-g8823"
+    // Shua Fitness – Abductor (SH-G8823)
+  ],
+  glute_kick: [
+    "eigen-mwmo87h2-21b23",
+    // Cybex – Eagle | Glute (11170)
+    "eigen-mwnavg7i-gjzxu",
+    // Gym80 – 80A00033 SLIDING HIP EXTENSION
+    "maxpump-elite-a5007",
+    // Maxpump – Elite | Glute Ham (A5007)
+    "maxpump-evolution-a7105",
+    // Maxpump – Evolution | Hip Extension (A7105)
+    "maxpump-glutemax-a6014",
+    // Maxpump – GluteMax | Power Runner (A6014)
+    "maxpump-glutemax-a7066",
+    // Maxpump – GluteMax | Glute Isolator Pro (A7066)
+    "maxpump-glutemax-a7067",
+    // Maxpump – GluteMax | Arc Glute Kickback (A7067)
+    "maxpump-glutemax-a7074",
+    // Maxpump – GluteMax | Max Glute Kickback Pro (A7074)
+    "medx-strength-hip-extension",
+    // MedX – Strength | Hip Extension
+    "realleader-gl-1002",
+    // Realleader USA – Gluteleader | Stehende Kickback-Maschine
+    "realleader-gl-1007",
+    // Realleader USA – Gluteleader | Knieende Kickback-Maschine
+    "realleader-m2-1022",
+    // Realleader USA – M2 Line | Po-Kickback
+    "realleader-m3-1022",
+    // Realleader USA – M3 Line | Po-Kickback
+    "realleader-m3-1023",
+    // Realleader USA – M3 Line | Pomaschine, knieend
+    "realleader-m7-2008",
+    // Realleader USA – M7 Line | Pomaschine
+    "realleader-pro-2007",
+    // Realleader USA – RS Pro Line | Glute Machine
+    "rogers-pendulum-reverse-glute-ham",
+    // Rogers – Pendulum | Reverse Glute-Ham
+    "shua-sh-g6815",
+    // Shua Fitness – Rear Kick (SH-G6815)
+    "shua-sh-g6911",
+    // Shua Fitness – Rear Kick (SH-G6911)
+    "shua-sh-g7710",
+    // Shua Fitness – Hybrid Rear Kick (SH-G7710)
+    "shua-sh-g8928"
+    // Shua Fitness – Glute Trainer (SH-G8928)
+  ],
+  hip_thrust: [
+    "drax-ppht-111",
+    // DRAX – PUREPLATE | Hip Thrust (PPHT-111)
+    "drax-ppsht-124",
+    // DRAX – PUREPLATE | Standing Hip Thrust (PPSHT-124)
+    "drax-vt111",
+    // DRAX – VECTOR | Hip Thrust Machine (VT111)
+    "egym-smart-strength-series-3-hip-thrust",
+    // EGYM – Smart Strength Series 3 | Hip Thrust
+    "eigen-mwkrpw9w-o0l0d",
+    // Gym80 – Pure Kraft | Hip Thrust Glute Builder 4408
+    "elitefts-signature-hip-thrust",
+    // EliteFTS – Signature Hip Thrust
+    "glutebuilder-glutebuilder-bench",
+    // Glute Builder – GluteBuilder Bench
+    "maxpump-evolution-a7107",
+    // Maxpump – Evolution | Standing Hip Thrust (A7107)
+    "maxpump-glutemax-a7026",
+    // Maxpump – GluteMax | Standing Hip Thrust (A7026)
+    "maxpump-glutemax-a7027",
+    // Maxpump – GluteMax | Hip Thrust (A7027)
+    "maxpump-glutemax-a7059",
+    // Maxpump – GluteMax | Rotating Hip Thrust (A7059)
+    "maxpump-glutemax-a7068",
+    // Maxpump – GluteMax | Hip Press (A7068)
+    "maxpump-glutemax-a7069",
+    // Maxpump – GluteMax | Hip Thrust Rack (A7069)
+    "nautilus-1st-gen-duo-hip-back",
+    // Nautilus – 1st Gen | Duo Hip & Back
+    "nautilus-2st-hip-extension",
+    // Nautilus – 2ST | Hip Extension
+    "nautilus-early-series-duo-hip-back-early-version",
+    // Nautilus – Early Series | Duo Hip & Back (Early Version)
+    "nautilus-early-series-hip-back-super-geared",
+    // Nautilus – Early Series | Hip & Back (Super Geared)
+    "realleader-gl-1001",
+    // Realleader USA – Gluteleader | Hip Thrust
+    "realleader-gl-1004",
+    // Realleader USA – Gluteleader | Stehender Hip Thrust
+    "realleader-pro-2005",
+    // Realleader USA – RS Pro Line | Buttocks Bridge
+    "realleader-pro-2008",
+    // Realleader USA – RS Pro Line | Glute Drive
+    "realleader-rs-1049",
+    // Realleader USA – RS Line | Buttocks Bridge
+    "rogers-pendulum-hip-press",
+    // Rogers – Pendulum | Hip Press
+    "rogers-pendulum-hip-press-xt",
+    // Rogers – Pendulum | Hip Press XT
+    "shua-sh-g6321",
+    // Shua Fitness – Hip Thrust Bench (SH-G6321)
+    "shua-sh-g8809",
+    // Shua Fitness – Hip Thrust (SH-G8809)
+    "shua-sh-g9809"
+    // Shua Fitness – Hip Thrust (SH-G9809)
+  ],
+  reverse_hyper: [
+    "elitefts-elitefts-posterior-chain-developer",
+    // EliteFTS – Posterior Chain Developer
+    "elitefts-signature-posterior-chain-developer-pcd",
+    // EliteFTS – Signature Posterior Chain Developer
+    "maxpump-glutemax-a6012",
+    // Maxpump – GluteMax | Reverse Hyper (A6012)
+    "shua-sh-g8924",
+    // Shua Fitness – Glute Ham Bench (SH-G8924)
+    "watson-pl-westside-mr-19"
+    // Watson – PL Westside MR-19
+  ],
+  back_extension: [
+    "cybex-eagle-11101",
+    // Cybex – Eagle | Back Extension (11101)
+    "drax-twf-213",
+    // DRAX – TWF | Back Hyper Extension Bench (TWF 213)
+    "drax-twma-202",
+    // DRAX – TWMA | Back Extension (TWMA 202)
+    "egym-smart-strength-series-3-back-extension",
+    // EGYM – Smart Strength Series 3 | Back Extension
+    "eigen-mwmoghf8-0zzcl",
+    // Schnell – Hyperextension stehend
+    "eleiko-incline-hyper-extension",
+    // Eleiko – Prestera | Incline Hyper Extension
+    "elitefts-elitefts-g3-45-degree-back-raise",
+    // EliteFTS – G3 45 Degree Back Raise
+    "elitefts-elitefts-low-back-machine-selectorized",
+    // EliteFTS – Low Back Machine - Selectorized
+    "elitefts-elitefts-professional-45-degree-back-raise",
+    // EliteFTS – Professional 45 Degree Back Raise
+    "elitefts-elitefts-scholastic-45-degree-back-raise",
+    // EliteFTS – Scholastic 45 Degree Back Raise
+    "gym80-4028",
+    // gym80 – 4028 Basic Roman Chair
+    "gym80-4119",
+    // gym80 – 4119 Basic 45-Grad-Rückenstrecker
+    "hammerstrength-benches-racks-back-extension",
+    // Hammer Strength – Benches & Racks | Back Extension
+    "lifefitness-benches-racks-back-extension",
+    // Life Fitness – Benches & Racks | Back Extension
+    "maxpump-bench-racks-a4000-36",
+    // Maxpump – Bench & Racks | Roman Chair (45-90° Adjustable) (A4000-36)
+    "maxpump-bench-racks-a4000-56",
+    // Maxpump – Bench & Racks | GHD 90° Roman Chair (A4000-56)
+    "medx-strength-exercise-lumbar",
+    // MedX – Strength | Exercise Lumbar
+    "nautilus-1st-gen-low-back",
+    // Nautilus – 1st Gen | Low Back
+    "nautilus-2st-low-back",
+    // Nautilus – 2ST | Low Back
+    "nautilus-next-gen-low-back",
+    // Nautilus – Next Gen | Low Back
+    "nautilus-nitro-low-back",
+    // Nautilus – Nitro | Low Back
+    "realleader-fw-1006",
+    // Realleader USA – FW Line | Hyperextension
+    "realleader-gl-1003",
+    // Realleader USA – Gluteleader | Rückenstrecker
+    "realleader-m2-1016",
+    // Realleader USA – M2 Line | Rückenstrecker
+    "realleader-m3-1016",
+    // Realleader USA – M3 Line | Rückenstrecker
+    "realleader-m7-1012",
+    // Realleader USA – M7 Line | Rückenstrecker
+    "shua-sh-g6817",
+    // Shua Fitness – Back Extension (SH-G6817)
+    "shua-sh-g6858",
+    // Shua Fitness – Back Extension (SH-G6858)
+    "shua-sh-g8812"
+    // Shua Fitness – Back Extension (SH-G8812)
+  ],
+  calf_standing: [
+    "cybex-eagle-11120",
+    // Cybex – Eagle | Calf Raise (11120)
+    "eigen-mwmnvd5f-r22hq",
+    // Gym80 – Gen 1 Wadenheben stehend
+    "eigen-mwmnycet-zb9df",
+    // Gym80 – Gen 1 | 55 Grad Wadenheben stehend
+    "elitefts-elitefts-plate-loaded-calf-raise",
+    // EliteFTS – Standing Calf Raise
+    "elitefts-elitefts-selectorized-standing-calf-machine",
+    // EliteFTS – Standing Calf - Selectorized
+    "maxpump-elite-a5021",
+    // Maxpump – Elite | Standing Calf Raise (A5021)
+    "realleader-m2-1019",
+    // Realleader USA – M2 Line | Stehende Waden
+    "realleader-m3-1019",
+    // Realleader USA – M3 Line | Stehende Wadenmaschine
+    "realleader-m7-2007",
+    // Realleader USA – M7 Line | Stehende Waden
+    "realleader-rs-1019",
+    // Realleader USA – RS Line | Stehende Wadenmaschine, einfache Ausführung
+    "realleader-rs-1020"
+    // Realleader USA – RS Line | Stehende Wadenmaschine
+  ],
+  calf_seated: [
+    "eigen-mwmo2iu1-qsu5q",
+    // Panatta – Wadenheben sitzend
+    "eigen-mwmo3yb4-smtzl",
+    // Williams Strength – Deluxe seated Calf raise
+    "elitefts-elitefts-seated-calf-raise",
+    // EliteFTS – Seated Calf Raise
+    "elitefts-elitefts-seated-calf-raise-with-racks",
+    // EliteFTS – Seated Calf Raise with Racks
+    "maxpump-bench-racks-a4000-47",
+    // Maxpump – Bench & Racks | Seated Calf Raise (A4000-47 / F-SCR)
+    "medx-strength-seated-calf",
+    // MedX – Strength | Seated Calf
+    "nautilus-next-gen-seated-calf",
+    // Nautilus – Next Gen | Seated Calf
+    "nautilus-xpload-seated-calf",
+    // Nautilus – XPload | Seated Calf
+    "realleader-fw-1017",
+    // Realleader USA – FW Line | Sitzende Wadenmaschine
+    "realleader-rs-1025",
+    // Realleader USA – RS Line | Sitzende Wadenmaschine, horizontal
+    "shua-sh-g6910"
+    // Shua Fitness – Seated Calf Raise (SH-G6910)
+  ],
+  tibialis: [
+    "lifefitness-hammer-strength-plate-loaded-tibia-flexion"
+    // Hammer Strength – Tibia Flexion
+  ],
+  biceps_curl: [
+    "cybex-eagle-11070",
+    // Cybex – Eagle | Arm Curl (11070)
+    "drax-twf-211",
+    // DRAX – TWF | Standing Arm Curl (TWF 211)
+    "drax-twma-309",
+    // DRAX – TWMA | Arm Curl (TWMA 309)
+    "drax-va322",
+    // DRAX – VECTOR | ISO Biceps Curl (VA322)
+    "egym-smart-strength-series-3-biceps-curl",
+    // EGYM – Smart Strength Series 3 | Biceps Curl
+    "eigen-mwkrhqyc-19otc",
+    // Gym80 – Biceps Dual Cable Curl
+    "eigen-mwnamqh3-kflpf",
+    // milon – Biceps Curl
+    "eigen-mwo1f62a-3n2kv",
+    // Gym80 – Gen 1 | Bizeps Curl
+    "eleiko-seated-preacher-curl",
+    // Eleiko – Prestera | Seated Preacher Curl
+    "elitefts-elitefts-preacher-curl-selectorized",
+    // EliteFTS – Preacher Curl - Selectorized
+    "gym80-4019",
+    // gym80 – 4019 Basic Scott Curler stehend
+    "gym80-4093",
+    // gym80 – 4093 Basic Scott Curl sitzend
+    "hammerstrength-benches-racks-seated-arm-curl",
+    // Hammer Strength – Benches & Racks | Seated Arm Curl
+    "lifefitness-benches-racks-arm-curl-bench",
+    // Life Fitness – Benches & Racks | Arm Curl Bench
+    "lifefitness-life-fitness-plate-loaded-plate-loaded-biceps-curl",
+    // Life Fitness – Life Fitness Plate Loaded | Plate Loaded Biceps Curl
+    "maxpump-bench-racks-a4000-37",
+    // Maxpump – Bench & Racks | Preacher Curl Bench (A4000-37)
+    "maxpump-bench-racks-a4000-37a",
+    // Maxpump – Bench & Racks | Preacher Curl Bench (Stand Type) (A4000-37A)
+    "maxpump-elite-a5012",
+    // Maxpump – Elite | Arm Curl Bicep (A5012)
+    "maxpump-evolution-a7012",
+    // Maxpump – Evolution | Preacher Multi Bicep Curl (A7012)
+    "maxpump-evolution-a7019",
+    // Maxpump – Evolution | Seated ISO Multi Bicep Curl (A7019)
+    "maxpump-evolution-a7039",
+    // Maxpump – Evolution | Standing Multi Rotary Bicep Curl (A7039)
+    "maxpump-evolution-a7099",
+    // Maxpump – Evolution | Max Standing Bicep (A7099)
+    "medx-strength-arm-curl",
+    // MedX – Strength | Arm Curl
+    "nautilus-1st-gen-compound-bicep-2-seat",
+    // Nautilus – 1st Gen | Compound Bicep (2 Seat)
+    "nautilus-1st-gen-compound-position-curl",
+    // Nautilus – 1st Gen | Compound Position Curl
+    "nautilus-2st-preacher-curl",
+    // Nautilus – 2ST | Preacher Curl
+    "nautilus-early-series-compound-position-bicep-2-seat-version",
+    // Nautilus – Early Series | Compound Position Bicep (2 Seat Version)
+    "nautilus-early-series-omni-bicep",
+    // Nautilus – Early Series | Omni Bicep
+    "nautilus-next-gen-multi-bicep",
+    // Nautilus – Next Gen | Multi Bicep
+    "nautilus-nitro-biceps-curl",
+    // Nautilus – Nitro | Biceps Curl
+    "nautilus-xpload-biceps-curl",
+    // Nautilus – XPload | Biceps Curl
+    "panatta-curl-rack-2",
+    // Panatta – 1SC209 Curl rack
+    "realleader-fw-1004",
+    // Realleader USA – FW Line | Sitzende Bizepsbank
+    "realleader-m2-1010a",
+    // Realleader USA – M2 Line | Bizeps Scott Curl
+    "realleader-m2-1010b",
+    // Realleader USA – M2 Line | Bizepscurl (Dual)
+    "realleader-m3-1010",
+    // Realleader USA – M3 Line | Bizepscurl (Dual)
+    "realleader-m7-1005",
+    // Realleader USA – M7 Line | Bizepscurl
+    "realleader-pro-1005",
+    // Realleader USA – RS Pro Line | Bizepscurl, sitzend (Dual)
+    "realleader-rs-1018",
+    // Realleader USA – RS Line | Bizepscurl, sitzend
+    "shua-sh-g6807",
+    // Shua Fitness – Biceps Curl (SH-G6807)
+    "shua-sh-g6859",
+    // Shua Fitness – Seated Arm Curl (SH-G6859)
+    "shua-sh-g6906",
+    // Shua Fitness – ISO-Biceps Curl (SH-G6906)
+    "shua-sh-g8825",
+    // Shua Fitness – Biceps Curl (SH-G8825)
+    "strive-biceps-curl",
+    // Strive Fitness – Biceps Curl
+    "synergy-si-1-ac"
+    // Synergy Fitness – Infinity | Arm Curl (SI-1-AC)
+  ],
+  triceps: [
+    "atlantis-ms3a",
+    // Atlantis – MS3A Triceps Pulley A
+    "atlantis-ms3b",
+    // Atlantis – MS3B Triceps Pulley B
+    "cybex-eagle-11080",
+    // Cybex – Eagle | Arm Extension (11080)
+    "drax-va323",
+    // DRAX – VECTOR | ISO Tricep (VA323)
+    "egym-smart-strength-series-3-triceps-press",
+    // EGYM – Smart Strength Series 3 | Triceps Press
+    "lifefitness-pwr-play-triceps-pushdown",
+    // Life Fitness – PWR Play | Triceps Pushdown
+    "maxpump-evolution-a7023",
+    // Maxpump – Evolution | Lying Tricep Extension (A7023)
+    "maxpump-evolution-a7043",
+    // Maxpump – Evolution | Seated ISO Tricep Extension (A7043)
+    "maxpump-plate-loaded-a7025",
+    // Maxpump – Plate Loaded | Seated Tricep Extension (A7025)
+    "nautilus-1st-gen-multi-tricep",
+    // Nautilus – 1st Gen | Multi Tricep
+    "nautilus-2st-tricep-extension",
+    // Nautilus – 2ST | Tricep Extension
+    "nautilus-early-series-omni-tricep",
+    // Nautilus – Early Series | Omni Tricep
+    "nautilus-next-gen-multi-tricep",
+    // Nautilus – Next Gen | Multi Tricep
+    "nautilus-nitro-triceps-extension",
+    // Nautilus – Nitro | Triceps Extension
+    "nautilus-xpload-triceps-extension",
+    // Nautilus – XPload | Triceps Extension
+    "realleader-m2-1011a",
+    // Realleader USA – M2 Line | Trizepsstreckung, sitzend
+    "shua-sh-g6808",
+    // Shua Fitness – Triceps Press (SH-G6808)
+    "shua-sh-g6907",
+    // Shua Fitness – ISO-Triceps Press (SH-G6907)
+    "shua-sh-g8826",
+    // Shua Fitness – Triceps Press (SH-G8826)
+    "strive-triceps-pressdown"
+    // Strive Fitness – Triceps Pressdown
+  ],
+  triceps_overhead: [
+    "eigen-mwo1gsiw-qf63u",
+    // Gym80 – Overhead Triceps Extension
+    "maxpump-evolution-a7031",
+    // Maxpump – Evolution | Tricep Overhead Extension & Dip Superset (A7031)
+    "maxpump-plate-loaded-a7013",
+    // Maxpump – Plate Loaded | Seated Tricep Overhead Extension (A7013)
+    "realleader-pro-1019"
+    // Realleader USA – RS Pro Line | Trizeps über Kopf
+  ],
+  forearm: [
+    "elitefts-conan-s-wheel-trainer",
+    // EliteFTS – Conan's Wheel Trainer
+    "maxpump-elite-a7050",
+    // Maxpump – Elite | Forearm Trainer (A7050)
+    "realleader-rs-1036",
+    // Realleader USA – RS Line | Unterarm-Trainer
+    "rogers-pendulum-power-grip-pro"
+    // Rogers – Pendulum | Power Grip Pro
+  ],
+  crunch: [
+    "drax-twf-601",
+    // DRAX – TWF | Sit Up Bench (single) (TWF 601)
+    "drax-twf-602",
+    // DRAX – TWF | Sit Up Bench (double) (TWF 602)
+    "drax-twma-201",
+    // DRAX – TWMA | Abdominal Crunch (TWMA 201)
+    "egym-smart-strength-series-3-abdominal-crunch",
+    // EGYM – Smart Strength Series 3 | Abdominal Crunch
+    "eigen-mwmoiyio-22pk7",
+    // Cybex – Eagle | Abdominal (11090)
+    "eleiko-sit-up-bench",
+    // Eleiko – Prestera | Sit Up Bench
+    "gym80-3008",
+    // gym80 – 3008 Klappsitz
+    "gym80-3034",
+    // gym80 – 3034 Klappsitz Liegend
+    "gym80-4027",
+    // gym80 – 4027 Basic Bauchmuskelbank
+    "hammerstrength-benches-racks-decline-abdominal-bench",
+    // Hammer Strength – Benches & Racks | Decline/Abdominal Bench
+    "lifefitness-benches-racks-abdominal-bench",
+    // Life Fitness – Benches & Racks | Abdominal Bench
+    "lifefitness-benches-racks-abdominal-crunch-bench",
+    // Life Fitness – Benches & Racks | Abdominal Crunch Bench
+    "maxpump-bench-racks-a4000-34",
+    // Maxpump – Bench & Racks | Sit Up (A4000-34)
+    "maxpump-elite-a5002",
+    // Maxpump – Elite | Abdominal (A5002)
+    "maxpump-evolution-a7033",
+    // Maxpump – Evolution | Max Lower Abs (A7033)
+    "maxpump-plate-loaded-a6020",
+    // Maxpump – Plate Loaded | Abdominal Crunch (A6020)
+    "medx-strength-abdominal",
+    // MedX – Strength | Abdominal
+    "medx-strength-torso-flexion",
+    // MedX – Strength | Torso Flexion
+    "nautilus-1st-gen-abdominal-i-clamshell",
+    // Nautilus – 1st Gen | Abdominal I (Clamshell)
+    "nautilus-1st-gen-abdominal-ii",
+    // Nautilus – 1st Gen | Abdominal II
+    "nautilus-2st-abdominal",
+    // Nautilus – 2ST | Abdominal
+    "nautilus-next-gen-abdominal",
+    // Nautilus – Next Gen | Abdominal
+    "nautilus-next-gen-lower-abdominal-w-rl",
+    // Nautilus – Next Gen | Lower Abdominal w/RL
+    "nautilus-nitro-abdominal",
+    // Nautilus – Nitro | Abdominal
+    "realleader-fw-1007",
+    // Realleader USA – FW Line | Bauchbank
+    "realleader-fw-1012",
+    // Realleader USA – FW Line | Verstellbare Bauchbank
+    "realleader-fw-2022",
+    // Realleader USA – FW Line | Decline Bauchbank
+    "realleader-m2-1008",
+    // Realleader USA – M2 Line | Bauchmaschine
+    "realleader-m3-1008",
+    // Realleader USA – M3 Line | Bauch
+    "realleader-m7-1004",
+    // Realleader USA – M7 Line | Bauch
+    "realleader-rs-1037",
+    // Realleader USA – RS Line | Bauchmaschine
+    "shua-sh-g6879",
+    // Shua Fitness – Adjustable Abdominal Bench (SH-G6879)
+    "strive-abdominal-crunch"
+    // Strive Fitness – Abdominal Crunch
+  ],
+  rotation: [
+    "cybex-eagle-11190",
+    // Cybex – Eagle | Torso Rotation (11190)
+    "drax-twf-406",
+    // DRAX – TWF | Ab Twist (TWF 406)
+    "drax-twma-204",
+    // DRAX – TWMA | Rotary Torso (TWMA 204)
+    "egym-smart-strength-series-3-rotary-torso",
+    // EGYM – Smart Strength Series 3 | Rotary Torso
+    "gym80-3081",
+    // gym80 – 3081 Barbell Rotation Station
+    "maxpump-bench-racks-a4000-53",
+    // Maxpump – Bench & Racks | Twist Double (A4000-53 / F-TD)
+    "maxpump-elite-a5018",
+    // Maxpump – Elite | Rotary Torso (A5018)
+    "medx-strength-rotary-torso",
+    // MedX – Strength | Rotary Torso
+    "nautilus-1st-gen-rotary-torso-i",
+    // Nautilus – 1st Gen | Rotary Torso I
+    "nautilus-1st-gen-rotary-torso-ii",
+    // Nautilus – 1st Gen | Rotary Torso II
+    "nautilus-2st-rotary-torso",
+    // Nautilus – 2ST | Rotary Torso
+    "nautilus-next-gen-rotary-torso",
+    // Nautilus – Next Gen | Rotary Torso
+    "nautilus-nitro-rotary-torso",
+    // Nautilus – Nitro | Rotary Torso
+    "realleader-m2-1021",
+    // Realleader USA – M2 Line | Rotary Torso
+    "realleader-m3-1021",
+    // Realleader USA – M3 Line | Rotary Torso
+    "realleader-m7-2006",
+    // Realleader USA – M7 Line | Rotary Torso
+    "shua-sh-g6818",
+    // Shua Fitness – Torso Rotation (SH-G6818)
+    "shua-sh-g8822"
+    // Shua Fitness – Rotary Torso (SH-G8822)
+  ],
+  lateral_raise: [
+    "cybex-eagle-11160",
+    // Cybex – Eagle | Lateral Raise (11160)
+    "drax-ppblr-126",
+    // DRAX – PUREPLATE | Bent Over Lateral Raise (PPBLR-126)
+    "drax-pplr-110",
+    // DRAX – PUREPLATE | Lateral Raise (PPLR-110)
+    "drax-vt319",
+    // DRAX – VECTOR | Standing Multi Fly (VT319)
+    "drax-vt320",
+    // DRAX – VECTOR | Standing Lateral Raise (VT320)
+    "drax-vt321",
+    // DRAX – VECTOR | Seated Lateral Raise (VT321)
+    "maxpump-elite-a5020",
+    // Maxpump – Elite | Lateral Raise (A5020)
+    "maxpump-evolution-a7003",
+    // Maxpump – Evolution | Standing Lateral Raise & Fly (A7003)
+    "maxpump-evolution-a7082",
+    // Maxpump – Evolution | Iso Lateral Raise (A7082)
+    "nautilus-1st-gen-lateral-raise-ii",
+    // Nautilus – 1st Gen | Lateral Raise II
+    "nautilus-2st-lateral-raise",
+    // Nautilus – 2ST | Lateral Raise
+    "nautilus-next-gen-lateral-raise",
+    // Nautilus – Next Gen | Lateral Raise
+    "realleader-m2-1002",
+    // Realleader USA – M2 Line | Seitheben
+    "realleader-m3-1002",
+    // Realleader USA – M3 Line | Seitheben
+    "realleader-m7-1002",
+    // Realleader USA – M7 Line | Seitheben
+    "realleader-rs-1016",
+    // Realleader USA – RS Line | Schulterseitheben
+    "shua-sh-g6805",
+    // Shua Fitness – Lateral Raise Machine (SH-G6805)
+    "shua-sh-g7706",
+    // Shua Fitness – Hybrid Lateral Raise (SH-G7706)
+    "shua-sh-g8821",
+    // Shua Fitness – Lateral Raise (SH-G8821)
+    "strive-lateral-raise"
+    // Strive Fitness – Lateral Raise
+  ],
+  pullover: [
+    "maxpump-plate-loaded-a7006",
+    // Maxpump – Plate Loaded | Classic Pullover (A7006)
+    "nautilus-1st-gen-behind-neck-ii",
+    // Nautilus – 1st Gen | Behind Neck II
+    "nautilus-1st-gen-pullover-pulldown",
+    // Nautilus – 1st Gen | Pullover/Pulldown
+    "nautilus-1st-gen-super-pullover-8",
+    // Nautilus – 1st Gen | Super Pullover 8
+    "nautilus-1st-gen-women-s-pullover",
+    // Nautilus – 1st Gen | Women's Pullover
+    "nautilus-2st-super-pullover",
+    // Nautilus – 2ST | Super Pullover
+    "nautilus-early-series-behind-neck-spider-cams",
+    // Nautilus – Early Series | Behind Neck (Spider Cams)
+    "nautilus-early-series-plate-loaded-pullover-aluminum-cams",
+    // Nautilus – Early Series | Plate Loaded Pullover (Aluminum Cams)
+    "nautilus-next-gen-behind-neck",
+    // Nautilus – Next Gen | Behind Neck
+    "nautilus-next-gen-reverse-pullover",
+    // Nautilus – Next Gen | Reverse Pullover
+    "nautilus-next-gen-super-pullover",
+    // Nautilus – Next Gen | Super Pullover
+    "nautilus-next-gen-women-s-pullover",
+    // Nautilus – Next Gen | Women's Pullover
+    "realleader-rs-1017a"
+    // Realleader USA – RS Line | Pullover
+  ],
+  shrug: [
+    "nautilus-1st-gen-neck-shoulder-i",
+    // Nautilus – 1st Gen | Neck & Shoulder I
+    "nautilus-1st-gen-neck-shoulder-ii",
+    // Nautilus – 1st Gen | Neck & Shoulder II
+    "nautilus-early-series-neck-shoulder-i",
+    // Nautilus – Early Series | Neck & Shoulder I
+    "nautilus-next-gen-neck-shoulder",
+    // Nautilus – Next Gen | Neck & Shoulder
+    "realleader-rs-1032",
+    // Realleader USA – RS Line | Sitzend-Stehend Shrug
+    "realleader-rs-1050"
+    // Realleader USA – RS Line | Schulterheben, stehend, vorgebeugt
+  ],
+  hip_flexion: [
+    "gym80-4046",
+    // gym80 – 4046 Basic Beinhebegerät
+    "lifefitness-hammer-strength-leg-lift",
+    // Hammer Strength – Leg Lift
+    "maxpump-bench-racks-a4000-54",
+    // Maxpump – Bench & Racks | Moving Leg Raise (A4000-54)
+    "nautilus-1st-gen-hip-flexor",
+    // Nautilus – 1st Gen | Hip Flexor
+    "shua-sh-g6886"
+    // Shua Fitness – Leg Raise (SH-G6886)
+  ],
+  deadlift: [
+    "maxpump-plate-loaded-a7037",
+    // Maxpump – Plate Loaded | Multi Low Row & Deadlift (A7037)
+    "maxpump-plate-loaded-a7041"
+    // Maxpump – Plate Loaded | Multi Deadlift & Shrug (A7041)
+  ],
+  sissy_squat: [
+    "realleader-rs-1010"
+    // Realleader USA – RS Line | Sissy Squat
+  ],
+  rotator_cuff: [
+    "maxpump-evolution-a7115",
+    // Maxpump – Evolution | Shoulder Internal/External Rotation (A7115)
+    "nautilus-next-gen-rotary-shoulder"
+    // Nautilus – Next Gen | Rotary Shoulder
+  ],
+  neck: [
+    "medx-strength-4-way-neck",
+    // MedX – Strength | 4 Way Neck
+    "nautilus-1st-gen-4-way-neck-i",
+    // Nautilus – 1st Gen | 4 Way Neck I
+    "nautilus-1st-gen-4-way-neck-ii",
+    // Nautilus – 1st Gen | 4 Way Neck II
+    "nautilus-1st-gen-rotary-neck",
+    // Nautilus – 1st Gen | Rotary Neck
+    "nautilus-2st-4-way-neck",
+    // Nautilus – 2ST | 4 Way Neck
+    "nautilus-early-series-rotary-neck",
+    // Nautilus – Early Series | Rotary Neck
+    "nautilus-next-gen-4-way-neck",
+    // Nautilus – Next Gen | 4 Way Neck
+    "realleader-rs-1040",
+    // Realleader USA – RS Line | Nacken-Hals-Trainer
+    "rogers-pendulum-4-way-neck",
+    // Rogers – Pendulum | 4-Way Neck
+    "rogers-pendulum-5-way-neck"
+    // Rogers – Pendulum | 5-Way Neck
+  ],
+  step_up: [
+    "maxpump-glutemax-a7070",
+    // Maxpump – GluteMax | Multi Lunge (A7070)
+    "maxpump-glutemax-a7075",
+    // Maxpump – GluteMax | Max Lunge Pro (A7075)
+    "shua-sh-g8909",
+    // Shua Fitness – Lunge Machine (SH-G8909)
+    "shua-sh-g8914",
+    // Shua Fitness – Squat Lunge (SH-G8914)
+    "watson-plate-loaded-power-runner"
+    // Watson – PL Power Runner
+  ]
+};
+var CONFIRMED_COMBOS = {
+  "Adduktion / Abduktion": [
+    ["cybex-eagle-11181", "Eagle | Hip Abduction/Adduction (11181)"],
+    // Cybex
+    ["drax-twma-109", "TWMA | Hip Adductor-Abductor DUAL (TWMA 109)"],
+    // DRAX
+    ["elitefts-spirit-inner-outer-thigh", "Duals Inner/Outer Thigh Machine"],
+    // EliteFTS
+    ["maxpump-elite-a5014", "Elite | Hip Adduction/Abduction Combo (A5014)"],
+    // Maxpump
+    ["nautilus-1st-gen-adduction-abduction", "1st Gen | Adduction/Abduction"],
+    // Nautilus
+    ["nautilus-next-gen-adduction-abduction", "Next Gen | Adduction/Abduction"],
+    // Nautilus
+    ["nautilus-nitro-adduction-abduction", "Nitro | Adduction/Abduction"],
+    // Nautilus
+    ["realleader-pf-1006", "PF Line | Adduktor / Abduktor"],
+    // Realleader USA
+    ["shua-sh-g6819", "Abductor/Adductor (SH-G6819)"],
+    // Shua Fitness
+    ["shua-sh-g8808", "Abductor/Adductor (SH-G8808)"],
+    // Shua Fitness
+    ["synergy-sd-1-ad-ab", "Dual | Dual Adductor / Abductor (SD-1-AD/AB)"]
+    // Synergy Fitness
+  ],
+  "Bauch / R\xFCckenstrecker": [
+    ["drax-twma-231", "TWMA | Abdominal - Back Extension DUAL (TWMA 231)"],
+    // DRAX
+    ["maxpump-elite-a5023", "Elite | Abdominal & Lower Back Extension Combo (A5023)"],
+    // Maxpump
+    ["realleader-pf-1005", "PF Line | R\xFCckenstrecker / Bauch"],
+    // Realleader USA
+    ["synergy-sd-1-ab", "Dual | Dual Abdominal / Lower Back (SD-1-AB)"]
+    // Synergy Fitness
+  ],
+  "Beinstrecker / Beinbeuger liegend": [
+    ["realleader-pf-1007", "PF Line | Beinbeuger, liegend / Beinstrecker, sitzend"]
+    // Realleader USA
+  ],
+  "Beinstrecker / Beinbeuger sitzend": [
+    ["drax-twma-131", "TWMA | Leg Extension - Leg Curl DUAL (TWMA 131)"],
+    // DRAX
+    ["elitefts-elitefts-leg-extension-leg-curl-machine", "Leg Extension/Leg Curl Machine"],
+    // EliteFTS
+    [
+      "elitefts-elitefts-signature-leg-ext-curl-plate-loaded-with-adjustable-main-pad-logo-panel",
+      "Signature Leg Ext/Curl Plate Loaded with Adjustable Main Pad & Logo Panel"
+    ],
+    // EliteFTS
+    ["elitefts-spirit-seated-leg-curl-extension", "Seated Leg Curl/Extension"],
+    // EliteFTS
+    ["maxpump-elite-a5026", "Elite | Leg Curl & Extension Combo (A5026)"],
+    // Maxpump
+    ["maxpump-elite-a5028", "Elite | Seated Leg Extension & Curl Combo (A5028)"],
+    // Maxpump
+    ["shua-sh-g6823", "Seated Leg Curl/Extension (SH-G6823)"],
+    // Shua Fitness
+    ["shua-sh-g8816", "Leg Curl/Extension (SH-G8816)"],
+    // Shua Fitness
+    ["synergy-sd-1-lec", "Dual | Dual Leg Extension / Seated Leg Curl (SD-1-LEC)"]
+    // Synergy Fitness
+  ],
+  "Bizeps / Trizeps": [
+    ["elitefts-spirit-biceps-triceps", "Dual Biceps/Triceps Machine"],
+    // EliteFTS
+    ["maxpump-elite-a5024", "Elite | Arms Curl & Extension Combo (A5024)"],
+    // Maxpump
+    ["nautilus-1st-gen-plate-loaded-bi-tri", "1st Gen | Plate Loaded Bi/Tri"],
+    // Nautilus
+    [
+      "nautilus-early-series-bi-tri-combo-with-weight-stack",
+      "Early Series | Bi/Tri Combo with Weight Stack"
+    ],
+    // Nautilus
+    [
+      "nautilus-early-series-plate-loaded-bi-tri-spider-cams",
+      "Early Series | Plate Loaded Bi/Tri (Spider Cams)"
+    ],
+    // Nautilus
+    ["realleader-pf-1002", "PF Line | Bizepscurl / Trizepsstreckung"],
+    // Realleader USA
+    ["shua-sh-g6822", "Seated Biceps Curl/Triceps Press (SH-G6822)"],
+    // Shua Fitness
+    ["shua-sh-g8815", "Biceps Curl/Triceps Press (SH-G8815)"]
+    // Shua Fitness
+  ],
+  "Brustpresse / Butterfly": [
+    ["maxpump-evolution-a7021", "Evolution | Decline Chest Press & Pec Dec Superset (A7021)"],
+    // Maxpump
+    ["nautilus-1st-gen-double-chest", "1st Gen | Double Chest"],
+    // Nautilus
+    [
+      "nautilus-early-series-double-chest-early-version",
+      "Early Series | Double Chest (Early Version)"
+    ]
+    // Nautilus
+  ],
+  "Brustpresse / Schulterpresse": [
+    ["elitefts-spirit-chest-shoulder-press", "Chest/Shoulder Press Machine"],
+    // EliteFTS
+    ["maxpump-elite-a5027", "Elite | Shoulder Press & Chest Press Combo (A5027)"],
+    // Maxpump
+    ["nautilus-next-gen-50-chest-shoulder", "Next Gen | 50 Chest/Shoulder"],
+    // Nautilus
+    ["realleader-pf-1001", "PF Line | Brustpresse / Schulterpresse"],
+    // Realleader USA
+    ["shua-sh-g6824", "Shoulder Press/Upper Chest (SH-G6824)"]
+    // Shua Fitness
+  ],
+  "Butterfly / Reverse Butterfly": [
+    ["cybex-eagle-11111", "Eagle | Fly/Rear Delt (11111)"],
+    // Cybex
+    ["drax-twma-310", "TWMA | Pec Fly - Rear Delt DUAL (TWMA 310)"],
+    // DRAX
+    ["drax-vt310-1", "VECTOR | Wide Pec Deck Fly & Rear Deltoid (VT310-1)"],
+    // DRAX
+    [
+      "elitefts-elitefts-pec-deck-and-rear-delt-selectorized",
+      "Pec Deck and Rear Delt Selectorized"
+    ],
+    // EliteFTS
+    ["elitefts-elitefts-plate-loaded-pec-deck-rear-delt", "Plate Loaded Pec Deck \u2013 Rear Delt"],
+    // EliteFTS
+    ["elitefts-spirit-pec-fly-rear-delt", "Pec Fly/Rear Delt"],
+    // EliteFTS
+    ["maxpump-elite-a5015", "Elite | Pec Deck Fly with Reverse (A5015)"],
+    // Maxpump
+    ["realleader-m2-1017", "M2 Line | Butterfly / Hintere Schulter"],
+    // Realleader USA
+    ["realleader-m3-1017", "M3 Line | Butterfly / Hintere Schulter"],
+    // Realleader USA
+    ["realleader-m7-1011", "M7 Line | Butterfly / Hintere Schulter (Dual)"],
+    // Realleader USA
+    ["realleader-pf-1003", "PF Line | Butterfly / Hintere Schulter (Dual)"],
+    // Realleader USA
+    ["realleader-rs-1002", "RS Line | Brust-R\xFCcken"],
+    // Realleader USA
+    ["shua-sh-g6813", "Pectoral Fly/Rear Deltoid (SH-G6813)"],
+    // Shua Fitness
+    ["shua-sh-g8810", "Pectoral Fly/Rear Deltoid (SH-G8810)"],
+    // Shua Fitness
+    ["synergy-si-1-prd", "Infinity | Pec / Rear Delt Fly (SI-1-PRD)"]
+    // Synergy Fitness
+  ],
+  "H\xFCftbeugen / Dips": [
+    ["gym80-4021", "4021 Basic Barren"],
+    // gym80
+    ["gym80-80a00101", "80A00101 Dipstation"],
+    // gym80
+    ["lifefitness-benches-racks-dip-leg-raise", "Benches & Racks | Dip/Leg Raise"],
+    // Life Fitness
+    ["maxpump-bench-racks-a4000-45", "Bench & Racks | Dip & Leg Raise (A4000-45 / F-DLR)"],
+    // Maxpump
+    ["realleader-fw-2025", "FW Line | Beinheben-Dipstation"],
+    // Realleader USA
+    ["realleader-fw-2027", "FW Line | Beinheben-Dip-Bauchstation"]
+    // Realleader USA
+  ],
+  "Klimmzug / Dips": [
+    ["drax-twf-304", "TWF | VKR Dip & Chin (TWF 304)"],
+    // DRAX
+    ["drax-twma-308", "TWMA | Assist Chin - Dip DUAL (TWMA 308)"],
+    // DRAX
+    [
+      "elitefts-elitefts-selectorized-assisted-dip-pull-up-machine",
+      "Assisted Dip/Pull-Up - Selectorized"
+    ],
+    // EliteFTS
+    ["hammerstrength-benches-racks-chin-dip-leg-raise", "Benches & Racks | Chin/Dip/Leg Raise"],
+    // Hammer Strength
+    ["lifefitness-benches-racks-chin-dip-leg-raise", "Benches & Racks | Chin/Dip/Leg Raise"],
+    // Life Fitness
+    ["lifefitness-pwr-play-assist-dip-chin", "PWR Play | Assist Dip/Chin"],
+    // Life Fitness
+    ["maxpump-elite-a5016", "Elite | Chin-Up, Dip Assist (A5016)"],
+    // Maxpump
+    ["nautilus-2st-weight-assist-chin-dip", "2ST | Weight Assist Chin/Dip"],
+    // Nautilus
+    ["nautilus-next-gen-weight-assist-chin-dip", "Next Gen | Weight Assist Chin/Dip"],
+    // Nautilus
+    ["nautilus-nitro-weight-assist-chin-dip", "Nitro | Weight Assist Chin/Dip"],
+    // Nautilus
+    ["realleader-m2-1020", "M2 Line | Chin-Dip Assist"],
+    // Realleader USA
+    ["realleader-m3-1020", "M3 Line | Chin-Dip"],
+    // Realleader USA
+    ["realleader-m7-1010", "M7 Line | Chin-Dip Assist"],
+    // Realleader USA
+    ["realleader-pf-1008", "PF Line | Chin-Dip Assist"],
+    // Realleader USA
+    ["realleader-rs-1042", "RS Line | Dip-Klimmzug"],
+    // Realleader USA
+    ["shua-sh-g6851", "Assist Dip/Chin (SH-G6851)"],
+    // Shua Fitness
+    ["shua-sh-g8888", "Chin Dip Leg Raise Station (SH-G8888)"]
+    // Shua Fitness
+  ],
+  "Latzug / Rudern": [
+    [
+      "elitefts-elitefts-scholastic-selecorized-lat-pulldown-and-low-row",
+      "Scholastic Selecorized Lat Pulldown and Low Row"
+    ],
+    // EliteFTS
+    [
+      "elitefts-eliteftstm-quick-ship-lat-pull-down-low-row-foot-plate",
+      "Quick Ship Lat Pull Down with Low Row Foot Plate"
+    ],
+    // EliteFTS
+    [
+      "elitefts-lat-pull-down-low-row-foot-plate-included",
+      "Lat Pull Down Low Row Foot Plate Included"
+    ],
+    // EliteFTS
+    ["elitefts-spirit-lat-pulldown-row", "Lat Pulldown/Row"],
+    // EliteFTS
+    ["maxpump-elite-a5025", "Elite | Lat Pulldown & Seated Row Combo (A5025)"],
+    // Maxpump
+    ["maxpump-plate-loaded-a7034", "Plate Loaded | Lat Pulldown & Long Row Superset (A7034)"],
+    // Maxpump
+    ["realleader-pf-1004", "PF Line | Lat Pulldown / Rudern im Sitzen"],
+    // Realleader USA
+    ["shua-sh-g6892", "Lat Pulldown/Seated Row (SH-G6892)"],
+    // Shua Fitness
+    ["synergy-sd-1-lr", "Dual | Dual Lat Pulldown / Seated Cable Row (SD-1-LR)"],
+    // Synergy Fitness
+    ["synergy-si-1-olr", "Infinity | Omni Lat Pull Down / Row (SI-1-OLR)"]
+    // Synergy Fitness
+  ],
+  "Multi-Hip": [
+    ["drax-twma-105", "TWMA | Rotary Hip & Glute (TWMA 105)"],
+    // DRAX
+    ["maxpump-glutemax-a7063", "GluteMax | Multi Hip (A7063)"],
+    // Maxpump
+    ["realleader-gl-1009", "Gluteleader | Multi-Hip"],
+    // Realleader USA
+    ["realleader-m2-1014", "M2 Line | Multihip"],
+    // Realleader USA
+    ["realleader-m3-1014", "M3 Line | Multihip"]
+    // Realleader USA
+  ],
+  "Seitheben / Schulterdr\xFCcken": [
+    ["maxpump-evolution-a7020", "Evolution | Seated Lateral Raise & Press Superset (A7020)"],
+    // Maxpump
+    ["nautilus-1st-gen-double-shoulder", "1st Gen | Double Shoulder"],
+    // Nautilus
+    [
+      "nautilus-early-series-double-shoulder-early-version",
+      "Early Series | Double Shoulder (Early Version)"
+    ]
+    // Nautilus
+  ],
+  "Seitheben / hintere Schulter": [
+    ["realleader-pro-1004", "RS Pro Line | Seitheben / Hintere Schulter (Dual)"]
+    // Realleader USA
+  ],
+  "Squat / Wade": [
+    ["drax-twma-108", "TWMA | Squat - Calf DUAL (TWMA 108)"],
+    // DRAX
+    ["maxpump-plate-loaded-a7091", "Plate Loaded | Power Squat & Calf (A7091)"]
+    // Maxpump
+  ]
+};
+var CONFIRMED_NO_PATTERN = [
+  "atlantis-ms14a",
+  // Atlantis – MS14A Adjustable Dual Pulley Station (NM210 Model) A
+  "atlantis-ms14b",
+  // Atlantis – MS14B Adjustable Dual Pulley Station (NM210 Model) B
+  "atlantis-ms2b",
+  // Atlantis – MS2B Adjustable Pulley B
+  "atlantis-nm200",
+  // Atlantis – NM200 Functional training system
+  "atlantis-nm205",
+  // Atlantis – NM205 Dynamic functional training system
+  "drax-dga",
+  // DRAX – Functional | GoFlex (DGA)
+  "drax-ppft-112",
+  // DRAX – PUREPLATE | Full Body Trainer (PPFT-112)
+  "drax-twf-104",
+  // DRAX – TWF | Plate Loaded Flat Bench (TWF 104)
+  "drax-twf-106",
+  // DRAX – TWF | Plate Loaded Decline Bench (TWF 106)
+  "drax-twf-201",
+  // DRAX – TWF | Flat Bench (TWF 201)
+  "drax-twf-202",
+  // DRAX – TWF | Olympic Flat Bench (TWF 202)
+  "drax-twf-203",
+  // DRAX – TWF | Multi-Adjustable Bench (TWF 203)
+  "drax-twf-204",
+  // DRAX – TWF | Olympic Incline Bench (TWF 204)
+  "drax-twf-205",
+  // DRAX – TWF | Olympic Decline Bench (TWF 205)
+  "drax-twf-206",
+  // DRAX – TWF | Utility Bench (TWF 206)
+  "drax-twf-209",
+  // DRAX – TWF | Adjustable Decline Bench (TWF 209)
+  "drax-twf-219",
+  // DRAX – TWF | Multi Adjustable Decline Bench (TWF 219)
+  "drax-twf-220",
+  // DRAX – TWF | Adjustable Arm Curl Rack (TWF 220)
+  "drax-twf-302",
+  // DRAX – TWF | Power Rack (TWF 302)
+  "drax-twf-303",
+  // DRAX – TWF | Olympic Squat Rack (TWF 303)
+  "drax-twf-305",
+  // DRAX – TWF | Multi Rack (TWF 305)
+  "drax-twf-308",
+  // DRAX – TWF | Half Rack (TWF 308)
+  "drax-twf-308-1",
+  // DRAX – TWF | Half Rack with Deadlift Sling (TWF 308-1)
+  "drax-twf-701",
+  // DRAX – TWF | Smith Machine (TWF 701)
+  "drax-twf-702-1",
+  // DRAX – TWF | Vertical Smith Machine (TWF 702-1)
+  "drax-twf-703",
+  // DRAX – TWF | All in One Trainer (TWF 703)
+  "drax-twma-401",
+  // DRAX – TWMA | Cable Cross Over (TWMA 401)
+  "drax-twma-402",
+  // DRAX – TWMA | Dual Pulley (TWMA 402)
+  "drax-twma-404-2",
+  // DRAX – TWMA | Multi Station-4ST (Lat Pulldown, Chin/Dip Assist, Triceps, Pulley) (TWMA 404-2)
+  "drax-twma-404-3",
+  // DRAX – TWMA | Multi Station-5ST (TWMA 404-3)
+  "drax-twma-404-4",
+  // DRAX – TWMA | Multi Station-8ST (TWMA 404-4)
+  "eigen-mwkry3wy-ed6wn",
+  // Westside Barbell – Athletic Training Platform
+  "eigen-mwo0atlo-0ir6a",
+  // Legend Fitness – Monolift Model 3908
+  "eleiko-adjustable-bench",
+  // Eleiko – Prestera | Adjustable Bench
+  "eleiko-classic-squat-stand",
+  // Eleiko – Classic | Classic Squat Stand
+  "eleiko-flat-bench",
+  // Eleiko – Prestera | Flat Bench
+  "eleiko-ghd",
+  // Eleiko – Prestera | GHD
+  "eleiko-ghd-knee-pad",
+  // Eleiko – Prestera | GHD Knee Pad
+  "eleiko-olympic-decline-bench",
+  // Eleiko – Prestera | Olympic Decline Bench
+  "eleiko-prestera-double-half-rack",
+  // Eleiko – Prestera | Prestera Double Half Rack
+  "eleiko-prestera-double-half-rack-short",
+  // Eleiko – Prestera | Prestera Double Half Rack Short
+  "eleiko-prestera-double-half-rack-smith",
+  // Eleiko – Prestera | Prestera Double Half Rack mit Smith-Aufsatz
+  "eleiko-prestera-double-half-rack-tall",
+  // Eleiko – Prestera | Prestera Double Half Rack Tall
+  "eleiko-prestera-half-rack",
+  // Eleiko – Prestera | Prestera Half Rack
+  "eleiko-prestera-half-rack-short",
+  // Eleiko – Prestera | Prestera Half Rack Short
+  "eleiko-prestera-half-rack-smith",
+  // Eleiko – Prestera | Prestera Half Rack mit Smith-Aufsatz
+  "eleiko-prestera-half-rack-tall",
+  // Eleiko – Prestera | Prestera Half Rack Tall
+  "eleiko-prestera-power-rack",
+  // Eleiko – Prestera | Prestera Power Rack
+  "eleiko-prestera-power-rack-short",
+  // Eleiko – Prestera | Prestera Power Rack Short
+  "eleiko-prestera-power-rack-tall",
+  // Eleiko – Prestera | Prestera Power Rack Tall
+  "eleiko-prestera-squat-rack",
+  // Eleiko – Prestera | Prestera Squat Rack
+  "eleiko-pull-and-jerk-boxes",
+  // Eleiko – Classic | Pull and Jerk Boxes
+  "eleiko-training-combo-rack",
+  // Eleiko – Training | Training Combo Rack
+  "eleiko-xf-flat-bench",
+  // Eleiko – XF | XF Flat Bench
+  "elitefts-5-3-1-squat-stand-28589",
+  // EliteFTS – 5/3/1 Squat Stand
+  "elitefts-7-gauge-elitefts-3x3-collegiate-power-rack",
+  // EliteFTS – 7-GAUGE 3X3 Collegiate Power Rack
+  "elitefts-7-gauge-eliteftstm-rack-collegiate-3x3-half-rack",
+  // EliteFTS – 7-GAUGE Rack Collegiate 3X3 Half Rack
+  "elitefts-elitefts-3x3-collegiate-multi-triple-rack",
+  // EliteFTS – 3X3 Collegiate Multi Triple Rack
+  "elitefts-elitefts-3x3-collegiate-power-rack",
+  // EliteFTS – 3X3 Collegiate Power Rack
+  "elitefts-elitefts-3x3-power-rack-quick-ship",
+  // EliteFTS – 3X3 Power Rack Quick Ship
+  "elitefts-elitefts-cable-cross-over-selectorized",
+  // EliteFTS – Cable Cross Over - Selectorized
+  "elitefts-elitefts-cable-cross-over-with-adjustment-pullies-selectorized",
+  // EliteFTS – Cable Cross Over with UHMW and Adjustment Pullies - Selectorized
+  "elitefts-elitefts-deluxe-smith-machine",
+  // EliteFTS – Deluxe Smith Machine
+  "elitefts-elitefts-flat-bench-professional-competition-bench-cb3",
+  // EliteFTS – Flat Bench - Professional Competition Bench CB3
+  "elitefts-elitefts-force-power-rack",
+  // EliteFTS – Force Power Rack
+  "elitefts-elitefts-jammer",
+  // EliteFTS – Jammer
+  "elitefts-elitefts-lat-pulldown-machine-professional-low-pulley-300lb",
+  // EliteFTS – Professional Lat Pulldown with Low Pulley and 300lb Stack
+  "elitefts-elitefts-origin-power-rack",
+  // EliteFTS – Origin Power Rack
+  "elitefts-elitefts-power-rack-collegiate-3x3-half-rack",
+  // EliteFTS – Power Rack - Collegiate 3X3 Half Rack
+  "elitefts-elitefts-power-rack-iso-3x3",
+  // EliteFTS – Power Rack - ISO 3X3
+  "elitefts-elitefts-quick-ship-lat-pull-down-rack-combo",
+  // EliteFTS – Quick Ship Lat Pulldown Rack Combo
+  "elitefts-elitefts-signature-smith-machine",
+  // EliteFTS – Signature Smith Machine
+  "elitefts-eliteftstm-3x3-basic-collegiate-power-rack",
+  // EliteFTS – 3X3 Basic Collegiate Power Rack
+  "elitefts-signature-multi-half-rack-w-weight-storage",
+  // EliteFTS – Signature Multi-Half Rack w/ Weight Storage
+  "elitefts-spirit-functional-trainer",
+  // EliteFTS – Functional Trainer
+  "five-all-in-one-all-in-one",
+  // five – All in One | All in One
+  "five-five-business-five-business",
+  // five – Five Business | five Business
+  "five-five-express-express-chest",
+  // five – five-express | Express-Chest
+  "five-five-express-express-glut",
+  // five – five-express | Express-Glut
+  "five-five-express-express-hip",
+  // five – five-express | Express-Hip
+  "five-five-express-express-ischio",
+  // five – five-express | Express-Ischio
+  "five-five-express-express-lateral",
+  // five – five-express | Express-Lateral
+  "five-five-faszien-faszienband",
+  // five – Five Faszien | Faszienband
+  "five-five-faszien-faszienstimulator-2-0",
+  // five – Five Faszien | Faszienstimulator 2.0
+  "five-five-faszien-faszientower",
+  // five – Five Faszien | Faszientower
+  "five-five-faszien-feet-2-0",
+  // five – Five Faszien | Feet 2.0
+  "five-five-faszien-intercosti",
+  // five – Five Faszien | Intercosti
+  "five-five-faszien-triggerbank",
+  // five – Five Faszien | Triggerbank
+  "five-five-faszien-triggerstation",
+  // five – Five Faszien | Triggerstation
+  "five-five-faszien-triggerwand",
+  // five – Five Faszien | Triggerwand
+  "five-five-pro-adductor",
+  // five – Five Pro | Adductor
+  "five-five-pro-back",
+  // five – Five Pro | Back
+  "five-five-pro-chest",
+  // five – Five Pro | Chest
+  "five-five-pro-glut",
+  // five – Five Pro | Glut
+  "five-five-pro-hip",
+  // five – Five Pro | Hip
+  "five-five-pro-ischio",
+  // five – Five Pro | Ischio
+  "five-five-pro-lateral",
+  // five – Five Pro | Lateral
+  "five-five-pro-multi",
+  // five – Five Pro | Multi
+  "five-five-pro-rotator",
+  // five – Five Pro | Rotator
+  "five-five-pro-spagat",
+  // five – Five Pro | Spagat
+  "five-five-pro-stand",
+  // five – Five Pro | Stand
+  "five-five-pro-trapez",
+  // five – Five Pro | Trapez
+  "glutebuilder-glutebuilder-box-pro",
+  // Glute Builder – GluteBuilder Box Pro
+  "gym80-4002",
+  // gym80 – 4002 Basic Multidrückstation
+  "gym80-4004",
+  // gym80 – 4004 Kabelzug Crossover
+  "gym80-4005",
+  // gym80 – 4005 Basic Flachbank
+  "gym80-4007",
+  // gym80 – 4007 Basic Negativbank mit Doppelrolle
+  "gym80-4010",
+  // gym80 – 4010 Basic Universalbank
+  "gym80-4011",
+  // gym80 – 4011 Basic Universalbank mit Fußablage
+  "gym80-4012",
+  // gym80 – 4012 Kabelzug Crossover Verstellbar
+  "gym80-4031",
+  // gym80 – 4031 Basic Beinhebegerät mit Klimmzugstange
+  "gym80-4032",
+  // gym80 – 4032 4-STATIONENTURM
+  "gym80-4033",
+  // gym80 – 4033 Duplexstation
+  "gym80-4034",
+  // gym80 – 4034 Dual Verstellbarer Seilzug
+  "gym80-4036",
+  // gym80 – 4036 Multidrückstation
+  "gym80-4040",
+  // gym80 – 4040 Basic Max Rack
+  "gym80-4042",
+  // gym80 – 4042 Seilzug V-Station
+  "gym80-4044",
+  // gym80 – 4044 5-STATIONENTURM
+  "gym80-4094",
+  // gym80 – 4094 Basic Squat Rack
+  "gym80-4107",
+  // gym80 – 4107 Basic Negativbank
+  "gym80-4112",
+  // gym80 – 4112 Basic Universalbank light
+  "gym80-4117",
+  // gym80 – 4117 5-STATIONENTURM
+  "gym80-4125",
+  // gym80 – 4125 Seilzug Explosiv
+  "gym80-4134",
+  // gym80 – 4134 Seilzug Universal
+  "gym80-4170",
+  // gym80 – 4170 8-STATIONENTURM
+  "gym80-4372",
+  // gym80 – 4372 Multigelenk Stehend
+  "gym80-4391",
+  // gym80 – 4391 3D Leg Machine
+  "gym80-4403",
+  // gym80 – 4403 FTM Zug und Drückmaschine
+  "gym80-4423",
+  // gym80 – 4423 Glute Booster Rack
+  "gym80-4445",
+  // gym80 – 4445 IronQube M
+  "gym80-4446",
+  // gym80 – 4446 IronQube L
+  "gym80-4447",
+  // gym80 – 4447 IronQube XL
+  "gym80-4448",
+  // gym80 – 4448 IronQube XXL
+  "gym80-4847",
+  // gym80 – 4847 Basic Decline Bench
+  "gym80-4945",
+  // gym80 – 4945 IronQube M+
+  "gym80-4946",
+  // gym80 – 4946 IronQube L+
+  "gym80-4974",
+  // gym80 – 4974 IronQube PT
+  "gym80-4979",
+  // gym80 – 4979 Mobility Qube Smart
+  "gym80-5006",
+  // gym80 – 5006 Innovation Multistreckmaschine
+  "gym80-5101",
+  // gym80 – 5101 Cable Art Nr. 1 – Schulter & Rücken+
+  "gym80-5102",
+  // gym80 – 5102 Cable Art Nr. 2 – Latissimus & Trapezius+
+  "gym80-5103",
+  // gym80 – 5103 Cable Art Nr. 3 – Brust & Schulter+
+  "gym80-5104",
+  // gym80 – 5104 Cable Art Nr. 4 – Bizeps & Trizeps+
+  "gym80-5105",
+  // gym80 – 5105 Cable Art Nr. 5 – Oberkörper
+  "gym80-5106",
+  // gym80 – 5106 Cable Art Nr. 6 – Beine
+  "gym80-5201",
+  // gym80 – 5201 Multi-Power Station
+  "gym80-5242",
+  // gym80 – 5242 Multi-Power Station Privategym
+  "gym80-80a00001",
+  // gym80 – 80A00001 Half Rack
+  "gym80-80a00003",
+  // gym80 – 80A00003 Half Rack BACK2BACK
+  "gym80-80a00005",
+  // gym80 – 80A00005 Power Rack
+  "gym80-80a00006",
+  // gym80 – 80A00006 Power Rack Collegiate
+  "gym80-80a00007",
+  // gym80 – 80A00007 Power Rack BACK2BACK
+  "gym80-80a00020",
+  // gym80 – 80A00020 Performance Crossrig 2
+  "gym80-80a00021",
+  // gym80 – 80A00021 Performance Crossrig 4
+  "gym80-80a00022",
+  // gym80 – 80A00022 Performance Crossrig 6
+  "gym80-80a00023",
+  // gym80 – 80A00023 Performance Crossrig 8
+  "gym80-80a00024",
+  // gym80 – 80A00024 Functional Performance Hub
+  "gym80-80a00026",
+  // gym80 – 80A00026 Universalbank
+  "gym80-80a00031",
+  // gym80 – 80A00031 Power Rack Cable
+  "gym80-80a00127",
+  // gym80 – 80A00127 Narrow Rack Unit
+  "gym80-80a00128",
+  // gym80 – 80A00128 Narrow Rack Extension
+  "gym80-80a00130",
+  // gym80 – 80A00130 Narrow Rack Double
+  "gymleco-215-four-station-multi-gym",
+  // Gymleco – 215 Four Station Multi Gym
+  "gymleco-215dk-multi-gym-8-station-with-cable-cross",
+  // Gymleco – 215DK Multigym/8-Station with Cable Cross
+  "gymleco-215k-multi-gym-four-station-with-cable-cross",
+  // Gymleco – 215K Multigym/Four Station with Cable Cross
+  "gymleco-225-cable-crossover-multi-gym",
+  // Gymleco – 225 Cable Crossover Multigym
+  "gymleco-225b-half-of-a-cable-cross",
+  // Gymleco – 225B Half of a Cable Cross
+  "gymleco-226-dual-adjustable-pulley",
+  // Gymleco – 226 Dual Adjustable Pulley
+  "gymleco-280-smith-machine",
+  // Gymleco – 280 Smith Machine
+  "gymleco-280d-double-sided-smith-machine",
+  // Gymleco – 280D Double-Sided Smith Machine
+  "gymleco-281-smith-machine-with-counterweight",
+  // Gymleco – 281 Smith Machine with Counterweight
+  "gymleco-285-multi-smith-machine",
+  // Gymleco – 285 Multi Smith Machine
+  "gymleco-725-cable-cross-adjustable-2x75-kg",
+  // Gymleco – 725 Cable Cross, Adjustable 2×75 kg
+  "gymleco-726-dual-adjustable-pulley-2x75-kg-home-gym",
+  // Gymleco – 726 Dual Adjustable Pulley 2×75 kg, Home Gym
+  "gymleco-chins-rack-for-cable-cross",
+  // Gymleco – 110K Chins Rack for Cable Cross
+  "hammerstrength-benches-racks-adjustable-bench",
+  // Hammer Strength – Benches & Racks | Adjustable Bench
+  "hammerstrength-benches-racks-fixed-pad-glute-ham",
+  // Hammer Strength – Benches & Racks | Fixed Pad Glute/Ham
+  "hammerstrength-benches-racks-flat-bench",
+  // Hammer Strength – Benches & Racks | Flat Bench
+  "hammerstrength-benches-racks-heavy-duty-adjustable-bench-ohne-dnl",
+  // Hammer Strength – Benches & Racks | Heavy Duty Adjustable Bench (ohne DNL)
+  "hammerstrength-benches-racks-heavy-duty-adjustable-dnl-bench",
+  // Hammer Strength – Benches & Racks | Heavy Duty Adjustable DNL Bench
+  "hammerstrength-benches-racks-heavy-duty-xl-adjustable-dnl-bench",
+  // Hammer Strength – Benches & Racks | Heavy Duty XL Adjustable DNL Bench
+  "hammerstrength-benches-racks-multi-adjustable-bench",
+  // Hammer Strength – Benches & Racks | Multi-Adjustable Bench
+  "hammerstrength-benches-racks-olympic-military-bench",
+  // Hammer Strength – Benches & Racks | Olympic Military Bench
+  "hammerstrength-benches-racks-utility-bench-75",
+  // Hammer Strength – Benches & Racks | Utility Bench 75°
+  "hammerstrength-plate-loaded-smith-machine",
+  // Hammer Strength – Plate Loaded | Smith Machine
+  "lifefitness-adjustable-cable-crossover",
+  // Life Fitness – Adjustable Cable Crossover
+  "lifefitness-benches-racks-adjustable-bench",
+  // Life Fitness – Benches & Racks | Adjustable Bench
+  "lifefitness-benches-racks-adjustable-decline-bench",
+  // Life Fitness – Benches & Racks | Adjustable Decline Bench
+  "lifefitness-benches-racks-flat-bench",
+  // Life Fitness – Benches & Racks | Flat Bench
+  "lifefitness-benches-racks-flexibility-trainer",
+  // Life Fitness – Benches & Racks | Flexibility Trainer
+  "lifefitness-benches-racks-multi-adjustable-bench",
+  // Life Fitness – Benches & Racks | Multi-Adjustable Bench
+  "lifefitness-benches-racks-utility-bench",
+  // Life Fitness – Benches & Racks | Utility Bench
+  "lifefitness-dual-adjustable-pulley",
+  // Life Fitness – Dual Adjustable Pulley
+  "lifefitness-g2-home-gym",
+  // Life Fitness – G2 Home Gym
+  "lifefitness-g4-home-gym",
+  // Life Fitness – G4 Home Gym
+  "lifefitness-g7-home-gym",
+  // Life Fitness – G7 Home Gym
+  "lifefitness-ground-base-jammer",
+  // Hammer Strength – Ground Base Jammer
+  "lifefitness-hammer-strength-performance-trainers",
+  // Hammer Strength – Hammer Strength Performancetrainer
+  "lifefitness-hd-athletic-nx-half-half-combo-rack",
+  // Hammer Strength – HD Athletic NX Half Half Combo Rack
+  "lifefitness-hd-athletic-nx-half-rack",
+  // Hammer Strength – HD Athletic NX Half Rack
+  "lifefitness-hd-athletic-nx-power-half-combo-rack",
+  // Hammer Strength – HD Athletic NX Power Half Combo Rack
+  "lifefitness-hd-athletic-nx-power-power-combo-rack",
+  // Hammer Strength – HD Athletic NX Power Power Combo Rack
+  "lifefitness-hd-athletic-nx-power-rack",
+  // Hammer Strength – HD Athletic NX Power Rack
+  "lifefitness-hd-athletic-nx-squat-stand",
+  // Hammer Strength – HD Athletic NX Squat Stand
+  "lifefitness-hd-athletic-pro-perimeter",
+  // Hammer Strength – HD Perimeter
+  "lifefitness-hd-elite-id-combo-rack",
+  // Hammer Strength – HD Elite iD Combo Rack
+  "lifefitness-hd-elite-id-half-rack",
+  // Hammer Strength – HD Elite iD Half Rack
+  "lifefitness-hd-elite-id-power-rack",
+  // Hammer Strength – HD Elite iD Power Rack
+  "lifefitness-home-g7-trainingsbank",
+  // Life Fitness – Home | G7 Trainingsbank
+  "lifefitness-life-fitness-dual-adjustable-pulley",
+  // Life Fitness – Dual Adjustable Pulley
+  "lifefitness-life-fitness-dual-adjustable-pulley-2-1",
+  // Life Fitness – Dual Adjustable Pulley 2:1
+  "lifefitness-life-fitness-dual-adjustable-pulley-with-stabilization",
+  // Life Fitness – Dual Adjustable Pulley mit Stabilisationspad
+  "lifefitness-life-fitness-plate-loaded-smith-machine",
+  // Life Fitness – Life Fitness Plate Loaded | Smith Machine
+  "lifefitness-life-fitness-plate-loaded-smith-rack",
+  // Life Fitness – Life Fitness Plate Loaded | Smith Rack
+  "lifefitness-plate-loaded-vertical-smith-machine",
+  // Hammer Strength – Plate Loaded Vertical Smith Machine
+  "lifefitness-pwr-play",
+  // Life Fitness – PWR Play
+  "lifefitness-pwr-play-adjustable-2-1-cable",
+  // Life Fitness – PWR Play | Adjustable 2:1 Cable
+  "lifefitness-pwr-play-adjustable-4-1-dynamic-cable",
+  // Life Fitness – PWR Play | Adjustable 4:1 Dynamic Cable
+  "lifefitness-pwr-play-cable-crossover-attached",
+  // Life Fitness – PWR Play | Cable Crossover – Attached
+  "lifefitness-pwr-play-core-connector-cable-crossover",
+  // Life Fitness – PWR Play | Core Connector – Cable Crossover
+  "lifefitness-pwr-play-dual-cable-high",
+  // Life Fitness – PWR Play | Dual Cable High
+  "lifefitness-pwr-play-dual-cable-low",
+  // Life Fitness – PWR Play | Dual Cable Low
+  "lifefitness-pwr-play-power-pivot",
+  // Life Fitness – PWR Play | Power Pivot
+  "lifefitness-pwr-play-power-pivot-rope-pull",
+  // Life Fitness – PWR Play | Power Pivot/Rope Pull
+  "lifefitness-pwr-play-rope-pull",
+  // Life Fitness – PWR Play | Rope Pull
+  "lifefitness-pwr-play-stall-bars",
+  // Life Fitness – PWR Play | Stall Bars
+  "lifefitness-pwr-play-versa",
+  // Life Fitness – PWR Play | Versa
+  "lifefitness-synrgy",
+  // Life Fitness – SYNRGY
+  "lifefitness-universal-cable",
+  // Life Fitness – Universal Cable
+  "maxpump-bench-racks-a4000-27",
+  // Maxpump – Bench & Racks | Smith 2000 (A4000-27 / P-SM20)
+  "maxpump-bench-racks-a4000-28",
+  // Maxpump – Bench & Racks | Angle Smith 2000 (A4000-28 / SM20)
+  "maxpump-bench-racks-a4000-30",
+  // Maxpump – Bench & Racks | Olympic Bench (A4000-30 / F-OB)
+  "maxpump-bench-racks-a4000-30a",
+  // Maxpump – Bench & Racks | Olympic Bench (A4000-30A)
+  "maxpump-bench-racks-a4000-33a",
+  // Maxpump – Bench & Racks | Utility Bench (A4000-33A)
+  "maxpump-bench-racks-a4000-33f",
+  // Maxpump – Bench & Racks | Adjustable Incline Bench (A4000-33F)
+  "maxpump-bench-racks-a4000-34a",
+  // Maxpump – Bench & Racks | Adjustable Decline Bench (A4000-34A)
+  "maxpump-bench-racks-a4000-35",
+  // Maxpump – Bench & Racks | Flat Bench (A4000-35 / F-FB)
+  "maxpump-bench-racks-a4000-38",
+  // Maxpump – Bench & Racks | Utility Bench (A4000-38 / F-UB)
+  "maxpump-bench-racks-a4000-40",
+  // Maxpump – Bench & Racks | 3D Smith (A4000-40)
+  "maxpump-bench-racks-a4000-40a",
+  // Maxpump – Bench & Racks | Smith + Half Rack (A4000-40A)
+  "maxpump-bench-racks-a4000-46",
+  // Maxpump – Bench & Racks | Squat Rack (A4000-46)
+  "maxpump-bench-racks-a4000-49",
+  // Maxpump – Bench & Racks | Power Rack (A4000-49 / F-PR)
+  "maxpump-bench-racks-a4000-55",
+  // Maxpump – Bench & Racks | Half Rack (A4000-55)
+  "maxpump-bench-racks-a4070",
+  // Maxpump – Bench & Racks | Safety Flat Bench (A4070)
+  "maxpump-bench-racks-a4071",
+  // Maxpump – Bench & Racks | Safety Incline Bench (A4071)
+  "maxpump-bench-racks-a5000-1",
+  // Maxpump – Bench & Racks | Combo Power Rack (A5000-1)
+  "maxpump-bench-racks-a5000-2",
+  // Maxpump – Bench & Racks | Half Power Rack (A5000-2)
+  "maxpump-bench-racks-a5000-3",
+  // Maxpump – Bench & Racks | Full Power Rack (A5000-3)
+  "maxpump-bench-racks-a7056",
+  // Maxpump – Bench & Racks | Safety with Pivot Incline Bench (A7056)
+  "maxpump-bench-racks-a7057",
+  // Maxpump – Bench & Racks | Military Bench Pro (A7057)
+  "maxpump-elite-a1062",
+  // Maxpump – Elite | Multi Functional Trainer (A1062)
+  "maxpump-elite-a1064",
+  // Maxpump – Elite | 3 Station Cable (A1064)
+  "maxpump-elite-a1065",
+  // Maxpump – Elite | 5 Station (A1065)
+  "maxpump-elite-a1066",
+  // Maxpump – Elite | 6 Station (A1066)
+  "maxpump-elite-a4000-25",
+  // Maxpump – Elite | Cable Cross Over (A4000-25)
+  "maxpump-elite-a4000-26",
+  // Maxpump – Elite | Dual Pulley (A4000-26)
+  "maxpump-elite-a40000-57",
+  // Maxpump – Elite | Multi Gym Pro (8 Station) (A40000-57)
+  "maxpump-elite-a7052",
+  // Maxpump – Elite | The Cage 8 Station (2 Pull Down, 2 Row) (A7052)
+  "maxpump-evolution-a7032",
+  // Maxpump – Evolution | Multi Double Back Superset (A7032)
+  "maxpump-evolution-a7097",
+  // Maxpump – Evolution | Angle Smith 2000 (Adjustable 0/5/7 Degree) (A7097)
+  "maxpump-plate-loaded-a7030",
+  // Maxpump – Plate Loaded | ISO Smith (A7030)
+  "medx-strength-super-stretch",
+  // MedX – Strength | Super Stretch
+  "nautilus-1st-gen-multi-exercise",
+  // Nautilus – 1st Gen | Multi Exercise
+  "nautilus-1st-gen-multi-exercise-early-version",
+  // Nautilus – 1st Gen | Multi Exercise (Early Version)
+  "nautilus-2st-cable-cross",
+  // Nautilus – 2ST | Cable Cross
+  "nautilus-3d-motion-rack",
+  // Nautilus – 3D Motion Rack
+  "nautilus-nautilus-benches-racks-half-rack",
+  // Nautilus – Half Rack
+  "nautilus-nautilus-benches-racks-power-cage",
+  // Nautilus – Power Cage
+  "nautilus-nautilus-benches-racks-squat-rack",
+  // Nautilus – Squat Rack
+  "nautilus-nautilus-half-rack-with-sva-platform",
+  // Nautilus – Nautilus Half Rack mit SVA-Plattform
+  "nautilus-nautilus-half-rack-with-sva-platform-bamboo",
+  // Nautilus – Nautilus Half Rack mit SVA-Plattform Bamboo II
+  "nautilus-nautilus-humansport-freedom-trainer",
+  // Nautilus – HumanSport Freedom Trainer
+  "nautilus-nautilus-humansport-pull-lift",
+  // Nautilus – HumanSport Pull Lift
+  "nautilus-nautilus-humansport-total-delts",
+  // Nautilus – HumanSport Total Delts
+  "nautilus-nautilus-humansport-total-legs",
+  // Nautilus – HumanSport Total Legs
+  "nautilus-nautilus-inspiration-dual-adjustable-pulley",
+  // Nautilus – Inspiration Dual Adjustable Pulley
+  "nautilus-nautilus-instinct-dual-adjustable-pulley",
+  // Nautilus – Instinct Dual Adjustable Pulley
+  "nautilus-nautilus-multi-stations-14-station-exercise-tower",
+  // Nautilus – 14 station
+  "nautilus-nautilus-multi-stations-4-station",
+  // Nautilus – 4 station
+  "nautilus-nautilus-multi-stations-5-station-exercise-tower",
+  // Nautilus – 5 Station
+  "nautilus-nautilus-multi-stations-9-station-exercise-tower",
+  // Nautilus – 9 station
+  "nautilus-nautilus-multi-stations-cable-cross-over-exercise-tower",
+  // Nautilus – Cable Cross Over
+  "nautilus-nautilus-plate-loaded-freedom-rack",
+  // Nautilus – Freedom Rack
+  "nautilus-nautilus-plate-loaded-smith-machine",
+  // Nautilus – Smith-Maschine
+  "nautilus-nautilus-power-cage-sva-combo",
+  // Nautilus – Power Cage SVA Combo
+  "nautilus-next-gen-omni-multi-exercise",
+  // Nautilus – Next Gen | Omni Multi Exercise
+  "newtech-3d-rack",
+  // Newtech – 3D RACK (Thomson)
+  "newtech-3d-smith-half-rack",
+  // Newtech – 3D + Smith + Half Rack (Thomson)
+  "newtech-adjustable-low-pulley",
+  // Newtech – OnHim Adjustable Low Pulley
+  "newtech-cable-cross-over",
+  // Newtech – Cable Cross Over
+  "newtech-dual-pulley",
+  // Newtech – Dual Pulley
+  "newtech-half-rack",
+  // Newtech – Half Rack
+  "newtech-low-cable-new",
+  // Newtech – OnHim Multi Low Cable
+  "newtech-multi-gym-pro-5station-c",
+  // Newtech – Multi Gym Pro (5Station-C)
+  "newtech-multi-gym-pro-5station-p",
+  // Newtech – Multi Gym Pro (5Station-P)
+  "newtech-multi-gym-pro-8station",
+  // Newtech – Multi Gym Pro (8Station)
+  "newtech-multi-pulley",
+  // Newtech – Multi Pulley
+  "newtech-power-rack",
+  // Newtech – Power Rack
+  "newtech-smith-angle-2000",
+  // Newtech – Smith Machine (Angle) (Thomson)
+  "newtech-smith-half-rack",
+  // Newtech – Smith Machine & Half Rack (Thomson)
+  "newtech-smith-vertical-2000",
+  // Newtech – Smith Machine (Vertical) (Thomson)
+  "newtech-squat-rack",
+  // Newtech – Squat Rack
+  "newtech-tri-cable",
+  // Newtech – Tri Cable
+  "newtech-tri-cable-4station",
+  // Newtech – Tri Cable (4Station)
+  "newtech-tri-cable-6-station",
+  // Newtech – Tri Cable 6 Station
+  "panatta-4-station-multi-gym",
+  // Panatta – 1FE112 4-station multi gym
+  "panatta-4-station-multi-gym-2",
+  // Panatta – 1MTH112 4-station multi gym
+  "panatta-4-station-multi-gym-3",
+  // Panatta – 1SC112 4-station multi gym
+  "panatta-4-station-multi-gym-adjustable-cable-station-with-bar",
+  // Panatta – 1FE112-1FE124 4-station multi gym + adjustable cable station with bar
+  "panatta-4-station-multi-gym-adjustable-cable-station-with-bar-2",
+  // Panatta – 1SC112-1SC124 4-station multi gym + adjustable cable station with bar
+  "panatta-4-station-multi-gym-cable-station-with-bar",
+  // Panatta – 1FE112-1FE116 4-station multi gym + cable station with bar
+  "panatta-4-station-multi-gym-cable-station-with-bar-2",
+  // Panatta – 1SC112-1SC116 4-station multi gym + cable station with bar
+  "panatta-adjustable-cable-crossover",
+  // Panatta – 1FE125 Adjustable cable crossover
+  "panatta-adjustable-cable-crossover-2",
+  // Panatta – 1MTH125 Adjustable cable crossover
+  "panatta-adjustable-cable-crossover-3",
+  // Panatta – 1SC120 Adjustable cable crossover
+  "panatta-adjustable-cable-station",
+  // Panatta – 1MTH114 Adjustable cable station
+  "panatta-cable-crossover",
+  // Panatta – 1FE111 Cable crossover
+  "panatta-cable-crossover-2",
+  // Panatta – 1MTH111 Cable crossover
+  "panatta-cable-crossover-3",
+  // Panatta – 1SC111 Cable crossover
+  "panatta-cable-station",
+  // Panatta – 1MTH126 Cable station
+  "panatta-crossfunctional-sled",
+  // Panatta – 1DFC11 Crossfunctional sled
+  "panatta-dfc-dual-adjustable-pulley",
+  // Panatta – 1DFC8 Dfc dual adjustable pulley
+  "panatta-dfc-power-rack-with-dual-adjustable-pulley",
+  // Panatta – 1DFC6 Dfc power rack with dual adjustable pulley
+  "panatta-dfc-power-rack-with-lat-pulley",
+  // Panatta – 1dfc5 Dfc power rack with lat/pulley
+  "panatta-dual-adjustable-pulley-for-dfc",
+  // Panatta – 4GRDFC54 Dual adjustable pulley for dfc
+  "panatta-dual-adjustable-pulley-full",
+  // Panatta – 1FE123 Dual adjustable pulley full
+  "panatta-dual-adjustable-pulley-pt",
+  // Panatta – 1HF001 Dual adjustable pulley pt
+  "panatta-dual-adjustable-pulley-smart",
+  // Panatta – 1FE122 Dual adjustable pulley smart
+  "panatta-dual-adjustable-pulley-special",
+  // Panatta – 1FE122SR Dual adjustable pulley special
+  "panatta-dual-module-left",
+  // Panatta – 4GRDFC53 Dual module left
+  "panatta-dual-module-right",
+  // Panatta – 4GRDFC52 Dual module right
+  "panatta-dumbbell-rack-110-cm-rubberised",
+  // Panatta – 1FE251 Dumbbell rack 110 cm rubberised
+  "panatta-high-low-pulley",
+  // Panatta – 1FE114B High low pulley
+  "panatta-high-low-pulley-2",
+  // Panatta – 1sc114 High low pulley
+  "panatta-inside",
+  // Panatta – 1IN101 Inside
+  "panatta-jammer",
+  // Panatta – 1HP534 Jammer
+  "panatta-jammer-module",
+  // Panatta – 4GRDFC6 Jammer module
+  "panatta-jungle-machine",
+  // Panatta – 1FE115 Jungle machine
+  "panatta-jungle-machine-2",
+  // Panatta – 1MTH115 Jungle machine
+  "panatta-jungle-machine-3",
+  // Panatta – 1SC115 Jungle machine
+  "panatta-jungle-machine-adjustable-cable-station-with-bar",
+  // Panatta – 1MTH115-1MTH124 Jungle machine + adjustable cable station with bar
+  "panatta-jungle-machine-cable-station-with-bar",
+  // Panatta – 1MTH115-1MTH116 Jungle machine + cable station with bar
+  "panatta-jungle-machine-cable-station-with-bar-2",
+  // Panatta – 1SC115-1SC116 Jungle machine + cable station with bar
+  "panatta-jungle-machine-double-hlp",
+  // Panatta – 1FE120D Jungle machine double hlp
+  "panatta-jungle-machine-hlp",
+  // Panatta – 1FE120 Jungle machine hlp
+  "panatta-jungle-machine-hlp-adjustable-cable-station-with-bar",
+  // Panatta – 1FE120-1FE124 Jungle machine hlp + adjustable cable station with bar
+  "panatta-jungle-machine-hlp-adjustable-cable-station-with-bar-2",
+  // Panatta – 1SC115-1SC124 Jungle machine + adjustable cable station with bar
+  "panatta-jungle-machine-joint-bar-4-station-multi-gym",
+  // Panatta – 1MTH115-1MTH119-1MTH112 Jungle machine + joint bar + 4-station multi gym
+  "panatta-jungle-machine-joint-bar-jungle-machine",
+  // Panatta – 1MTH115-1MTH119-1MTH115 Jungle machine + joint bar + jungle machine
+  "panatta-olympic-half-rack",
+  // Panatta – 1FW534 Olympic half rack
+  "panatta-olympic-platform-half-rack-3x3m",
+  // Panatta – 1PWL302 Olympic platform – half rack (3x3m)
+  "panatta-olympic-power-rack",
+  // Panatta – 1FW531 Olympic power rack
+  "panatta-power-rack",
+  // Panatta – 1HP231 Power rack
+  "panatta-power-smith-dual-system-upper",
+  // Panatta – 1FW122 Power smith dual system upper
+  "panatta-power-smith-machine-4-angles",
+  // Panatta – 1FO120 Power Smith Machine Multi Angles
+  "panatta-power-smith-machine-dual-system-copia",
+  // Panatta – 1FW121 Power smith machine dual system
+  "panatta-powerlifting-disk-rack",
+  // Panatta – 1PWL201 Powerlifting disk rack
+  "panatta-powerlifting-squat-rack",
+  // Panatta – 1PWL101 Powerlifting squat rack
+  "panatta-rack-disk",
+  // Panatta – 7STDFC063V Rack disk
+  "panatta-smith-machine-linear-bearings",
+  // Panatta – 1FE113B Smith machine linear bearings
+  "panatta-smith-machine-linear-bearings-2",
+  // Panatta – 1SC113A Smith machine linear bearings
+  "panatta-smith-machine-selectorized",
+  // Panatta – 1SC110 Smith machine selectorized
+  "panatta-squat-rack-2",
+  // Panatta – 1sc230 Squat rack
+  "prime-prodigy-half-rack",
+  // PRIME Fitness – Prodigy | Half Rack
+  "prime-prodigy-hlp-plate-loaded-rack",
+  // PRIME Fitness – Prodigy | HLP Plate Loaded Rack
+  "prime-prodigy-hlp-plate-loaded-single-stack",
+  // PRIME Fitness – Prodigy | HLP Plate Loaded Single Stack
+  "prime-prodigy-hlp-selectorized-rack-2-1",
+  // PRIME Fitness – Prodigy | HLP Selectorized Rack 2:1
+  "prime-prodigy-hlp-selectorized-rack-4-1",
+  // PRIME Fitness – Prodigy | HLP Selectorized Rack 4:1
+  "prime-prodigy-hlp-selectorized-single-stack-2-1",
+  // PRIME Fitness – Prodigy | HLP Selectorized Single Stack 2:1
+  "prime-prodigy-hlp-selectorized-single-stack-4-1",
+  // PRIME Fitness – Prodigy | HLP Selectorized Single Stack 4:1
+  "prime-prodigy-power-rack",
+  // PRIME Fitness – Prodigy | Power Rack
+  "prime-specialty-4-tier-dumbbell-rack",
+  // PRIME Fitness – Specialty | 4-Tier Dumbbell Rack
+  "prime-specialty-functional-trainer",
+  // PRIME Fitness – Specialty | Functional Trainer
+  "realleader-fm-1001",
+  // Realleader USA – FM Line | Doppelzugapparat, verstellbar
+  "realleader-fm-1005",
+  // Realleader USA – FM Line | 4-Stationen-Turm
+  "realleader-fm-1006",
+  // Realleader USA – FM Line | 6-Stationen-Turm
+  "realleader-fm-1007",
+  // Realleader USA – FM Line | 9-Stationen-Turm
+  "realleader-fm-1009",
+  // Realleader USA – FM Line | Multipresse (mit Gegengewicht)
+  "realleader-fm-2001",
+  // Realleader USA – FM Line | Doppelzugapparat
+  "realleader-fm-2008",
+  // Realleader USA – FM Line | Multifunktions-Rack
+  "realleader-fw-1008",
+  // Realleader USA – FW Line | 90°-Mehrzweckbank
+  "realleader-fw-1009",
+  // Realleader USA – FW Line | Flachbank
+  "realleader-fw-1010",
+  // Realleader USA – FW Line | 55°-Bank
+  "realleader-fw-1013",
+  // Realleader USA – FW Line | Verstellbare Bank
+  "realleader-fw-1014",
+  // Realleader USA – FW Line | Langhantelständer
+  "realleader-fw-1015",
+  // Realleader USA – FW Line | Kurzhantelständer, zweireihig
+  "realleader-fw-1016",
+  // Realleader USA – FW Line | Scheibenständer
+  "realleader-fw-1019",
+  // Realleader USA – FW Line | 30°-Bank
+  "realleader-fw-2020",
+  // Realleader USA – FW Line | 90°-Bank
+  "realleader-fw-2023",
+  // Realleader USA – FW Line | Kurzhantelständer, einreihig
+  "realleader-pf-1010",
+  // Realleader USA – PF Line | Doppelzugapparat
+  "realleader-pro-1007",
+  // Realleader USA – RS Pro Line | Powersmith Dual, Decline und Flat Chest
+  "realleader-rs-1027c",
+  // Realleader USA – RS Line | Power Rack (mit integrierter Multipresse)
+  "realleader-rs-1028",
+  // Realleader USA – RS Line | Multi-Hebegerät
+  "realleader-rs-1041",
+  // Realleader USA – RS Line | OL Military Bank
+  "realleader-rs-1043",
+  // Realleader USA – RS Line | OL Power Rack
+  "realleader-rs-1044",
+  // Realleader USA – RS Line | Half Rack
+  "realleader-rs-1045",
+  // Realleader USA – RS Line | Power Cage
+  "realleader-rs-1046",
+  // Realleader USA – RS Line | Power Cage, mit Scheibenablage
+  "realleader-rs-1047",
+  // Realleader USA – RS Line | Multifunktions-Power-Rack
+  "rogers-rogers-athletic-mx-4",
+  // Rogers – Rogers Athletic | MX-4
+  "shua-sh-g6825",
+  // Shua Fitness – Multi-Functional Trainer (Smith) (SH-G6825)
+  "shua-sh-g6852",
+  // Shua Fitness – Multi-Functional Trainer (SH-G6852)
+  "shua-sh-g6853",
+  // Shua Fitness – Smith Machine (SH-G6853)
+  "shua-sh-g6855",
+  // Shua Fitness – Adjustable Dumbbell Bench (SH-G6855)
+  "shua-sh-g6857",
+  // Shua Fitness – Adjustable Bench (SH-G6857)
+  "shua-sh-g6876",
+  // Shua Fitness – Utility Bench (SH-G6876)
+  "shua-sh-g6878",
+  // Shua Fitness – Flat Bench (SH-G6878)
+  "shua-sh-g6929",
+  // Shua Fitness – Flat / Decline Smith Press (SH-G6929)
+  "shua-sh-g6954",
+  // Shua Fitness – Smith Machine (SH-G6954)
+  "shua-sh-g7220",
+  // Shua Fitness – Adjustable Cable Crossover (SH-G7220)
+  "shua-sh-g7221",
+  // Shua Fitness – Functional Trainer (SH-G7221)
+  "shua-sh-g7231a",
+  // Shua Fitness – 4-Stack Multi-Station (SH-G7231A)
+  "shua-sh-g7231c",
+  // Shua Fitness – 4-Stack Multi-Station (SH-G7231C)
+  "shua-sh-g7232a",
+  // Shua Fitness – 5-Stack Multi-Station (SH-G7232A)
+  "shua-sh-g7232c",
+  // Shua Fitness – 5-Stack Multi-Station (SH-G7232C)
+  "shua-sh-g7233c",
+  // Shua Fitness – 8-Stack Multi-Station (SH-G7233C)
+  "shua-sh-g7233d",
+  // Shua Fitness – 8-Stack Multi-Station (SH-G7233D)
+  "shua-sh-g8901",
+  // Shua Fitness – Half Rack (SH-G8901)
+  "shua-sh-g8902",
+  // Shua Fitness – Power Rack (SH-G8902)
+  "shua-sh-g8903",
+  // Shua Fitness – Comprehensive Power Rack (SH-G8903)
+  "shua-sh-g8904",
+  // Shua Fitness – Push Sled (SH-G8904)
+  "shua-sh-g8911",
+  // Shua Fitness – Ground Base Jammer (SH-G8911)
+  "shua-sh-g8925",
+  // Shua Fitness – Multifunctional Plane Developer (SH-G8925)
+  "strive-functional-trainer",
+  // Strive Fitness – Functional Trainer
+  "synergy-sd-1-cr",
+  // Synergy Fitness – Dual | Dual Chest Press / Row (SD-1-CR)
+  "synergy-sd-1-ls",
+  // Synergy Fitness – Dual | Dual Lat Pulldown / Shoulder Press (SD-1-LS)
+  "technogym-m310",
+  // Technogym – Unica
+  "technogym-m5800",
+  // Technogym – Kinesis One
+  "technogym-mb43",
+  // Technogym – Dual Adjustable Pulley Performance
+  "technogym-mb44",
+  // Technogym – Dual Adjustable Pulley Fitness
+  "technogym-mb82",
+  // Technogym – Multipower
+  "technogym-md05",
+  // Technogym – Kinesis Personal
+  "technogym-md15",
+  // Technogym – Rack Personal
+  "technogym-me05",
+  // Technogym – Flexability Anterior
+  "technogym-me10",
+  // Technogym – Flexability Posterior
+  "technogym-mr010-sls",
+  // Technogym – Wall Low Rig One Bay–Deep
+  "technogym-mr020-sls",
+  // Technogym – Wall Low Rig One Bay-Compact
+  "technogym-mr030-sls",
+  // Technogym – Wall Low Rig Two Bay – Deep
+  "technogym-mr040-sls",
+  // Technogym – Wall Low Rig Two Bay – Compact
+  "technogym-mr050-sls",
+  // Technogym – Wall Low Rig Three Bay – Deep
+  "technogym-mr060-sls",
+  // Technogym – Wall Low Rig Three Bay – Compact
+  "technogym-mr070-sls",
+  // Technogym – Wall Low Rig Four Bay - Deep
+  "technogym-mr080-sls",
+  // Technogym – Wall Low Rig Four Bay – Compact
+  "technogym-mr090-sls",
+  // Technogym – Wall High Rig One Bay – Deep
+  "technogym-mr100-sls",
+  // Technogym – Wall High Rig One Bay – Compact
+  "technogym-mr110-sls",
+  // Technogym – Wall High–Low Rig One Bay – Deep
+  "technogym-mr120-sls",
+  // Technogym – Wall High–Low Rig One Bay – Compact
+  "technogym-mr130-sls",
+  // Technogym – Wall High–Low Rig Two Bay – Deep
+  "technogym-mr140-sls",
+  // Technogym – Wall High–Low Rig Two Bay – Compact
+  "technogym-mr150-sls",
+  // Technogym – Wall High–Low Rig Three Bay – Deep
+  "technogym-mr160-sls",
+  // Technogym – Wall High–Low Rig Three Bay – Compact
+  "technogym-mr170-sls",
+  // Technogym – Wall High–Low Rig One Bay – Deep Extended
+  "technogym-mr180-sls",
+  // Technogym – Wall High–Low Rig One Bay – Compact Extended
+  "technogym-mr200-sls",
+  // Technogym – Floor Low Rig Four Bay – Deep
+  "technogym-mr210-sls",
+  // Technogym – Floor Low Rig Six Bay – Deep
+  "technogym-mr230-sls",
+  // Technogym – Floor High Rig Four Bay – Deep
+  "technogym-mr240-sls",
+  // Technogym – Floor Low Rig two Bay - Deep
+  "technogym-mr250-sls",
+  // Technogym – Floor High–Low Rig Four Bay – Deep
+  "technogym-mr260-sls",
+  // Technogym – Floor High–Low Rig Six Bay – Deep
+  "technogym-mr270-sls",
+  // Technogym – Floor Low Rig two Bay – Compact
+  "technogym-mr280-sls",
+  // Technogym – Floor Low Rig Three Bay – Compact
+  "technogym-pa08",
+  // Technogym – Squat Rack
+  "technogym-pg10",
+  // Technogym – Olympic Half Rack
+  "technogym-pper",
+  // Technogym – Power Personal
+  "watson-adjustable-pulley",
+  // Watson – SS Adjustable Pulley
+  "watson-animal-10-stack-multi-gym",
+  // Watson – Animal 10 Stack Multi-Gym
+  "watson-animal-cage",
+  // Watson – Animal Cage
+  "watson-animal-cage-complete-system",
+  // Watson – Animal Cage – Complete System
+  "watson-animal-cage-half-rack-combo",
+  // Watson – Animal Cage – Half Rack Combo
+  "watson-animal-dual-stack-cable-column",
+  // Watson – Animal Dual Stack Cable Column
+  "watson-animal-dual-stack-multi-gym",
+  // Watson – Animal Dual Stack Multi-Gym
+  "watson-animal-half-rack",
+  // Watson – Animal Half Rack
+  "watson-animal-half-rack-four-way-smith-2",
+  // Watson – PL Animal Half Rack / Four Way Smith
+  "watson-cable-crossover",
+  // Watson – DS Cable Crossover
+  "watson-combo-rack-bench",
+  // Watson – Combo Rack/Bench
+  "watson-counter-balanced-plate-loaded-smith-machine-with-4-x-weight-storage",
+  // Watson – PL Counter-Balanced Smith Machine with 4 x Weight Storage
+  "watson-ds-animal-functional-trainer",
+  // Watson – DS Animal Functional Trainer
+  "watson-dual-adjustable-pulley",
+  // Watson – DS Dual Adjustable Pulley
+  "watson-dual-cable-adjustable-pulley",
+  // Watson – SS Dual Cable Adjustable Pulley
+  "watson-dual-stack-smith-machine",
+  // Watson – DS Smith Machine
+  "watson-eight-station-multi-gym",
+  // Watson – Eight Station Multi-Gym
+  "watson-folding-wall-mounted-half-rack",
+  // Watson – Folding Wall Mounted Half Rack
+  "watson-four-way-plate-load-smith-machine-with-horizontal-vertical-stops",
+  // Watson – PL Four-Way Smith Machine with Horizontal & Vertical Stops
+  "watson-half-rack-jungle",
+  // Watson – Half Rack Jungle
+  "watson-home-gym-package",
+  // Watson – Home Gym Package
+  "watson-jammer",
+  // Watson – PL Jammer
+  "watson-monolift",
+  // Watson – Monolift
+  "watson-plate-loaded-multi-trainer",
+  // Watson – PL Multi-Trainer
+  "watson-plate-loaded-smith-machine-with-4-x-weight-storage",
+  // Watson – PL Smith Machine with 4 x Weight Storage
+  "watson-power-gym",
+  // Watson – Power Gym
+  "watson-power-gym-with-floor-pulley-platform",
+  // Watson – Power Gym with Floor Pulley Platform
+  "watson-power-rack",
+  // Watson – Power Rack
+  "watson-seated-dual-cables",
+  // Watson – DS Seated Dual Cables
+  "watson-single-stack-multi-gym",
+  // Watson – Single Stack Multi-Gym
+  "watson-six-station-multi-gym",
+  // Watson – Six Station Multi-Gym
+  "watson-special-edition-power-rack",
+  // Watson – Special Edition Power Rack
+  "watson-total-fit-gym",
+  // Watson – Total Fit Gym
+  "watson-tru-pull"
+  // Watson – PL Tru Pull
+];
+
 // src/domain/gripFocus.ts
 var DEFAULT_GRIP_POSITION = {
   narrow: "neutral",
@@ -5322,7 +8427,7 @@ var GRIP_PROFILES = {
   step_up: STEP_UP_PROFILES,
   upright_row: UPRIGHT_ROW_PROFILES
 };
-var PATTERN_MACHINE_IDS = {
+var LISTED_PATTERN_MACHINE_IDS = {
   row: /* @__PURE__ */ new Set([
     "prime-evolution-seated-row",
     // PRIME Fitness – Evolution | Seated Row
@@ -7778,7 +10883,17 @@ var PATTERN_MACHINE_IDS = {
     // Gymleco – Upright Row (zugeordnet 13.11.2026)
   ])
 };
-var COMBO_MACHINES = [
+var PATTERN_MACHINE_IDS = withConfirmed(
+  LISTED_PATTERN_MACHINE_IDS
+);
+function withConfirmed(listed) {
+  const out = { ...listed };
+  for (const p of Object.keys(listed))
+    out[p] = /* @__PURE__ */ new Set([...listed[p], ...CONFIRMED_PATTERNS[p] ?? []]);
+  return out;
+}
+var NO_PATTERN_MACHINE_IDS = new Set(CONFIRMED_NO_PATTERN);
+var LISTED_COMBOS = [
   {
     label: "Butterfly / Reverse Butterfly",
     machines: /* @__PURE__ */ new Map([
@@ -8125,8 +11240,25 @@ var COMBO_MACHINES = [
     ]),
     rules: [[/squat|kniebeuge/i, "hack_squat"]],
     fallback: "deadlift"
+  },
+  // Neu am 02.12.2026 (Geräte nur aus der Bestätigung mit Bildern)
+  {
+    label: "Latzug / Rudern",
+    machines: /* @__PURE__ */ new Map(),
+    rules: [[/row|rudern|ruder/i, "row"]],
+    fallback: "pulldown"
+  },
+  {
+    label: "Seitheben / Schulterdr\xFCcken",
+    machines: /* @__PURE__ */ new Map(),
+    rules: [[/press|drück|schulterpresse|overhead|überkopf|military/i, "shoulder_press"]],
+    fallback: "lateral_raise"
   }
 ];
+var COMBO_MACHINES = LISTED_COMBOS.map((c) => ({
+  ...c,
+  machines: new Map([...c.machines, ...CONFIRMED_COMBOS[c.label] ?? []])
+}));
 var SITTING_WORDS = "(?:sitzend|sitzen|im sitzen|seated|sitting|abgeknickt|angewinkelt|gebeugt\\w*|gewinkelt|90 ?(?:\xB0|grad))";
 var CALF_WORDS = "(?:wade|waden|calf|calves|zehenstand|zehenheben|fersenheb|wadendr\xFCck|wadenpress)";
 var CURL_WORDS = "(?:beincurl|leg[- ]?curl|beinbeuger|hamstring[- ]?curl)";
@@ -8237,7 +11369,7 @@ function gripPatternOf(machineId, exerciseName, machineNames = []) {
     for (const combo of COMBO_MACHINES) {
       const machineName = combo.machines.get(machineId);
       if (machineName === void 0) continue;
-      const hint = comboHint(exerciseName, machineName);
+      const hint = nameHint(comboHint(exerciseName, machineName), machineNames);
       for (const [rule, pattern2] of combo.rules) if (rule.test(hint)) return pattern2;
       return combo.fallback;
     }
@@ -8250,6 +11382,23 @@ function gripPatternOf(machineId, exerciseName, machineNames = []) {
   }
   const name = nameHint(exerciseName, machineId ? machineNames : []);
   for (const [rule, pattern] of NAME_PATTERNS) if (rule.test(name)) return pattern;
+  if (machineId && machineNames.length > 0 && !NO_PATTERN_MACHINE_IDS.has(machineId))
+    return machineNamePattern(exerciseName, machineNames);
+  return null;
+}
+var ARTICLE_SUFFIX = /\s*\((?:[A-Z]{0,4}[- ]?)?[A-Z0-9][A-Z0-9 .-]*\)\s*$/;
+function machineNamePattern(exerciseName, machineNames) {
+  for (const raw of [...machineNames].reverse()) {
+    const g2 = guessMachinePattern(raw.replace(ARTICLE_SUFFIX, ""), NAME_PATTERNS);
+    if (!g2) continue;
+    if (g2.kind === "none") return null;
+    if (g2.kind === "pattern") return g2.pattern;
+    const combo = COMBO_MACHINES.find((c) => c.label === g2.label);
+    if (!combo) return null;
+    const hint = nameHint(exerciseName, machineNames);
+    for (const [rule, p] of combo.rules) if (rule.test(hint)) return p;
+    return combo.fallback;
+  }
   return null;
 }
 var MACHINE_DEFAULT_WIDTH = /* @__PURE__ */ new Map([
@@ -51602,6 +54751,7 @@ export {
   goalSuggestions_exports as goalSuggestions,
   gramsFromPercent,
   grip_exports as grip,
+  gripPatternOf,
   gripTiming_exports as gripTiming,
   groupInsights,
   groupIntakes,

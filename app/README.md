@@ -2814,6 +2814,52 @@ Maschinendatenbank“ zeigte 65 ähnliche Maschinen statt genau dieser.
   `machineKeywords` in `domain/searchInfo.ts`); im Training benutzte Maschinen stehen weiter oben.
 - PC: Der Direktlink zeigt nur noch diese eine Maschine mit offenen Details („Filter zurücksetzen“ zeigt alle).
 
+## Version 1.215.0 (02.12.2026): Layout-Durchgang (wie PC 1.0.281)
+
+Die Layout-Prüfung (`scripts/tools/layout/app-layout.mjs`) öffnet jetzt auch zugeklappte Bereiche und die
+Unteransichten (`[data-go]`) und meldet wie am PC unterschiedlich hohe bzw. versetzte Felder in einer Zeile und Text
+in zu schmalen Spalten. 105 Ansichten auf 320, 390 und 430 px: 12 Funde, alle behoben (0 Funde):
+- Tagesnavigation, Sortierknöpfe im Training: Knöpfe 48 px hoch und an der Unterkante ausgerichtet.
+- Settings-Raster: Felder mit ein- und zweizeiliger Beschriftung stehen auf einer Linie.
+- Zielvorschläge ohne Einzug; Zeilen brechen sauber um, der Knopf bleibt rechts.
+- Trainingszeilen: Name und Knöpfe brechen bei schmalen Bildschirmen um statt sich zu überlagern.
+- Makroziele: Status unter 440 px in eigener Zeile rechtsbündig.
+
+## Version 1.214.0 (01.12.2026): Startpaket mit Maxpump und neuen Einzelgeräten
+
+- `startpaket.json` neu (Schema 95, 3.091 Maschinen: +176 Maxpump in Elite, Evolution, Plate Loaded, GluteMax,
+  Bench & Racks; MegaMass Xpload Linear Press; gym80 4847 Basic Decline Bench; Matrix Rower; Hammer Strength
+  H-Squat). Bilder dazu im Maschinenbilder-Nachtrag.
+
+## Version 1.213.0 (01.12.2026): Superhuman → Zyklus
+
+- Neuer Reiter „Zyklus“ (`cycle.js`, wie PC 1.0.280 `CycleTab.tsx`), sichtbar bei „weiblich“ im Profil bzw. nach
+  Schalter in `ui.cycle_profile`: Heute (Zyklustag, Phase, nächste Periode, fruchtbares Fenster, Verhütung), Tag
+  erfassen (Blutung, Binden/Tampons/Tasse, Koagel, Schmerz, 22 Symptome mit Stärke, Stimmung/Energie/Libido,
+  Basaltemperatur, Zervixschleim, LH- und Schwangerschaftstest, Notiz), Kalender, Auffälligkeiten (FIGO), Zyklen,
+  Verknüpfungen je Phase, Labor mit Zyklustag, Medikamente im Zyklus, Verhütung/Lebensphase/Diagnosen.
+- Daten: PC-Tabelle `cycle_day` (KEEP_TABLES, TABLE_SINCE 95) plus Handy-Einträge in der Ablage „super“
+  (`superdata.cycleDaysOf/saveCycleDay/deleteCycleDay`), gehen mit „An den PC senden“ zurück; Profil über
+  `pcsettings` (SYNC_KEYS `ui.cycle_profile`). Rechnung `D.cycle`.
+
+## Version 1.212.0 (01.12.2026): Suche führt zu den Eingabefeldern, Zeit zum Verteilen bei NEAT
+
+- Suche: feste Eingabefelder als Treffer „Eingabe“ (`D.entryFields`, wie PC 1.0.279) – Schritte, jede Alltagsbewegung,
+  Schlaf (Zu Bett, Aufwachen, Einschlafdauer, Wachzeit, Wachphasen, Qualität, Effizienz), Nickerchen, Tag einschätzen,
+  Blutzucker, Griffkraft, Lebensstil-Notiz, Wasser, Koffein, Mahlzeit. „Eintragen“ öffnet das Formular und setzt den
+  Cursor ins Feld (`searchview.openField`). Tätigkeitswörter wie „eingeben“, „eintragen“, „wo trage ich … ein“ werden
+  übergangen (`globalSearch.coreQuery`).
+- Fasttracking bearbeiten: Meldung „null is not an object (evaluating 'e.errors[…]')“ nach dem automatischen
+  Speichern – die Fehlerliste wurde auf null gesetzt, das Neuzeichnen stürzte ab; jetzt leere Liste (`diarysupp.js`).
+- NEAT: zweiter Balken unter den Schritten – eingetragene Minuten gegenüber der Zeit seit dem Schlafende (eigene Nacht,
+  sonst Uhr) bis jetzt; frühere Tage bis zum Zubettgehen bzw. Mitternacht (`D.neatTime`).
+
+## Version 1.211.0 (01.12.2026): Gym-Maschinen als Kacheln
+
+- Meine Gyms → Maschinen als Kacheln (Bild 96 px statt 48 px, mehrere je Zeile), sortierbar nach Muskelgruppe
+  (Gruppen der Körperkarte, alphabetisch; Cardio und „Ganzkörper, Zubehör, Racks, Tower und Stationen“ zum Schluss),
+  A–Z oder Nr. (`D.gymMachineOrder`, wie PC 1.0.278). Notiz nur über 📝 (zeigt und bearbeitet sie).
+
 ## Version 1.210.1 (01.12.2026): Schlüssel mit Punkt
 
 - Neue Schlüssel aus Google AI Studio („AQ.…“) wurden abgelehnt, weil „.“ nicht erlaubt war – jetzt erlaubt (wie PC 1.0.277).

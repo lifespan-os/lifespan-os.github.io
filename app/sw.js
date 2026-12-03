@@ -1,6 +1,7 @@
 // Service Worker: hält die App offline verfügbar. Speichert nur die App-Dateien,
 // niemals Trainingsdaten (die liegen in IndexedDB auf dem Gerät).
 const VERSION = "lifespan-mobil-1.226.1";
+// 1.226.1 erneut veröffentlicht (Bündel nach sw.js hochgeladen): geänderte Datei lädt alles neu
 const FILES = [
   "./",
   "index.html",

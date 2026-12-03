@@ -3111,3 +3111,24 @@ Superhuman) gegen Schlafdauer, Einschlafdauer, Wachzeit, Tiefschlaf, HRV und Ruh
 - Mahlzeit-Foto mit KI (`mealai.js`): Foto (≤ 1024 px) und feste Frage gehen nur nach „Mit KI erkennen“ und nur mit dem
   eigenen Gemini-Schlüssel an Google. Die Vorschläge erscheinen in der Freitext-Liste; fehlt ein eigenes Lebensmittel,
   „Mit Schätzwerten anlegen“ (Notiz: Schätzwerte von Gemini).
+
+## Version 1.228.0 (03.12.2026): Evolve-Lerngrafiken (wie PC 1.0.297)
+
+- iCoach.me → Evolve: 22 Module (neu ohne Videos: Longevity, Biomechanik, Muskelkatalog, Coach-Werkzeuge,
+  Querverbindungen, Quiz). Im Modul die Lerngrafiken nach Stufen (eingeklappt), Betrachter mit Wischen bzw. ‹ ›,
+  „Auflösung zeigen“ bei Coach-Check; Suche über alle Grafiken unter den Kacheln. Regeln aus pcdomain.js
+  (`D.evolve`, `src/domain/evolve.ts`).
+- Pakete wie die Herstellerpakete: `evolve/index.json` und 25 Pakete `evolve/Evolve-<Modul>-<n>.json` (WebP 1080 × 1920
+  als Base64, je ≤ 18 MB, zusammen 189 MB), dazu Katalog `evolve/evolve.json` und Quiz `evolve/quiz.json`. Im Modul
+  „Modul laden (… MB)“, unter den Kacheln „Alle Module laden“ – die Grafiken landen im Speicher `lifespan-evolve`
+  (rund 145 MB), geladene Pakete merkt sich `localStorage` `lifespan.evolve.pakete`. Der Betrachter liest die Grafik
+  direkt aus dem Speicher (Blob-Adresse), auch ohne Internet und ohne Service Worker. Ändert sich `version` im Katalog,
+  leert die Seite den Speicher (`lifespan.evolve.version`).
+- Quiz als Text (1.258 Fragen): Masterclass wählen, Frage lesen, „Auflösung zeigen“, „Gewusst“ / „Nochmal“,
+  „Überspringen“; Stand mit Balken, „Von vorn beginnen“, Suche in Frage und Auflösung. Fortschritt im Browser
+  (`lifespan.evolve.quiz`). Eingaben im Modul-Fach (`#sheet-root`) leitet `app.js` an `icoachInput` weiter.
+- Service Worker: eigener Speicher `lifespan-evolve` (bleibt beim Versionswechsel). Pakete `Evolve-*.json` werden nicht
+  zusätzlich abgelegt; `evolve.json`, `quiz.json` und `index.json` online frisch, offline aus dem Speicher.
+- Dateien erzeugt `scripts/60-evolve-grafiken-einrichten.cmd` in `mobile/evolve/` (nicht versioniert, `.gitignore`).
+  Veröffentlichen: neben den App-Dateien (`app.bundle.js`, `sw.js`, `app.css`, …) die 28 Dateien aus `mobile/evolve/`
+  nach `app/evolve/` hochladen.

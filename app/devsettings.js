@@ -7,6 +7,7 @@ import { weeklyReportNoticeHtml } from "./weeklyreports.js";
 import * as SD from "./superdata.js";
 import * as PS from "./pcsettings.js";
 import * as DP from "./devprefs.js";
+import * as store from "./store.js";
 import { esc, S, saveSoon, toast, unsent, unsentBodyCount, unsentFood } from "./appbase.js";
 import { renderNav, rerenderKeepScroll } from "./navshell.js";
 
@@ -102,13 +103,23 @@ export function remindersCardHtml() {
   const sendDays = DP.sendReminder(S.prefs, open, S.prefs.lastSentAt ?? null, S.catalog?.exportedAt ?? null);
   // Neuer Weekly Report vom PC (1.51.0)
   const wr = weeklyReportNoticeHtml();
-  if (!due.length && sendDays === null && !wr) return "";
+  // Datensicherung (1.193.0): ohne PC ist die Sicherungsdatei der einzige Schutz der Daten
+  if (!S.prefs.firstUseAt) {
+    S.prefs.firstUseAt = new Date().toISOString();
+    void store.set("prefs", S.prefs);
+  }
+  const bk = DP.backupReminder(S.prefs);
+  if (!due.length && sendDays === null && !wr && !bk) return "";
   const label = { weigh: "Gewicht eintragen", supplements: "Supplements eintragen", hrt: "Zu Superhuman" };
   return `<section class="card hl ov-reminders"><h3>Erinnerungen</h3><ul class="list">${wr}${due
     .map((n) => `<li class="meal-item"><span><b>${esc(n.title)}</b><br><span class="muted small">${esc(n.body)}</span></span><button class="btn sm" data-act="rem-go" data-arg="${esc(n.kind)}">${esc(label[n.kind] ?? "Öffnen")}</button></li>`)
     .join("")}${
     sendDays !== null
       ? `<li class="meal-item"><span><b>An den PC senden</b><br><span class="muted small">Seit ${sendDays === 1 ? "1 Tag" : `${sendDays} Tagen`} nichts gesendet – ${open === 1 ? "1 Eintrag ist" : `${open} Einträge sind`} offen.</span></span><button class="btn sm" data-go="send">Senden</button></li>`
+      : ""
+  }${
+    bk
+      ? `<li class="meal-item"><span><b>Daten sichern</b><br><span class="muted small">${bk.never ? "Noch keine Sicherung erstellt." : `Letzte Sicherung vor ${bk.days === 1 ? "1 Tag" : `${bk.days} Tagen`}.`} Die Daten liegen nur auf diesem Handy.</span></span><button class="btn sm" data-act="backup-create">Sichern</button></li>`
       : ""
   }</ul></section>`;
 }

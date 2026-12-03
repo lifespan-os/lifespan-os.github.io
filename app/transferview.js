@@ -1,5 +1,6 @@
 // LIFESPAN OS Mobil – Import/Export: Übersicht, Senden an den PC, offene Einträge, Dateien bauen (aus app.js, 1.74.0).
 import { activityImportHtml } from "./watchparity.js";
+import { wearableImportHtml } from "./wearableui.js";
 import * as C from "./core.js";
 import * as PR from "./paritydata.js";
 import * as store from "./store.js";
@@ -27,7 +28,7 @@ import * as PS from "./pcsettings.js";
 import * as TR from "./trainingdata.js";
 import * as PD from "./pending.js";
 import * as GD from "./gymsdata.js";
-import { esc, exById, fmtDate, fmtDateTime, header, S, saveNow, toast, unsent, unsentBodyCount, unsentFood } from "./appbase.js";
+import { esc, exById, fmtDate, fmtDateTime, go, header, S, saveNow, toast, unsent, unsentBodyCount, unsentFood } from "./appbase.js";
 import { accountName, loadStartPackage } from "./accounts.js";
 import { fileButton } from "./homeview.js";
 import * as BK from "./backup.js";
@@ -41,7 +42,7 @@ import { refreshCatalog } from "./appbase.js";
  */
 export function viewTransfer() {
   const c = S.catalog;
-  if (!c) return `${header("Import/Export")}<main class="wrap"><section class="card"><h3>Daten vom PC</h3>${fileButton("Exportdatei laden")}</section>${backupCard()}</main>`;
+  if (!c) return `${header("Import/Export")}<main class="wrap">${backupCard()}<section class="card"><h3>Daten aus der Desktop-App</h3>${fileButton("Exportdatei laden")}</section></main>`;
   const total = unsent().length + unsentFood() + unsentBodyCount();
   // Reihenfolge und ausgeblendete Karten wie am PC (Import/Export → Seite anpassen, 1.47.0);
   // Karten ohne Gegenstück am PC folgen ihrem Vorgänger
@@ -102,6 +103,7 @@ export function viewTransfer() {
   }
   return `${header("Import/Export")}<main class="wrap">
     ${arranged.map((x) => x.node).join("")}
+    ${wearableImportHtml()}
     ${activityImportHtml()}
     ${backupCard()}
   </main>`;
@@ -122,8 +124,10 @@ function backupCard() {
     });
   }
   const pending = b.pending;
+  const last = S.prefs.lastBackupAt;
   return `<section class="card" id="backup-card">
     <h3>Datensicherung</h3>
+    <p class="small">${last ? `Letzte Sicherung: <b>${esc(fmtDateTime(last))}</b>` : "<b>Noch keine Sicherung erstellt.</b>"}</p>
     <p class="muted small card-info">Alles, was in diesem Konto auf dem Handy gespeichert ist – Trainings, Ernährung, Supplements, Schlaf und Erholung, Body, Gyms, Checklisten, Einstellungen und die Daten vom PC – als eine Datei. Sichere sie z. B. in iCloud Drive oder Dateien. Maschinenbilder gehören nicht dazu (sie kommen aus den Bilderpaketen).</p>
     <button class="btn primary block" data-act="backup-create" ${b.busy ? "disabled" : ""}>${b.busy === "create" ? "Sicherung wird erstellt …" : "Sicherung erstellen"}</button>
     <div id="backup-result">${b.result ?? ""}</div>
@@ -171,7 +175,9 @@ export async function readBackupFile(file) {
     appVersion: parsed.backup.appVersion ?? "",
     summary: parsed.summary,
   };
-  X_rerender();
+  // vom Startbildschirm (1.193.0): Rückfrage steht unter Import/Export
+  if (S.view !== "transfer") go("transfer");
+  else X_rerender();
   requestAnimationFrame(() => document.getElementById("backup-card")?.scrollIntoView({ block: "start", behavior: "smooth" }));
 }
 
@@ -237,6 +243,10 @@ export const backupActions = {
           }
         }
       }
+      // Zeitpunkt merken (Erinnerung an die Sicherung, 1.193.0): weitergegeben oder als Datei bereitgestellt
+      S.prefs.lastBackupAt = now.toISOString();
+      await saveNow();
+      if (S.view !== "transfer" && shared) toast(`Sicherung „${name}“ weitergegeben.`);
       b.result = shared
         ? `<p class="ok-note small">„${esc(name)}“ weitergegeben (${size}).</p>`
         : `<p class="small">Die Sicherung ist bereit (${size}). Tippe darauf und lege sie z. B. in iCloud Drive ab:</p><a class="btn blue block" href="${URL.createObjectURL(blob)}" download="${esc(name)}">${esc(name)}</a>`;
@@ -244,6 +254,12 @@ export const backupActions = {
       toast(`Sicherung fehlgeschlagen: ${e.message ?? e}`, true);
     }
     b.busy = null;
+    // ohne Teilen-Menü liegt der Link unter Import/Export (aus der Overview dorthin)
+    if (S.view !== "transfer" && b.result && !b.result.includes("ok-note")) {
+      go("transfer");
+      requestAnimationFrame(() => document.getElementById("backup-card")?.scrollIntoView({ block: "start" }));
+      return;
+    }
     X_rerender();
   },
   "backup-cancel": () => {

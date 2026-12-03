@@ -3283,3 +3283,40 @@ option.meal-opt--free { color: var(--ok-text); }
 .bc-hint { margin: 0; text-align: center; color: #fff; }
 .bc-typed { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
 .bc-typed .field { flex: 1 1 12em; min-width: 0; }
+
+/* ------------------------------------------------------------------ Evolve-Lerngrafiken (1.228.0, wie PC 1.0.297) */
+.icoach-tile__count { color: var(--ok-text); font-size: .78rem; font-weight: 700; }
+.evolve-learn { display: grid; gap: 8px; min-width: 0; margin: 10px 0; }
+.evolve-learn__head { margin: 0; }
+.evolve-learn__actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.evolve-group { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
+.evolve-group > summary { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; background: var(--surface-2); font-weight: 700; cursor: pointer; }
+.evolve-list { display: grid; max-height: 60vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.evolve-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title title" "nr type"; gap: 2px 8px; min-width: 0; padding: 10px 12px; border: 0; border-top: 1px solid var(--line); background: transparent; color: inherit; font: inherit; text-align: left; }
+.evolve-item:active { background: var(--surface-2); }
+.evolve-item__title { grid-area: title; min-width: 0; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; line-height: 1.35; }
+.evolve-item__nr { grid-area: nr; color: var(--muted); font-size: .78rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.evolve-item__type { grid-area: type; color: var(--muted); font-size: .78rem; white-space: nowrap; }
+.evolve-search { margin-top: 12px; }
+.evolve-search__hits { border: 1px solid var(--line); border-radius: 12px; margin-top: 6px; }
+.evolve-viewer .lightbox__figure { max-height: 100%; }
+.evolve-viewer__img { height: calc(100vh - var(--safe-top) - 150px); max-height: calc(100vh - var(--safe-top) - 150px); aspect-ratio: 9 / 16; }
+.evolve-viewer .lightbox__caption { display: grid; justify-items: center; gap: 4px; max-width: min(92vw, 520px); }
+.evolve-viewer__title { font-weight: 700; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+.evolve-viewer__meta { opacity: .85; font-variant-numeric: tabular-nums; }
+.evolve-viewer__answer[hidden] { display: none; }
+.evolve-viewer__answer { background: var(--orange); color: var(--orange-ink); border-color: var(--orange); }
+/* Pakete laden und Quiz als Text (1.228.0) */
+.evolve-learn__state { align-self: center; }
+.evolve-all { display: grid; gap: 6px; margin-top: 12px; }
+.evolve-all > p { margin: 0; }
+.evolve-meter { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.evolve-meter > span { display: block; height: 100%; background: var(--ok-text); }
+.evolve-quiz { display: grid; gap: 10px; min-width: 0; margin: 10px 0; }
+.evolve-quiz__stats { margin: 0; font-variant-numeric: tabular-nums; }
+.evolve-quiz__card { display: grid; gap: 10px; min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.evolve-quiz__card > p { margin: 0; }
+.evolve-quiz__question { font-size: 1.12rem; font-weight: 700; line-height: 1.4; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+.evolve-quiz__answer { padding-top: 10px; border-top: 1px solid var(--line); line-height: 1.5; overflow-wrap: break-word; }
+.evolve-quiz__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.evolve-quiz__actions > .btn { flex: 1 1 8em; }

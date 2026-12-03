@@ -16,6 +16,8 @@ export const TRAIN_TABLES = [
   // Muskelfokus von Maschinen aus geteilten Gyms (1.138.0)
   "machine_muscle_focus",
   "exercise",
+  // Muskelfokus einer Übung, übernommen beim Anlegen an einer weiteren Maschine (1.192.0, PC Schema 88)
+  "exercise_muscle_focus",
   "sport",
   "neat_day",
   "training_plan",
@@ -27,7 +29,7 @@ export const TRAIN_TABLES = [
 ];
 
 /** Reihenfolge in der Rückgabedatei (Verweise zuerst). */
-const ORDER = ["machine", "machine_muscle_focus", "sport", "exercise", "training_plan", "training_plan_day", "training_plan_exercise", "training_plan_set", "training_plan_slot", "neat_day", "checkin_photo"];
+const ORDER = ["machine", "machine_muscle_focus", "sport", "exercise", "exercise_muscle_focus", "training_plan", "training_plan_day", "training_plan_exercise", "training_plan_set", "training_plan_slot", "neat_day", "checkin_photo"];
 
 export function emptyTrainLocal() {
   return { rows: {}, deleted: {} };
@@ -87,6 +89,21 @@ function remove(raw, local, table, id, now) {
   if (onPc || own?.sent) local.deleted[`${table}:${id}`] = { at: iso(now), sent: false };
 }
 
+/**
+ * Abgeschlossene Einheit löschen, die schon am PC ist bzw. gesendet wurde (1.193.0, „der letzte Stand zählt“):
+ * Löschvermerk `workout:<id>`; am PC entfallen Übungen und Sätze mit (ON DELETE CASCADE).
+ */
+export function markWorkoutDeleted(local, id, now = new Date()) {
+  const l = trainState(local);
+  l.deleted[`workout:${id}`] = { at: iso(now), sent: false };
+}
+
+/** IDs der am Handy gelöschten Einheiten (für makeDb). */
+export const deletedWorkoutIds = (local) =>
+  Object.keys(trainState(local).deleted)
+    .filter((k) => k.startsWith("workout:"))
+    .map((k) => k.slice(8));
+
 /** Zeile mit allen Spalten, die der PC für die Tabelle kennt (fehlende = null). */
 function withColumns(raw, table, row) {
   const cols = raw?.columns?.[table];
@@ -114,11 +131,18 @@ export function overlayCatalog(raw, local, plansFromRows) {
   }
   if (pc.checkin_photo) pc.checkin_date = [...new Set(pc.checkin_photo.map((c) => c.date))].map((date) => ({ date }));
   const out = { ...raw, machines: rowsOf(raw, l, "machine"), exercises: rowsOf(raw, l, "exercise"), sports: rowsOf(raw, l, "sport"), pc };
-  // Muskelfokus vom Handy (1.138.0): Verteilung je Maschine neu zusammenstellen
-  if (l.rows.machine_muscle_focus || Object.keys(l.deleted).some((k) => k.startsWith("machine_muscle_focus:"))) {
-    const machines = {};
-    for (const r of pc.machine_muscle_focus ?? []) (machines[r.machine_id] ??= []).push([r.muscle, r.percent]);
-    out.focus = { ...(raw.focus ?? { exercises: {} }), machines };
+  // Muskelfokus vom Handy (1.138.0 Maschinen, 1.192.0 Übungen): Verteilung vom PC, für Maschinen bzw. Übungen
+  // mit Einträgen am Handy deren Verteilung (die Fokuszeilen vom PC liegen nur als `raw.focus` vor)
+  const localFocus = (table, key) => {
+    const by = {};
+    for (const e of Object.values(l.rows[table] ?? {})) (by[e.row[key]] ??= []).push([e.row.muscle, e.row.percent]);
+    return by;
+  };
+  const mf = localFocus("machine_muscle_focus", "machine_id");
+  const ef = localFocus("exercise_muscle_focus", "exercise_id");
+  if (Object.keys(mf).length || Object.keys(ef).length) {
+    const base = raw.focus ?? { machines: {}, exercises: {} };
+    out.focus = { ...base, machines: { ...(base.machines ?? {}), ...mf }, exercises: { ...(base.exercises ?? {}), ...ef } };
   }
   if (hasTable(raw, "training_plan")) out.plans = plansFromRows((name) => pc[name] ?? []);
   return out;
@@ -583,11 +607,16 @@ export function saveExercise(raw, local, input, { uuid, now = new Date(), all })
   let cardioKind = String(input.cardioKind ?? "").trim() || null;
   if (input.category !== "cardio") cardioKind = null;
   else if (cardioKind !== null && !CARDIO_KINDS.includes(cardioKind)) throw new FieldError("cardioKind", "Bitte eine Cardio-Art wählen.");
-  if (all.some((e) => e.name === name && e.id !== input.id)) throw new FieldError("name", `Eine Übung „${name}“ gibt es bereits.`);
   const profiles = Array.isArray(input.resistanceProfiles) && input.resistanceProfiles.length ? JSON.stringify(input.resistanceProfiles) : null;
   const ts = iso(now);
   const old = input.id ? rowsOf(raw, local, "exercise").find((e) => e.id === input.id) ?? null : null;
   if (input.id && !old) throw new Error("Die Übung gibt es nicht mehr.");
+  // Seit PC Schema 88 ist der Name je Maschine eindeutig (dieselbe Übung an mehreren Maschinen), vorher überall
+  const machineId = old?.machine_id ?? null;
+  const perMachine = sameNamePerMachine(raw);
+  const lower = name.toLowerCase();
+  const clash = all.find((e) => e.id !== input.id && String(e.name).toLowerCase() === lower && (!perMachine || (e.machine_id ?? null) === machineId));
+  if (clash) throw new FieldError("name", machineId && perMachine ? `Eine Übung „${name}“ gibt es an dieser Maschine bereits.` : `Eine Übung „${name}“ gibt es bereits.`);
   const row = withColumns(raw, "exercise", {
     ...(old ?? { machine_id: null, sport_id: null }),
     id: old?.id ?? uuid(),
@@ -605,6 +634,28 @@ export function saveExercise(raw, local, input, { uuid, now = new Date(), all })
   });
   put(local, "exercise", row);
   return row;
+}
+
+/** Darf derselbe Übungsname an mehreren Maschinen stehen? Ab PC Schema 88 (1.0.259). */
+export const sameNamePerMachine = (raw) => Number(raw?.schemaVersion) >= 88;
+
+/**
+ * Muskelfokus einer Übung auf eine neue Übung übertragen (dieselbe Übung an einer weiteren Maschine, wie
+ * `machine_merge::create_exercise_for_machine` am PC). Hat die Ziel-Übung schon einen Fokus, bleibt er.
+ * Liefert die Zahl der übernommenen Einträge.
+ */
+export function copyExerciseFocus(raw, local, sourceId, targetId, { uuid, now = new Date() }) {
+  if (!sourceId || !targetId || sourceId === targetId) return 0;
+  const l = trainState(local);
+  const has = (id) => Object.values(l.rows.exercise_muscle_focus ?? {}).some((e) => e.row.exercise_id === id);
+  if (has(targetId) || (raw?.focus?.exercises?.[targetId] ?? []).length) return 0;
+  const own = Object.values(l.rows.exercise_muscle_focus ?? {}).filter((e) => e.row.exercise_id === sourceId).map((e) => [e.row.muscle, e.row.percent]);
+  const list = own.length ? own : (raw?.focus?.exercises?.[sourceId] ?? []);
+  const ts = iso(now);
+  for (const [muscle, percent] of list) {
+    put(local, "exercise_muscle_focus", { id: uuid(), exercise_id: targetId, muscle, percent, created_at: ts, updated_at: ts });
+  }
+  return list.length;
 }
 
 /** Übung, die nur am Handy existiert (z. B. an einer Maschine angelegt), mit an den PC geben. */
@@ -922,6 +973,7 @@ export const TRAIN_REFERENCES = [
   ["exercise", "machine_id", "machine"],
   ["machine_muscle_focus", "machine_id", "machine"],
   ["exercise", "sport_id", "sport"],
+  ["exercise_muscle_focus", "exercise_id", "exercise"],
   ["training_plan", "gym_id", "gym"],
   ["training_plan_day", "plan_id", "training_plan"],
   ["training_plan_exercise", "plan_day_id", "training_plan_day"],

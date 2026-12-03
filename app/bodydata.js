@@ -88,8 +88,18 @@ export function bodyFromRows(rows) {
 }
 
 export function emptyBodyLocal() {
-  return { entries: {} };
+  return { entries: {}, deleted: {} };
 }
+
+/**
+ * Wert löschen merken (1.193.0, „der letzte Stand zählt“): Werte vom PC oder schon gesendete verschwinden
+ * am Handy sofort und gehen als Löschvermerk an den PC (`deleted_record`). `deleted`: id → { at, sent }.
+ */
+function markDeleted(local, id, now) {
+  local.deleted ??= {};
+  local.deleted[id] = { at: now.toISOString(), sent: false };
+}
+const isDeleted = (local, id) => Boolean(local?.deleted?.[id]);
 
 const keyOf = (r) => `${r.metric_id}|${r.date}`;
 
@@ -99,8 +109,9 @@ const keyOf = (r) => `${r.metric_id}|${r.date}`;
  */
 export function allValues(catalog, local) {
   const byKey = new Map();
-  for (const row of catalog?.body?.measurements ?? []) byKey.set(keyOf(row), { row, local: false, sent: true });
+  for (const row of catalog?.body?.measurements ?? []) if (!isDeleted(local, row.id)) byKey.set(keyOf(row), { row, local: false, sent: true });
   for (const e of Object.values(local.entries)) {
+    if (isDeleted(local, e.row.id)) continue;
     const old = byKey.get(keyOf(e.row));
     if (!old || !e.sent || String(e.row.updated_at) >= String(old.row.updated_at)) {
       byKey.set(keyOf(e.row), { row: e.row, local: true, sent: e.sent });
@@ -182,12 +193,18 @@ export function saveValue(catalog, local, input, { uuid, now = new Date() }) {
   const key = `${metric.id}|${date}`;
   const own = input.editId ? local.entries[input.editId] : Object.values(local.entries).find((e) => keyOf(e.row) === key);
   const pc = (catalog.body.measurements ?? []).find((r) => keyOf(r) === key);
+  // PC-Wert auf einen anderen Tag bzw. eine andere Messgröße geändert (1.193.0): alter Wert gilt als gelöscht
+  const editedPc = input.editId && !own ? (catalog.body.measurements ?? []).find((r) => r.id === input.editId) : null;
+  if (editedPc && keyOf(editedPc) !== key) markDeleted(local, editedPc.id, now);
   // beim Ändern auf einen anderen Tag/eine andere Messgröße: alten Handy-Eintrag ersetzen
   if (own && keyOf(own.row) !== key) {
-    if (own.sent) throw new Error("Dieser Wert ist schon am PC – Tag und Messgröße dort ändern.");
+    // schon am PC: dort als gelöscht vermerken, am neuen Tag entsteht ein neuer Wert (1.193.0)
+    if (own.sent || (catalog.body.measurements ?? []).some((r) => r.id === own.row.id)) markDeleted(local, own.row.id, now);
     delete local.entries[own.row.id];
   }
-  const base = own && keyOf(own.row) === key ? own.row : pc;
+  const pcLive = pc && !isDeleted(local, pc.id) ? pc : null;
+  const base = own && keyOf(own.row) === key ? own.row : pcLive;
+  // ein gelöschter PC-Wert am selben Tag wird durch den neuen ersetzt (neue ID, Löschvermerk bleibt)
   const condition = conditionOf(input.condition, base);
   const row = {
     id: base?.id ?? uuid(),
@@ -205,31 +222,42 @@ export function saveValue(catalog, local, input, { uuid, now = new Date() }) {
   return { row, replaced: Boolean(base) };
 }
 
-/** Noch nicht gesendeten Handy-Wert verwerfen (ein Wert vom PC bleibt dann bestehen). */
-export function removeValue(local, id) {
+/**
+ * Wert löschen (seit 1.193.0 auch Werte vom PC und schon gesendete: Löschvermerk für den PC). Ein nur am
+ * Handy erfasster, nie gesendeter Wert verschwindet einfach; ein Handy-Wert, der einen PC-Wert ersetzt,
+ * löscht beide (gleiche ID).
+ */
+export function removeValue(local, id, now = new Date(), catalog = null) {
   const e = local.entries[id];
-  if (!e) return;
-  if (e.sent) throw new Error("Dieser Wert ist schon am PC – dort löschen.");
+  const onPc = (catalog?.body?.measurements ?? []).some((r) => r.id === id);
+  if (!e && !onPc) return;
+  if (e?.sent || onPc) markDeleted(local, id, now);
   delete local.entries[id];
 }
 
-export const unsentBody = (local) => Object.values(local?.entries ?? {}).filter((e) => !e.sent).length;
+export const unsentBody = (local) =>
+  Object.values(local?.entries ?? {}).filter((e) => !e.sent).length + Object.values(local?.deleted ?? {}).filter((d) => !d.sent).length;
 
 /** Tabellen der Rückgabedatei „LIFESPAN Körperwerte …“ (nur bekannte Spalten). */
 export function bodyTables(catalog, local, { all = false } = {}) {
   const entries = Object.values(local.entries).filter((e) => all || !e.sent);
-  if (!entries.length) return {};
+  const del = Object.entries(local.deleted ?? {})
+    .filter(([, d]) => all || !d.sent)
+    .map(([id, d]) => ({ id: `body_measurement:${id}`, table_name: "body_measurement", record_id: id, deleted_at: d.at }));
+  if (!entries.length && !del.length) return {};
   const cols = catalog.columns?.body_measurement ?? MEASUREMENT_COLUMNS;
   const pick = (row) => Object.fromEntries(cols.filter((c) => c in row).map((c) => [c, row[c]]));
   const metricIds = new Set(entries.map((e) => e.row.metric_id));
   return {
     body_metric: (catalog.body?.metrics ?? []).filter((m) => metricIds.has(m.id)),
     body_measurement: entries.map((e) => pick(e.row)),
+    ...(del.length ? { deleted_record: del } : {}),
   };
 }
 
 export function markBodySent(local) {
   for (const e of Object.values(local.entries)) e.sent = true;
+  for (const d of Object.values(local.deleted ?? {})) d.sent = true;
 }
 
 /** Nach dem Laden neuer PC-Daten: gesendete Werte, die der PC schon (gleich oder neuer) hat, entfallen. */
@@ -239,6 +267,9 @@ export function pruneBody(catalog, local) {
     const r = pc.get(keyOf(e.row));
     if (e.sent && r && String(r.updated_at) >= String(e.row.updated_at)) delete local.entries[id];
   }
+  // gesendete Löschungen, die der PC übernommen hat (Wert fehlt in den PC-Daten)
+  const ids = new Set((catalog?.body?.measurements ?? []).map((r) => r.id));
+  for (const [id, d] of Object.entries(local.deleted ?? {})) if (d.sent && !ids.has(id)) delete local.deleted[id];
 }
 
 /** Zuletzt verwendete Messmethoden einer Messgröße (für die Auswahl). */
@@ -254,7 +285,7 @@ function fmt(v) {
  * Tageserfassung (1.3.1, wie „Erfassen“ am PC): alle Werte eines Tages auf einmal speichern.
  * `values`: metricId → Text (leer = kein Wert), `methods`/`times`: je Bereich (category).
  * Erst wird alles geprüft (Fehler je Feld), dann gespeichert. Ein geleertes Feld entfernt einen
- * noch nicht gesendeten Handy-Wert dieses Tages; Werte vom PC bleiben (dort löschen).
+ * Wert dieses Tages (seit 1.193.0 auch einen vom PC: Löschvermerk).
  * Rückgabe { errors, saved, removed, kept }.
  */
 export function saveDay(catalog, local, { date, values, methods = {}, times = {}, conditions = {} }, { uuid, now = new Date() }) {
@@ -303,10 +334,10 @@ export function saveDay(catalog, local, { date, values, methods = {}, times = {}
     if (p.kind === "save") {
       saveValue(catalog, local, { metricId: p.m.id, date, value: p.value, method: p.method, time: p.time, condition: p.condition, notes: p.notes }, { uuid, now });
       saved++;
-    } else if (p.today.local && !p.today.sent) {
-      delete local.entries[p.today.row.id];
+    } else {
+      removeValue(local, p.today.row.id, now, catalog);
       removed++;
-    } else kept++;
+    }
   }
   return { errors, saved, removed, kept };
 }

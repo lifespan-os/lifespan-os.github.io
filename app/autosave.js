@@ -37,6 +37,12 @@ export function formComplete(box) {
 }
 
 let ctx = null;
+const pendingBlur = new Set();
+
+/** Uhrzeit-/Datumsfeld, das noch den Fokus hat: Speichern bis zum Verlassen aufschieben */
+export function waitForBlur(el, active = typeof document !== "undefined" ? document.activeElement : null) {
+  return Boolean(el && el.tagName === "INPUT" && ["time", "date", "datetime-local", "month"].includes(el.type) && el === active);
+}
 let busy = false;
 const again = new Set();
 
@@ -50,6 +56,21 @@ export function initAutosave(c) {
     const box = ev.target.closest?.("[data-autosave]");
     if (!box || ev.target.closest("[data-autosave-skip]")) return;
     const key = box.dataset.autosave;
+    // Uhrzeit und Datum (1.200.0, Meldung des Nutzers 30.11.2026): Das Zeitrad am iPhone meldet schon beim Drehen
+    // eine Änderung. Solange das Feld noch aktiv ist, erst nach dem Verlassen (✓ am Rad) speichern.
+    if (waitForBlur(ev.target)) {
+      if (pendingBlur.has(ev.target)) return;
+      pendingBlur.add(ev.target);
+      ev.target.addEventListener(
+        "blur",
+        () => {
+          pendingBlur.delete(ev.target);
+          setTimeout(() => void run(key), 0);
+        },
+        { once: true },
+      );
+      return;
+    }
     // nach den übrigen Verarbeitungen der Änderung (die das Formular neu zeichnen können)
     setTimeout(() => void run(key), 0);
   });

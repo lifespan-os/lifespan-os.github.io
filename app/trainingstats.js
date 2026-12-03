@@ -507,6 +507,9 @@ export function viewProgressTab() {
     byExercise.get(s.exerciseId).push(s);
   }
   const used = exercises.filter((e) => (byExercise.get(e.id) ?? []).some((s) => !s.isWarmup)).sort((a, b) => a.name.localeCompare(b.name, "de"));
+  // Dieselbe Übung an mehreren Maschinen (1.192.0, PC Schema 88): Maschine nur bei gleichem Namen anzeigen
+  const mName = new Map((S.catalog?.machines ?? []).map((m) => [m.id, m.display_name ?? m.name ?? null]));
+  const hints = D.sameNameHints(used, (id) => mName.get(id));
   if (!used.length) {
     return `<section class="card card--training"><div class="empty-state"><p><strong>Noch kein Verlauf</strong></p><p class="muted small">Sobald du eine Einheit mit Arbeitssätzen abgeschlossen hast, siehst du hier den Verlauf und deine Bestleistungen je Übung.</p></div></section>`;
   }
@@ -531,7 +534,7 @@ export function viewProgressTab() {
   const muscleWeeks = D.weeklyMuscleSets(log, exercises, today());
   const decimals = metric === "distance" ? 2 : metric === "reps" || metric === "volume" ? 0 : 1;
   return `<section class="card card--training" id="progress-title"><h3>Verlauf je Übung</h3>
-      <div class="progress-pick"><div class="field"><label for="progress-exercise">Übung</label><select id="progress-exercise" data-schange="progEx">${used.map((e) => `<option value="${esc(e.id)}" ${e.id === selected.id ? "selected" : ""}>${esc(e.name)}</option>`).join("")}</select></div>${exerciseThumbHtml(db, selected)}</div>
+      <div class="progress-pick"><div class="field"><label for="progress-exercise">Übung</label><select id="progress-exercise" data-schange="progEx">${used.map((e) => `<option value="${esc(e.id)}" ${e.id === selected.id ? "selected" : ""}>${esc(D.nameWithHint(e, hints))}</option>`).join("")}</select></div>${exerciseThumbHtml(db, selected)}</div>
       ${available.length > 1 ? `<div class="field"><label for="progress-metric">Anzeige</label><select id="progress-metric" data-schange="progMetric">${available.map((m) => `<option value="${m}" ${m === metric ? "selected" : ""}>${esc(METRIC_LABEL[m])}</option>`).join("")}</select></div>` : ""}
       ${chartData.length ? trendSvg(chartData, { color: COLOR.training, decimals, label: `Verlauf ${selected.name}: ${METRIC_LABEL[metric]}` }) : ""}
       <p class="muted small">Nur Arbeitssätze abgeschlossener Einheiten. Volumen = Wiederholungen × kg; Sätze ohne Zusatzgewicht zählen 0 kg. Einzige Schätzung ist das 1RM (Epley: Gewicht × (1 + Wdh. ÷ 30), nur aus Sätzen mit 1–12 Wiederholungen).</p>
@@ -562,7 +565,7 @@ export function viewProgressTab() {
     <section class="card"><div class="wo-head"><h3>Bestleistungen aller Übungen</h3><span class="tag">gemessen, nicht geschätzt</span></div>
       <ul class="train-list">${overview
         .map(
-          (o) => `<li class="train-row"><span class="train-row__main"><strong>${esc(o.exercise.name)}</strong><span class="small">${o.main ? `<span class="muted">${esc(o.main.label)}: </span>${esc(o.main.display)} · ${fmtDate(o.main.date)}` : "–"}</span>
+          (o) => `<li class="train-row"><span class="train-row__main"><strong>${esc(o.exercise.name)}</strong>${hints.has(o.exercise.id) ? `<span class="muted small">${esc(hints.get(o.exercise.id))}</span>` : ""}<span class="small">${o.main ? `<span class="muted">${esc(o.main.label)}: </span>${esc(o.main.display)} · ${fmtDate(o.main.date)}` : "–"}</span>
             <span class="muted small">${o.sessions} ${o.sessions === 1 ? "Einheit" : "Einheiten"}</span></span><button class="linkbtn" data-act="train-prog-pick" data-arg="${esc(o.exercise.id)}">Verlauf</button></li>`,
         )
         .join("")}</ul></section>`;

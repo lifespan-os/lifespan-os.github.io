@@ -49,6 +49,7 @@ export function phoneSupp(local) {
     stacks: Object.values(l.stacks).map((e) => e.row),
     stackItems: Object.values(l.stacks).flatMap((e) => e.items),
     deletedStacks: gone("supplement_stack"),
+    deletedSupplements: gone("supplement"),
   };
 }
 
@@ -328,7 +329,7 @@ export const unsentSupp = (local) => {
     // Supplementdatenbank am Handy bearbeitet (1.147.0), Stacks (1.149.0)
     Object.values(l.supplements).filter((e) => e.edited && !e.sent).length +
     Object.values(l.stacks).filter((e) => !e.sent).length +
-    Object.values(l.deleted).filter((d) => !d.sent && d.table === "supplement_stack").length
+    Object.values(l.deleted).filter((d) => !d.sent && (d.table === "supplement_stack" || d.table === "supplement")).length
   );
 };
 

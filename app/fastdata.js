@@ -161,6 +161,19 @@ export function fastTables(local, { all = false, mealOf = () => null, have = new
   return out;
 }
 
+/** Werte einer gelöschten Mahlzeit am Handy verwerfen (1.192.1); am PC löscht die Mahlzeit sie mit. */
+export function dropMealValues(local, mealId) {
+  const l = normFast(local);
+  let n = 0;
+  for (const [id, v] of Object.entries(l.values)) {
+    if (v.table === MEAL_VALUE && v.row?.meal_id === mealId) {
+      delete l.values[id];
+      n++;
+    }
+  }
+  return n;
+}
+
 export function markFastSent(local) {
   const l = normFast(local);
   for (const e of Object.values(l.entries)) e.sent = true;

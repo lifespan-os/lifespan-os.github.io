@@ -220,13 +220,17 @@ export function saveSupplement(local, value, current, { uuid, now = new Date(), 
 }
 
 /**
- * Löschen: nur am Handy angelegt, noch nicht am PC und nirgends verwendet (am PC ist ein
- * verwendetes Supplement nicht löschbar). Sonst Fehler mit Hinweis aufs Archivieren.
+ * Löschen, wenn es nirgends verwendet wird (ein verwendetes bitte archivieren – am PC wäre es ohnehin
+ * nicht löschbar). Seit 1.193.0 auch Supplemente vom PC bzw. schon gesendete: Löschvermerk für den PC.
  */
-export function deleteSupplement(local, model) {
+export function deleteSupplement(local, model, now = new Date()) {
   if (model.used) throw new Error("Das Supplement wird noch verwendet (Einnahmen, Stacks oder Gerichte) – bitte archivieren.");
-  if (model.onPc || model.sent) throw new Error("Das Supplement ist schon am PC – bitte archivieren oder am PC löschen.");
+  const known = model.onPc || model.sent || Boolean(local.supplements?.[model.id]?.everSent);
   if (local.supplements) delete local.supplements[model.id];
+  if (known) {
+    if (!local.deleted) local.deleted = {};
+    local.deleted[`supplement:${model.id}`] = { table: "supplement", id: model.id, at: now.toISOString(), sent: false };
+  }
 }
 
 /**

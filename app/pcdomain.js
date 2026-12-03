@@ -3097,8 +3097,8 @@ function machineCardioKind(m) {
   return "other";
 }
 function sameCardioDevice(a2, b) {
-  const norm7 = (k) => k === "walk" ? "run" : k;
-  return norm7(a2) === norm7(b);
+  const norm8 = (k) => k === "walk" ? "run" : k;
+  return norm8(a2) === norm8(b);
 }
 var CARDIO_RPE_INFO = "RPE = wahrgenommene Anstrengung von 1 (sehr leicht) bis 10 (maximal). Ohne Puls bestimmt sie die Herzfrequenzzone f\xFCr die Muskel-K\xF6rperkarte und die Trainingshinweise: bis 3 = Zone 1, 4\u20135 = Zone 2, 6 = Zone 3, 7\u20138 = Zone 4, 9\u201310 = Zone 5. Ein gemessener \xD8 Puls hat Vorrang. Ohne Puls und ohne RPE z\xE4hlt der Block als Zone 1 (gesch\xE4tzt).";
 
@@ -11424,8 +11424,8 @@ function gripFocusFor(machineId, exerciseName, gripWidth, gripPosition, machineN
   if (chosen === null && profiles.standard)
     return { pattern, focus: profiles.standard, explicit: false };
   const width = chosen ?? (machineId ? MACHINE_DEFAULT_WIDTH.get(machineId) : void 0) ?? DEFAULT_WIDTH[pattern] ?? "wide";
-  const position = isGripPosition(gripPosition) ? gripPosition : DEFAULT_POSITION[pattern] ?? DEFAULT_GRIP_POSITION[width];
-  return { pattern, focus: profiles[width][position], explicit: chosen !== null };
+  const position2 = isGripPosition(gripPosition) ? gripPosition : DEFAULT_POSITION[pattern] ?? DEFAULT_GRIP_POSITION[width];
+  return { pattern, focus: profiles[width][position2], explicit: chosen !== null };
 }
 
 // src/domain/muscleMap.ts
@@ -12206,8 +12206,8 @@ function dashboardTile(decimals, values, { today, range }) {
   const used = inRange9.length ? inRange9 : [latest];
   const first = used[0] ?? latest;
   const change2 = used.length > 1 ? { delta: round(latest.value - first.value, decimals), since: first.date } : null;
-  const step = 10 ** -Math.max(0, decimals);
-  const trend = change2 ? Math.abs(change2.delta) < step / 2 ? "flat" : change2.delta > 0 ? "up" : "down" : null;
+  const step2 = 10 ** -Math.max(0, decimals);
+  const trend = change2 ? Math.abs(change2.delta) < step2 / 2 ? "flat" : change2.delta > 0 ? "up" : "down" : null;
   const nums = used.map((p) => p.value);
   return {
     latest,
@@ -13595,7 +13595,7 @@ function formatDayTime(offset) {
   if (day2 === 2) return `\xFCbermorgen ${clock7}`;
   return `in ${day2} Tagen ${clock7}`;
 }
-function caffeineTimeline(intakes, bedtime, halfLifeH = DEFAULT_HALF_LIFE_H, step = 5) {
+function caffeineTimeline(intakes, bedtime, halfLifeH = DEFAULT_HALF_LIFE_H, step2 = 5) {
   const placed = intakes.map((i) => ({ ...i, offset: parseClock(i.time) })).filter((i) => i.offset !== null).sort((a2, b) => a2.offset - b.offset);
   const bedClock = parseClock(bedtime) ?? parseClock(DEFAULT_BEDTIME);
   const first = placed[0]?.offset;
@@ -13607,7 +13607,7 @@ function caffeineTimeline(intakes, bedtime, halfLifeH = DEFAULT_HALF_LIFE_H, ste
     hoursBeforeBed: (bedtimeOffset - i.offset) / 60
   }));
   const points2 = [];
-  for (let t = 0; t <= DAY_MIN; t += step) {
+  for (let t = 0; t <= DAY_MIN; t += step2) {
     points2.push({ offset: t, mg: levelAt(placed, t, halfLifeH) });
   }
   let peak = null;
@@ -14211,8 +14211,8 @@ function repeatDates(start, end, repeat) {
     }
     return out;
   }
-  const step = repeat === "daily" ? 1 : 7;
-  for (let date = start; date <= end && out.length < MAX_DATES + 1; date = addDays2(date, step)) {
+  const step2 = repeat === "daily" ? 1 : 7;
+  for (let date = start; date <= end && out.length < MAX_DATES + 1; date = addDays2(date, step2)) {
     out.push(date);
   }
   return out;
@@ -15302,11 +15302,11 @@ function shiftIso(iso2, days3) {
   const d = new Date(Date.UTC(+iso2.slice(0, 4), +iso2.slice(5, 7) - 1, +iso2.slice(8, 10) + days3));
   return d.toISOString().slice(0, 10);
 }
-function niceRange(values, step, minSpan = step) {
-  if (values.length === 0) return { min: 0, max: step, ticks: [0, step] };
+function niceRange(values, step2, minSpan = step2) {
+  if (values.length === 0) return { min: 0, max: step2, ticks: [0, step2] };
   const lo = Math.min(...values);
   const hi = Math.max(...values);
-  let s = step;
+  let s = step2;
   for (; ; ) {
     const min2 = Math.floor(lo / s) * s;
     let max = Math.ceil(hi / s) * s;
@@ -18993,9 +18993,9 @@ function fieldOfRow(row2) {
   const text3 = normalizeLabel(row2);
   if (text3.length < 3) return null;
   let best = null;
-  for (const { field, norm: norm7 } of NORMALIZED) {
-    if (text3.length > norm7.length + 4) continue;
-    const score = 1 - editDistance(text3, norm7) / Math.max(text3.length, norm7.length);
+  for (const { field, norm: norm8 } of NORMALIZED) {
+    if (text3.length > norm8.length + 4) continue;
+    const score = 1 - editDistance(text3, norm8) / Math.max(text3.length, norm8.length);
     if (!best || score > best.score) best = { field, score };
   }
   return best && best.score >= 0.7 ? best.field : null;
@@ -21529,9 +21529,9 @@ function placeOnBar(value2, comparator, range) {
   if (high === null || !(high > low3)) return null;
   const span2 = BAR_RANGE_END - BAR_RANGE_START;
   const raw = BAR_RANGE_START + (value2 - low3) / (high - low3) * span2;
-  const position = Math.min(100, Math.max(0, raw));
+  const position2 = Math.min(100, Math.max(0, raw));
   return {
-    position: Math.round(position * 10) / 10,
+    position: Math.round(position2 * 10) / 10,
     // Untergrenze 0 heißt „keine Untergrenze“ (z. B. „< 0,5“ bei CRP 0–5 liegt im Bereich)
     flag: flagOf(value2, comparator, { low: range.low === 0 ? null : range.low, high }),
     clamped: raw < 0 || raw > 100
@@ -22031,9 +22031,9 @@ function periodDays(date, mode) {
   for (let d = from; d <= to; d = addDays4(d, 1)) out.push(d);
   return out;
 }
-function shiftPeriod(date, mode, step) {
+function shiftPeriod(date, mode, step2) {
   const weeks = mode === "week" ? 1 : MONTH_VIEW_WEEKS;
-  return addDays4(periodRange(date, "week").from, 7 * weeks * step);
+  return addDays4(periodRange(date, "week").from, 7 * weeks * step2);
 }
 var shortDate = (d) => `${d.slice(8, 10)}.${d.slice(5, 7)}.`;
 function periodLabel(date, mode) {
@@ -22453,6 +22453,49 @@ var COACH_MODULES = [
     title: "Medikamente",
     description: "Medikamente, Wechselwirkungen und Einfluss auf Training und Laborwerte.",
     ask: { kind: "search", query: "Medikament" }
+  },
+  // Lerngrafiken (1.0.297): Module nur mit Grafiken, ohne Videos
+  {
+    id: "longevity",
+    title: "Longevity",
+    description: "Altern verstehen und bremsen \u2013 Kennzeichen, Vorsorge, Pl\xE4ne und Fallbeispiele.",
+    ask: { kind: "book", book: "longevity", thema: null },
+    videos: false
+  },
+  {
+    id: "biomechanik",
+    title: "Biomechanik",
+    description: "Hebel, Kraftkurven und Maschinen \u2013 warum eine \xDCbung wirkt, wie sie wirkt.",
+    ask: { kind: "book", book: "biomechanik", thema: null },
+    videos: false
+  },
+  {
+    id: "muskelkatalog",
+    title: "Muskelkatalog",
+    description: "Jeder Muskel nach den Regionen in LIFESPAN OS \u2013 Anatomie und Training.",
+    ask: null,
+    videos: false
+  },
+  {
+    id: "coach",
+    title: "Coach-Werkzeuge",
+    description: "Studien einordnen, Klienten begleiten, Warnzeichen erkennen \u2013 werde dein eigener Coach.",
+    ask: null,
+    videos: false
+  },
+  {
+    id: "querverbindungen",
+    title: "Querverbindungen",
+    description: "Wie Schlaf, Hormone, Ern\xE4hrung und Training zusammenh\xE4ngen.",
+    ask: null,
+    videos: false
+  },
+  {
+    id: "quiz",
+    title: "Quiz",
+    description: "Fragen aus allen Masterclassen \u2013 erst \xFCberlegen, dann aufl\xF6sen.",
+    ask: null,
+    videos: false
   }
 ];
 function groupFaq(data) {
@@ -22618,6 +22661,308 @@ function firstPage(pages, book = "masterclass") {
   const max = BOOKS[book].pages;
   const valid2 = pages.filter((p) => Number.isInteger(p) && p >= 1 && p <= max);
   return valid2.length ? Math.min(...valid2) : null;
+}
+
+// src/domain/evolve.ts
+var evolve_exports = {};
+__export(evolve_exports, {
+  LEVEL_LABELS: () => LEVEL_LABELS2,
+  LEVEL_SHORT: () => LEVEL_SHORT,
+  byLevel: () => byLevel,
+  caption: () => caption,
+  entriesOf: () => entriesOf,
+  filesOf: () => filesOf,
+  findModule: () => findModule,
+  formatMb: () => formatMb,
+  isSafeFile: () => isSafeFile,
+  levelCounts: () => levelCounts,
+  markQuestion: () => markQuestion,
+  moduleLoaded: () => moduleLoaded,
+  nextQuestion: () => nextQuestion,
+  parseCatalog: () => parseCatalog,
+  parsePackage: () => parsePackage,
+  parsePackageIndex: () => parsePackageIndex,
+  parseQuiz: () => parseQuiz,
+  parseQuizProgress: () => parseQuizProgress,
+  partsOf: () => partsOf,
+  position: () => position,
+  quizSources: () => quizSources,
+  quizStats: () => quizStats,
+  resetQuiz: () => resetQuiz,
+  searchCatalog: () => searchCatalog,
+  searchQuiz: () => searchQuiz,
+  step: () => step,
+  totalFrames: () => totalFrames
+});
+var LEVEL_LABELS2 = {
+  1: "Stufe 1 \xB7 Verstehen",
+  2: "Stufe 2 \xB7 Verkn\xFCpfen",
+  3: "Stufe 3 \xB7 Bewerten & Anwenden"
+};
+var LEVEL_SHORT = {
+  1: "Verstehen",
+  2: "Verkn\xFCpfen",
+  3: "Bewerten"
+};
+var LEVELS = [1, 2, 3];
+function parseCatalog(raw) {
+  let data;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    throw new Error("Der Evolve-Katalog ist besch\xE4digt (kein g\xFCltiges JSON).");
+  }
+  const d = data;
+  if (!d || typeof d !== "object" || !Array.isArray(d.modules)) {
+    throw new Error("Der Evolve-Katalog hat nicht das erwartete Format.");
+  }
+  const modules = [];
+  for (const m of d.modules) {
+    if (!m || typeof m.id !== "string" || typeof m.title !== "string" || !Array.isArray(m.units))
+      continue;
+    const units = m.units.filter(isUnit).map(cleanUnit);
+    modules.push({ id: m.id, title: m.title, count: units.length, units });
+  }
+  return { version: Number(d.version) || 1, format: String(d.format ?? "9:16"), modules };
+}
+function isUnit(u) {
+  const x = u;
+  return !!x && typeof x.nr === "string" && typeof x.file === "string" && typeof x.title === "string" && isSafeFile(x.file);
+}
+function cleanUnit(u) {
+  const out = {
+    nr: u.nr,
+    file: u.file,
+    // weiche Trennstriche aus den Grafiktiteln entfernen – die Oberfläche trennt selbst
+    title: u.title.replace(/­/g, ""),
+    type: typeof u.type === "string" ? u.type : ""
+  };
+  if (u.level && LEVELS.includes(u.level)) out.level = u.level;
+  if (typeof u.part === "string") out.part = u.part;
+  if (typeof u.evidence === "string") out.evidence = u.evidence;
+  if (typeof u.source === "string") out.source = u.source;
+  if (typeof u.answer === "string") out.answer = u.answer;
+  return out;
+}
+function isSafeFile(file) {
+  return /^[a-z0-9-]+\/[A-Za-z0-9ÄÖÜäöüß._-]+\.webp$/.test(file) && !file.includes("..");
+}
+function findModule(catalog, id6) {
+  return catalog?.modules.find((m) => m.id === id6) ?? null;
+}
+function entriesOf(module) {
+  const out = [];
+  module.units.forEach((u, i) => {
+    const last = out[out.length - 1];
+    if (last && last.nr === u.nr) {
+      last.frames += 1;
+      return;
+    }
+    out.push({
+      nr: u.nr,
+      title: u.title,
+      type: u.type,
+      level: u.level ?? null,
+      evidence: u.evidence ?? null,
+      start: i,
+      frames: 1
+    });
+  });
+  return out;
+}
+function byLevel(entries) {
+  const groups = [];
+  for (const level of [...LEVELS, null]) {
+    const own = entries.filter((e) => e.level === level);
+    if (own.length) groups.push({ level, entries: own });
+  }
+  return groups;
+}
+function levelCounts(module) {
+  const counts = { 1: 0, 2: 0, 3: 0 };
+  for (const e of entriesOf(module)) if (e.level) counts[e.level] += 1;
+  return counts;
+}
+function step(module, index, delta) {
+  const n3 = module.units.length;
+  if (n3 === 0) return 0;
+  return Math.min(n3 - 1, Math.max(0, index + delta));
+}
+function caption(unit) {
+  const parts2 = [unit.nr];
+  if (unit.part) parts2.push(unit.part);
+  if (unit.level) parts2.push(LEVEL_LABELS2[unit.level]);
+  else if (unit.source) parts2.push(unit.source);
+  return parts2.join(" \xB7 ");
+}
+function position(module, index) {
+  return `${Math.min(index + 1, module.units.length)} / ${module.units.length}`;
+}
+var norm3 = (s) => s.toLocaleLowerCase("de-DE").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ß/g, "ss");
+function searchCatalog(catalog, query, limit = 50) {
+  const terms = norm3(query).split(/\s+/).filter((t) => t.length > 1);
+  if (!terms.length) return [];
+  const out = [];
+  for (const module of catalog.modules) {
+    const entries = entriesOf(module);
+    for (const entry2 of entries) {
+      const units = module.units.slice(entry2.start, entry2.start + entry2.frames);
+      const text3 = norm3(
+        [entry2.nr, entry2.title, entry2.type, ...units.map((u) => u.answer ?? "")].join(" ")
+      );
+      if (terms.every((t) => text3.includes(t))) {
+        out.push({ module, entry: entry2 });
+        if (out.length >= limit) return out;
+      }
+    }
+  }
+  return out;
+}
+function totalFrames(catalog) {
+  return catalog.modules.reduce((n3, m) => n3 + m.units.length, 0);
+}
+function filesOf(module) {
+  return module.units.map((u) => u.file);
+}
+var SAFE_PART = /^Evolve-[a-z0-9-]+-\d+\.json$/;
+function parsePackageIndex(raw) {
+  let d;
+  try {
+    d = JSON.parse(raw);
+  } catch {
+    throw new Error("Die Paketliste ist besch\xE4digt (kein g\xFCltiges JSON).");
+  }
+  if (!d || d.format !== "lifespan-os-evolve-pakete" || !Array.isArray(d.parts)) {
+    throw new Error("Die Paketliste hat nicht das erwartete Format.");
+  }
+  const parts2 = d.parts.filter(
+    (p) => !!p && typeof p.file === "string" && SAFE_PART.test(p.file) && typeof p.module === "string" && Number.isFinite(p.count) && Number.isFinite(p.bytes)
+  );
+  return {
+    version: Number(d.version) || 1,
+    created: String(d.created ?? ""),
+    files: Number(d.files) || parts2.reduce((n3, p) => n3 + p.count, 0),
+    bytes: Number(d.bytes) || parts2.reduce((n3, p) => n3 + p.bytes, 0),
+    parts: parts2
+  };
+}
+function partsOf(index, moduleId) {
+  return moduleId ? index.parts.filter((p) => p.module === moduleId) : index.parts;
+}
+function formatMb(bytes2) {
+  return `${(bytes2 / 1048576).toLocaleString("de-DE", { maximumFractionDigits: 1, minimumFractionDigits: 1 })}\xA0MB`;
+}
+function parsePackage(raw) {
+  let d;
+  try {
+    d = JSON.parse(raw);
+  } catch {
+    throw new Error("Das Evolve-Paket ist besch\xE4digt (kein g\xFCltiges JSON).");
+  }
+  if (!d || d.format !== "lifespan-os-evolvepaket" || !Array.isArray(d.files)) {
+    throw new Error("Die Datei ist kein Evolve-Paket.");
+  }
+  const files = d.files.filter(
+    (f) => !!f && typeof f.file === "string" && typeof f.data === "string" && isSafeFile(f.file)
+  );
+  return {
+    module: typeof d.module === "string" ? d.module : "",
+    part: Number(d.part) || 1,
+    parts: Number(d.parts) || 1,
+    files
+  };
+}
+function moduleLoaded(index, moduleId, loaded) {
+  const own = partsOf(index, moduleId);
+  return own.length > 0 && own.every((p) => loaded.has(p.file));
+}
+function parseQuiz(raw) {
+  let d;
+  try {
+    d = JSON.parse(raw);
+  } catch {
+    throw new Error("Das Quiz ist besch\xE4digt (kein g\xFCltiges JSON).");
+  }
+  if (!d || d.format !== "lifespan-os-evolvequiz" || !Array.isArray(d.questions)) {
+    throw new Error("Das Quiz hat nicht das erwartete Format.");
+  }
+  const seen = /* @__PURE__ */ new Set();
+  const out = [];
+  for (const q of d.questions) {
+    if (!q || typeof q.nr !== "string" || seen.has(q.nr)) continue;
+    if (typeof q.question !== "string" || !q.question.trim()) continue;
+    if (typeof q.answer !== "string" || !q.answer.trim()) continue;
+    seen.add(q.nr);
+    out.push({
+      nr: q.nr,
+      question: q.question.replace(/\u00ad/g, "").trim(),
+      answer: q.answer.trim(),
+      source: typeof q.source === "string" && q.source.trim() ? q.source.trim() : "Weitere"
+    });
+  }
+  return out;
+}
+function parseQuizProgress(raw) {
+  if (!raw) return {};
+  try {
+    const d = JSON.parse(raw);
+    const out = {};
+    if (d && typeof d === "object") {
+      for (const [k, v] of Object.entries(d)) if (v === "ok" || v === "again") out[k] = v;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+function quizSources(questions) {
+  const by = /* @__PURE__ */ new Map();
+  for (const q of questions) by.set(q.source, (by.get(q.source) ?? 0) + 1);
+  return [...by].map(([source, count2]) => ({ source, count: count2 }));
+}
+var inSource = (q, source) => !source || q.source === source;
+function quizStats(questions, progress2, source) {
+  let total = 0;
+  let ok = 0;
+  let again = 0;
+  for (const q of questions) {
+    if (!inSource(q, source)) continue;
+    total += 1;
+    if (progress2[q.nr] === "ok") ok += 1;
+    else if (progress2[q.nr] === "again") again += 1;
+  }
+  return { total, ok, again, open: total - ok - again };
+}
+function nextQuestion(questions, progress2, source, pick3, skip) {
+  const pool = questions.filter((q) => inSource(q, source) && progress2[q.nr] !== "ok");
+  if (!pool.length) return null;
+  const open = pool.filter((q) => progress2[q.nr] === void 0);
+  let group = open.length ? open : pool;
+  if (group.length > 1 && skip) group = group.filter((q) => q.nr !== skip);
+  const i = Math.min(group.length - 1, Math.max(0, Math.floor(pick3 * group.length)));
+  return group[i] ?? null;
+}
+function markQuestion(progress2, nr, mark) {
+  return { ...progress2, [nr]: mark };
+}
+function resetQuiz(questions, progress2, source) {
+  if (!source) return {};
+  const out = { ...progress2 };
+  for (const q of questions) if (q.source === source) delete out[q.nr];
+  return out;
+}
+function searchQuiz(questions, query, limit = 40) {
+  const terms = norm3(query).split(/\s+/).filter((t) => t.length > 1);
+  if (!terms.length) return [];
+  const out = [];
+  for (const q of questions) {
+    const text3 = norm3(`${q.nr} ${q.question} ${q.answer} ${q.source}`);
+    if (terms.every((t) => text3.includes(t))) {
+      out.push(q);
+      if (out.length >= limit) break;
+    }
+  }
+  return out;
 }
 
 // src/domain/magazines.ts
@@ -25380,14 +25725,14 @@ var EMPTY_FILTER = {
   category: "",
   muscle: ""
 };
-var norm3 = (s) => s.toLocaleLowerCase("de").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ß/g, "ss");
+var norm4 = (s) => s.toLocaleLowerCase("de").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ß/g, "ss");
 function machineKeywords(m) {
   return [...m.tags ?? [], ...m.features, m.category, m.machineType, m.notes ?? ""].filter(
     (x) => x.trim() !== ""
   );
 }
 function haystack(m) {
-  return norm3(
+  return norm4(
     [
       ...m.tags ?? [],
       m.displayName,
@@ -25410,7 +25755,7 @@ function canonicalManufacturer(name) {
   return MANUFACTURER_ALIASES[name.trim().toLowerCase()] ?? name;
 }
 function filterMachines(list3, f) {
-  const words2 = norm3(f.query).split(/\s+/).filter(Boolean);
+  const words2 = norm4(f.query).split(/\s+/).filter(Boolean);
   const synonyms = synonymTerms(f.query);
   return list3.filter((m) => {
     if (f.manufacturer && m.manufacturer !== f.manufacturer) return false;
@@ -25816,11 +26161,11 @@ function axis2(min2, max) {
     min2 -= 1;
     max += 1;
   }
-  const step = niceMax((max - min2) / 4);
-  const lo = Math.floor(min2 / step) * step;
-  let hi = Math.ceil(max / step) * step;
-  if (hi - lo < step * 2) hi = lo + step * 2;
-  return { lo, hi, step };
+  const step2 = niceMax((max - min2) / 4);
+  const lo = Math.floor(min2 / step2) * step2;
+  let hi = Math.ceil(max / step2) * step2;
+  if (hi - lo < step2 * 2) hi = lo + step2 * 2;
+  return { lo, hi, step: step2 };
 }
 var text = (x, y, t, anchor = "middle", c = "muted", size = FONT, bold = false) => ({ k: "text", x, y, t, c, size, anchor, bold });
 function segments(points2) {
@@ -27319,8 +27664,8 @@ function missingValues(input) {
       out.push({ ...base, date: today, reason: "due", rhythm: rule.rhythm });
     }
   }
-  const position = new Map(orderedMetrics(input.metrics).map((o, i) => [o.metric.id, i]));
-  const at = (id6) => position.get(id6) ?? Number.MAX_SAFE_INTEGER;
+  const position2 = new Map(orderedMetrics(input.metrics).map((o, i) => [o.metric.id, i]));
+  const at = (id6) => position2.get(id6) ?? Number.MAX_SAFE_INTEGER;
   return out.sort((a2, b) => {
     if (a2.date !== b.date) return a2.date < b.date ? 1 : -1;
     const diff = at(a2.metricId) - at(b.metricId);
@@ -28573,13 +28918,13 @@ var DRINK_WORDS = {
   "green-tea": ["gr\xFCner tee", "gr\xFCntee"],
   "pre-workout": ["pre-workout", "preworkout", "pre workout"]
 };
-var norm4 = (t) => t.trim().toLowerCase().replace(/\s+/g, " ");
+var norm5 = (t) => t.trim().toLowerCase().replace(/\s+/g, " ");
 var numberIn = (t) => {
   const m = /(\d+(?:[.,]\d+)?)/.exec(t);
   return m ? Number(m[1].replace(",", ".")) : null;
 };
 function parseOneInput(text3, ctx) {
-  const t = norm4(text3);
+  const t = norm5(text3);
   if (t === "") return { ok: false, error: `Beispiele: ${ONE_INPUT_EXAMPLES}` };
   const num9 = numberIn(t);
   if (/\bkg\b/.test(t) || /^gewicht\b/.test(t) || /^\d+(?:[.,]\d+)?$/.test(t)) {
@@ -28588,7 +28933,7 @@ function parseOneInput(text3, ctx) {
     return w.ok ? { ok: true, intent: { kind: "weight", kg: w.kg } } : { ok: false, error: w.error };
   }
   for (const d of ctx.drinks ?? CAFFEINE_DRINKS) {
-    const words2 = DRINK_WORDS[d.id] ?? [norm4(d.label)];
+    const words2 = DRINK_WORDS[d.id] ?? [norm5(d.label)];
     if (!words2.some((w) => t.includes(w))) continue;
     const free = d.portionMl === null;
     const amount = num9 ?? (free ? d.portionMg : d.portionMl);
@@ -28610,7 +28955,7 @@ function parseOneInput(text3, ctx) {
   if (num9 !== null) {
     const words2 = t.replace(/(\d+(?:[.,]\d+)?)\s*(g|mg|µg|kcal)?/g, " ").trim();
     const hit2 = ctx.nutrients.find((n3) => {
-      const l = norm4(n3.label);
+      const l = norm5(n3.label);
       return words2.length >= 3 && (l === words2 || l.startsWith(words2) || words2.startsWith(l));
     });
     if (hit2 && num9 > 0)
@@ -28619,7 +28964,7 @@ function parseOneInput(text3, ctx) {
         intent: { kind: "fast", key: hit2.key, label: hit2.label, unit: hit2.unit, amount: num9 }
       };
   }
-  const stacks = ctx.stacks.filter((s) => norm4(s.name).includes(t) || t.includes(norm4(s.name)));
+  const stacks = ctx.stacks.filter((s) => norm5(s.name).includes(t) || t.includes(norm5(s.name)));
   if (stacks.length === 1) {
     const s = stacks[0];
     return { ok: true, intent: { kind: "stack", stackId: s.stackId, name: s.name } };
@@ -28936,17 +29281,17 @@ function splitFreeText(text3) {
 function splitQuantity(part) {
   const spaced = part.replace(/(\d)([a-zA-ZäöüÄÖÜß])/g, "$1 $2").replace(/\s+/g, " ").trim();
   const tokens2 = spaced.split(" ");
-  const isUnit = (t) => t !== void 0 && normText(t).replace(/\.$/, "") in UNITS2;
+  const isUnit2 = (t) => t !== void 0 && normText(t).replace(/\.$/, "") in UNITS2;
   const unitOf = (t) => normText(t).replace(/\.$/, "");
   const lead = parseQuantity(tokens2[0] ?? "");
   if (lead !== null) {
-    if (isUnit(tokens2[1])) {
+    if (isUnit2(tokens2[1])) {
       return { value: lead, unit: unitOf(tokens2[1]), name: tokens2.slice(2).join(" ") };
     }
     return { value: lead, unit: null, name: tokens2.slice(1).join(" ") };
   }
   const n3 = tokens2.length;
-  if (n3 >= 3 && isUnit(tokens2[n3 - 1]) && parseQuantity(tokens2[n3 - 2]) !== null) {
+  if (n3 >= 3 && isUnit2(tokens2[n3 - 1]) && parseQuantity(tokens2[n3 - 2]) !== null) {
     return {
       value: parseQuantity(tokens2[n3 - 2]),
       unit: unitOf(tokens2[n3 - 1]),
@@ -29929,31 +30274,31 @@ function findNorm(norms, sex, ageYears, heightCm) {
   const first = group[0];
   const last = group[group.length - 1];
   if (!first || !last) return null;
-  const norm7 = heightCm < first.height_min_cm ? first : last;
-  return { norm: norm7, heightClamped: true };
+  const norm8 = heightCm < first.height_min_cm ? first : last;
+  return { norm: norm8, heightClamped: true };
 }
 function evaluateGrip(norms, input) {
   const found = findNorm(norms, input.sex, input.ageYears, input.heightCm);
   if (!found) return null;
-  const { norm: norm7, heightClamped } = found;
+  const { norm: norm8, heightClamped } = found;
   const averageKg2 = round13((input.leftKg + input.rightKg) / 2);
-  const zScore = (averageKg2 - norm7.mean_kg) / norm7.sd_kg;
+  const zScore = (averageKg2 - norm8.mean_kg) / norm8.sd_kg;
   const percentile = round13(normalCdf(zScore) * 100);
   const category = CATEGORY_BOUNDS.find((b) => percentile >= b.minPercentile).category;
   const nextBound = [...CATEGORY_BOUNDS].reverse().find((b) => b.minPercentile > percentile);
   let kgToNextLevel = null;
   if (nextBound) {
-    const target = nextBound.minPercentile === 10 ? norm7.p10_kg : nextBound.minPercentile === 90 ? norm7.p90_kg : norm7.mean_kg + (Z[nextBound.minPercentile] ?? 0) * norm7.sd_kg;
+    const target = nextBound.minPercentile === 10 ? norm8.p10_kg : nextBound.minPercentile === 90 ? norm8.p90_kg : norm8.mean_kg + (Z[nextBound.minPercentile] ?? 0) * norm8.sd_kg;
     kgToNextLevel = round13(Math.max(0, target - averageKg2));
   }
   return {
     averageKg: averageKg2,
-    norm: norm7,
+    norm: norm8,
     percentile,
     zScore: Math.round(zScore * 100) / 100,
     category,
-    diffToMeanKg: round13(averageKg2 - norm7.mean_kg),
-    percentOfMean: Math.round(averageKg2 / norm7.mean_kg * 100),
+    diffToMeanKg: round13(averageKg2 - norm8.mean_kg),
+    percentOfMean: Math.round(averageKg2 / norm8.mean_kg * 100),
     kgToNextLevel,
     heightClamped,
     asymmetry: evaluateAsymmetry(input.leftKg, input.rightKg, input.dominantHand)
@@ -32520,20 +32865,20 @@ function evaluateFor(leftKg, rightKg, dominantHand, person) {
   return { ok: true, result, person };
 }
 var evaluateMeasurement = (m, profile) => evaluateFor(m.leftKg, m.rightKg, m.dominantHand, personFor(m, profile));
-function describeNorm(norm7) {
-  const sex = norm7.sex === "male" ? "M\xE4nner" : "Frauen";
-  const height = norm7.height_max_cm === null ? `ab ${norm7.height_min_cm} cm` : `${norm7.height_min_cm}\u2013${norm7.height_max_cm} cm`;
-  return `${sex}, ${norm7.age_min}\u2013${norm7.age_max} Jahre, ${height}`;
+function describeNorm(norm8) {
+  const sex = norm8.sex === "male" ? "M\xE4nner" : "Frauen";
+  const height = norm8.height_max_cm === null ? `ab ${norm8.height_min_cm} cm` : `${norm8.height_min_cm}\u2013${norm8.height_max_cm} cm`;
+  return `${sex}, ${norm8.age_min}\u2013${norm8.age_max} Jahre, ${height}`;
 }
 var averageKg = (leftKg, rightKg) => Math.round((leftKg + rightKg) / 2 * 10) / 10;
 var markerPosition = (percentile) => Math.min(99, Math.max(1, percentile));
-function levelLimitsKg(norm7) {
+function levelLimitsKg(norm8) {
   const round9 = (n3) => Math.round(n3 * 10) / 10;
   return {
-    p10: norm7.p10_kg,
-    p25: round9(norm7.mean_kg - 0.6745 * norm7.sd_kg),
-    p75: round9(norm7.mean_kg + 0.6745 * norm7.sd_kg),
-    p90: norm7.p90_kg
+    p10: norm8.p10_kg,
+    p25: round9(norm8.mean_kg - 0.6745 * norm8.sd_kg),
+    p75: round9(norm8.mean_kg + 0.6745 * norm8.sd_kg),
+    p90: norm8.p90_kg
   };
 }
 function gripChartPoints(measurements, profile) {
@@ -41748,10 +42093,10 @@ function startArranger(o) {
   }
   function autoScroll() {
     cancelAnimationFrame(scrollFrame);
-    const step = () => {
+    const step2 = () => {
       if (!drag) return;
       if (!drag.scrolls) {
-        scrollFrame = requestAnimationFrame(step);
+        scrollFrame = requestAnimationFrame(step2);
         return;
       }
       const top = o.scroller ? o.scroller.getBoundingClientRect().top : 0;
@@ -41764,9 +42109,9 @@ function startArranger(o) {
         else window.scrollBy(0, dy);
         moveTo(drag.x, drag.y);
       }
-      scrollFrame = requestAnimationFrame(step);
+      scrollFrame = requestAnimationFrame(step2);
     };
-    scrollFrame = requestAnimationFrame(step);
+    scrollFrame = requestAnimationFrame(step2);
   }
   function endDrag(saveNow) {
     cancelAnimationFrame(scrollFrame);
@@ -48638,11 +48983,11 @@ var BUILTIN_NAMES = {
   [id3(149)]: "calcium",
   [id3(152)]: "omega-3-index"
 };
-var norm5 = (name) => name.trim().toLowerCase().replace(/\s+/g, " ");
+var norm6 = (name) => name.trim().toLowerCase().replace(/\s+/g, " ");
 function linkFor(analyteId, analyteName) {
   const byId = LAB_NUTRIENT_LINKS.find((l) => l.analyteId === analyteId);
   if (byId) return byId;
-  const n3 = norm5(analyteName);
+  const n3 = norm6(analyteName);
   return LAB_NUTRIENT_LINKS.find(
     (l) => BUILTIN_NAMES[l.analyteId] === n3 || (l.names ?? []).includes(n3)
   ) ?? null;
@@ -49007,16 +49352,16 @@ __export(todayStart_exports, {
   todayStart: () => todayStart
 });
 var ROTATION_DAYS = 28;
-var norm6 = (t) => t.trim().toLowerCase();
+var norm7 = (t) => t.trim().toLowerCase();
 var usableDays = (plan) => plan.days.filter((d) => d.exercises.length > 0);
 function dayLabel3(plans, plan, day2) {
   const many = plans.filter((p) => usableDays(p).length > 0).length > 1;
-  return many && !norm6(day2.name).includes(norm6(plan.name)) ? `${plan.name} \u2013 ${day2.name}` : day2.name;
+  return many && !norm7(day2.name).includes(norm7(plan.name)) ? `${plan.name} \u2013 ${day2.name}` : day2.name;
 }
 function titleMatches(plan, day2, title) {
-  const t = norm6(title).replace(/\s*\(leicht\)$/, "");
-  const d = norm6(day2.name);
-  const p = norm6(plan.name);
+  const t = norm7(title).replace(/\s*\(leicht\)$/, "");
+  const d = norm7(day2.name);
+  const p = norm7(plan.name);
   return t !== "" && (t === d || t === `${p} \u2013 ${d}` || t === `${p} - ${d}` || t === `${p} ${d}`);
 }
 var when = (w) => `${w.date}T${w.startTime ?? ""}`;
@@ -52433,14 +52778,14 @@ function bpMarker(input) {
 function waistMarkers(input) {
   const last = input.waist.at(-1) ?? null;
   const c = last && input.sex ? classifyWaist(last.value, input.sex) : null;
-  const norm7 = input.sex === "male" ? "M\xE4nner: erh\xF6htes Risiko ab 94 cm, deutlich erh\xF6ht ab 102 cm." : input.sex === "female" ? "Frauen: erh\xF6htes Risiko ab 80 cm, deutlich erh\xF6ht ab 88 cm." : "M\xE4nner ab 94 bzw. 102 cm, Frauen ab 80 bzw. 88 cm (Geschlecht im Profil fehlt).";
+  const norm8 = input.sex === "male" ? "M\xE4nner: erh\xF6htes Risiko ab 94 cm, deutlich erh\xF6ht ab 102 cm." : input.sex === "female" ? "Frauen: erh\xF6htes Risiko ab 80 cm, deutlich erh\xF6ht ab 88 cm." : "M\xE4nner ab 94 bzw. 102 cm, Frauen ab 80 bzw. 88 cm (Geschlecht im Profil fehlt).";
   const waist = {
     key: "waist",
     label: "Taillenumfang",
     valueText: last ? `${num6(last.value, 1)} cm` : null,
     date: last?.date ?? null,
     facts: [],
-    norm: norm7,
+    norm: norm8,
     source: AREA_SOURCES.waist,
     status: c?.status ?? null,
     statusText: c?.text ?? null,
@@ -56604,6 +56949,7 @@ export {
   enhanceScan,
   entryFields_exports as entryFields,
   evaluateGrip,
+  evolve_exports as evolve,
   exerciseUsage_exports as exerciseUsage,
   exportReminderState,
   fastDraftToInput,

@@ -1,5 +1,5 @@
-// LIFESPAN OS Mobil – iCoach.me wie am PC (1.16.0, ICoachPage.tsx): Evolve (Module; Videos aus dem
-// Video-Ordner gibt es nur am PC), Ask iCoach.me (Fragen & Antworten zu den fünf Büchern mit Suche,
+// LIFESPAN OS Mobil – iCoach.me wie am PC (1.16.0, ICoachPage.tsx): Evolve (Module mit Lerngrafiken seit
+// 1.228.0 – Pakete, Katalog und Text-Quiz unter `evolve/`, Rechnung `D.evolve`; Videos aus dem Video-Ordner gibt es nur am PC), Ask iCoach.me (Fragen & Antworten zu den fünf Büchern mit Suche,
 // AskTab.tsx), Downloads (die Bücher als PDF – mit Passwort geschützt), Magazin (Magazine und
 // Reports als PDF, MagazineTab.tsx) und Widgets (Koffein-Zeitstrahl, CaffeineWidget.tsx).
 // Inhalte liegen unter `icoach/` und werden erst beim Öffnen geladen; Rechnung aus pcdomain.js
@@ -72,24 +72,416 @@ export function viewICoach() {
 
 // ------------------------------------------------------------------ Evolve
 
+/**
+ * Lerngrafiken (1.228.0, wie PC 1.0.297): 9:16-Grafiken (WebP, 1080 × 1920) kommen als Pakete wie die
+ * Herstellerpakete – `evolve/index.json` und `evolve/Evolve-<Modul>-<n>.json` (Base64, je
+ * höchstens 18 MB). „Modul laden“ bzw. „Alle Module laden“ legt die Grafiken im Speicher
+ * „lifespan-evolve“ ab; danach zeigt sie der Service Worker ohne Internet und ohne Wartezeit.
+ * Katalog `evolve/evolve.json`; das Quiz ist Text (`evolve/quiz.json`, Fortschritt im Browser).
+ */
+const EVOLVE_DIR = "evolve/";
+const EVOLVE_PAKETE = EVOLVE_DIR; // Pakete liegen neben Katalog und Quiz
+const EVOLVE_CACHE = "lifespan-evolve";
+const EVOLVE_VERSION_KEY = "lifespan.evolve.version";
+const EVOLVE_LOADED_KEY = "lifespan.evolve.pakete"; // geladene Paketdateien (Liste)
+const QUIZ_KEY = "lifespan.evolve.quiz";
+const QUIZ_SOURCE_KEY = "lifespan.evolve.quiz.source";
+let evCatalog = null;
+let evIndex = null; // Paketliste (D.evolve.parsePackageIndex)
+let evLoading = null;
+let evError = null;
+let evBusy = null; // { label, done, total } während Pakete geladen werden
+
+const lsGet = (k) => {
+  try {
+    return localStorage.getItem(k);
+  } catch {
+    return null;
+  }
+};
+const lsSet = (k, v) => {
+  try {
+    if (v === null) localStorage.removeItem(k);
+    else localStorage.setItem(k, v);
+  } catch {
+    /* Speicher des Browsers nicht verfügbar */
+  }
+};
+function loadedParts() {
+  try {
+    const a = JSON.parse(lsGet(EVOLVE_LOADED_KEY) ?? "[]");
+    return new Set(Array.isArray(a) ? a.filter((x) => typeof x === "string") : []);
+  } catch {
+    return new Set();
+  }
+}
+const saveLoadedParts = (set) => lsSet(EVOLVE_LOADED_KEY, JSON.stringify([...set]));
+
+const evolveSrc = (file) => EVOLVE_DIR + file.split("/").map(encodeURIComponent).join("/");
+
+function loadEvolve() {
+  if (evCatalog || evLoading) return;
+  evError = null;
+  evLoading = fetch(`${EVOLVE_DIR}evolve.json`, { cache: "no-cache" })
+    .then(async (res) => {
+      if (!res.ok) throw new Error(`Die Lerngrafiken konnten nicht geladen werden (${res.status}). Bitte mit Internet einmal öffnen.`);
+      const cat = D.evolve.parseCatalog(await res.text());
+      // Neuer Stand der Grafiken: alten Speicher leeren, damit keine veralteten Bilder bleiben
+      const v = String(cat.version);
+      if (lsGet(EVOLVE_VERSION_KEY) !== v) {
+        if (lsGet(EVOLVE_VERSION_KEY) !== null && "caches" in self) await caches.delete(EVOLVE_CACHE).catch(() => false);
+        lsSet(EVOLVE_LOADED_KEY, null);
+        lsSet(EVOLVE_VERSION_KEY, v);
+      }
+      evCatalog = cat;
+      // Paketliste (klein); fehlt sie (offline, noch nie geladen), bleiben die Knöpfe zum Laden aus
+      try {
+        const ri = await fetch(`${EVOLVE_PAKETE}index.json`, { cache: "no-cache" });
+        if (ri.ok) evIndex = D.evolve.parsePackageIndex(await ri.text());
+      } catch {
+        /* ohne Paketliste weiter */
+      }
+    })
+    .catch((e) => {
+      evError = e.message;
+    })
+    .finally(() => {
+      evLoading = null;
+      if (X.S.icTab === "evolve" || !X.S.icTab) X.rerender();
+    });
+}
+
+// geschütztes Leerzeichen: Zahl und Wort brechen nie um
+const unitWord = (n) => `${n}\u00a0${n === 1 ? "Lerneinheit" : "Lerneinheiten"}`;
+
+/** Gruppen der Liste: Stufen 1–3, das Quiz (ohne Stufe) nach Masterclass. */
+function evolveGroups(mod) {
+  const E = D.evolve;
+  const out = [];
+  for (const g of E.byLevel(E.entriesOf(mod))) {
+    if (g.level) {
+      out.push({ label: E.LEVEL_LABELS[g.level], entries: g.entries });
+      continue;
+    }
+    const by = new Map();
+    for (const e of g.entries) {
+      const src = mod.units[e.start]?.source ?? "Weitere";
+      by.set(src, [...(by.get(src) ?? []), e]);
+    }
+    for (const [label, entries] of by) out.push({ label, entries });
+  }
+  return out;
+}
+
+const entryButton = (modId, e, extra = "") =>
+  `<button class="evolve-item" data-act="ic-ev-open" data-arg="${esc(modId)}|${e.start}"><span class="evolve-item__nr">${esc(e.nr)}</span><span class="evolve-item__title">${esc(e.title)}</span><span class="evolve-item__type">${esc(extra || e.type)}</span></button>`;
+
+/** Laden-Knopf bzw. Stand eines Moduls (Pakete). */
+function modulePackageLine(mod) {
+  if (!evIndex) return "";
+  const E = D.evolve;
+  const parts = E.partsOf(evIndex, mod.id);
+  if (!parts.length) return "";
+  const mb = E.formatMb(parts.reduce((n, p) => n + p.bytes, 0));
+  if (E.moduleLoaded(evIndex, mod.id, loadedParts())) return `<span class="muted small evolve-learn__state">✓ Auf dem Handy gespeichert</span>`;
+  if (evBusy) return `<span class="muted small evolve-learn__state">${esc(evBusy.label)}</span>`;
+  return `<button class="btn sm primary" data-act="ic-ev-load" data-arg="${esc(mod.id)}">Modul laden (${mb})</button>`;
+}
+
+function evolveGraphics(open) {
+  if (evError) return `<p class="muted small">${esc(evError)}</p><button class="btn sm" data-act="ic-ev-retry">Erneut laden</button>`;
+  if (!evCatalog) return `<p class="muted small">Lerngrafiken werden geladen …</p>`;
+  if (open.id === "quiz") return quizSection();
+  const mod = D.evolve.findModule(evCatalog, open.id);
+  if (!mod) return "";
+  const groups = evolveGroups(mod);
+  const entries = groups.reduce((n, g) => n + g.entries.length, 0);
+  return `<div class="evolve-learn">
+      <p class="evolve-learn__head"><strong>Lerngrafiken</strong> <span class="muted small">· ${unitWord(entries)} · ${mod.units.length}\u00a0Grafiken</span></p>
+      <div class="evolve-learn__actions">
+        <button class="btn sm" data-act="ic-ev-open" data-arg="${esc(mod.id)}|0">Von vorn ansehen</button>
+        ${modulePackageLine(mod)}
+      </div>
+      ${groups
+        .map(
+          (g, i) => `<details class="evolve-group" ${i === 0 ? "open" : ""}><summary><span>${esc(g.label)}</span><span class="muted small">${g.entries.length}</span></summary>
+        <div class="evolve-list">${g.entries.map((e) => entryButton(mod.id, e)).join("")}</div></details>`,
+        )
+        .join("")}
+    </div>`;
+}
+
+function evolveSearch() {
+  if (!evCatalog) return "";
+  const q = X.S.icEvQ ?? "";
+  const hits = q.trim().length > 1 ? D.evolve.searchCatalog(evCatalog, q, 40) : null;
+  return `<label class="field evolve-search"><span>Lerngrafiken durchsuchen</span>
+      <input id="ic-evq" type="search" data-ic="evq" value="${esc(q)}" placeholder="z. B. Kreatin, Tiefschlaf, LON-012" autocomplete="off"></label>
+    ${
+      hits === null
+        ? `<p class="muted small">${D.evolve.totalFrames(evCatalog)}\u00a0Grafiken in ${evCatalog.modules.length}\u00a0Modulen</p>`
+        : hits.length
+          ? `<div class="evolve-list evolve-search__hits">${hits.map(({ module, entry }) => entryButton(module.id, entry, module.title)).join("")}</div>`
+          : `<p class="muted small">Keine Lerngrafik gefunden.</p>`
+    }`;
+}
+
 function evolveTab() {
   const S = X.S;
+  loadEvolve();
+  loadQuiz(); // klein (Text) – für die Zahl der Fragen auf der Kachel
   const open = D.COACH_MODULES.find((m) => m.id === S.icModule) ?? null;
+  const count = (id) => {
+    const m = evCatalog ? D.evolve.findModule(evCatalog, id) : null;
+    return m ? D.evolve.entriesOf(m).length : 0;
+  };
+  const tileMeta = (id) => (id === "quiz" ? (quizData ? questionWord(quizData.length) : "") : count(id) ? unitWord(count(id)) : "");
   return `${
     open
       ? `<section class="card icoach-module" data-sheet-panel="${esc(open.title)}" data-close="ic-module|">
       <div class="wo-head"><h3>${esc(open.title)}</h3><button class="btn sm" data-act="ic-module" data-arg="">Schließen</button></div>
       <p class="muted small">${esc(open.description)}</p>
-      <p class="muted small">Die Videos zu den Modulen liegen in einem Ordner auf dem PC und werden dort abgespielt (iCoach.me → Evolve).</p>
+      ${evolveGraphics(open)}
+      ${open.videos === false ? "" : `<p class="muted small">Die Videos zu den Modulen liegen in einem Ordner auf dem PC und werden dort abgespielt (iCoach.me → Evolve).</p>`}
       ${open.ask ? `<button class="btn block" data-act="ic-ask-module" data-arg="${esc(open.id)}">Fragen &amp; Antworten zu „${esc(open.title)}“ in Ask iCoach.me</button>` : ""}
     </section>`
       : ""
   }
     <section class="card"><h3>Module</h3>
       <div class="icoach-tiles">${D.COACH_MODULES.map(
-        (m) => `<button class="icoach-tile ${open?.id === m.id ? "is-active" : ""}" data-act="ic-module" data-arg="${esc(m.id)}"><strong>${esc(m.title)}</strong><span class="muted small">${esc(m.description)}</span></button>`,
+        (m) => `<button class="icoach-tile ${open?.id === m.id ? "is-active" : ""}" data-act="ic-module" data-arg="${esc(m.id)}"><strong>${esc(m.title)}</strong><span class="muted small">${esc(m.description)}</span>${tileMeta(m.id) ? `<span class="icoach-tile__count">${tileMeta(m.id)}</span>` : ""}</button>`,
       ).join("")}</div>
+      ${allPackagesLine()}
+      ${evolveSearch()}
     </section>`;
+}
+
+/**
+ * Betrachter (wie die Galerie der Maschinenbilder): Wischen oder ‹ › blättern, Zähler, ✕ oder Antippen
+ * außerhalb schließt. Bei Coach-Check und Quiz folgt auf die Frage die Auflösung („Auflösung zeigen“).
+ */
+function openEvolveViewer(mod, start) {
+  const E = D.evolve;
+  let at = E.step(mod, start, 0);
+  const box = document.createElement("div");
+  box.className = "lightbox lightbox--gallery evolve-viewer";
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-modal", "true");
+  box.setAttribute("aria-label", mod.title);
+  box.innerHTML = `<button class="lightbox__close" aria-label="Grafik schließen">✕</button>
+    <button class="lightbox__nav lightbox__nav--prev" aria-label="Vorige Grafik">‹</button>
+    <figure class="lightbox__figure"><img class="lightbox__img evolve-viewer__img" alt=""><figcaption class="lightbox__caption"><span class="evolve-viewer__title"></span><span class="evolve-viewer__meta"></span><button class="btn sm evolve-viewer__answer" hidden>Auflösung zeigen</button></figcaption></figure>
+    <button class="lightbox__nav lightbox__nav--next" aria-label="Nächste Grafik">›</button>`;
+  const img = box.querySelector("img");
+  const title = box.querySelector(".evolve-viewer__title");
+  const meta = box.querySelector(".evolve-viewer__meta");
+  const answer = box.querySelector(".evolve-viewer__answer");
+  let blobUrl = null;
+  const show = () => {
+    const u = mod.units[at];
+    // Grafik direkt aus dem Speicher „lifespan-evolve“ (auch ohne Service Worker); sonst aus dem Netz
+    const want = at;
+    cachedBlobUrl(u.file).then((url) => {
+      if (want !== at) {
+        if (url) URL.revokeObjectURL(url);
+        return;
+      }
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
+      blobUrl = url;
+      img.src = url ?? evolveSrc(u.file);
+    });
+    img.alt = u.title;
+    title.textContent = u.title;
+    meta.textContent = `${E.caption(u)} · ${E.position(mod, at)}`;
+    const next = mod.units[at + 1];
+    answer.hidden = !(u.part === "Frage" && next?.nr === u.nr);
+  };
+  const step = (d) => {
+    at = E.step(mod, at, d);
+    show();
+  };
+  const close = () => {
+    if (blobUrl) URL.revokeObjectURL(blobUrl);
+    box.remove();
+    document.removeEventListener("keydown", onKey);
+  };
+  const onKey = (e) => {
+    if (e.key === "Escape") close();
+    else if (e.key === "ArrowLeft") step(-1);
+    else if (e.key === "ArrowRight") step(1);
+  };
+  img.addEventListener("error", () => {
+    meta.textContent = "Grafik noch nicht auf dem Handy – bitte mit Internet „Modul laden“ antippen.";
+  });
+  box.querySelector(".lightbox__nav--prev").addEventListener("click", (e) => (e.stopPropagation(), step(-1)));
+  box.querySelector(".lightbox__nav--next").addEventListener("click", (e) => (e.stopPropagation(), step(1)));
+  answer.addEventListener("click", (e) => (e.stopPropagation(), step(1)));
+  let x0 = null;
+  box.addEventListener("touchstart", (e) => (x0 = e.touches.length === 1 ? e.touches[0].clientX : null), { passive: true });
+  box.addEventListener("touchend", (e) => {
+    const dx = x0 === null ? 0 : (e.changedTouches[0]?.clientX ?? x0) - x0;
+    x0 = null;
+    if (Math.abs(dx) > 40) {
+      step(dx < 0 ? 1 : -1);
+      box.dataset.swiped = "1";
+    }
+  });
+  box.addEventListener("click", (e) => {
+    if (box.dataset.swiped) return void delete box.dataset.swiped;
+    if (e.target === img) return step(1);
+    if (e.target.closest(".lightbox__caption")) return;
+    close();
+  });
+  document.addEventListener("keydown", onKey);
+  document.body.appendChild(box);
+  show();
+  box.querySelector(".lightbox__close").focus();
+}
+
+/** Grafik aus dem Speicher als Blob-Adresse (null: nicht gespeichert bzw. kein Speicher). */
+async function cachedBlobUrl(file) {
+  try {
+    if (!("caches" in self)) return null;
+    const hit = await (await caches.open(EVOLVE_CACHE)).match(evolveSrc(file), { ignoreSearch: true });
+    return hit ? URL.createObjectURL(await hit.blob()) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** „Alle Module laden“ bzw. Stand aller Pakete. */
+function allPackagesLine() {
+  if (!evIndex) return "";
+  const E = D.evolve;
+  const done = loadedParts();
+  const open = evIndex.parts.filter((p) => !done.has(p.file));
+  if (evBusy) {
+    return `<div class="evolve-all"><p class="muted small">${esc(evBusy.label)}</p><div class="evolve-meter" role="img" aria-label="${evBusy.done} von ${evBusy.total}"><span style="width:${evBusy.total ? Math.round((evBusy.done / evBusy.total) * 100) : 0}%"></span></div></div>`;
+  }
+  if (!open.length) return `<p class="muted small evolve-all">✓ Alle Lerngrafiken auf dem Handy gespeichert (${D.formatNumber(evIndex.files, 0)} Grafiken).</p>`;
+  const mb = E.formatMb(open.reduce((n, p) => n + p.bytes, 0));
+  return `<div class="evolve-all"><button class="btn block" data-act="ic-ev-load" data-arg="">Alle Module laden (${mb})</button>
+    <p class="muted small">${open.length} von ${evIndex.parts.length} Paketen fehlen noch. Am besten im WLAN; danach geht alles ohne Internet.</p></div>`;
+}
+
+/** Base64 → Bytes. */
+function fromBase64(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+/** Ein Paket laden und seine Grafiken im Speicher „lifespan-evolve“ ablegen. */
+async function installPart(cache, part) {
+  const res = await fetch(EVOLVE_PAKETE + encodeURIComponent(part.file), { cache: "no-cache" });
+  if (!res.ok) throw new Error(`${part.file}: nicht erreichbar (${res.status}).`);
+  const pkg = D.evolve.parsePackage(await res.text());
+  for (const f of pkg.files) {
+    const body = new Blob([fromBase64(f.data)], { type: "image/webp" });
+    await cache.put(evolveSrc(f.file), new Response(body, { headers: { "Content-Type": "image/webp", "Content-Length": String(body.size) } }));
+  }
+  return pkg.files.length;
+}
+
+/** Pakete eines Moduls (oder alle fehlenden) laden, eins nach dem anderen. */
+async function loadPackages(moduleId) {
+  if (!("caches" in self)) throw new Error("Dieser Browser kann keine Dateien offline speichern.");
+  if (!evIndex) throw new Error("Die Paketliste fehlt – bitte mit Internet erneut öffnen.");
+  await X.store.persist?.();
+  const done = loadedParts();
+  const todo = D.evolve.partsOf(evIndex, moduleId || null).filter((p) => !done.has(p.file));
+  const cache = await caches.open(EVOLVE_CACHE);
+  let files = 0;
+  for (const [i, part] of todo.entries()) {
+    evBusy = { label: `Paket ${i + 1} von ${todo.length}: ${part.title} (${D.evolve.formatMb(part.bytes)}) …`, done: i, total: todo.length };
+    X.rerender();
+    files += await installPart(cache, part);
+    done.add(part.file);
+    saveLoadedParts(done);
+  }
+  return { parts: todo.length, files };
+}
+
+// ------------------------------------------------------------------ Quiz als Text (1.228.0)
+
+let quizData = null; // Fragen (D.evolve.parseQuiz)
+let quizLoading = null;
+let quizError = null;
+const quiz = { current: null, shown: false, q: "" };
+
+const questionWord = (n) => `${D.formatNumber(n, 0)} ${n === 1 ? "Frage" : "Fragen"}`;
+const quizProgress = () => D.evolve.parseQuizProgress(lsGet(QUIZ_KEY));
+const quizSource = () => {
+  const s = lsGet(QUIZ_SOURCE_KEY) ?? "";
+  return quizData && D.evolve.quizSources(quizData).some((x) => x.source === s) ? s : "";
+};
+
+function loadQuiz() {
+  if (quizData || quizLoading) return;
+  quizError = null;
+  quizLoading = fetch(`${EVOLVE_DIR}quiz.json`, { cache: "no-cache" })
+    .then(async (res) => {
+      if (!res.ok) throw new Error(`Das Quiz konnte nicht geladen werden (${res.status}). Bitte mit Internet einmal öffnen.`);
+      quizData = D.evolve.parseQuiz(await res.text());
+      quiz.current = D.evolve.nextQuestion(quizData, quizProgress(), quizSource(), Math.random());
+    })
+    .catch((e) => {
+      quizError = e.message;
+    })
+    .finally(() => {
+      quizLoading = null;
+      X.rerender();
+    });
+}
+
+function nextQuiz(skip = null) {
+  quiz.current = D.evolve.nextQuestion(quizData, quizProgress(), quizSource(), Math.random(), skip);
+  quiz.shown = false;
+}
+
+/** Echtes Quiz: Frage lesen, „Auflösung zeigen“, selbst bewerten („Gewusst“ / „Nochmal“). */
+function quizSection() {
+  loadQuiz();
+  if (quizError) return `<p class="muted small">${esc(quizError)}</p><button class="btn sm" data-act="ic-qz-retry">Erneut laden</button>`;
+  if (!quizData) return `<p class="muted small">Quiz wird geladen …</p>`;
+  const E = D.evolve;
+  const src = quizSource();
+  const p = quizProgress();
+  const st = E.quizStats(quizData, p, src);
+  const c = quiz.current;
+  const hits = quiz.q.trim().length > 1 ? E.searchQuiz(quizData, quiz.q, 30) : null;
+  const card = c
+    ? `<article class="evolve-quiz__card" aria-live="polite">
+        <p class="muted small">${esc(c.nr)} · ${esc(c.source)}${p[c.nr] === "again" ? " · nochmal" : ""}</p>
+        <p class="evolve-quiz__question">${esc(c.question)}</p>
+        ${
+          quiz.shown
+            ? `<p class="evolve-quiz__answer">${esc(c.answer)}</p>
+        <div class="evolve-quiz__actions"><button class="btn primary" data-act="ic-qz-mark" data-arg="ok">Gewusst</button><button class="btn" data-act="ic-qz-mark" data-arg="again">Nochmal</button></div>`
+            : `<div class="evolve-quiz__actions"><button class="btn primary" data-act="ic-qz-show">Auflösung zeigen</button><button class="btn" data-act="ic-qz-skip">Überspringen</button></div>`
+        }
+      </article>`
+    : `<div class="evolve-quiz__card"><p><strong>Alles gewusst</strong> – ${questionWord(st.total)}${src ? ` aus „${esc(src)}“` : ""}.</p>
+        <button class="btn" data-act="ic-qz-reset">Von vorn beginnen</button></div>`;
+  return `<div class="evolve-quiz">
+      <label class="field"><span>Masterclass</span>
+        <select data-ic="qzsrc"><option value="">Alle (${questionWord(quizData.length)})</option>${E.quizSources(quizData)
+          .map((x) => `<option value="${esc(x.source)}" ${x.source === src ? "selected" : ""}>${esc(x.source)} (${questionWord(x.count)})</option>`)
+          .join("")}</select></label>
+      <p class="muted small evolve-quiz__stats">Gewusst ${D.formatNumber(st.ok, 0)} · Nochmal ${D.formatNumber(st.again, 0)} · Offen ${D.formatNumber(st.open, 0)}</p>
+      <div class="evolve-meter" role="img" aria-label="${st.ok} von ${st.total} gewusst"><span style="width:${st.total ? Math.round((st.ok / st.total) * 100) : 0}%"></span></div>
+      ${card}
+      <label class="field evolve-search"><span>Im Quiz suchen</span>
+        <input id="ic-qzq" type="search" data-ic="qzq" value="${esc(quiz.q)}" placeholder="z. B. Kreatin, Tiefschlaf, QZ-0012" autocomplete="off"></label>
+      ${
+        hits === null
+          ? ""
+          : hits.length
+            ? `<div class="evolve-list evolve-search__hits">${hits.map((q) => `<button class="evolve-item" data-act="ic-qz-pick" data-arg="${esc(q.nr)}"><span class="evolve-item__nr">${esc(q.nr)}</span><span class="evolve-item__title">${esc(q.question)}</span><span class="evolve-item__type">${esc(q.source)}</span></button>`).join("")}</div>`
+            : `<p class="muted small">Keine Frage gefunden.</p>`
+      }
+    </div>`;
 }
 
 // ------------------------------------------------------------------ Ask iCoach.me
@@ -551,6 +943,66 @@ export const icoachActions = {
     X.S.icModule = el.dataset.arg || null;
     X.rerender();
   },
+  // Lerngrafik im Betrachter öffnen (1.228.0), Argument „modul|index“
+  "ic-ev-open": (el) => {
+    const [id, index] = String(el.dataset.arg).split("|");
+    const mod = evCatalog ? D.evolve.findModule(evCatalog, id) : null;
+    if (mod) openEvolveViewer(mod, Number(index) || 0);
+  },
+  "ic-ev-retry": () => {
+    evError = null;
+    loadEvolve();
+    X.rerender();
+  },
+  // Pakete laden (1.228.0), Argument Modul-ID; leer = alle fehlenden
+  "ic-ev-load": async (el) => {
+    if (evBusy) return;
+    const id = el.dataset.arg || "";
+    try {
+      const r = await loadPackages(id);
+      evBusy = null;
+      X.toast(r.parts ? `${D.formatNumber(r.files, 0)}\u00a0Grafiken aus ${r.parts}\u00a0${r.parts === 1 ? "Paket" : "Paketen"} gespeichert.` : "Schon alles gespeichert.");
+    } catch (e) {
+      evBusy = null;
+      X.toast(`${e.message} Bereits geladene Pakete bleiben gespeichert – einfach erneut antippen.`, true);
+    }
+    X.rerender();
+  },
+  "ic-qz-retry": () => {
+    quizError = null;
+    loadQuiz();
+    X.rerender();
+  },
+  "ic-qz-show": () => {
+    quiz.shown = true;
+    X.rerender();
+  },
+  "ic-qz-skip": () => {
+    nextQuiz(quiz.current?.nr ?? null);
+    X.rerender();
+  },
+  "ic-qz-mark": (el) => {
+    const c = quiz.current;
+    if (!c || !quizData) return;
+    lsSet(QUIZ_KEY, JSON.stringify(D.evolve.markQuestion(quizProgress(), c.nr, el.dataset.arg === "ok" ? "ok" : "again")));
+    nextQuiz(c.nr);
+    X.rerender();
+  },
+  "ic-qz-reset": () => {
+    if (!quizData) return;
+    const src = quizSource();
+    lsSet(QUIZ_KEY, JSON.stringify(D.evolve.resetQuiz(quizData, quizProgress(), src || null)));
+    nextQuiz();
+    X.rerender();
+  },
+  "ic-qz-pick": (el) => {
+    const q = quizData?.find((x) => x.nr === el.dataset.arg);
+    if (!q) return;
+    quiz.current = q;
+    quiz.shown = false;
+    quiz.q = "";
+    X.rerender();
+  },
   // Frage aus „Empfehlungen zu deinen Hauptzielen“ öffnen (1.54.0), Argument „buch|frage“
   "icoach-ask": (el) => {
     const [book, question] = String(el.dataset.arg).split("|");
@@ -635,6 +1087,48 @@ let searchTimer = null;
 /** Eingaben; true = behandelt. */
 export function icoachInput(el) {
   const S = X.S;
+  if (el.dataset?.ic === "qzsrc") {
+    lsSet(QUIZ_SOURCE_KEY, el.value || null);
+    if (quizData) nextQuiz();
+    X.rerender();
+    return true;
+  }
+  if (el.dataset?.ic === "qzq") {
+    quiz.q = el.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      const pos = el.selectionStart;
+      X.rerender();
+      const box = document.getElementById("ic-qzq");
+      if (box) {
+        box.focus();
+        try {
+          box.setSelectionRange(pos, pos);
+        } catch {
+          /* type=search ohne Auswahl */
+        }
+      }
+    }, 250);
+    return true;
+  }
+  if (el.dataset?.ic === "evq") {
+    S.icEvQ = el.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      const pos = el.selectionStart;
+      X.rerender();
+      const box = document.getElementById("ic-evq");
+      if (box) {
+        box.focus();
+        try {
+          box.setSelectionRange(pos, pos);
+        } catch {
+          /* type=search ohne Auswahl */
+        }
+      }
+    }, 250);
+    return true;
+  }
   if (el.dataset?.ic === "q") {
     const st = askState();
     st.q = el.value;

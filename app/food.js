@@ -5,11 +5,13 @@ import { offReady, offResultsHtml, openOffForm, takeOff } from "./offui.js";
 import * as OFF from "./off.js";
 import * as N from "./nutrition.js";
 import * as D from "./pcdomain.js";
+import * as PDB from "./pcdb.js";
 import * as L from "./label.js";
 import { buildDb, nutritionTabs } from "./diary.js";
 import * as QM from "./quickmeal.js";
 import { extraResultsHtml, initPlate, plateActions, plateCardHtml, plateInput, saveWithoutTime, tagHtml } from "./mealplate.js";
 import { autoAttrs, autoSaveHtml } from "./autosave.js";
+import { decodeFile, openBarcodeScanner } from "./barcodescan.js";
 
 let X = null; // Verbindung zur App (Zustand, Anzeige, Speichern)
 
@@ -82,8 +84,29 @@ async function persist() {
   }
 }
 
-const mealOptions = (value) =>
-  N.mealChoices(value).map((m) => `<option value="${esc(m.value)}" ${m.value === value ? "selected" : ""}>${esc(m.label)}</option>`).join("");
+/** Mahlzeiten des Erfassungstags mit Inhalt (Schlüssel wie `mealKeyOf`), für belegt/frei (1.226.1 wie PC 1.0.294). */
+function filledMealKeys() {
+  try {
+    const day = PDB.mealDay(buildDb(), trackDate());
+    const out = new Set();
+    for (const m of day.meals) if (D.mealHasContent(m)) out.add(N.mealKeyOf({ meal_type: m.mealType, name: m.name }));
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+// Mahlzeit wählen: belegt (orange) / frei (grün) am Erfassungstag (1.226.1 wie PC 1.0.294)
+const mealOptions = (value) => {
+  const filled = filledMealKeys();
+  return N.mealChoices(value)
+    .map((m) => {
+      const st = filled === null ? "" : filled.has(m.value) ? "filled" : "free";
+      const label = st === "filled" ? `${m.label} – belegt` : st === "free" ? `${m.label} – frei` : m.label;
+      return `<option value="${esc(m.value)}"${st ? ` class="meal-opt--${st}"` : ""} ${m.value === value ? "selected" : ""}>${esc(label)}</option>`;
+    })
+    .join("");
+};
 
 /** Aktuelle Uhrzeit „HH:MM“ */
 const clockNow = () => {
@@ -461,6 +484,15 @@ export function viewFood() {
     ${s.selected && !s.form ? trackCard() : ""}
     ${plateCardHtml()}
     ${freeTextCard()}
+    <section class="card" id="food-barcode">
+      <h3>Strichcode scannen</h3>
+      <p class="card__note">Kamera auf den Strichcode – gesucht wird sofort bei deinen Lebensmitteln und in Open Food Facts (offline). Nicht gefunden: Etikett fotografieren, das Lebensmittel wird mit dem Code gespeichert.</p>
+      <button class="btn primary block" data-act="food-barcode-live">Strichcode scannen</button>
+      <label class="btn block" for="bc-pick">Foto mit Strichcode</label>
+      <input id="bc-pick" type="file" accept="image/*" hidden>
+      <div class="bc-typed"><div class="field"><label for="bc-typed">Strichcode eintippen</label><input id="bc-typed" type="text" inputmode="numeric" autocomplete="off" placeholder="z. B. 4006381333931" value="${esc(s.bcTyped ?? "")}"></div><button class="btn" data-act="food-barcode-typed">Suchen</button></div>
+      ${s.pendingBarcode ? `<p class="warn small">Strichcode ${esc(s.pendingBarcode)}: weder bei deinen Lebensmitteln noch in Open Food Facts. Fotografiere unten die Nährwerttabelle – das Lebensmittel wird mit diesem Strichcode gespeichert.</p>` : ""}
+    </section>
     <section class="card">
       <h3>Etikett scannen</h3>
       <p class="card__note">Erkannt werden die Werte je 100 g/ml, die Packungsgröße und der Strichcode – offline auf dem Handy. Am besten gerade, scharf und ohne Spiegelung.</p>
@@ -714,6 +746,32 @@ async function offLater(code, form) {
   X.rerender();
 }
 
+/** Strichcode aus Kamera, Foto oder Eingabe (1.226.1): eigenes Lebensmittel, Open Food Facts, sonst Etikett. */
+async function useBarcode(code) {
+  const s = F();
+  s.pendingBarcode = null;
+  const known = N.foodByBarcode(X.S.catalog, s.local, code);
+  const off = known ? null : X.S.off ?? (X.S.offInfo ? await offReady() : null);
+  const offHit = !known && off ? OFF.byCode(off, code) : null;
+  if (known) {
+    select(known, { known: true });
+    s.status = `Strichcode ${code}: „${known.name}“ – Menge wählen und eintragen.`;
+  } else if (offHit) {
+    const made = takeOff(offHit);
+    if (made) {
+      select(made, { known: true });
+      s.status = `Strichcode ${code} in Open Food Facts gefunden: „${made.name}“ ist angelegt – Menge wählen und eintragen.`;
+    } else openOffForm(offHit, offStatus(offHit));
+  } else {
+    s.pendingBarcode = code;
+    s.status = "";
+  }
+  X.rerender();
+  requestAnimationFrame(() =>
+    document.getElementById(s.selected ? "food-track" : s.form ? "food-form" : "food-barcode")?.scrollIntoView({ block: "start", behavior: "smooth" }),
+  );
+}
+
 /** Erkannten Text auswerten: bekannter Strichcode → direkt tracken, sonst Formular. */
 function useText(text) {
   const s = F();
@@ -737,6 +795,9 @@ function useText(text) {
     s.offHint = false;
     s.selected = null;
     s.form = N.scanToForm(scan, s.text);
+    // Strichcode aus dem Live-Scan, wenn das Etikett keinen lesbaren hat (1.226.1)
+    if (s.pendingBarcode && !s.form.barcode) s.form.barcode = s.pendingBarcode;
+    s.pendingBarcode = null;
     s.errors = {};
     const count = L.recognizedCount(scan);
     const fixedNote = scan.corrected.length ? ` ${scan.corrected.length} Lesefehler korrigiert.` : "";
@@ -989,6 +1050,21 @@ export const foodActions = {
     X.rerender();
   },
   "food-parse": () => useText(document.getElementById("ocr-text")?.value ?? ""),
+  "food-barcode-live": () =>
+    openBarcodeScanner(
+      (code) => void useBarcode(code),
+      (text) => X.toast(text, true),
+    ),
+  "food-barcode-typed": () => {
+    const s = F();
+    const code = D.parseBarcodeInput(document.getElementById("bc-typed")?.value ?? "");
+    if (!code) {
+      X.toast("Bitte einen gültigen Strichcode mit 8, 12 oder 13 Ziffern eingeben.", true);
+      return;
+    }
+    s.bcTyped = "";
+    void useBarcode(code);
+  },
   "food-pick": (el) => openFood(el.dataset.arg),
   // ---------------- Schnell eintragen (1.55.0)
   "qm-fav": async (el) => {
@@ -1207,6 +1283,10 @@ export function foodInput(el) {
     s.text = el.value;
     return true;
   }
+  if (el.id === "bc-typed") {
+    s.bcTyped = el.value;
+    return true;
+  }
   if (el.dataset.qm) {
     const k = el.dataset.qm;
     const i = Number(el.dataset.i);
@@ -1270,6 +1350,14 @@ export function foodInput(el) {
 
 /** Auswahl von Fotos; true = behandelt. */
 export function foodChange(el) {
+  if (el.id === "bc-pick" && el.files?.[0]) {
+    const file = el.files[0];
+    el.value = "";
+    decodeFile(file)
+      .then((code) => (code ? useBarcode(code) : X.toast("Auf dem Foto wurde kein Strichcode erkannt. Bitte gerade und bildfüllend fotografieren.", true)))
+      .catch((e) => X.toast(e.message || "Das Foto lässt sich nicht öffnen.", true));
+    return true;
+  }
   if ((el.id === "ocr-cam" || el.id === "ocr-pick") && el.files?.[0]) {
     const file = el.files[0];
     el.value = "";

@@ -19,6 +19,8 @@ export const DB_LAYOUT_KEY = "ui.training_db_layout";
 import { machineDupHtml } from "./reviewparity.js";
 import { activeGym } from "./gymsui.js";
 import { autoAttrs, autoSaveHtml, autosaveNow } from "./autosave.js";
+import * as BD from "./bodydata.js";
+import { machineNamesOf as machineNamesRaw, patternOf } from "./focusinfo.js";
 let X = null;
 
 export function initTrainingDb(ctx) {
@@ -405,6 +407,8 @@ function machineDetail() {
     ${focus.length ? row("Muskelfokus", focus.map(([mu, p]) => `${D.MUSCLE_LABELS[mu] ?? mu} ${F(p)} %`).join(", ")) : ""}
     ${row("Notiz", m.notes)}${row("Schlagworte", m.tags.join(", "))}${row("Bilder", m.images.length ? `${m.images.length} am PC${MI.has(m.id) ? ` · ${MI.countOf(m.id)} auf dem Handy` : " · aufs Handy unter Import/Export → Maschinenbilder"}` : "")}
     ${m.productUrl ? `<p class="small"><a href="${esc(m.productUrl)}" target="_blank" rel="noopener">Produktseite des Herstellers</a></p>` : ""}
+    <div class="row-actions"><button class="btn sm" data-act="train-machine-bio" aria-pressed="${X.S.trainBio === m.id}">${X.S.trainBio === m.id ? "Biomechanik ausblenden" : "Biomechanik-Analyse"}</button></div>
+    ${X.S.trainBio === m.id ? bioHtml(m) : ""}
     <h4>Übungen an dieser Maschine</h4>
     ${
       exs.length
@@ -416,6 +420,39 @@ function machineDetail() {
     }</div>
     ${m.origin === "app" ? "" : `<p class="muted small">Stammdaten und Bilder dieser Maschine kommen aus der Maschinendatenbank (Master-Editor am PC).</p>`}
   </section>`;
+}
+
+// ------------------------------------------------------------ Biomechanik-Analyse (1.226.1 wie PC 1.0.294)
+let bioIndex = null;
+const bioIdx = () => (bioIndex ??= D.buildBiomechanicsIndex(D.biomechanicsData.maschinen));
+
+/** Größe aus dem Profil (Settings), Gewicht = letzte Messung in Body & Longevity. */
+function bioBody() {
+  const db = buildDb();
+  const h = Number(db.profile?.height_cm ?? X.S.catalog?.pc?.profile?.[0]?.height_cm ?? 0);
+  const local = X.S.body?.local ?? { entries: {}, deleted: {} };
+  const last = (BD.allValues(X.S.catalog, local).get(BD.WEIGHT_METRIC_ID) ?? []).find((v) => v.row.date <= today()) ?? null;
+  const w = last ? Number(last.row.value) : 0;
+  return { heightCm: h > 0 ? h : null, weightKg: w > 0 ? w : null, weightDate: last?.row.date ?? null };
+}
+
+function bioHtml(m) {
+  const raw = (X.S.catalog.machines ?? []).find((x) => x.id === m.id) ?? null;
+  const names = raw ? machineNamesRaw(raw) : [m.displayName];
+  const target = D.biomechanicsTarget(bioIdx(), m.id, patternOf(m.id, null, names), D.isPlateLoaded(m));
+  const body = bioBody();
+  const modelName = target.kind === "similar" ? (machineModels(X.S.catalog).find((x) => x.id === target.modelId)?.displayName ?? null) : null;
+  // relativ zur App (GitHub Pages /app/), nicht zum Wurzelpfad wie am PC
+  const url = D.biomechanicsUrl(target.kind === "choose" ? "" : target.modelId, { catalog: target.kind === "choose", body }).replace(/^\//, "");
+  const missing = [body.heightCm === null ? "Körpergröße (Settings → Profil)" : "", body.weightKg === null ? "Körpergewicht (Body & Longevity)" : ""].filter(Boolean);
+  return `<div class="biomech-panel">
+    ${target.kind === "similar" ? `<p class="biomech-note small">Für ${esc(m.displayName)} gibt es noch kein eigenes Modell. Gerechnet wird mit ${modelName ? `dem vergleichbaren Gerät <b>${esc(modelName)}</b>` : "einem vergleichbaren Gerät"} (Bewegung „${esc(D.PATTERN_LABELS[target.pattern])}“) – Hebel, Drehpunkt und Widerstandskurve deiner Maschine können abweichen.</p>` : ""}
+    ${target.kind === "choose" ? `<p class="biomech-note small">Für ${esc(m.displayName)} gibt es kein passendes Bewegungsmodell. Wähle im Modul über „Maschine wählen“ ein vergleichbares Gerät, um Hebel und Kraftkurve abzuschätzen.</p>` : ""}
+    ${missing.length ? `<p class="muted small">Noch nicht hinterlegt: ${esc(missing.join(", "))} – bis dahin gilt der Regler im Modul.</p>` : ""}
+    ${body.weightKg !== null && body.weightDate ? `<p class="muted small">Körperdaten aus deinen Angaben${body.heightCm !== null ? `: ${F(body.heightCm, 0)} cm` : ""}, Gewicht ${F(body.weightKg, 1)} kg vom ${fmtDate(body.weightDate)}.</p>` : ""}
+    <iframe class="biomech-frame" src="${esc(url)}" title="Biomechanik-Analyse: ${esc(m.displayName)}"></iframe>
+    <p class="muted small">Vereinfachtes 2D-Modell. Maximalkraft nach Anderson et al. 2007 (Hüfte, Knie, Sprunggelenk); Hebel, Drehpunkte und Nockenprofile der Hersteller sind geschätzt, nicht vermessen. Quellen stehen am Ende der Analyse.</p>
+  </div>`;
 }
 
 /** Maschine anlegen bzw. bearbeiten (1.99.0): eigene komplett, importierte nur Nummer, Notiz, Schlagworte. */
@@ -789,6 +826,10 @@ export const dbActions = {
       const rowEl = i >= 0 ? document.querySelector(`[data-machine-row="${CSS.escape(id)}"]`) : null;
       (rowEl ?? document.getElementById("machines-title"))?.scrollIntoView({ block: rowEl ? "center" : "start" });
     });
+  },
+  "train-machine-bio": () => {
+    X.S.trainBio = X.S.trainBio === X.S.trainMachine ? null : X.S.trainMachine;
+    X.rerender();
   },
   "train-machine-step": (el) => {
     stepMachine(Number(el.dataset.arg) < 0 ? -1 : 1);

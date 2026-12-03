@@ -209,7 +209,7 @@ function historyHtml(list, profile, selected) {
   return `<div class="grip-history"><h4>Verlauf</h4>
     ${chartSvg(points, limits, latestEval.ok ? latestEval.result.norm.mean_kg : null)}
     ${limits && latestEval.ok ? `<p class="muted small">Linien: Normwerte deiner aktuellen Vergleichsgruppe (${esc(G().describeNorm(latestEval.result.norm))}).</p>` : ""}
-    <div class="grip-rows">${rows}</div>
+    <div class="grip-rows" data-limit-rows="7">${rows}</div>
     <p class="muted small">Dominante Hand: ${latest.dominantHand ? G().HAND_LABEL[latest.dominantHand] : "keine Angabe"}. ${esc(D.gripTiming.gripWindowText(window90))} „Öffnen“ springt zum Tag der Messung, dort kannst du sie ändern oder löschen.</p>
   </div>`;
 }

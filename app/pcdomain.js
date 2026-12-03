@@ -19166,16 +19166,16 @@ function scaleValues(readings, metrics) {
     v = field.truncate ? truncate(v, metric.decimals) : round2(v, metric.decimals);
     const before = previousValue === null ? null : previousValue * (field.factor ?? 1);
     if (before !== null && before > 0 && bigChange(v, before) && reading.currentText) {
-      const near = field.factor ? null : nearReading(
+      const near2 = field.factor ? null : nearReading(
         reading.restText ?? reading.currentText,
         before,
         Boolean(reading.previousHasDecimal)
       );
-      if (near !== null && inRange3(near, metric)) {
+      if (near2 !== null && inRange3(near2, metric)) {
         return {
           field,
           metric,
-          value: round2(near, metric.decimals),
+          value: round2(near2, metric.decimals),
           note: `korrigiert (gelesen: ${reading.currentText})`,
           ok: true,
           corrected: true
@@ -35364,8 +35364,8 @@ function mealGlucose(date, time2, readings) {
   if (after.length < MIN_READINGS) return null;
   const base = before.length ? before[before.length - 1].v : null;
   const peakPoint = after.reduce((a2, b) => b.v > a2.v ? b : a2);
-  const near = points2.filter((p) => Math.abs(p.at - (start + 120)) <= TWO_HOUR_TOLERANCE);
-  const twoHours = near.length ? near.reduce(
+  const near2 = points2.filter((p) => Math.abs(p.at - (start + 120)) <= TWO_HOUR_TOLERANCE);
+  const twoHours = near2.length ? near2.reduce(
     (a2, b) => Math.abs(b.at - (start + 120)) < Math.abs(a2.at - (start + 120)) ? b : a2
   ).v : null;
   const f = (v) => formatNumber(v, 0);
@@ -54598,6 +54598,1548 @@ function countValues(days3) {
     to: days3.at(-1)?.date ?? null
   };
 }
+
+// src/domain/biomechanics.ts
+var BIOMECHANICS_PAGE = "/biomechanik/hebel-labor.html";
+function buildBiomechanicsIndex(entries) {
+  return new Map(entries.map((e) => [e.id, e]));
+}
+function hasBiomechanics(index, machineId) {
+  return index.get(machineId)?.analyse === true;
+}
+function biomechanicsUrl(machineId, options = {}) {
+  const params = new URLSearchParams({
+    machine: machineId,
+    katalog: options.catalog ? "1" : "0",
+    kopf: options.header ? "1" : "0"
+  });
+  const body = options.body;
+  if (body?.heightCm) params.set("groesse", String(Math.round(body.heightCm)));
+  if (body?.weightKg) params.set("gewicht", String(Math.round(body.weightKg)));
+  if (body?.weightDate) params.set("gewichtDatum", body.weightDate);
+  return `${BIOMECHANICS_PAGE}?${params.toString()}`;
+}
+var PATTERN_MODELS = {
+  row: { stack: "gym80-3040", plate: "gym80-4322" },
+  pulldown: { stack: "gym80-3020", plate: "gym80-4311" },
+  press_flat: { stack: "gym80-3016", plate: "gym80-4328" },
+  press_incline: { stack: "gym80-3023n", plate: "gym80-4329n" },
+  press_decline: { stack: "gym80-4346", plate: "gym80-4346" },
+  shoulder_press: { stack: "gym80-3032", plate: "gym80-4320" },
+  dip: { stack: "prime-hybrid-seated-pushdown", plate: "prime-hybrid-seated-pushdown" },
+  fly: { stack: "gym80-3022", plate: "gym80-3022" },
+  reverse_fly: { stack: "gym80-3025", plate: "gym80-3025" },
+  leg_press: { stack: "gym80-3030", plate: "gym80-4023" },
+  hack_squat: { stack: "gym80-4159n", plate: "gym80-4159n" },
+  belt_squat: { stack: "gym80-4360", plate: "gym80-4360" },
+  leg_extension: { stack: "gym80-3001", plate: "gym80-3001" },
+  leg_curl_seated: { stack: "gym80-3003", plate: "gym80-3003" },
+  leg_curl_lying: { stack: "gym80-3002", plate: "gym80-3002" },
+  adduction: { stack: "gym80-3029", plate: "gym80-3029" },
+  abduction: { stack: "gym80-3028", plate: "gym80-3028" },
+  glute_kick: { stack: "gym80-3004", plate: "gym80-3004" },
+  hip_thrust: { stack: "gym80-5002", plate: "gym80-4416" },
+  back_extension: { stack: "gym80-3007", plate: "prime-plate-loaded-low-back-extension" },
+  calf_standing: { stack: "gym80-3018", plate: "gym80-3018" },
+  calf_seated: { stack: "gym80-3027", plate: "gym80-4026" },
+  biceps_curl: { stack: "gym80-3010", plate: "gym80-3010" },
+  triceps: { stack: "gym80-3011", plate: "gym80-3011" },
+  triceps_overhead: { stack: "gym80-3095", plate: "gym80-3095" },
+  crunch: { stack: "gym80-3037", plate: "gym80-4343" },
+  lateral_raise: { stack: "gym80-3050", plate: "gym80-3050" },
+  pullover: { stack: "gym80-3012n", plate: "gym80-4350n" }
+};
+function biomechanicsTarget(index, machineId, pattern, plateLoaded) {
+  if (hasBiomechanics(index, machineId)) return { kind: "own", modelId: machineId };
+  const models = pattern ? PATTERN_MODELS[pattern] : void 0;
+  if (pattern && models)
+    return { kind: "similar", modelId: plateLoaded ? models.plate : models.stack, pattern };
+  return { kind: "choose" };
+}
+function isPlateLoaded(machine) {
+  const t = `${machine.machineType ?? ""} ${machine.category ?? ""}`.toLowerCase();
+  return /scheibengeladen|plate/.test(t);
+}
+
+// src/data/biomechanik_maschinen.json
+var biomechanik_maschinen_default = {
+  version: "2026-11-01",
+  quelle: "Hebel-Labor (public/biomechanik); IDs wie maschinen_master.json",
+  maschinen: [
+    {
+      id: "gym80-3001",
+      analyse: true,
+      modell: "single",
+      gruppe: "Beinstrecker & -beuger"
+    },
+    {
+      id: "gym80-3002",
+      analyse: true,
+      modell: "single",
+      gruppe: "Beinstrecker & -beuger"
+    },
+    {
+      id: "gym80-3003",
+      analyse: true,
+      modell: "single",
+      gruppe: "Beinstrecker & -beuger"
+    },
+    {
+      id: "gym80-3004",
+      analyse: true,
+      modell: "single",
+      gruppe: "Ges\xE4\xDF & H\xFCfte"
+    },
+    {
+      id: "gym80-3005",
+      analyse: true,
+      modell: "single",
+      gruppe: "Ges\xE4\xDF & H\xFCfte"
+    },
+    {
+      id: "gym80-3006",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-3007",
+      analyse: true,
+      modell: "single",
+      gruppe: "Rumpf"
+    },
+    {
+      id: "gym80-3008",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-3010",
+      analyse: true,
+      modell: "single",
+      gruppe: "Arme"
+    },
+    {
+      id: "gym80-3011",
+      analyse: true,
+      modell: "single",
+      gruppe: "Arme"
+    },
+    {
+      id: "gym80-3012n",
+      analyse: true,
+      modell: "single",
+      gruppe: "R\xFCcken ziehen"
+    },
+    {
+      id: "gym80-3013",
+      analyse: true,
+      modell: "single",
+      gruppe: "Beinstrecker & -beuger"
+    },
+    {
+      id: "gym80-3014",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-3016",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "Brust"
+    },
+    {
+      id: "gym80-3017",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-3018",
+      analyse: true,
+      modell: "single",
+      gruppe: "Waden"
+    },
+    {
+      id: "gym80-3020",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "R\xFCcken ziehen"
+    },
+    {
+      id: "gym80-3021",
+      analyse: true,
+      modell: "single",
+      gruppe: "Brust"
+    },
+    {
+      id: "gym80-3022",
+      analyse: true,
+      modell: "single",
+      gruppe: "Brust"
+    },
+    {
+      id: "gym80-3023n",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "Brust"
+    },
+    {
+      id: "gym80-3025",
+      analyse: true,
+      modell: "single",
+      gruppe: "Schulter"
+    },
+    {
+      id: "gym80-3027",
+      analyse: true,
+      modell: "single",
+      gruppe: "Waden"
+    },
+    {
+      id: "gym80-3028",
+      analyse: true,
+      modell: "single",
+      gruppe: "Ges\xE4\xDF & H\xFCfte"
+    },
+    {
+      id: "gym80-3029",
+      analyse: true,
+      modell: "single",
+      gruppe: "Ges\xE4\xDF & H\xFCfte"
+    },
+    {
+      id: "gym80-3030",
+      analyse: true,
+      modell: "sled",
+      gruppe: "Beinpresse & Kniebeuge"
+    },
+    {
+      id: "gym80-3031",
+      analyse: true,
+      modell: "sled",
+      gruppe: "Beinpresse & Kniebeuge"
+    },
+    {
+      id: "gym80-3032",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "Schulter"
+    },
+    {
+      id: "gym80-3034",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-3036",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-3037",
+      analyse: true,
+      modell: "single",
+      gruppe: "Rumpf"
+    },
+    {
+      id: "gym80-3038",
+      analyse: true,
+      modell: "single",
+      gruppe: "Rumpf"
+    },
+    {
+      id: "gym80-3039",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "R\xFCcken ziehen"
+    },
+    {
+      id: "gym80-3040",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "R\xFCcken ziehen"
+    },
+    {
+      id: "gym80-3047",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "R\xFCcken ziehen"
+    },
+    {
+      id: "gym80-3050",
+      analyse: true,
+      modell: "single",
+      gruppe: "Schulter"
+    },
+    {
+      id: "gym80-3069",
+      analyse: true,
+      modell: "single",
+      gruppe: "Ges\xE4\xDF & H\xFCfte"
+    },
+    {
+      id: "gym80-3071",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-3094",
+      analyse: true,
+      modell: "single",
+      gruppe: "Waden"
+    },
+    {
+      id: "gym80-3095",
+      analyse: true,
+      modell: "single",
+      gruppe: "Arme"
+    },
+    {
+      id: "gym80-3096",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "Schulter"
+    },
+    {
+      id: "gym80-3097",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "Brust"
+    },
+    {
+      id: "gym80-3098",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-3099",
+      analyse: true,
+      modell: "single",
+      gruppe: "Schulter"
+    },
+    {
+      id: "gym80-3121",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-3123",
+      analyse: true,
+      modell: "single",
+      gruppe: "Beinstrecker & -beuger"
+    },
+    {
+      id: "gym80-3124",
+      analyse: true,
+      modell: "single",
+      gruppe: "Rumpf"
+    },
+    {
+      id: "gym80-3225",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-4416",
+      analyse: true,
+      modell: "hipthrust",
+      gruppe: "Ges\xE4\xDF & H\xFCfte"
+    },
+    {
+      id: "gym80-5001",
+      analyse: true,
+      modell: "sled",
+      gruppe: "Beinpresse & Kniebeuge"
+    },
+    {
+      id: "gym80-5002",
+      analyse: true,
+      modell: "hipthrust",
+      gruppe: "Ges\xE4\xDF & H\xFCfte"
+    },
+    {
+      id: "gym80-5003",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-5006",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-5101",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-5102",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-5103",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-5104",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-5105",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-5106",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-5011",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-5012",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-5013",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-5014",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-5015",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-3041",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "Brust"
+    },
+    {
+      id: "gym80-3042",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "Brust"
+    },
+    {
+      id: "gym80-3043",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "Schulter"
+    },
+    {
+      id: "gym80-3044",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "R\xFCcken ziehen"
+    },
+    {
+      id: "gym80-3045",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "R\xFCcken ziehen"
+    },
+    {
+      id: "gym80-3046",
+      analyse: true,
+      modell: "sled",
+      gruppe: "Beinpresse & Kniebeuge"
+    },
+    {
+      id: "gym80-4401",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-4402",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-4403",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-5004",
+      analyse: true,
+      modell: "single",
+      gruppe: "Arme"
+    },
+    {
+      id: "gym80-4004",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-4012",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-4016",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "R\xFCcken ziehen"
+    },
+    {
+      id: "gym80-4032",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-4033",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-4034",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-4036",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-4042",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-4044",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-4116",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "R\xFCcken ziehen"
+    },
+    {
+      id: "gym80-4117",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-4125",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-4134",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-4170",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-4900",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-5201",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-5242",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-4018",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-4023",
+      analyse: true,
+      modell: "sled",
+      gruppe: "Beinpresse & Kniebeuge"
+    },
+    {
+      id: "gym80-4026",
+      analyse: true,
+      modell: "single",
+      gruppe: "Waden"
+    },
+    {
+      id: "gym80-4038n",
+      analyse: true,
+      modell: "sled",
+      gruppe: "Beinpresse & Kniebeuge"
+    },
+    {
+      id: "gym80-4159n",
+      analyse: true,
+      modell: "sled",
+      gruppe: "Beinpresse & Kniebeuge"
+    },
+    {
+      id: "gym80-4307",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-4311",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "R\xFCcken ziehen"
+    },
+    {
+      id: "gym80-4314",
+      analyse: true,
+      modell: "sled",
+      gruppe: "Beinpresse & Kniebeuge"
+    },
+    {
+      id: "gym80-4317",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-4318",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-4319",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "R\xFCcken ziehen"
+    },
+    {
+      id: "gym80-4320",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "Schulter"
+    },
+    {
+      id: "gym80-4321",
+      analyse: true,
+      modell: "single",
+      gruppe: "Ges\xE4\xDF & H\xFCfte"
+    },
+    {
+      id: "gym80-4322",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "R\xFCcken ziehen"
+    },
+    {
+      id: "gym80-4324",
+      analyse: true,
+      modell: "sled",
+      gruppe: "Beinpresse & Kniebeuge"
+    },
+    {
+      id: "gym80-4325",
+      analyse: true,
+      modell: "single",
+      gruppe: "Schulter"
+    },
+    {
+      id: "gym80-4326",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-4327",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "R\xFCcken ziehen"
+    },
+    {
+      id: "gym80-4328",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "Brust"
+    },
+    {
+      id: "gym80-4329n",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "Brust"
+    },
+    {
+      id: "gym80-4331",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "Brust"
+    },
+    {
+      id: "gym80-4332",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-4333",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-4335",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-4336n",
+      analyse: true,
+      modell: "single",
+      gruppe: "Beinstrecker & -beuger"
+    },
+    {
+      id: "gym80-4337n",
+      analyse: true,
+      modell: "single",
+      gruppe: "Beinstrecker & -beuger"
+    },
+    {
+      id: "gym80-4338n",
+      analyse: true,
+      modell: "single",
+      gruppe: "Arme"
+    },
+    {
+      id: "gym80-4339n",
+      analyse: true,
+      modell: "single",
+      gruppe: "Arme"
+    },
+    {
+      id: "gym80-4340",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "R\xFCcken ziehen"
+    },
+    {
+      id: "gym80-4341",
+      analyse: true,
+      modell: "single",
+      gruppe: "Brust"
+    },
+    {
+      id: "gym80-4342n",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-4343",
+      analyse: true,
+      modell: "single",
+      gruppe: "Rumpf"
+    },
+    {
+      id: "gym80-4344",
+      analyse: true,
+      modell: "single",
+      gruppe: "Schulter"
+    },
+    {
+      id: "gym80-4345",
+      analyse: true,
+      modell: "single",
+      gruppe: "Waden"
+    },
+    {
+      id: "gym80-4346",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "Brust"
+    },
+    {
+      id: "gym80-4348",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-4350n",
+      analyse: true,
+      modell: "single",
+      gruppe: "R\xFCcken ziehen"
+    },
+    {
+      id: "gym80-4352",
+      analyse: true,
+      modell: "hipthrust",
+      gruppe: "Ges\xE4\xDF & H\xFCfte"
+    },
+    {
+      id: "gym80-4353n",
+      analyse: true,
+      modell: "sled",
+      gruppe: "Beinpresse & Kniebeuge"
+    },
+    {
+      id: "gym80-4354",
+      analyse: true,
+      modell: "sled",
+      gruppe: "Beinpresse & Kniebeuge"
+    },
+    {
+      id: "gym80-4355",
+      analyse: true,
+      modell: "single",
+      gruppe: "Arme"
+    },
+    {
+      id: "gym80-4360",
+      analyse: true,
+      modell: "sled",
+      gruppe: "Beinpresse & Kniebeuge"
+    },
+    {
+      id: "gym80-4366",
+      analyse: true,
+      modell: "single",
+      gruppe: "Arme"
+    },
+    {
+      id: "gym80-4371",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "Schulter"
+    },
+    {
+      id: "gym80-4372",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-4373",
+      analyse: true,
+      modell: "single",
+      gruppe: "Beinstrecker & -beuger"
+    },
+    {
+      id: "gym80-4374",
+      analyse: true,
+      modell: "single",
+      gruppe: "Ges\xE4\xDF & H\xFCfte"
+    },
+    {
+      id: "gym80-4375",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-4376",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "Brust"
+    },
+    {
+      id: "gym80-4379",
+      analyse: true,
+      modell: "single",
+      gruppe: "Arme"
+    },
+    {
+      id: "gym80-4380",
+      analyse: true,
+      modell: "single",
+      gruppe: "Waden"
+    },
+    {
+      id: "gym80-4382",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "R\xFCcken ziehen"
+    },
+    {
+      id: "gym80-4383",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "R\xFCcken ziehen"
+    },
+    {
+      id: "gym80-4384",
+      analyse: true,
+      modell: "single",
+      gruppe: "Ges\xE4\xDF & H\xFCfte"
+    },
+    {
+      id: "gym80-4385",
+      analyse: true,
+      modell: "single",
+      gruppe: "Schulter"
+    },
+    {
+      id: "gym80-4386n",
+      analyse: true,
+      modell: "hipthrust",
+      gruppe: "Ges\xE4\xDF & H\xFCfte"
+    },
+    {
+      id: "gym80-4388",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "Schulter"
+    },
+    {
+      id: "gym80-4389",
+      analyse: true,
+      modell: "sled",
+      gruppe: "Beinpresse & Kniebeuge"
+    },
+    {
+      id: "gym80-4390",
+      analyse: true,
+      modell: "single",
+      gruppe: "Brust"
+    },
+    {
+      id: "gym80-4391",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "gym80-4392",
+      analyse: true,
+      modell: "single",
+      gruppe: "Beinstrecker & -beuger"
+    },
+    {
+      id: "gym80-4361",
+      analyse: true,
+      modell: "sled",
+      gruppe: "Beinpresse & Kniebeuge"
+    },
+    {
+      id: "gym80-4362",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "Brust"
+    },
+    {
+      id: "gym80-4363",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "Schulter"
+    },
+    {
+      id: "gym80-4364",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "Brust"
+    },
+    {
+      id: "gym80-4365",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "Brust"
+    },
+    {
+      id: "prime-evolution-abdominal-crunch",
+      analyse: true,
+      modell: "single",
+      gruppe: "Rumpf"
+    },
+    {
+      id: "prime-evolution-arm-curl",
+      analyse: true,
+      modell: "single",
+      gruppe: "Arme"
+    },
+    {
+      id: "prime-evolution-chest-press",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "Brust"
+    },
+    {
+      id: "prime-evolution-lat-pulldown",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "R\xFCcken ziehen"
+    },
+    {
+      id: "prime-evolution-leg-extension",
+      analyse: true,
+      modell: "single",
+      gruppe: "Beinstrecker & -beuger"
+    },
+    {
+      id: "prime-evolution-leg-press",
+      analyse: true,
+      modell: "sled",
+      gruppe: "Beinpresse & Kniebeuge"
+    },
+    {
+      id: "prime-evolution-low-back-extension",
+      analyse: true,
+      modell: "single",
+      gruppe: "Rumpf"
+    },
+    {
+      id: "prime-evolution-prone-leg-curl",
+      analyse: true,
+      modell: "single",
+      gruppe: "Beinstrecker & -beuger"
+    },
+    {
+      id: "prime-evolution-seated-leg-curl",
+      analyse: true,
+      modell: "single",
+      gruppe: "Beinstrecker & -beuger"
+    },
+    {
+      id: "prime-evolution-seated-row",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "R\xFCcken ziehen"
+    },
+    {
+      id: "prime-evolution-shoulder-press",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "Schulter"
+    },
+    {
+      id: "prime-evolution-tricep-extension",
+      analyse: true,
+      modell: "single",
+      gruppe: "Arme"
+    },
+    {
+      id: "prime-hybrid-abdominal-crunch",
+      analyse: true,
+      modell: "single",
+      gruppe: "Rumpf"
+    },
+    {
+      id: "prime-hybrid-arm-curl",
+      analyse: true,
+      modell: "single",
+      gruppe: "Arme"
+    },
+    {
+      id: "prime-hybrid-chest-press",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "Brust"
+    },
+    {
+      id: "prime-hybrid-incline-press",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "Brust"
+    },
+    {
+      id: "prime-hybrid-inner-thigh",
+      analyse: true,
+      modell: "single",
+      gruppe: "Ges\xE4\xDF & H\xFCfte"
+    },
+    {
+      id: "prime-hybrid-inner-outer-thigh",
+      analyse: true,
+      modell: "single",
+      gruppe: "Ges\xE4\xDF & H\xFCfte"
+    },
+    {
+      id: "prime-hybrid-lat-pulldown",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "R\xFCcken ziehen"
+    },
+    {
+      id: "prime-hybrid-lateral-raise",
+      analyse: true,
+      modell: "single",
+      gruppe: "Schulter"
+    },
+    {
+      id: "prime-hybrid-leg-extension",
+      analyse: true,
+      modell: "single",
+      gruppe: "Beinstrecker & -beuger"
+    },
+    {
+      id: "prime-hybrid-leg-extension-leg-curl-combo",
+      analyse: true,
+      modell: "single",
+      gruppe: "Beinstrecker & -beuger"
+    },
+    {
+      id: "prime-hybrid-leg-press",
+      analyse: true,
+      modell: "sled",
+      gruppe: "Beinpresse & Kniebeuge"
+    },
+    {
+      id: "prime-hybrid-low-back-extension",
+      analyse: true,
+      modell: "single",
+      gruppe: "Rumpf"
+    },
+    {
+      id: "prime-hybrid-multi-hip",
+      analyse: true,
+      modell: "single",
+      gruppe: "Ges\xE4\xDF & H\xFCfte"
+    },
+    {
+      id: "prime-hybrid-outer-thigh",
+      analyse: true,
+      modell: "single",
+      gruppe: "Ges\xE4\xDF & H\xFCfte"
+    },
+    {
+      id: "prime-hybrid-pec-fly",
+      analyse: true,
+      modell: "single",
+      gruppe: "Brust"
+    },
+    {
+      id: "prime-hybrid-pec-rear-delt",
+      analyse: true,
+      modell: "single",
+      gruppe: "Schulter"
+    },
+    {
+      id: "prime-hybrid-prone-leg-curl",
+      analyse: true,
+      modell: "single",
+      gruppe: "Beinstrecker & -beuger"
+    },
+    {
+      id: "prime-hybrid-pullover",
+      analyse: true,
+      modell: "single",
+      gruppe: "R\xFCcken ziehen"
+    },
+    {
+      id: "prime-hybrid-rotary-torso",
+      analyse: false,
+      modell: null,
+      gruppe: null
+    },
+    {
+      id: "prime-hybrid-seated-calf-press",
+      analyse: true,
+      modell: "single",
+      gruppe: "Waden"
+    },
+    {
+      id: "prime-hybrid-seated-leg-curl",
+      analyse: true,
+      modell: "single",
+      gruppe: "Beinstrecker & -beuger"
+    },
+    {
+      id: "prime-hybrid-seated-pushdown",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "Arme"
+    },
+    {
+      id: "prime-hybrid-seated-row",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "R\xFCcken ziehen"
+    },
+    {
+      id: "prime-hybrid-shoulder-press",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "Schulter"
+    },
+    {
+      id: "prime-hybrid-tricep-extension",
+      analyse: true,
+      modell: "single",
+      gruppe: "Arme"
+    },
+    {
+      id: "prime-plate-loaded-abdominal-crunch",
+      analyse: true,
+      modell: "single",
+      gruppe: "Rumpf"
+    },
+    {
+      id: "prime-plate-loaded-arm-curl",
+      analyse: true,
+      modell: "single",
+      gruppe: "Arme"
+    },
+    {
+      id: "prime-plate-loaded-chest-press",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "Brust"
+    },
+    {
+      id: "prime-plate-loaded-extreme-row",
+      analyse: true,
+      modell: "xrow",
+      gruppe: "R\xFCcken ziehen"
+    },
+    {
+      id: "prime-plate-loaded-hack-squat",
+      analyse: true,
+      modell: "sled",
+      gruppe: "Beinpresse & Kniebeuge"
+    },
+    {
+      id: "prime-plate-loaded-incline-press",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "Brust"
+    },
+    {
+      id: "prime-plate-loaded-lat-pulldown",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "R\xFCcken ziehen"
+    },
+    {
+      id: "prime-plate-loaded-leg-extension",
+      analyse: true,
+      modell: "single",
+      gruppe: "Beinstrecker & -beuger"
+    },
+    {
+      id: "prime-plate-loaded-leg-extension-leg-curl-combo",
+      analyse: true,
+      modell: "single",
+      gruppe: "Beinstrecker & -beuger"
+    },
+    {
+      id: "prime-plate-loaded-leg-press",
+      analyse: true,
+      modell: "sled",
+      gruppe: "Beinpresse & Kniebeuge"
+    },
+    {
+      id: "prime-plate-loaded-low-back-extension",
+      analyse: true,
+      modell: "single",
+      gruppe: "Rumpf"
+    },
+    {
+      id: "prime-plate-loaded-pendulum-squat",
+      analyse: true,
+      modell: "sled",
+      gruppe: "Beinpresse & Kniebeuge"
+    },
+    {
+      id: "prime-plate-loaded-prone-leg-curl",
+      analyse: true,
+      modell: "single",
+      gruppe: "Beinstrecker & -beuger"
+    },
+    {
+      id: "prime-plate-loaded-pulldown",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "R\xFCcken ziehen"
+    },
+    {
+      id: "prime-plate-loaded-seated-row",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "R\xFCcken ziehen"
+    },
+    {
+      id: "prime-plate-loaded-shoulder-press",
+      analyse: true,
+      modell: "pushpull",
+      gruppe: "Schulter"
+    },
+    {
+      id: "prime-plate-loaded-tricep-extension",
+      analyse: true,
+      modell: "single",
+      gruppe: "Arme"
+    }
+  ]
+};
+
+// src/domain/barcode.ts
+var L_WIDTHS = [
+  [3, 2, 1, 1],
+  [2, 2, 2, 1],
+  [2, 1, 2, 2],
+  [1, 4, 1, 1],
+  [1, 1, 3, 2],
+  [1, 2, 3, 1],
+  [1, 1, 1, 4],
+  [1, 3, 1, 2],
+  [1, 2, 1, 3],
+  [3, 1, 1, 2]
+];
+var G_WIDTHS = L_WIDTHS.map((w) => [w[3], w[2], w[1], w[0]]);
+var PARITY = [
+  "LLLLLL",
+  "LLGLGG",
+  "LLGGLG",
+  "LLGGGL",
+  "LGLLGG",
+  "LGGLLG",
+  "LGGGLL",
+  "LGLGLG",
+  "LGLGGL",
+  "LGGLGL"
+];
+function eanCheckDigit(body) {
+  let sum = 0;
+  for (let i = 0; i < body.length; i += 1) {
+    const d = Number(body[body.length - 1 - i]);
+    sum += i % 2 === 0 ? d * 3 : d;
+  }
+  return (10 - sum % 10) % 10;
+}
+function isValidEan(code) {
+  if (!/^(\d{8}|\d{12}|\d{13})$/.test(code)) return false;
+  return eanCheckDigit(code.slice(0, -1)) === Number(code.slice(-1));
+}
+function normalizeEan(code) {
+  const c = code.replace(/\D/g, "");
+  return c.length === 12 ? `0${c}` : c;
+}
+function matchDigit(runs, table2) {
+  const total = runs[0] + runs[1] + runs[2] + runs[3];
+  if (total <= 0) return null;
+  const scaled = runs.map((r2) => r2 * 7 / total);
+  let best = -1;
+  let bestErr = Infinity;
+  let second = Infinity;
+  for (let d = 0; d < 10; d += 1) {
+    const w = table2[d];
+    let err = 0;
+    for (let i = 0; i < 3; i += 1) err += Math.abs(scaled[i] + scaled[i + 1] - w[i] - w[i + 1]);
+    for (let i = 0; i < 4; i += 1) err += 0.35 * Math.abs(scaled[i] - w[i]);
+    if (err < bestErr) {
+      second = bestErr;
+      bestErr = err;
+      best = d;
+    } else if (err < second) second = err;
+  }
+  if (bestErr > 2.2 || second - bestErr < 0.25) return null;
+  return { digit: best, error: bestErr };
+}
+function matchLeft(runs) {
+  const l = matchDigit(runs, L_WIDTHS);
+  const g2 = matchDigit(runs, G_WIDTHS);
+  if (l && (!g2 || l.error <= g2.error)) return { digit: l.digit, set: "L" };
+  if (g2) return { digit: g2.digit, set: "G" };
+  return null;
+}
+var near = (run, module, tol = 0.6) => Math.abs(run - module) <= module * tol;
+function decodeAt(runs, i, digitsPerSide) {
+  const count2 = 3 + digitsPerSide * 4 + 5 + digitsPerSide * 4 + 3;
+  if (i + count2 > runs.length) return null;
+  const modules = 3 + digitsPerSide * 7 + 5 + digitsPerSide * 7 + 3;
+  let width = 0;
+  for (let k = 0; k < count2; k += 1) width += runs[i + k];
+  const module = width / modules;
+  if (!near(runs[i], module) || !near(runs[i + 1], module) || !near(runs[i + 2], module))
+    return null;
+  const mid = i + 3 + digitsPerSide * 4;
+  for (let k = 0; k < 5; k += 1) if (!near(runs[mid + k], module)) return null;
+  const end = mid + 5 + digitsPerSide * 4;
+  for (let k = 0; k < 3; k += 1) if (!near(runs[end + k], module)) return null;
+  const before = i > 0 ? runs[i - 1] : 0;
+  const after = end + 3 < runs.length ? runs[end + 3] : 0;
+  if (before < module * 3 || after < module * 3) return null;
+  const bars = [runs[i], runs[i + 2], runs[mid + 1], runs[mid + 3], runs[end], runs[end + 2]];
+  const gaps = [runs[i + 1], runs[mid], runs[mid + 2], runs[mid + 4], runs[end + 1]];
+  const avg3 = (a2) => a2.reduce((x, y) => x + y, 0) / a2.length;
+  const spread2 = (avg3(bars) - avg3(gaps)) / 2;
+  const fix = (at, barFirst) => runs.slice(at, at + 4).map((r2, k) => Math.max(0.1, k % 2 === 0 === barFirst ? r2 - spread2 : r2 + spread2));
+  const left = [];
+  let parity = "";
+  for (let d = 0; d < digitsPerSide; d += 1) {
+    const at = i + 3 + d * 4;
+    const m = matchLeft(fix(at, false));
+    if (!m) return null;
+    if (digitsPerSide === 4 && m.set !== "L") return null;
+    left.push(m.digit);
+    parity += m.set;
+  }
+  const right = [];
+  for (let d = 0; d < digitsPerSide; d += 1) {
+    const at = mid + 5 + d * 4;
+    const m = matchDigit(fix(at, true), L_WIDTHS);
+    if (!m) return null;
+    right.push(m.digit);
+  }
+  let code;
+  if (digitsPerSide === 6) {
+    const first = PARITY.indexOf(parity);
+    if (first < 0) return null;
+    code = `${first}${left.join("")}${right.join("")}`;
+  } else code = `${left.join("")}${right.join("")}`;
+  return isValidEan(code) ? code : null;
+}
+function runsOf(values) {
+  const n3 = values.length;
+  if (n3 === 0) return { runs: [], firstDark: false };
+  const win = Math.max(8, Math.round(n3 / 12));
+  const lo = new Array(n3);
+  const hi = new Array(n3);
+  for (let x = 0; x < n3; x += 1) {
+    let a2 = 255;
+    let b = 0;
+    const from = Math.max(0, x - win);
+    const to = Math.min(n3 - 1, x + win);
+    for (let k = from; k <= to; k += 4) {
+      const v = values[k];
+      if (v < a2) a2 = v;
+      if (v > b) b = v;
+    }
+    lo[x] = a2;
+    hi[x] = b;
+  }
+  const thr = new Array(n3);
+  const dark = new Array(n3);
+  for (let x = 0; x < n3; x += 1) {
+    const contrast = hi[x] - lo[x];
+    thr[x] = (hi[x] + lo[x]) / 2;
+    dark[x] = contrast >= 24 && values[x] < thr[x];
+  }
+  const runs = [];
+  let start = 0;
+  for (let x = 1; x < n3; x += 1) {
+    if (dark[x] === dark[x - 1]) continue;
+    const a2 = values[x - 1];
+    const b = values[x];
+    const t = thr[x];
+    const f = b !== a2 ? Math.min(1, Math.max(0, (t - a2) / (b - a2))) : 0.5;
+    const edge = x - 1 + f;
+    runs.push(edge - start);
+    start = edge;
+  }
+  runs.push(n3 - start);
+  return { runs, firstDark: dark[0] };
+}
+function decodeLine(values) {
+  const forward = Array.from(values);
+  for (const line of [forward, [...forward].reverse()]) {
+    const { runs, firstDark } = runsOf(line);
+    for (let i = firstDark ? 0 : 1; i < runs.length; i += 2) {
+      const code = decodeAt(runs, i, 6) ?? decodeAt(runs, i, 4);
+      if (code) return code;
+    }
+  }
+  return null;
+}
+function decodeBarcode(luma, width, height, lines = 15) {
+  const votes = /* @__PURE__ */ new Map();
+  const vote = (code) => {
+    if (code) votes.set(code, (votes.get(code) ?? 0) + 1);
+  };
+  const row2 = new Array(width);
+  for (let k = 0; k < lines; k += 1) {
+    const y = Math.round(height * (0.2 + 0.6 * k / Math.max(1, lines - 1)));
+    if (y < 0 || y >= height) continue;
+    for (let x = 0; x < width; x += 1) row2[x] = luma[y * width + x];
+    vote(decodeLine(row2));
+  }
+  if (votes.size === 0) {
+    const col4 = new Array(height);
+    for (let k = 0; k < lines; k += 1) {
+      const x = Math.round(width * (0.2 + 0.6 * k / Math.max(1, lines - 1)));
+      if (x < 0 || x >= width) continue;
+      for (let y = 0; y < height; y += 1) col4[y] = luma[y * width + x];
+      vote(decodeLine(col4));
+    }
+  }
+  let best = null;
+  let bestCount = 0;
+  for (const [code, count2] of votes) {
+    if (count2 > bestCount) {
+      best = code;
+      bestCount = count2;
+    }
+  }
+  return best;
+}
+function lumaOf(rgba, width, height) {
+  const out = new Uint8Array(width * height);
+  for (let i = 0, p = 0; i < out.length; i += 1, p += 4) {
+    out[i] = rgba[p] * 77 + rgba[p + 1] * 150 + rgba[p + 2] * 29 >> 8;
+  }
+  return out;
+}
+function parseBarcodeInput(text3) {
+  const c = text3.replace(/[\s-]/g, "");
+  return isValidEan(c) ? normalizeEan(c) : null;
+}
 export {
   AKH_REFERENCES,
   ANS_INFO,
@@ -54633,6 +56175,7 @@ export {
   OPTIONAL_LABELS,
   OTHER_REFERENCES,
   OVERVIEW_LAYOUT_KEY,
+  PATTERN_LABELS,
   PLAN_ICONS,
   PLAN_SLOTS,
   REFERENCE_SOURCE,
@@ -54662,10 +56205,14 @@ export {
   appointments_exports as appointments,
   arrange,
   associationItem,
+  biomechanik_maschinen_default as biomechanicsData,
+  biomechanicsTarget,
+  biomechanicsUrl,
   blsMatch_exports as blsMatch,
   blsMicro_exports as blsMicro,
   bookOf,
   browserInflateRaw,
+  buildBiomechanicsIndex,
   buildFocusIndex,
   buildLibrary,
   caffeine_exports as caffeine,
@@ -54705,6 +56252,7 @@ export {
   daySlots,
   dayStatus,
   dayVerdict_exports as dayVerdict,
+  decodeBarcode,
   defaultRepeatEnd,
   derivedComposition,
   describeAcwr,
@@ -54795,6 +56343,8 @@ export {
   insights_exports as insights,
   insightsDaily_exports as insightsDaily,
   insightsLoad_exports as insightsLoad,
+  isPlateLoaded,
+  isValidEan,
   keepUnits,
   lab_exports as lab,
   labDoseContext_exports as labDoseContext,
@@ -54812,6 +56362,7 @@ export {
   loadVsNextDay,
   longevity_exports as longevity,
   longevityAreas_exports as longevityAreas,
+  lumaOf,
   machineMatch_exports as machineMatch,
   machinesByMuscle_exports as machinesByMuscle,
   machines_exports as machinesDomain,
@@ -54843,6 +56394,7 @@ export {
   neatTime_exports as neatTime,
   nextHrtDoses,
   normalRange_exports as normalRange,
+  normalizeEan,
   nutrientPercents,
   nutrientSources_exports as nutrientSources,
   nutrientsFor,
@@ -54854,6 +56406,7 @@ export {
   optionalOf,
   overviewToday_exports as overviewToday,
   painNotes_exports as painNotes,
+  parseBarcodeInput,
   parseChecklistText,
   parseCsv,
   parseDashRange,

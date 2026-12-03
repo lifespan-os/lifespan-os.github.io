@@ -3087,3 +3087,18 @@ Mahlzeit, spätes Training, viel getrunken ab 20 Uhr, hohe Trainingsbelastung, H
 Superhuman) gegen Schlafdauer, Einschlafdauer, Wachzeit, Tiefschlaf, HRV und Ruhepuls am Morgen – Rechnung
 `domain/connMatrix.ts` (pcdomain `connMatrix`), je Gruppe mindestens 5 Nächte. Zahlen immer; Färbung und
 „Auffällig“ nur mit Einwilligung. Am Handy je Einflussgröße eine aufklappbare Zeile mit Kacheln statt Tabelle.
+
+## Version 1.226.1 (03.12.2026): Griffkraft-Verlauf, Biomechanik für alle Maschinen, Mahlzeit belegt/frei, Live-Strichcode
+
+- Body & Longevity → Griffkraft: Im Verlauf sind die letzten 7 Messungen sichtbar, ältere erreichst du über die
+  Bildlaufleiste der Liste (`data-limit-rows="7"`, wie am PC).
+- Training → Datenbank → Maschine: „Biomechanik-Analyse“ für jede Maschine (wie PC 1.0.294). Eigenes Modell, sonst ein
+  vergleichbares Gerät desselben Bewegungsmusters (`biomechanicsTarget` aus pcdomain.js), sonst Auswahl im Modul.
+  Das Hebel-Labor liegt als Kopie in `mobile/biomechanik/` (muss gleich `public/biomechanik/` sein, Test
+  `biomech.test.mjs`; im Service Worker vorgeladen). Körpergröße aus dem Profil, Gewicht = letzte Messung in Body &
+  Longevity (URL-Parameter `groesse`, `gewicht`, `gewichtDatum`; mit Wert steht statt des Reglers die Quelle).
+- Nutrition → Mahlzeit wählen: Einträge mit „– belegt“ (orange) bzw. „– frei“ (grün) für den Erfassungstag.
+- Nutrition → Scanner: „Strichcode scannen“ – Kamera-Ebene (`barcodescan.js`), liest mit dem BarcodeDetector des
+  Browsers, sonst mit `decodeBarcode` (pcdomain.js, gleiche Rechnung wie am PC). Treffer: eigenes Lebensmittel →
+  Menge wählen; Open Food Facts → als Lebensmittel anlegen und auswählen; sonst Etikett fotografieren, der Code wird
+  ins Formular übernommen. Dazu „Foto mit Strichcode“ und Eingabe von Hand.

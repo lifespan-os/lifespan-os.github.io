@@ -2782,6 +2782,7 @@ html[data-theme="dark"] .plt-tag--caffeine { color: #c8956a; background: #3a2a1c
 .grip-key--left { background: var(--blue); }
 .grip-key--right { background: var(--ok); }
 .grip-rows { display: grid; }
+.grip-rows.is-limited { overflow-y: auto; overscroll-behavior: contain; border-bottom: 1px solid var(--line); } /* letzte 7 Messungen sichtbar, Rest per Bildlauf (1.226.1) */
 .grip-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .grip-row.is-selected { background: color-mix(in srgb, var(--orange) 8%, var(--surface)); }
 .grip-row__main, .grip-row__right { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -3267,3 +3268,18 @@ button.cycle-cal__day.is-selected { outline: 2px solid var(--blue); outline-offs
 .prime-health > * { min-width: 0; }
 .prime-health__flags > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
 .prime-health__flags .num { text-align: right; }
+/* Biomechanik-Analyse in den Maschinendetails (1.226.1, wie PC 1.0.294) */
+.biomech-panel { display: grid; gap: 8px; min-width: 0; }
+.biomech-frame { display: block; width: 100%; height: 82vh; min-height: 520px; border: 0; border-radius: var(--radius); }
+.biomech-note { margin: 0; padding: 8px 12px; border-left: 3px solid var(--orange); border-radius: 8px; background: var(--surface-2); }
+/* Mahlzeit wählen: belegt (orange) / frei (grün) am Erfassungstag (1.226.1, wie PC 1.0.294) */
+option.meal-opt--filled { color: var(--orange); }
+option.meal-opt--free { color: var(--ok-text); }
+/* Live-Strichcode (1.226.1, wie PC 1.0.294): Kamera-Ebene über der App */
+.bc-layer { position: fixed; inset: 0; z-index: 80; display: grid; align-content: center; gap: 12px; padding: 16px; background: var(--blue); }
+.bc-view { position: relative; width: 100%; max-width: 560px; margin: 0 auto; }
+.bc-video { display: block; width: 100%; border-radius: var(--radius); }
+.bc-frame { position: absolute; inset: 32% 8%; border: 3px solid var(--orange); border-radius: 10px; pointer-events: none; }
+.bc-hint { margin: 0; text-align: center; color: #fff; }
+.bc-typed { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.bc-typed .field { flex: 1 1 12em; min-width: 0; }

@@ -1,6 +1,9 @@
 // Service Worker: hält die App offline verfügbar. Speichert nur die App-Dateien,
 // niemals Trainingsdaten (die liegen in IndexedDB auf dem Gerät).
-const VERSION = "lifespan-mobil-1.227.0";
+const VERSION = "lifespan-mobil-1.228.0";
+// Evolve-Lerngrafiken (1.228.0): eigener Speicher, der beim Versionswechsel der App erhalten bleibt
+// (rund 145 MB für alle Module, gefüllt aus den Paketen per „Modul laden“ bzw. „Alle Module laden“)
+const EVOLVE_CACHE = "lifespan-evolve";
 const FILES = [
   "./",
   "index.html",
@@ -63,7 +66,7 @@ self.addEventListener("activate", (ev) => {
   ev.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== EVOLVE_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -85,6 +88,35 @@ self.addEventListener("fetch", (ev) => {
   // Bilderpakete (1.67.0, bis 8 MB je Datei) nicht zusätzlich im Speicher des Service Workers ablegen –
   // die Bilder landen ohnehin in der IndexedDB „lifespan-bilder“
   if (path.includes("/bilder/")) return;
+  // Lerngrafiken (1.228.0): Die Pakete (bis 18 MB je Datei) nicht zusätzlich ablegen – die Seite legt
+  // die Grafiken daraus selbst im Speicher „lifespan-evolve“ ab.
+  if (/\/evolve\/Evolve-[^/]+\.json$/.test(path)) return;
+  // Grafiken aus dem eigenen Speicher, sonst aus dem Netz holen und ablegen. Katalog evolve.json,
+  // Quiz quiz.json und Paketliste index.json kommen online frisch, offline aus dem Speicher.
+  if (path.includes("/evolve/")) {
+    ev.respondWith(
+      caches.open(EVOLVE_CACHE).then(async (cache) => {
+        if (path.endsWith("/evolve.json") || path.endsWith("/quiz.json") || path.endsWith("/index.json")) {
+          try {
+            const res = await fetch(req, { cache: "no-cache" });
+            if (res.ok) cache.put(req, res.clone());
+            return res;
+          } catch {
+            return (await cache.match(req, { ignoreSearch: true })) ?? new Response("Offline", { status: 503 });
+          }
+        }
+        const hit = await cache.match(req, { ignoreSearch: true });
+        if (hit) return hit;
+        return fetch(req)
+          .then((res) => {
+            if (res.ok) cache.put(req, res.clone());
+            return res;
+          })
+          .catch(() => new Response("Offline", { status: 503 }));
+      }),
+    );
+    return;
+  }
   if (APP_PATHS.has(path) || req.mode === "navigate") {
     ev.respondWith(
       caches.open(VERSION).then(async (cache) => {

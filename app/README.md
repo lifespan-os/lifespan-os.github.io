@@ -3118,8 +3118,8 @@ Superhuman) gegen Schlafdauer, Einschlafdauer, Wachzeit, Tiefschlaf, HRV und Ruh
   Querverbindungen, Quiz). Im Modul die Lerngrafiken nach Stufen (eingeklappt), Betrachter mit Wischen bzw. ‹ ›,
   „Auflösung zeigen“ bei Coach-Check; Suche über alle Grafiken unter den Kacheln. Regeln aus pcdomain.js
   (`D.evolve`, `src/domain/evolve.ts`).
-- Pakete wie die Herstellerpakete: `evolve/index.json` und 25 Pakete `evolve/Evolve-<Modul>-<n>.json` (WebP 1080 × 1920
-  als Base64, je ≤ 18 MB, zusammen 189 MB), dazu Katalog `evolve/evolve.json` und Quiz `evolve/quiz.json`. Im Modul
+- Pakete wie die Herstellerpakete: `evolve/index.json` und 66 Pakete `evolve/Evolve-<Modul>-<n>.json` (WebP 1080 × 1920
+  als Base64, je ≤ 3,5 MB, zusammen 189 MB), dazu Katalog `evolve/evolve.json` und Quiz `evolve/quiz.json`. Im Modul
   „Modul laden (… MB)“, unter den Kacheln „Alle Module laden“ – die Grafiken landen im Speicher `lifespan-evolve`
   (rund 145 MB), geladene Pakete merkt sich `localStorage` `lifespan.evolve.pakete`. Der Betrachter liest die Grafik
   direkt aus dem Speicher (Blob-Adresse), auch ohne Internet und ohne Service Worker. Ändert sich `version` im Katalog,
@@ -3130,5 +3130,5 @@ Superhuman) gegen Schlafdauer, Einschlafdauer, Wachzeit, Tiefschlaf, HRV und Ruh
 - Service Worker: eigener Speicher `lifespan-evolve` (bleibt beim Versionswechsel). Pakete `Evolve-*.json` werden nicht
   zusätzlich abgelegt; `evolve.json`, `quiz.json` und `index.json` online frisch, offline aus dem Speicher.
 - Dateien erzeugt `scripts/60-evolve-grafiken-einrichten.cmd` in `mobile/evolve/` (nicht versioniert, `.gitignore`).
-  Veröffentlichen: neben den App-Dateien (`app.bundle.js`, `sw.js`, `app.css`, …) die 28 Dateien aus `mobile/evolve/`
+  Veröffentlichen: neben den App-Dateien (`app.bundle.js`, `sw.js`, `app.css`, …) die 69 Dateien aus `mobile/evolve/`
   nach `app/evolve/` hochladen.

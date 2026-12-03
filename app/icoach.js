@@ -75,7 +75,7 @@ export function viewICoach() {
 /**
  * Lerngrafiken (1.228.0, wie PC 1.0.297): 9:16-Grafiken (WebP, 1080 × 1920) kommen als Pakete wie die
  * Herstellerpakete – `evolve/index.json` und `evolve/Evolve-<Modul>-<n>.json` (Base64, je
- * höchstens 18 MB). „Modul laden“ bzw. „Alle Module laden“ legt die Grafiken im Speicher
+ * höchstens 3,5 MB). „Modul laden“ bzw. „Alle Module laden“ legt die Grafiken im Speicher
  * „lifespan-evolve“ ab; danach zeigt sie der Service Worker ohne Internet und ohne Wartezeit.
  * Katalog `evolve/evolve.json`; das Quiz ist Text (`evolve/quiz.json`, Fortschritt im Browser).
  */

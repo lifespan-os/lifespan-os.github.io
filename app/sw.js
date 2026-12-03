@@ -1,6 +1,6 @@
 // Service Worker: hält die App offline verfügbar. Speichert nur die App-Dateien,
 // niemals Trainingsdaten (die liegen in IndexedDB auf dem Gerät).
-const VERSION = "lifespan-mobil-1.226.0";
+const VERSION = "lifespan-mobil-1.226.1";
 const FILES = [
   "./",
   "index.html",
@@ -11,6 +11,9 @@ const FILES = [
   // Alle Programmteile in einer Datei (1.158.0, schnellerer Start; erzeugt mit
   // scripts/tools/handy/handy-buendeln.cmd aus den Modulen in mobile/)
   "app.bundle.js",
+  // Biomechanik-Analyse (Hebel-Labor) in den Maschinendetails (1.226.1, wie PC 1.0.294)
+  "biomechanik/hebel-labor.html",
+  "biomechanik/hebel-labor.js",
   // „Eingabe für alles“ in der Schnellerfassung (1.141.0)
   "lifespan-logo-freigestellt.png",
   // Open Food Facts (1.59.0): Programmteile; der Katalog selbst (off/off-de-at.tsv.gz) nur bei Bedarf

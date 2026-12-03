@@ -15661,20 +15661,20 @@ function parseCycleProfile(raw) {
   if (!raw) return { ...EMPTY_PROFILE };
   try {
     const p = JSON.parse(raw);
-    const num8 = (v, min2, max) => typeof v === "number" && Number.isFinite(v) && v >= min2 && v <= max ? Math.round(v) : null;
-    const str4 = (v) => typeof v === "string" ? v : "";
+    const num9 = (v, min2, max) => typeof v === "number" && Number.isFinite(v) && v >= min2 && v <= max ? Math.round(v) : null;
+    const str5 = (v) => typeof v === "string" ? v : "";
     const date = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "";
     return {
       show: p.show === "on" || p.show === "off" ? p.show : "auto",
-      lifeStage: str4(p.lifeStage) in LIFE_STAGE_LABELS ? p.lifeStage : "",
-      contraception: str4(p.contraception) in CONTRACEPTION_LABELS ? p.contraception : "",
+      lifeStage: str5(p.lifeStage) in LIFE_STAGE_LABELS ? p.lifeStage : "",
+      contraception: str5(p.contraception) in CONTRACEPTION_LABELS ? p.contraception : "",
       packStart: date(p.packStart),
-      scheme: str4(p.scheme) in SCHEME_LABELS ? p.scheme : "",
+      scheme: str5(p.scheme) in SCHEME_LABELS ? p.scheme : "",
       lastChange: date(p.lastChange),
       changeDue: date(p.changeDue),
       diagnoses: Array.isArray(p.diagnoses) ? p.diagnoses.filter((d) => DIAGNOSES.some((x) => x.key === d)) : [],
-      typicalCycle: num8(p.typicalCycle, 15, 90),
-      typicalPeriod: num8(p.typicalPeriod, 1, 15)
+      typicalCycle: num9(p.typicalCycle, 15, 90),
+      typicalPeriod: num9(p.typicalPeriod, 1, 15)
     };
   } catch {
     return { ...EMPTY_PROFILE };
@@ -15977,15 +15977,15 @@ function cycleFlags(input) {
   }
   const st = cycleStats(cs);
   if (st.count >= 3 && st.minLength !== null && st.maxLength !== null) {
-    const allowed = age !== null && (age < 26 || age > 41) ? 9 : 7;
+    const allowed2 = age !== null && (age < 26 || age > 41) ? 9 : 7;
     const range = st.maxLength - st.minLength;
-    if (range > allowed)
+    if (range > allowed2)
       out.push({
         key: "irregular",
         level: "warn",
-        text: `Zyklusl\xE4ngen ${st.minLength}\u2013${st.maxLength} Tage: Schwankung ${range} Tage \u2013 mehr als ${allowed} Tage (unregelm\xE4\xDFig).`,
+        text: `Zyklusl\xE4ngen ${st.minLength}\u2013${st.maxLength} Tage: Schwankung ${range} Tage \u2013 mehr als ${allowed2} Tage (unregelm\xE4\xDFig).`,
         advice: doctor,
-        basis: `${FIGO}: Schwankung bis ${allowed} Tage${age !== null ? ` (Alter ${age})` : ""}`
+        basis: `${FIGO}: Schwankung bis ${allowed2} Tage${age !== null ? ` (Alter ${age})` : ""}`
       });
   }
   const inter = input.days.filter((d) => d.intermenstrual && d.date >= addDays3(today, -180));
@@ -19352,10 +19352,10 @@ function findPdfImage(bytes2) {
   const re = /<<((?:(?!>>\s*stream)[\s\S])*?\/Subtype\s*\/Image[\s\S]*?)>>\s*stream\r?\n/g;
   for (let m = re.exec(text3); m; m = re.exec(text3)) {
     const dict = m[1] ?? "";
-    const num8 = (key) => Number(new RegExp(`/${key}\\s+(\\d+)`).exec(dict)?.[1] ?? NaN);
-    const width = num8("Width");
-    const height = num8("Height");
-    const bitsPerComponent = num8("BitsPerComponent");
+    const num9 = (key) => Number(new RegExp(`/${key}\\s+(\\d+)`).exec(dict)?.[1] ?? NaN);
+    const width = num9("Width");
+    const height = num9("Height");
+    const bitsPerComponent = num9("BitsPerComponent");
     const filter = /\/Filter\s*\/(\w+)/.exec(dict)?.[1];
     if (!Number.isFinite(width) || !Number.isFinite(height)) continue;
     if (filter !== "DCTDecode" && filter !== "FlateDecode") continue;
@@ -21062,9 +21062,9 @@ function splitHeaderUnit(header3) {
   const h = clean(header3);
   const square = /^(.*?)\s*\[([^\]]+)\]$/.exec(h);
   if (square) return { name: clean(square[1] ?? ""), unit: clean(square[2] ?? "") };
-  const round8 = /^(.*?)\s*\(([^)]+)\)$/.exec(h);
-  if (round8 && /[/%µ]|^(mg|g|ng|pg|µg|u|iu|ie|mmol|nmol|pmol|mu)\b/i.test(round8[2] ?? "")) {
-    return { name: clean(round8[1] ?? ""), unit: clean(round8[2] ?? "") };
+  const round9 = /^(.*?)\s*\(([^)]+)\)$/.exec(h);
+  if (round9 && /[/%µ]|^(mg|g|ng|pg|µg|u|iu|ie|mmol|nmol|pmol|mu)\b/i.test(round9[2] ?? "")) {
+    return { name: clean(round9[1] ?? ""), unit: clean(round9[2] ?? "") };
   }
   return { name: h, unit: "" };
 }
@@ -26112,7 +26112,7 @@ function chartSvg(chart, label) {
 var list = (items, cls = "wr-list") => items.length ? `<ul class="${cls}">${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : "";
 var box = (title, body, kind = "") => `<div class="wr-box${kind ? ` wr-box--${kind}` : ""}"><h4>${esc(title)}</h4>${body}</div>`;
 var card = (title, body, note = "") => `<div class="wr-card"><h4>${esc(title)}</h4>${body}${note ? `<p class="wr-note">${esc(note)}</p>` : ""}</div>`;
-var head = (num8, title, sub) => `<div class="wr-head"><span class="wr-head__num">${num8}</span><div><h3>${esc(title)}</h3><p>${esc(sub)}</p></div></div>`;
+var head = (num9, title, sub) => `<div class="wr-head"><span class="wr-head__num">${num9}</span><div><h3>${esc(title)}</h3><p>${esc(sub)}</p></div></div>`;
 var table = (cols, rows3, cls = "") => `<table class="wr-table${cls ? ` ${cls}` : ""}"><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows3.map((r2) => `<tr>${r2.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 function nutritionDetailHtml(r2) {
   const d = r2.nutrition.detail;
@@ -26438,10 +26438,10 @@ var Writer = class {
     if (this.y + h > BOTTOM2) this.newPage();
   }
   // ------------------------------------------------------------ Bausteine
-  section(num8, title, sub) {
+  section(num9, title, sub) {
     this.newPage();
     const p = this.page;
-    p.text(M2, this.y + 30, num8, { size: 32, bold: true, color: C.orange });
+    p.text(M2, this.y + 30, num9, { size: 32, bold: true, color: C.orange });
     p.text(M2 + 56, this.y + 16, safe(title), { size: 18, bold: true, color: C.navy });
     p.text(M2 + 56, this.y + 30, safe(sub), { size: 8.5, color: C.muted });
     this.y += 50;
@@ -28581,17 +28581,17 @@ var numberIn = (t) => {
 function parseOneInput(text3, ctx) {
   const t = norm4(text3);
   if (t === "") return { ok: false, error: `Beispiele: ${ONE_INPUT_EXAMPLES}` };
-  const num8 = numberIn(t);
+  const num9 = numberIn(t);
   if (/\bkg\b/.test(t) || /^gewicht\b/.test(t) || /^\d+(?:[.,]\d+)?$/.test(t)) {
-    if (num8 === null) return { ok: false, error: "Bitte ein Gewicht eingeben, z. B. 82,4 kg." };
-    const w = parseWeight(String(num8));
+    if (num9 === null) return { ok: false, error: "Bitte ein Gewicht eingeben, z. B. 82,4 kg." };
+    const w = parseWeight(String(num9));
     return w.ok ? { ok: true, intent: { kind: "weight", kg: w.kg } } : { ok: false, error: w.error };
   }
   for (const d of ctx.drinks ?? CAFFEINE_DRINKS) {
     const words2 = DRINK_WORDS[d.id] ?? [norm4(d.label)];
     if (!words2.some((w) => t.includes(w))) continue;
     const free = d.portionMl === null;
-    const amount = num8 ?? (free ? d.portionMg : d.portionMl);
+    const amount = num9 ?? (free ? d.portionMg : d.portionMl);
     if (amount === null || !(amount > 0))
       return { ok: false, error: `${d.label}: bitte die Menge angeben.` };
     return { ok: true, intent: { kind: "caffeine", drinkId: d.id, label: d.label, amount } };
@@ -28602,21 +28602,21 @@ function parseOneInput(text3, ctx) {
     if (ml) {
       const v = Number(ml[1].replace(",", ".")) * (ml[2] === "l" ? 1e3 : 1);
       glasses = Math.max(1, Math.round(v / Math.max(1, ctx.glassMl)));
-    } else glasses = num8 !== null ? Math.round(num8) : 1;
+    } else glasses = num9 !== null ? Math.round(num9) : 1;
     if (!(glasses >= 1 && glasses <= 20))
       return { ok: false, error: "Wasser: 1 bis 20 Gl\xE4ser auf einmal." };
     return { ok: true, intent: { kind: "water", glasses } };
   }
-  if (num8 !== null) {
+  if (num9 !== null) {
     const words2 = t.replace(/(\d+(?:[.,]\d+)?)\s*(g|mg|µg|kcal)?/g, " ").trim();
     const hit2 = ctx.nutrients.find((n3) => {
       const l = norm4(n3.label);
       return words2.length >= 3 && (l === words2 || l.startsWith(words2) || words2.startsWith(l));
     });
-    if (hit2 && num8 > 0)
+    if (hit2 && num9 > 0)
       return {
         ok: true,
-        intent: { kind: "fast", key: hit2.key, label: hit2.label, unit: hit2.unit, amount: num8 }
+        intent: { kind: "fast", key: hit2.key, label: hit2.label, unit: hit2.unit, amount: num9 }
       };
   }
   const stacks = ctx.stacks.filter((s) => norm4(s.name).includes(t) || t.includes(norm4(s.name)));
@@ -29102,7 +29102,7 @@ function quickIsEmpty(f) {
 var round12 = (x) => Math.round(x * 10) / 10;
 function checkQuick(f, strict = false) {
   const errors = {};
-  const num8 = {};
+  const num9 = {};
   const missing = [];
   for (const d of QUICK_FIELDS) {
     const text3 = f[d.field].trim();
@@ -29117,30 +29117,30 @@ function checkQuick(f, strict = false) {
     if (!Number.isFinite(v)) errors[d.field] = "keine Zahl";
     else if (v < 0) errors[d.field] = "nicht negativ";
     else if (v > QUICK_MAX) errors[d.field] = "zu gro\xDF";
-    else num8[d.field] = v;
+    else num9[d.field] = v;
   }
-  if (num8.saturatedFat !== void 0 && num8.fat !== void 0 && num8.saturatedFat > num8.fat) {
+  if (num9.saturatedFat !== void 0 && num9.fat !== void 0 && num9.saturatedFat > num9.fat) {
     errors.saturatedFat = "mehr als Fett";
   }
-  if (num8.sugar !== void 0 && num8.carbs !== void 0 && num8.sugar > num8.carbs) {
+  if (num9.sugar !== void 0 && num9.carbs !== void 0 && num9.sugar > num9.carbs) {
     errors.sugar = "mehr als KH";
   }
-  let kcal3 = num8.kcal ?? null;
+  let kcal3 = num9.kcal ?? null;
   let kcalDerived = false;
-  if (kcal3 === null && num8.kj !== void 0) {
-    kcal3 = round12(num8.kj / KJ_PER_KCAL);
+  if (kcal3 === null && num9.kj !== void 0) {
+    kcal3 = round12(num9.kj / KJ_PER_KCAL);
     kcalDerived = true;
   }
-  if (kcal3 === null && num8.fat !== void 0 && num8.carbs !== void 0 && num8.protein !== void 0) {
-    kcal3 = Math.round(9 * num8.fat + 4 * num8.carbs + 4 * num8.protein + 2 * (num8.fiber ?? 0));
+  if (kcal3 === null && num9.fat !== void 0 && num9.carbs !== void 0 && num9.protein !== void 0) {
+    kcal3 = Math.round(9 * num9.fat + 4 * num9.carbs + 4 * num9.protein + 2 * (num9.fiber ?? 0));
     kcalDerived = true;
   }
-  const kj = num8.kj ?? (kcal3 !== null ? Math.round(kcal3 * KJ_PER_KCAL) : null);
+  const kj = num9.kj ?? (kcal3 !== null ? Math.round(kcal3 * KJ_PER_KCAL) : null);
   const ok = missing.length === 0 && Object.keys(errors).length === 0;
   const values = {};
   if (ok) {
     for (const d of QUICK_FIELDS) {
-      const v = num8[d.field];
+      const v = num9[d.field];
       if (d.key && d.key !== "energy" && v !== void 0) values[d.key] = v;
     }
     if (kcal3 !== null) values.energy = kcal3;
@@ -32528,11 +32528,11 @@ function describeNorm(norm7) {
 var averageKg = (leftKg, rightKg) => Math.round((leftKg + rightKg) / 2 * 10) / 10;
 var markerPosition = (percentile) => Math.min(99, Math.max(1, percentile));
 function levelLimitsKg(norm7) {
-  const round8 = (n3) => Math.round(n3 * 10) / 10;
+  const round9 = (n3) => Math.round(n3 * 10) / 10;
   return {
     p10: norm7.p10_kg,
-    p25: round8(norm7.mean_kg - 0.6745 * norm7.sd_kg),
-    p75: round8(norm7.mean_kg + 0.6745 * norm7.sd_kg),
+    p25: round9(norm7.mean_kg - 0.6745 * norm7.sd_kg),
+    p75: round9(norm7.mean_kg + 0.6745 * norm7.sd_kg),
     p90: norm7.p90_kg
   };
 }
@@ -36750,6 +36750,7 @@ __export(geminiSearch_exports, {
   LENS_URL: () => LENS_URL,
   geminiDetection: () => geminiDetection,
   geminiRequestBody: () => geminiRequestBody,
+  geminiText: () => geminiText,
   labelOf: () => labelOf2,
   mergeDetections: () => mergeDetections,
   parseGemini: () => parseGemini
@@ -36797,6 +36798,9 @@ function textAndPages(doc) {
       addPage(ch.web?.uri, ch.web?.title);
   }
   return { text: parts2.filter(Boolean).join("\n"), pages: pages.slice(0, 10) };
+}
+function geminiText(doc) {
+  return textAndPages(doc).text;
 }
 function firstJson(text3) {
   const start = text3.indexOf("{");
@@ -41288,8 +41292,8 @@ function findCandidates(theirs, mine, {
   theirNumber = null,
   numberOf = () => null
 } = {}) {
-  const num8 = theirNumber?.trim() || null;
-  return mine.filter((m) => !m.archived && m.id !== theirs.id).map((m) => similarity(theirs, m, !!num8 && numberOf(m.id)?.trim() === num8)).filter((c) => c.score >= MIN_SCORE).sort((a2, b) => b.score - a2.score || a2.id.localeCompare(b.id)).slice(0, limit);
+  const num9 = theirNumber?.trim() || null;
+  return mine.filter((m) => !m.archived && m.id !== theirs.id).map((m) => similarity(theirs, m, !!num9 && numberOf(m.id)?.trim() === num9)).filter((c) => c.score >= MIN_SCORE).sort((a2, b) => b.score - a2.score || a2.id.localeCompare(b.id)).slice(0, limit);
 }
 function defaultAction(candidates) {
   const best = candidates[0];
@@ -47032,14 +47036,14 @@ function planHits(m) {
   const r2 = approvedRule("TR-PL-002");
   const days3 = profile.daysPerWeek;
   if (r2 && days3 && c.split?.daysPerWeek) {
-    const allowed = /* @__PURE__ */ new Set();
+    const allowed2 = /* @__PURE__ */ new Set();
     for (const part of c.split.daysPerWeek.split(/oder|,|\//)) {
       const range = /(\d+)\s*[–-]\s*(\d+)/.exec(part);
       const single = /(\d+)/.exec(part);
-      if (range) for (let d = Number(range[1]); d <= Number(range[2]); d += 1) allowed.add(d);
-      else if (single) allowed.add(Number(single[1]));
+      if (range) for (let d = Number(range[1]); d <= Number(range[2]); d += 1) allowed2.add(d);
+      else if (single) allowed2.add(Number(single[1]));
     }
-    if (allowed.size && !allowed.has(days3))
+    if (allowed2.size && !allowed2.has(days3))
       m.out.push(
         hit(
           r2,
@@ -48483,34 +48487,34 @@ var DATED_NOTE_TABLES = [
 ];
 function noteSourcesFromTables(tables, from, to) {
   const out = [];
-  const str4 = (v) => typeof v === "string" ? v : "";
+  const str5 = (v) => typeof v === "string" ? v : "";
   const rows3 = (name) => tables[name] ?? [];
   const add = (date, source, text3, more = {}) => {
     const t = text3.trim();
     if (t && date >= from && date <= to) out.push({ date, source, text: t, ...more });
   };
   for (const [table2, column, label, atRest] of DATED_NOTE_TABLES)
-    for (const r2 of rows3(table2)) add(str4(r2.date), label, str4(r2[column]), atRest ? { atRest } : {});
-  const metrics = new Map(rows3("body_metric").map((m) => [str4(m.id), str4(m.name)]));
+    for (const r2 of rows3(table2)) add(str5(r2.date), label, str5(r2[column]), atRest ? { atRest } : {});
+  const metrics = new Map(rows3("body_metric").map((m) => [str5(m.id), str5(m.name)]));
   for (const r2 of rows3("body_measurement"))
-    add(str4(r2.date), `K\xF6rperwert: ${metrics.get(str4(r2.metric_id)) ?? ""}`.trim(), str4(r2.notes));
-  const draws = new Map(rows3("lab_draw").map((d) => [str4(d.id), str4(d.date)]));
-  for (const r2 of rows3("lab_result")) add(draws.get(str4(r2.draw_id)) ?? "", "Labor", str4(r2.notes));
-  const workouts = new Map(rows3("workout").map((w) => [str4(w.id), w]));
-  for (const w of workouts.values()) add(str4(w.date), `Training: ${str4(w.title)}`, str4(w.notes));
-  const exercises = new Map(rows3("exercise").map((e) => [str4(e.id), e]));
-  const wex = new Map(rows3("workout_exercise").map((x) => [str4(x.id), x]));
+    add(str5(r2.date), `K\xF6rperwert: ${metrics.get(str5(r2.metric_id)) ?? ""}`.trim(), str5(r2.notes));
+  const draws = new Map(rows3("lab_draw").map((d) => [str5(d.id), str5(d.date)]));
+  for (const r2 of rows3("lab_result")) add(draws.get(str5(r2.draw_id)) ?? "", "Labor", str5(r2.notes));
+  const workouts = new Map(rows3("workout").map((w) => [str5(w.id), w]));
+  for (const w of workouts.values()) add(str5(w.date), `Training: ${str5(w.title)}`, str5(w.notes));
+  const exercises = new Map(rows3("exercise").map((e) => [str5(e.id), e]));
+  const wex = new Map(rows3("workout_exercise").map((x) => [str5(x.id), x]));
   const exerciseNote = (x, text3) => {
-    const w = x ? workouts.get(str4(x.workout_id)) : void 0;
-    const e = x ? exercises.get(str4(x.exercise_id)) : void 0;
+    const w = x ? workouts.get(str5(x.workout_id)) : void 0;
+    const e = x ? exercises.get(str5(x.exercise_id)) : void 0;
     if (!w || !e) return;
-    const name = str4(e.name);
-    const kind = str4(e.category) === "cardio" ? "Cardio" : "Training";
-    add(str4(w.date), `${kind}: ${name}`, text3, { exercise: name });
+    const name = str5(e.name);
+    const kind = str5(e.category) === "cardio" ? "Cardio" : "Training";
+    add(str5(w.date), `${kind}: ${name}`, text3, { exercise: name });
   };
-  for (const x of wex.values()) exerciseNote(x, str4(x.notes));
+  for (const x of wex.values()) exerciseNote(x, str5(x.notes));
   for (const s of rows3("workout_set"))
-    exerciseNote(wex.get(str4(s.workout_exercise_id)), str4(s.notes));
+    exerciseNote(wex.get(str5(s.workout_exercise_id)), str5(s.notes));
   return out.sort((a2, b) => a2.date.localeCompare(b.date) || a2.source.localeCompare(b.source));
 }
 function painSourcesOf(inp) {
@@ -52665,8 +52669,8 @@ var PRIME_BODY_METRICS = [
 ];
 function primeShowsCard(mode, page, cardId) {
   if (mode !== "prime") return true;
-  const allowed = PRIME_CARDS[page];
-  return !allowed || allowed.includes(cardId);
+  const allowed2 = PRIME_CARDS[page];
+  return !allowed2 || allowed2.includes(cardId);
 }
 function primeCards(mode, page, cards) {
   return cards.filter((c) => primeShowsCard(mode, page, c.id));
@@ -56140,6 +56144,320 @@ function parseBarcodeInput(text3) {
   const c = text3.replace(/[\s-]/g, "");
   return isValidEan(c) ? normalizeEan(c) : null;
 }
+
+// src/domain/labelScan.ts
+var NUM = String.raw`(\d+(?:[.,]\d+)?)`;
+function fixDigits(row2) {
+  return row2.replace(/(?<![A-Za-zÄÖÜäöüß\d])[Oo](?=[,.]\d)/g, "0").replace(
+    /(?<![A-Za-zÄÖÜäöüß\d])(?:\d|[lI|](?=\d))[\dOoIl|SB]*(?:[,.][\dOoIl|SB]+)?/g,
+    (t) => t.replace(/[Oo]/g, "0").replace(/[I|]/g, "1").replace(/l(?=[\d,.]|$)/g, (m, i) => i === 0 || i + 1 < t.length ? "1" : m).replace(/S/g, "5").replace(/B/g, "8")
+  ).replace(/(\d)\s*q\b/g, "$1 g").replace(/(\d[,.]\d+)\s+9(?=\s*(?:[\d(%*]|$))/g, "$1 g");
+}
+function normalizeRow(row2) {
+  return fixDigits(row2).replace(/(\d\s*[,.]\s*)[oO](?![a-zäöüß])/gi, "$10").replace(/(?<=\d)[oO](?=\s*(?:g|mg|µg|ug|kcal|kj|%)\b)/g, "0").replace(/(\d)\s*[,.]\s*(\d)/g, "$1,$2").replace(/(?<=[\s<(])[oO](?=[,.]\d)/g, "0").replace(/(\d)(g|mg|µg|ug|kj|kJ|KJ|kcal|ml)\b/g, "$1 $2").replace(/\s+/g, " ").trim();
+}
+var NUTRIENT_RULES = [
+  { key: "saturatedFatG", test: /gesättigt|gesattigt|saturat/i },
+  { key: "sugarG", test: /zucker|sugar/i },
+  { key: "fiberG", test: /ballast|fib(re|er)/i },
+  { key: "proteinG", test: /eiwei|protein/i },
+  { key: "saltG", test: /\bsalz|\bsalt/i },
+  { key: "carbsG", test: /kohlenhydrat|carbohydrate/i },
+  { key: "fatG", test: /^\W*(fett|fat)\b/i }
+];
+var FUZZY = [
+  {
+    key: "saturatedFatG",
+    words: ["ges\xE4ttigte", "gesattigte", "gesaettigte", "saturates", "saturated"]
+  },
+  { key: "sugarG", words: ["zucker", "sugars"] },
+  { key: "fiberG", words: ["ballaststoffe", "fibre"] },
+  { key: "proteinG", words: ["eiwei\xDF", "eiweiss", "protein"] },
+  { key: "saltG", words: ["salz"] },
+  { key: "carbsG", words: ["kohlenhydrate", "carbohydrate"] },
+  { key: "fatG", words: ["fett"], first: true }
+];
+function distance(a2, b) {
+  const row2 = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a2.length; i++) {
+    let prev = row2[0];
+    row2[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const tmp = row2[j];
+      row2[j] = Math.min(row2[j] + 1, row2[j - 1] + 1, prev + (a2[i - 1] === b[j - 1] ? 0 : 1));
+      prev = tmp;
+    }
+  }
+  return row2[b.length];
+}
+var LETTER_FOR = {
+  "0": "o",
+  "1": "l",
+  "3": "e",
+  "5": "s",
+  "8": "b",
+  "|": "l"
+};
+function wordsOf2(row2) {
+  const words2 = row2.toLowerCase().split(/[^a-zäöüß0-9|]+/).filter((w) => /[a-zäöüß]{2}/.test(w)).map((w) => w.replace(/[0-9|]/g, (c) => LETTER_FOR[c] ?? c).replace(/[^a-zäöüß]/g, ""));
+  const joined = words2.slice(0, -1).map((w, i) => w + words2[i + 1]);
+  return { words: words2, joined };
+}
+var allowed = (word) => word.length <= 7 ? 1 : word.length <= 10 ? 2 : 3;
+function fuzzyRule(row2) {
+  const { words: words2, joined } = wordsOf2(row2);
+  if (words2.length === 0) return null;
+  for (const r2 of FUZZY) {
+    const lead = words2[0] === "davon" ? words2[1] : words2[0];
+    const candidates = r2.first ? lead ? [lead] : [] : [...words2, ...joined];
+    for (const w of candidates) {
+      for (const k of r2.words) {
+        if (Math.abs(w.length - k.length) > allowed(k)) continue;
+        if (distance(w, k) <= allowed(k)) return r2;
+        if (k.length >= 9 && w.length >= 7 && distance(w, k.slice(0, w.length)) <= 1) return r2;
+      }
+    }
+  }
+  return null;
+}
+function ruleFor(row2) {
+  return NUTRIENT_RULES.find((r2) => r2.test.test(row2)) ?? fuzzyRule(row2);
+}
+
+// src/domain/labelExtras.ts
+var NUM2 = String.raw`(\d+(?:[.,]\d+)?)`;
+var toNumber2 = (t) => Number(t.replace(",", "."));
+var PORTION_WORDS = "Portion|Riegel|St\xFCck|Stueck|Scheibe|Glas|Becher|Flasche|Dose|Tasse|Beutel|T\xFCte|Kugel|L\xF6ffel|Essl\xF6ffel|Teel\xF6ffel|Keks|Tafel|Serving|Portion\\(en\\)";
+var UNIT = String.raw`(g|ml)\b`;
+var capital = (s) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+function findPortion(rawRows) {
+  const rows3 = rawRows.map(normalizeRow);
+  const patterns = [
+    // „pro Portion (30 g)“, „je Riegel à 40 g“, „1 Portion = 250 ml“, „per serving (30g)“
+    new RegExp(
+      String.raw`(?:pro|je|per|1)\s+(${PORTION_WORDS})\s*(?:\(|=|à|a|zu|von|of)?\s*${NUM2}\s*${UNIT}`,
+      "i"
+    ),
+    // „Portionsgröße: 30 g“, „Serving size 30 g“, „Portion: 30 g“
+    new RegExp(
+      String.raw`(Portionsgr(?:ö|o)(?:ß|ss)e|Serving size|Portion)\s*:?\s*${NUM2}\s*${UNIT}`,
+      "i"
+    ),
+    // „30 g = 1 Portion“, „250 ml (1 Glas)“
+    new RegExp(String.raw`${NUM2}\s*${UNIT}\s*(?:=|\()\s*1\s+(${PORTION_WORDS})`, "i")
+  ];
+  for (const row2 of rows3) {
+    for (const [i, re] of patterns.entries()) {
+      const m = re.exec(row2);
+      if (!m) continue;
+      const [word, num9, unit] = i === 2 ? [m[3], m[1], m[2]] : [m[1], m[2], m[3]];
+      const amount = toNumber2(num9);
+      if (!(amount > 0 && amount <= 2e3) || amount === 100) continue;
+      const name = /gr(ö|o)(ß|ss)e|serving size/i.test(word) || /^serving$/i.test(word) ? "Portion" : capital(word);
+      return {
+        name: name.replace("Stueck", "St\xFCck"),
+        amount,
+        unit: unit.toLowerCase()
+      };
+    }
+  }
+  return null;
+}
+function findBrand(rawRows) {
+  for (const raw of rawRows) {
+    const m = /(?:hersteller|vertrieb|vertrieben von|hergestellt f(?:ü|u)r|inverkehrbringer|manufacturer|distributed by)\s*:?\s+(.+)/i.exec(
+      raw
+    );
+    if (!m) continue;
+    const name = m[1].split(/,|\d{4,5}\s/)[0].replace(/\s+/g, " ").trim();
+    if (name.length >= 2 && name.length <= 60 && /[a-zäöü]/i.test(name)) return name;
+  }
+  return null;
+}
+function energyPair(text3) {
+  const a2 = new RegExp(String.raw`kj\s*/\s*kcal\s*:?\s*${NUM2}\s*/\s*${NUM2}`, "i").exec(text3);
+  const b = a2 ?? new RegExp(String.raw`${NUM2}\s*/\s*${NUM2}\s*kj\s*/\s*kcal`, "i").exec(text3);
+  if (!b) return null;
+  const kj = toNumber2(b[1]);
+  const kcal3 = toNumber2(b[2]);
+  if (!(kcal3 > 0) || Math.abs(kj / kcal3 - 4.184) > 0.4) return null;
+  return { kj, kcal: kcal3 };
+}
+var HEADER_100 = /(pro|je|per|\/)?\s*100\s*(g|ml)\b/i;
+var HEADER_PORTION = new RegExp(String.raw`(pro|je|per)\s+(${PORTION_WORDS})`, "i");
+function portionColumnFirst(rawRows) {
+  for (const raw of rawRows) {
+    const row2 = normalizeRow(raw);
+    const p = HEADER_PORTION.exec(row2);
+    const h = HEADER_100.exec(row2);
+    if (p && h) return p.index < h.index;
+  }
+  return false;
+}
+function perPortionOnly(rawRows) {
+  const text3 = rawRows.map(normalizeRow).join("\n");
+  return HEADER_PORTION.test(text3) && !HEADER_100.test(text3.replace(/\d+\s*%/g, ""));
+}
+function gramsList(row2) {
+  const out = [];
+  for (const m of row2.matchAll(new RegExp(String.raw`${NUM2}\s*(g|mg)\b`, "gi"))) {
+    const v = toNumber2(m[1]);
+    out.push(m[2].toLowerCase() === "mg" ? v / 1e3 : v);
+  }
+  return out;
+}
+var round8 = (v, d = 1) => Math.round(v * 10 ** d) / 10 ** d;
+function enhanceScan(scan, rawRows) {
+  const notes = [];
+  const values = { ...scan.values };
+  let energyKj = scan.energyKj;
+  const text3 = rawRows.map(normalizeRow).join("\n");
+  const pair = energyPair(text3);
+  const portion = findPortion(rawRows);
+  let basis = scan.basis;
+  if (portion && portionColumnFirst(rawRows)) {
+    let taken = 0;
+    for (const raw of rawRows) {
+      const row2 = normalizeRow(raw);
+      const rule = ruleFor(row2);
+      if (!rule) continue;
+      const list3 = gramsList(row2);
+      if (list3.length >= 2) {
+        values[rule.key] = list3[1];
+        taken += 1;
+      }
+    }
+    const kcals = [...text3.matchAll(new RegExp(String.raw`${NUM2}\s*kcal`, "gi"))].map(
+      (m) => toNumber2(m[1])
+    );
+    if (kcals.length >= 2) values.energyKcal = kcals[1];
+    if (taken > 0)
+      notes.push("Die erste Spalte gilt je Portion \u2013 \xFCbernommen sind die Werte je 100.");
+  } else if (pair) {
+    values.energyKcal = pair.kcal;
+    energyKj = pair.kj;
+  }
+  if (portion && perPortionOnly(rawRows)) {
+    const f = 100 / portion.amount;
+    for (const k of Object.keys(values))
+      values[k] = round8(values[k] * f, k === "energyKcal" ? 0 : 2);
+    if (energyKj !== null) energyKj = round8(energyKj * f, 0);
+    basis = portion.unit;
+    notes.push(
+      `Das Etikett nennt nur Werte je ${portion.name} (${String(portion.amount).replace(".", ",")} ${portion.unit}) \u2013 auf 100 ${portion.unit} umgerechnet.`
+    );
+  }
+  return {
+    scan: { ...scan, values, energyKj, basis: basis ?? portion?.unit ?? null },
+    portion,
+    brand: findBrand(rawRows),
+    notes
+  };
+}
+function applyEnhanced(form, enhanced, packageAmount) {
+  const out = { ...form };
+  if (!out.brand.trim() && enhanced.brand) out.brand = enhanced.brand;
+  if (enhanced.portion) {
+    out.portionName = enhanced.portion.name;
+    out.portionAmount = String(enhanced.portion.amount).replace(".", ",");
+    if (packageAmount !== null && packageAmount !== enhanced.portion.amount) {
+      const pack = `Packung ${String(packageAmount).replace(".", ",")} ${enhanced.portion.unit}`;
+      out.notes = out.notes ? `${out.notes} \xB7 ${pack}` : pack;
+    }
+  }
+  return out;
+}
+
+// src/domain/geminiMeal.ts
+var geminiMeal_exports = {};
+__export(geminiMeal_exports, {
+  MEAL_PRIVACY: () => MEAL_PRIVACY,
+  MEAL_PROMPT: () => MEAL_PROMPT,
+  canCreateFromGuess: () => canCreateFromGuess,
+  guessFoodInput: () => guessFoodInput,
+  matchGuess: () => matchGuess,
+  parseGeminiMeal: () => parseGeminiMeal
+});
+var MEAL_PRIVACY = "Das Foto deiner Mahlzeit und eine feste Frage (\u201EWas liegt auf dem Teller, wie viel?\u201C) gehen an Google Gemini. Keine weiteren Daten aus LIFESPAN OS.";
+var MEAL_PROMPT = [
+  "You are a nutrition assistant. Identify every food and drink visible in this photo of a meal and estimate the eaten amount.",
+  "Answer ONLY with one JSON object, no other text:",
+  '{"items": [{"name": "German name as in a German food database, e.g. \\"Reis gekocht\\", \\"H\xE4hnchenbrust gebraten\\"", "amount": number (grams, or millilitres for drinks), "unit": "g" or "ml", "kcal_100": number, "protein_100": number, "carbs_100": number, "fat_100": number, "confidence": number between 0 and 1}], "summary": "one German sentence"}.',
+  "Per-100 values are typical values for that food as prepared. Split mixed dishes into their main components when visible. Use [] if no food is visible."
+].join("\n");
+var str4 = (v) => typeof v === "string" ? v.trim() : "";
+var num8 = (v, max) => {
+  const n3 = typeof v === "number" ? v : typeof v === "string" ? Number(v.replace(",", ".")) : NaN;
+  return Number.isFinite(n3) && n3 >= 0 && n3 <= max ? n3 : null;
+};
+function firstJson2(text3) {
+  const start = text3.indexOf("{");
+  const end = text3.lastIndexOf("}");
+  if (start < 0 || end <= start) return null;
+  try {
+    const v = JSON.parse(text3.slice(start, end + 1));
+    return v && typeof v === "object" && !Array.isArray(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+function parseGeminiMeal(reply) {
+  let doc;
+  try {
+    doc = JSON.parse(reply);
+  } catch {
+    throw new Error("Unerwartete Antwort von Gemini.");
+  }
+  const err = doc?.error;
+  if (err) throw new Error(`Gemini: ${err.message ?? "Fehler"}`);
+  const answer = geminiText(doc ?? {});
+  const j = firstJson2(answer);
+  if (!j)
+    throw new Error("Gemini hat keine Lebensmittel genannt. Bitte ein anderes Foto versuchen.");
+  const list3 = Array.isArray(j.items) ? j.items : [];
+  const items = [];
+  for (const it of list3.slice(0, 20)) {
+    const name = str4(it?.name).slice(0, 80);
+    if (!name) continue;
+    const conf = num8(it.confidence, 1);
+    items.push({
+      name,
+      amount: num8(it.amount, 5e3),
+      unit: str4(it.unit).toLowerCase() === "ml" ? "ml" : "g",
+      kcal100: num8(it.kcal_100, 900),
+      protein100: num8(it.protein_100, 100),
+      carbs100: num8(it.carbs_100, 100),
+      fat100: num8(it.fat_100, 100),
+      confidence: conf
+    });
+  }
+  return { items, summary: str4(j.summary).slice(0, 300) };
+}
+function matchGuess(guess, foods, rank = /* @__PURE__ */ new Map()) {
+  const m = matchFood(guess.name, foods, rank);
+  return { foodId: m.foodId, candidates: m.candidates, ambiguous: m.ambiguous };
+}
+var canCreateFromGuess = (g2) => g2.kcal100 !== null && g2.protein100 !== null && g2.carbs100 !== null && g2.fat100 !== null;
+function guessFoodInput(g2, today) {
+  return {
+    id: null,
+    name: g2.name,
+    brand: null,
+    basisUnit: g2.unit,
+    energyKcal: Math.round(g2.kcal100 ?? 0),
+    proteinG: Math.round((g2.protein100 ?? 0) * 10) / 10,
+    carbsG: Math.round((g2.carbs100 ?? 0) * 10) / 10,
+    fatG: Math.round((g2.fat100 ?? 0) * 10) / 10,
+    fiberG: null,
+    sugarG: null,
+    saturatedFatG: null,
+    saltG: null,
+    portionName: null,
+    portionAmount: null,
+    notes: `Sch\xE4tzwerte von Google Gemini aus einem Mahlzeit-Foto (${today.split("-").reverse().join(".")}) \u2013 bitte mit einer verl\xE4sslichen Quelle pr\xFCfen.`,
+    archived: false
+  };
+}
 export {
   AKH_REFERENCES,
   ANS_INFO,
@@ -56202,6 +56520,7 @@ export {
   ansPercent,
   appFaq_exports as appFaq,
   appMode_exports as appMode,
+  applyEnhanced,
   appointments_exports as appointments,
   arrange,
   associationItem,
@@ -56282,6 +56601,7 @@ export {
   emptyFastDraft,
   energy_exports as energy,
   energyGoalView,
+  enhanceScan,
   entryFields_exports as entryFields,
   evaluateGrip,
   exerciseUsage_exports as exerciseUsage,
@@ -56306,6 +56626,7 @@ export {
   formatSigned,
   formatSupplementAmount,
   formatWeekdayDate,
+  geminiMeal_exports as geminiMeal,
   geminiSearch_exports as geminiSearch,
   getChoiceOnlyMealNames,
   getDiaryExtraNames,

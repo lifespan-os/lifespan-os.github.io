@@ -12,6 +12,7 @@ import * as QM from "./quickmeal.js";
 import { extraResultsHtml, initPlate, plateActions, plateCardHtml, plateInput, saveWithoutTime, tagHtml } from "./mealplate.js";
 import { autoAttrs, autoSaveHtml } from "./autosave.js";
 import { decodeFile, openBarcodeScanner } from "./barcodescan.js";
+import { askMeal, createFromGuess, hasGeminiKey, linesFromGuesses, shrinkPhoto } from "./mealai.js";
 
 let X = null; // Verbindung zur App (Zustand, Anzeige, Speichern)
 
@@ -192,7 +193,7 @@ function parsedHtml(parsed, foods) {
         <label class="qm-parsed__on"><input type="checkbox" data-qm="on" data-i="${i}" ${l.on ? "checked" : ""}> <span>${esc(l.text)}</span></label>
         <div class="row"><select data-qm="food" data-i="${i}" aria-label="Lebensmittel" ${l.candidates.length ? "" : "disabled"}>${opts}</select>
           <input type="text" inputmode="decimal" data-qm="amount" data-i="${i}" value="${esc(l.amount)}" aria-label="Menge in ${unit}" placeholder="Menge"><span class="muted small">${esc(unit)}</span></div>
-        ${l.note ? `<p class="field-warn small">⚠ ${esc(l.note)}</p>` : ""}</li>`;
+        ${l.note ? `<p class="field-warn small">⚠ ${esc(l.note)}</p>` : ""}${l.ai && !l.foodId && D.geminiMeal.canCreateFromGuess(l.ai) ? `<button class="btn sm" data-act="qm-ai-create" data-i="${i}">Mit Schätzwerten anlegen</button>` : ""}</li>`;
     })
     .join("")}</ul>
     <div class="row"><button class="btn primary" data-act="qm-parsed-save" ${on ? "" : "disabled"}>${on} ${on === 1 ? "Lebensmittel" : "Lebensmittel"} eintragen</button>
@@ -493,6 +494,15 @@ export function viewFood() {
       <div class="bc-typed"><div class="field"><label for="bc-typed">Strichcode eintippen</label><input id="bc-typed" type="text" inputmode="numeric" autocomplete="off" placeholder="z. B. 4006381333931" value="${esc(s.bcTyped ?? "")}"></div><button class="btn" data-act="food-barcode-typed">Suchen</button></div>
       ${s.pendingBarcode ? `<p class="warn small">Strichcode ${esc(s.pendingBarcode)}: weder bei deinen Lebensmitteln noch in Open Food Facts. Fotografiere unten die Nährwerttabelle – das Lebensmittel wird mit diesem Strichcode gespeichert.</p>` : ""}
     </section>
+    <section class="card" id="food-ai">
+      <h3>Mahlzeit-Foto mit KI</h3>
+      <p class="card__note">${esc(D.geminiMeal.MEAL_PRIVACY)} Die Vorschläge erscheinen unter „Freitext“ zum Prüfen.</p>
+      ${hasGeminiKey() ? "" : `<p class="small">Dafür fehlt noch dein Gemini-Schlüssel – in Settings → Bildersuche eintragen.</p>`}
+      <label class="btn block" for="ai-pick">Foto der Mahlzeit</label>
+      <input id="ai-pick" type="file" accept="image/*" capture="environment" hidden>
+      ${s.aiImage ? `<div class="is-preview"><img src="${s.aiImage}" alt="Foto der Mahlzeit"><div class="is-send"><button class="btn primary" data-act="food-ai-send" ${s.aiBusy || !hasGeminiKey() ? "disabled" : ""}>${s.aiBusy ? "Gemini schaut …" : "Mit KI erkennen"}</button><span class="muted small">${esc(D.geminiSearch.GEMINI_COST)}</span></div></div>` : ""}
+      ${s.aiSummary ? `<p class="small">${esc(s.aiSummary)}</p>` : ""}
+    </section>
     <section class="card">
       <h3>Etikett scannen</h3>
       <p class="card__note">Erkannt werden die Werte je 100 g/ml, die Packungsgröße und der Strichcode – offline auf dem Handy. Am besten gerade, scharf und ohne Spiegelung.</p>
@@ -776,7 +786,9 @@ async function useBarcode(code) {
 function useText(text) {
   const s = F();
   s.text = text.trim();
-  const scan = L.repairScan(L.parseLabel(s.text));
+  // Portion, Marke, Spalten je Portion/100 g und „nur je Portion“ wie am PC (1.227.0)
+  const enhanced = D.enhanceScan(L.parseLabel(s.text), s.text.split(/\r?\n/));
+  const scan = L.repairScan(enhanced.scan);
   s.scan = scan;
   const known = scan.barcode ? N.foodByBarcode(X.S.catalog, s.local, scan.barcode) : null;
   // Open Food Facts (1.58.0): unbekannter Strichcode, aber im Katalog → Formular mit dessen Werten
@@ -794,14 +806,15 @@ function useText(text) {
   } else {
     s.offHint = false;
     s.selected = null;
-    s.form = N.scanToForm(scan, s.text);
+    s.form = D.applyEnhanced(N.scanToForm(scan, s.text), enhanced, scan.packageAmount);
     // Strichcode aus dem Live-Scan, wenn das Etikett keinen lesbaren hat (1.226.1)
     if (s.pendingBarcode && !s.form.barcode) s.form.barcode = s.pendingBarcode;
     s.pendingBarcode = null;
     s.errors = {};
     const count = L.recognizedCount(scan);
     const fixedNote = scan.corrected.length ? ` ${scan.corrected.length} Lesefehler korrigiert.` : "";
-    s.status = s.text ? `${count} von 8 Nährwerten erkannt.${fixedNote} Bitte prüfen und ergänzen.` : "Kein Text erkannt.";
+    const extraNote = `${enhanced.portion ? ` Portion erkannt: ${enhanced.portion.name} ${String(enhanced.portion.amount).replace(".", ",")} ${enhanced.portion.unit}.` : ""}${enhanced.brand ? ` Marke: ${enhanced.brand}.` : ""}${enhanced.notes.length ? ` ${enhanced.notes.join(" ")}` : ""}`;
+    s.status = s.text ? `${count} von 8 Nährwerten erkannt.${fixedNote} Bitte prüfen und ergänzen.${extraNote}` : "Kein Text erkannt.";
   }
   X.rerender();
   requestAnimationFrame(() => document.getElementById(s.selected ? "food-track" : "food-form")?.scrollIntoView({ block: "start", behavior: "smooth" }));
@@ -1050,6 +1063,37 @@ export const foodActions = {
     X.rerender();
   },
   "food-parse": () => useText(document.getElementById("ocr-text")?.value ?? ""),
+  "food-ai-send": async () => {
+    const s = F();
+    if (!s.aiImage || s.aiBusy) return;
+    s.aiBusy = true;
+    X.rerender();
+    try {
+      const r = await askMeal(s.aiImage);
+      const { foods, rank } = quickData();
+      s.qmParsed = linesFromGuesses(r.items, foods, rank);
+      s.aiSummary = r.summary || (r.items.length ? "" : "Auf dem Foto wurde nichts zu essen erkannt.");
+    } catch (e) {
+      X.toast(e.message || "Gemini ist nicht erreichbar.", true);
+    } finally {
+      s.aiBusy = false;
+      X.rerender();
+      requestAnimationFrame(() => document.getElementById("quick-text")?.scrollIntoView({ block: "start", behavior: "smooth" }));
+    }
+  },
+  "qm-ai-create": async (el) => {
+    const s = F();
+    const line = s.qmParsed?.[Number(el.dataset.i)];
+    if (!line?.ai) return;
+    const r = createFromGuess(X.S.catalog, s.local, line.ai, { uuid: () => X.uuid(), now: new Date() });
+    if (!r.ok) return X.toast("Anlegen ging nicht – bitte im Formular prüfen.", true);
+    await persist();
+    line.foodId = r.food.id;
+    line.candidates = [r.food.id, ...line.candidates];
+    line.note = "Mit Schätzwerten der KI angelegt – bitte prüfen.";
+    line.on = line.amount !== "";
+    X.rerender();
+  },
   "food-barcode-live": () =>
     openBarcodeScanner(
       (code) => void useBarcode(code),
@@ -1350,6 +1394,18 @@ export function foodInput(el) {
 
 /** Auswahl von Fotos; true = behandelt. */
 export function foodChange(el) {
+  if (el.id === "ai-pick" && el.files?.[0]) {
+    const file = el.files[0];
+    el.value = "";
+    shrinkPhoto(file)
+      .then((img) => {
+        F().aiImage = img;
+        F().aiSummary = "";
+        X.rerender();
+      })
+      .catch((e) => X.toast(e.message || "Das Foto lässt sich nicht öffnen.", true));
+    return true;
+  }
   if (el.id === "bc-pick" && el.files?.[0]) {
     const file = el.files[0];
     el.value = "";

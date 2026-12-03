@@ -3102,3 +3102,12 @@ Superhuman) gegen Schlafdauer, Einschlafdauer, Wachzeit, Tiefschlaf, HRV und Ruh
   Browsers, sonst mit `decodeBarcode` (pcdomain.js, gleiche Rechnung wie am PC). Treffer: eigenes Lebensmittel →
   Menge wählen; Open Food Facts → als Lebensmittel anlegen und auswählen; sonst Etikett fotografieren, der Code wird
   ins Formular übernommen. Dazu „Foto mit Strichcode“ und Eingabe von Hand.
+
+## Version 1.227.0 (03.12.2026): Etikett besser erkennen, Mahlzeit-Foto mit KI (wie PC 1.0.295)
+
+- Etikett scannen: Portion („pro Portion (30 g)“, „Portionsgröße“, „Serving size“ …), Marke („Hersteller:“, „Vertrieb:“),
+  Brennwert „kJ/kcal 1569/375“, Tabellen mit der Portion in der ersten Spalte und Etiketten nur je Portion
+  (auf 100 g/ml umgerechnet) – `enhanceScan`/`applyEnhanced` aus pcdomain.js, gleiche Regeln wie am PC.
+- Mahlzeit-Foto mit KI (`mealai.js`): Foto (≤ 1024 px) und feste Frage gehen nur nach „Mit KI erkennen“ und nur mit dem
+  eigenen Gemini-Schlüssel an Google. Die Vorschläge erscheinen in der Freitext-Liste; fehlt ein eigenes Lebensmittel,
+  „Mit Schätzwerten anlegen“ (Notiz: Schätzwerte von Gemini).

@@ -3132,3 +3132,58 @@ Superhuman) gegen Schlafdauer, Einschlafdauer, Wachzeit, Tiefschlaf, HRV und Ruh
 - Dateien erzeugt `scripts/60-evolve-grafiken-einrichten.cmd` in `mobile/evolve/` (nicht versioniert, `.gitignore`).
   Veröffentlichen: neben den App-Dateien (`app.bundle.js`, `sw.js`, `app.css`, …) die 69 Dateien aus `mobile/evolve/`
   nach `app/evolve/` hochladen.
+
+## Version 1.229.0 (04.12.2026): Evolve – Reihenfolge, Fortschritt, eigene Videos (wie PC 1.0.298)
+
+- Module in der neuen Reihenfolge (`D.COACH_MODULES`): Coach-Werkzeuge, Muskelkatalog, Biomechanik, Training,
+  Muskelaufbau, dann wie die Menüs; am Ende Mindset, Querverbindungen, Quiz.
+- Fortschritt: gesehene Lerneinheiten in `localStorage` `lifespan.evolve.gesehen` (Regeln `D.evolve.parseSeen`,
+  `markSeen`, `moduleProgress`, `progressOf`, `quizProgress`). Kachel mit Prozent und Balken, im Modul
+  „Fortschritt x/y · z %“, „Weiter mit …“, „Fortschritt zurücksetzen“ (zweimal tippen), je Stufe Balken und x/y,
+  ✓ an gesehenen Einheiten.
+- Eigenes Video je Lerneinheit: im Betrachter „Video hinzufügen“ (MP4, M4V, WebM, MOV, bis 1 GB), gespeichert im
+  Speicher `lifespan-evolve` unter `evolve/videos/<Nummer>`; „Video abspielen“ / „Grafik zeigen“, „Video ersetzen“,
+  „Video entfernen“ (zweimal tippen); ▶︎ in der Liste. Neue Katalogversion löscht nur die Grafiken
+  (`clearGraphics`), nicht die Videos. Videos bleiben auf dem Handy.
+- Body & Longevity: „Zeiträume vergleichen“ ist kein eigener Reiter mehr, sondern steht unten im „Verlauf“ (Prime ohne).
+- Meine Gyms → Gym → „Maschinenliste als PDF“ (Haken „mit Bestwerten“): Bild, Nr., Name, Hersteller/Serie, Notizen,
+  letzte eigene Einstellungen je Übung, auf Wunsch Bestwerte; Regeln `D.gymMachinePdf`, Teilen bzw. Link.
+- Nutrition → Mahlzeit erfassen: Scanner-Symbol rechts im Suchfeld öffnet Strichcode, Mahlzeit-Foto mit KI und
+  Etikett an einer Stelle (`plt-scan`, `scan-ai`, `scan-label`); Mahlzeit-Foto erst nach „Mit KI erkennen“ an Google.
+- Body & Longevity → Check-Ins neu (Vorschlag A + B): Posen-Raster mit letztem Foto je Pose, „Ganzes Check-In
+  aufnehmen“ (Pose für Pose), Vorher/nachher nebeneinander oder mit Schieber und Körperwerten (`D.checkinView`).
+- Body & Longevity → Posing (neu, `posing.js`): Herren/Damen, Klassen, Posen-Karten mit eigener Figur, Lernkarte
+  (Ausführung, Fehler, Fokus, Muskelkarte, „Gelernt“), Üben neben dem eigenen Check-In-Foto mit Checkliste und
+  Halte-Timer; Regeln `D.posing`.
+- Geprüft: `node --test *.test.mjs` (238 bestanden), Layout-Prüfung 111 Ansichten bei 320/390/430 px ohne Funde,
+  Video speichern/abspielen/neu laden/entfernen im 390-px-Format mit Playwright durchgespielt.
+- „Letztes Mal“ (1.229.0): Eine am Handy gelöschte Einheit vom PC verschwindet sofort aus „Letztes Mal“ und der
+  Nutzungszählung – `trainingdata.js::overlayCatalog` rechnet `last` und `usage` ohne die Einheiten mit Löschvermerk
+  neu (vorher erst nach dem nächsten Abgleich).
+- Gerätemuster der 122 neuen Maschinen (`focusdata.js`, PC `machinePatternsNachtrag.ts`) und Startpaket neu
+  (3229 Maschinen).
+
+### Handy ganz ohne PC (1.229.0, Auftrag 04.12.2026)
+
+- Apple Health und andere Exporte: Puls je Minute und Schritte je 5 Minuten (`vendor.series`) gehen in
+  `heart_rate_day` bzw. `wearable_day.step_samples` (Herkunft wie am PC `VENDOR_LABELS`, z. B. „Apple Health“; gleiche
+  Minute = neuer Wert wie `upsert_heart_day`). Ablage `parity` (Tabellen erweitert um `heart_rate_day`,
+  `wearable_day`, `wearable_sleep`, `wearable_recovery`), geht mit „An den PC senden“ an den PC (Abgleich über Datum +
+  Herkunft). Health → Heart und „Schritte über 24 Stunden“ zeigen die Werte sofort.
+- Import/Export → **Polar-Datenexport** (`polarexport.js`, Karte in `wearableui.js`): ZIP aus account.polar.com am
+  Handy lesen (`D.listZip`, `D.unpackZipEntry`, Leser `D.polarExportRows` = `src/domain/polarExportRows.ts`, Regeln wie
+  `core/src/polar/export.rs`). Übernahme „Vorhandenes behalten, nur Fehlendes ergänzen“: Herzfrequenz nur fehlende
+  Minuten; Nächte, Erholung, Trainings, Tageswerte neu bzw. eigene Einträge ergänzt – Einträge vom PC bleiben
+  unverändert (das Handy kennt deren Rohdaten nicht). Daraus wie am PC Schlafprotokoll (mit Polars Wachphasen),
+  Ruhepuls, HRV, Atemfrequenz, Schlag-zu-Schlag-Intervall, ANS-Status, Schritte, Gewicht, VO2max (vorhandene
+  bleiben). Rohdaten und Herzschlag-Intervalle (PPI) nur am PC.
+- **Recovery-Cockpit** wie am PC (`recoverycockpit.js`, Kennungen `rc-hero` … `rc-lab`, Rechnungen
+  `D.recoveryCockpit`): Erholung heute (mit Tagesaussage, ersetzt die Karte „verdict“), HRV, Ruhepuls, Schlaf der
+  letzten Nacht, Selbsteinschätzung, 14 Tage, diese Woche, Muskelerholung, nächste Einheit, Griffkraft,
+  Einflussfaktoren, Prognose (Auswahl `S.rcForecast`), Blutwerte. Stile aus `06-uhr-ziele-gyms.css` mit Handy-Tokens.
+- **Ganzes Konto an den PC**: `accountexport.js::DATA_TABLES` jetzt genau wie `import.rs` (vorher fehlten u. a.
+  Blutzucker, Ziele, Termine, Mahlzeitenplan, geplante Mahlzeiten, Gericht-Supplemente und die Uhr-Tabellen);
+  Test vergleicht die Liste mit `import.rs`.
+- Geprüft (Runde 4): `node --test *.test.mjs` (243 bestanden), Layout-Prüfung 117 Ansichten bei 320/390/430 px ohne
+  Funde; Polar-ZIP und Recovery-Cockpit im 390-px-Format mit Playwright durchgespielt; neues Konto am Handy: alle
+  13 Bereiche ohne Fehler.

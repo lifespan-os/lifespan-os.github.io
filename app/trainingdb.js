@@ -614,9 +614,99 @@ const nowTime = () => {
   const d = new Date();
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 };
-const emptyCheckin = () => ({ id: null, date: today(), time: nowTime(), pose: "front_relaxed", notes: "", image: null, thumb: null });
+const emptyCheckin = (pose = "front_relaxed") => ({ id: null, date: today(), time: nowTime(), pose, notes: "", image: null, thumb: null });
 const ckLabel = (c) => `${fmtDate(c.date)}${c.time ? ` ${c.time} Uhr` : ""} · ${D.checkin.POSE_LABELS[c.pose]}`;
 const dataUrl = (mime, data) => `data:${mime};base64,${data}`;
+
+// ------------------------------------------------------------------ Check-Ins neu (1.229.0, wie PC 1.0.298: Vorschlag A + B)
+
+/** A: Posen-Raster mit dem letzten Foto je Pose; „Ganzes Check-In aufnehmen“ führt durch alle Posen. */
+function poseGridHtml(all) {
+  const V = D.checkinView;
+  const tiles = V.poseTiles(all);
+  const t = today();
+  const standard = tiles.filter((x) => !x.extra);
+  const doneToday = standard.filter((x) => x.last?.date === t).length;
+  const tile = (x) => `<li><button type="button" class="pose-tile ${x.last ? "" : "is-empty"}" data-act="ck-pick" data-arg="${esc(x.pose)}" aria-label="${esc(`${x.label} – neues Foto`)}">
+      <span class="pose-tile__img">${x.last ? `<img src="${esc(dataUrl(x.last.mime, x.last.thumbData))}" alt="" loading="lazy">` : `<span class="pose-tile__plus" aria-hidden="true">+</span>`}<span class="pose-tile__no" aria-hidden="true">${x.number}</span></span>
+      <span class="pose-tile__name">${esc(x.short)}</span>
+      <span class="pose-tile__meta">${x.last ? `${esc(V.agoText(x.last.date, t))} · ${x.count}\u00a0${x.count === 1 ? "Foto" : "Fotos"}` : "noch kein Foto"}</span></button></li>`;
+  return `<section class="card card--training" id="checkin-poses"><div class="wo-head"><h3>Posen</h3><span class="tag">heute ${doneToday} von ${standard.length}</span></div>
+      <button class="btn primary block" data-act="ck-session" ${X.S.ckSession ? "disabled" : ""}>📷 Ganzes Check-In aufnehmen</button>
+      <p class="muted small">Kachel antippen = neues Foto in dieser Pose.</p>
+      <ul class="pose-grid">${standard.map(tile).join("")}</ul>
+      <p class="muted small">${esc(D.checkin.EXTRA_POSES_TITLE)}</p>
+      <ul class="pose-grid">${tiles.filter((x) => x.extra).map(tile).join("")}</ul>
+    </section>`;
+}
+
+function sessionBannerHtml(draft) {
+  const ses = X.S.ckSession;
+  if (!ses || draft.id) return "";
+  const step = ses.done.length + 1;
+  return `<div class="checkin-session" role="status"><strong>Ganzes Check-In · Pose ${step} von ${ses.poses.length}: ${esc(D.checkinView.splitPoseLabel(D.checkin.POSE_LABELS[draft.pose]).short)}</strong>
+      <span class="row-actions"><button class="btn sm" data-act="ck-session-skip">Überspringen</button><button class="btn sm" data-act="ck-session-end">Beenden</button></span></div>`;
+}
+
+/** Nächste Pose der geführten Aufnahme; null = fertig. */
+function advanceSession(pose) {
+  const S = X.S;
+  const ses = S.ckSession;
+  if (!ses) return null;
+  ses.done = [...ses.done, pose];
+  const next = D.checkinView.nextSessionPose(ses.poses, ses.done);
+  if (!next) S.ckSession = null;
+  return next;
+}
+
+const scrollToForm = () => requestAnimationFrame(() => document.getElementById("checkin-new-title")?.scrollIntoView({ block: "start", behavior: "smooth" }));
+
+/** B: Körperwerte (Gewicht, Körperfett, Taille) neben den Fotos. */
+function bodyRowsHtml(before, after) {
+  if (!before || !after) return "";
+  const B = X.S.catalog?.body;
+  if (!B) return "";
+  const vals = BD.allValues(X.S.catalog, X.S.body?.local ?? { entries: {} });
+  const points = [];
+  for (const id of D.appMode.PRIME_BODY_METRICS) for (const v of vals.get(id) ?? []) points.push({ metricId: id, date: v.row.date, value: Number(v.row.value) });
+  const info = D.appMode.PRIME_BODY_METRICS.flatMap((id) => {
+    const m = (B.metrics ?? []).find((x) => x.id === id);
+    return m ? [{ id: m.id, name: m.name, unit: m.unit, decimals: Number(m.decimals ?? 1) }] : [];
+  });
+  const rows = D.checkinView.compareBody(points, info, before.date, after.date);
+  if (!rows.length) return `<p class="muted small">Zu beiden Fotos gibt es keine Messung von Gewicht, Körperfett oder Taille (höchstens 3 Tage daneben).</p>`;
+  const f = (p, m) => (p ? `${D.formatNumber(p.value, m.decimals)}\u00a0${m.unit}` : "–");
+  return `<div class="table-scroll"><table class="data-table checkin-body"><thead><tr><th>Körperwert</th><th class="num">Vorher</th><th class="num">Nachher</th><th class="num">Veränderung</th></tr></thead><tbody>${rows
+    .map((r) => `<tr><th scope="row">${esc(r.metric.name)}</th><td class="num">${esc(f(r.before, r.metric))}</td><td class="num">${esc(f(r.after, r.metric))}</td><td class="num">${r.diff !== null ? esc(`${D.formatSigned(r.diff, r.metric.decimals)}\u00a0${r.metric.unit}`) : "–"}</td></tr>`)
+    .join("")}</tbody></table></div>`;
+}
+
+function compareImagesHtml(before, after) {
+  const mode = X.S.ckMode === "slider" ? "slider" : "side";
+  const seg = `<div class="segmented" role="group" aria-label="Darstellung">${[
+    ["side", "Nebeneinander"],
+    ["slider", "Schieber"],
+  ]
+    .map(([m, t]) => `<button type="button" data-act="ck-mode" data-arg="${m}" class="${mode === m ? "is-active" : ""}" aria-pressed="${mode === m}">${t}</button>`)
+    .join("")}</div>`;
+  if (mode === "slider" && before && after) {
+    const split = D.checkinView.sliderPercent(X.S.ckSplit ?? 50);
+    return `${seg}<div class="checkin-slider"><div class="checkin-slider__stage">
+        <img class="checkin-slider__img" src="${esc(dataUrl(after.mime, after.imageData || after.thumbData))}" alt="Nachher: ${esc(ckLabel(after))}">
+        <img class="checkin-slider__img checkin-slider__img--top" id="ck-slider-top" src="${esc(dataUrl(before.mime, before.imageData || before.thumbData))}" alt="Vorher: ${esc(ckLabel(before))}" style="clip-path: inset(0 ${100 - split}% 0 0)">
+        <span class="checkin-slider__line" id="ck-slider-line" style="left: ${split}%" aria-hidden="true"></span>
+        <span class="checkin-slider__tag checkin-slider__tag--left">Vorher</span><span class="checkin-slider__tag checkin-slider__tag--right">Nachher</span></div>
+        <input type="range" min="0" max="100" value="${split}" data-dbinput="ckSplit" aria-label="Schieber zwischen Vorher und Nachher">
+        <p class="muted small">Vorher: ${esc(ckLabel(before))} · Nachher: ${esc(ckLabel(after))}</p></div>`;
+  }
+  return `${seg}<div class="checkin-compare">${[before, after]
+    .map((c, i) =>
+      c
+        ? `<figure class="checkin-compare__side"><img class="checkin-compare__img" src="${esc(dataUrl(c.mime, c.imageData || c.thumbData))}" alt="Check-In ${esc(ckLabel(c))}"><figcaption class="small"><strong>${i === 0 ? "Vorher" : "Nachher"}:</strong> ${esc(ckLabel(c))}${c.notes ? `<span class="sub">${esc(c.notes)}</span>` : ""}</figcaption></figure>`
+        : "",
+    )
+    .join("")}</div>`;
+}
 
 export function viewCheckinsTab() {
   const S = X.S;
@@ -637,8 +727,9 @@ export function viewCheckinsTab() {
   const poseSel = (c) => `<option value="${esc(c.id)}">${esc(ckLabel(c))}</option>`;
   const opt = (list, cur) => list.map((c) => poseSel(c).replace(`value="${esc(c.id)}"`, `value="${esc(c.id)}" ${c.id === cur ? "selected" : ""}`)).join("");
   const info = C.poseInfo(draft.pose);
-  return `<section class="card card--training" id="checkin-new-title" ${autoAttrs("checkin", draft.id ? "edit" : "new")} data-autosave-ready="${draft.id || draft.image ? 1 : 0}">
+  return `${poseGridHtml(all)}<section class="card card--training" id="checkin-new-title" ${autoAttrs("checkin", draft.id ? "edit" : "new")} data-autosave-ready="${draft.id || draft.image ? 1 : 0}">
       <h3>${draft.id ? "Check-In bearbeiten" : "Neues Check-In"}</h3>
+      ${sessionBannerHtml(draft)}
       <p class="card__note">${esc(C.CHECKIN_INFO)}</p>
       <p class="card__note">Formbild aufnehmen oder wählen und mit Datum, Uhrzeit und Pose speichern. Für gute Vergleiche: gleiches Licht, gleiche Pose, gleicher Abstand. Das Foto wird verkleinert und bleibt auf diesem Handy, bis du es an den PC sendest.</p>
       ${notice()}
@@ -661,20 +752,16 @@ export function viewCheckinsTab() {
       ${autoSaveHtml("train-checkin-save", { mode: draft.id ? "edit" : "new", note: draft.id ? "Änderungen werden automatisch gespeichert." : "Wird automatisch gespeichert, sobald ein Foto gewählt ist." })}
       ${draft.id ? `<div class="row-actions"><button class="btn" data-act="train-checkin-cancel">Fertig</button></div>` : ""}
     </section>
-    <section class="card card--training" id="checkin-compare-title"><div class="wo-head"><h3>Vergleich</h3>${before && after ? `<span class="tag">${C.daysApart(before, after)} ${C.daysApart(before, after) === 1 ? "Tag" : "Tage"} dazwischen</span>` : ""}</div>
+    <section class="card card--training" id="checkin-compare-title"><div class="wo-head"><h3>Vorher / nachher</h3>${before && after ? `<span class="tag">${C.daysApart(before, after)} ${C.daysApart(before, after) === 1 ? "Tag" : "Tage"} dazwischen</span>` : ""}</div>
       ${
         all.length < 2
           ? `<p class="muted">Für einen Vergleich werden mindestens zwei Check-Ins benötigt.</p>`
           : `<div class="field"><label for="ck-before">Vorher</label><select id="ck-before" data-dbchange="ckBefore">${opt(options, before?.id)}</select></div>
             <button class="btn sm" data-act="train-checkin-swap">⇄ Tauschen</button>
             <div class="field"><label for="ck-after">Nachher</label><select id="ck-after" data-dbchange="ckAfter">${opt(options, after?.id)}</select></div>
-            <div class="checkin-compare">${[before, after]
-              .map((c, i) =>
-                c
-                  ? `<figure class="checkin-compare__side"><img class="checkin-compare__img" src="${esc(dataUrl(c.mime, c.imageData || c.thumbData))}" alt="Check-In ${esc(ckLabel(c))}"><figcaption class="small"><strong>${i === 0 ? "Vorher" : "Nachher"}:</strong> ${esc(ckLabel(c))}${c.notes ? `<span class="sub">${esc(c.notes)}</span>` : ""}</figcaption></figure>`
-                  : "",
-              )
-              .join("")}</div>`
+            ${compareImagesHtml(before, after)}
+            ${bodyRowsHtml(before, after)}
+            <p class="muted small">Körperwerte: nächster Messwert höchstens 3 Tage neben dem Foto.</p>`
       }
     </section>
     <section class="card card--training"><h3>Information</h3><h4>${esc(C.PHOTO_GUIDE.title)}</h4><p class="muted small">${esc(C.PHOTO_GUIDE.subtitle)}</p>
@@ -987,6 +1074,16 @@ export const dbActions = {
       );
       await X.persistTrain();
       const msg = d.id ? "Check-In gespeichert." : `Check-In vom ${fmtDate(d.date)} gespeichert.`;
+      // geführte Aufnahme (1.229.0): neues Foto gespeichert → nächste Pose
+      if (!d.id && S.ckSession) {
+        const next = advanceSession(d.pose);
+        S.trainCheckin = emptyCheckin(next ?? "front_relaxed");
+        S.trainErrors = {};
+        X.toast(next ? `${msg} Weiter mit ${D.checkinView.splitPoseLabel(D.checkin.POSE_LABELS[next]).short}.` : `${msg} Ganzes Check-In fertig.`);
+        X.rerender();
+        if (next) scrollToForm();
+        return;
+      }
       // Sofort speichern (1.131.0): Formular bleibt offen und bearbeitet das gespeicherte Check-In
       const id = typeof saved === "string" ? saved : saved?.id;
       if (S.autosaving && id) {
@@ -1000,6 +1097,38 @@ export const dbActions = {
     } catch (e) {
       X.failed(e);
     }
+    X.rerender();
+  },
+  // Check-Ins neu (1.229.0): Kachel = Pose fürs nächste Foto, geführte Aufnahme, Darstellung
+  "ck-pick": (el) => {
+    const S = X.S;
+    const cur = S.trainCheckin;
+    S.trainCheckin = cur && !cur.id ? { ...cur, pose: el.dataset.arg } : emptyCheckin(el.dataset.arg);
+    S.trainErrors = {};
+    X.rerender();
+    scrollToForm();
+  },
+  "ck-session": () => {
+    const S = X.S;
+    const poses = D.checkinView.sessionPoses();
+    S.ckSession = { poses, done: [] };
+    S.trainCheckin = emptyCheckin(poses[0]);
+    S.trainErrors = {};
+    X.rerender();
+    scrollToForm();
+  },
+  "ck-session-skip": () => {
+    const S = X.S;
+    const next = advanceSession(S.trainCheckin?.pose ?? "front_relaxed");
+    S.trainCheckin = emptyCheckin(next ?? "front_relaxed");
+    X.rerender();
+  },
+  "ck-session-end": () => {
+    X.S.ckSession = null;
+    X.rerender();
+  },
+  "ck-mode": (el) => {
+    X.S.ckMode = el.dataset.arg === "slider" ? "slider" : "side";
     X.rerender();
   },
   "train-checkin-cancel": () => {
@@ -1056,6 +1185,16 @@ export function dbInput(el) {
   const S = X.S;
   const k = el.dataset.dbinput;
   if (!k) return false;
+  // Schieber Vorher/nachher (1.229.0): nur Ausschnitt und Linie anpassen, nicht neu zeichnen
+  if (k === "ckSplit") {
+    const v = D.checkinView.sliderPercent(el.value);
+    S.ckSplit = v;
+    const top = document.getElementById("ck-slider-top");
+    const line = document.getElementById("ck-slider-line");
+    if (top) top.style.clipPath = `inset(0 ${100 - v}% 0 0)`;
+    if (line) line.style.left = `${v}%`;
+    return true;
+  }
   if (k === "exQuery") {
     S.trainExQuery = el.value;
     const box = document.getElementById("exercises-title");

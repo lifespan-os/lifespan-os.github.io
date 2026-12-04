@@ -1063,24 +1063,8 @@ export const foodActions = {
     X.rerender();
   },
   "food-parse": () => useText(document.getElementById("ocr-text")?.value ?? ""),
-  "food-ai-send": async () => {
-    const s = F();
-    if (!s.aiImage || s.aiBusy) return;
-    s.aiBusy = true;
-    X.rerender();
-    try {
-      const r = await askMeal(s.aiImage);
-      const { foods, rank } = quickData();
-      s.qmParsed = linesFromGuesses(r.items, foods, rank);
-      s.aiSummary = r.summary || (r.items.length ? "" : "Auf dem Foto wurde nichts zu essen erkannt.");
-    } catch (e) {
-      X.toast(e.message || "Gemini ist nicht erreichbar.", true);
-    } finally {
-      s.aiBusy = false;
-      X.rerender();
-      requestAnimationFrame(() => document.getElementById("quick-text")?.scrollIntoView({ block: "start", behavior: "smooth" }));
-    }
-  },
+  "food-ai-send": () => sendAi(),
+
   "qm-ai-create": async (el) => {
     const s = F();
     const line = s.qmParsed?.[Number(el.dataset.i)];
@@ -1094,11 +1078,13 @@ export const foodActions = {
     line.on = line.amount !== "";
     X.rerender();
   },
-  "food-barcode-live": () =>
+  "food-barcode-live": () => {
+    F().scanMenu = false;
     openBarcodeScanner(
       (code) => void useBarcode(code),
       (text) => X.toast(text, true),
-    ),
+    );
+  },
   "food-barcode-typed": () => {
     const s = F();
     const code = D.parseBarcodeInput(document.getElementById("bc-typed")?.value ?? "");
@@ -1392,6 +1378,26 @@ export function foodInput(el) {
   return false;
 }
 
+/** Mahlzeit-Foto an Gemini (nur nach Tippen, eigener Schlüssel); Vorschläge unter „Freitext“. */
+async function sendAi() {
+  const s = F();
+  if (!s.aiImage || s.aiBusy) return;
+  s.aiBusy = true;
+  X.rerender();
+  try {
+    const r = await askMeal(s.aiImage);
+    const { foods, rank } = quickData();
+    s.qmParsed = linesFromGuesses(r.items, foods, rank);
+    s.aiSummary = r.summary || (r.items.length ? "" : "Auf dem Foto wurde nichts zu essen erkannt.");
+  } catch (e) {
+    X.toast(e.message || "Gemini ist nicht erreichbar.", true);
+  } finally {
+    s.aiBusy = false;
+    X.rerender();
+    requestAnimationFrame(() => document.getElementById("quick-text")?.scrollIntoView({ block: "start", behavior: "smooth" }));
+  }
+}
+
 /** Auswahl von Fotos; true = behandelt. */
 export function foodChange(el) {
   if (el.id === "ai-pick" && el.files?.[0]) {
@@ -1412,6 +1418,28 @@ export function foodChange(el) {
     decodeFile(file)
       .then((code) => (code ? useBarcode(code) : X.toast("Auf dem Foto wurde kein Strichcode erkannt. Bitte gerade und bildfüllend fotografieren.", true)))
       .catch((e) => X.toast(e.message || "Das Foto lässt sich nicht öffnen.", true));
+    return true;
+  }
+  // Scanner aus dem Suchfeld (1.229.0): Foto vorbereiten; an Google geht es erst mit „Mit KI erkennen“
+  if (el.id === "scan-ai" && el.files?.[0]) {
+    const file = el.files[0];
+    el.value = "";
+    F().scanMenu = false;
+    shrinkPhoto(file)
+      .then((img) => {
+        F().aiImage = img;
+        F().aiSummary = "";
+        X.rerender();
+        requestAnimationFrame(() => document.getElementById("food-ai")?.scrollIntoView({ block: "start", behavior: "smooth" }));
+      })
+      .catch((e) => X.toast(e.message || "Das Foto lässt sich nicht öffnen.", true));
+    return true;
+  }
+  if (el.id === "scan-label" && el.files?.[0]) {
+    const file = el.files[0];
+    el.value = "";
+    F().scanMenu = false;
+    startPhoto(file);
     return true;
   }
   if ((el.id === "ocr-cam" || el.id === "ocr-pick") && el.files?.[0]) {

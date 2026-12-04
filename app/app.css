@@ -3300,7 +3300,7 @@ option.meal-opt--free { color: var(--ok-text); }
 .evolve-search { margin-top: 12px; }
 .evolve-search__hits { border: 1px solid var(--line); border-radius: 12px; margin-top: 6px; }
 .evolve-viewer .lightbox__figure { max-height: 100%; }
-.evolve-viewer__img { height: calc(100vh - var(--safe-top) - 150px); max-height: calc(100vh - var(--safe-top) - 150px); aspect-ratio: 9 / 16; }
+.evolve-viewer__img { height: calc(100vh - var(--safe-top) - 200px); max-height: calc(100vh - var(--safe-top) - 200px); aspect-ratio: 9 / 16; }
 .evolve-viewer .lightbox__caption { display: grid; justify-items: center; gap: 4px; max-width: min(92vw, 520px); }
 .evolve-viewer__title { font-weight: 700; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
 .evolve-viewer__meta { opacity: .85; font-variant-numeric: tabular-nums; }
@@ -3312,6 +3312,22 @@ option.meal-opt--free { color: var(--ok-text); }
 .evolve-all > p { margin: 0; }
 .evolve-meter { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
 .evolve-meter > span { display: block; height: 100%; background: var(--ok-text); }
+.icoach-tile__pct { color: var(--muted); font-size: .78rem; font-variant-numeric: tabular-nums; }
+.evolve-meter--tile { width: 100%; margin-top: 6px; }
+.evolve-meter--group { flex: none; width: 4.5em; background: var(--surface); }
+/* Fortschritt und eigene Videos je Lerneinheit (1.229.0, wie PC 1.0.298) */
+.evolve-progress { display: grid; gap: 6px; min-width: 0; }
+.evolve-progress > .small { font-variant-numeric: tabular-nums; }
+.evolve-group__label { min-width: 0; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+.evolve-group__progress { display: flex; flex: none; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.evolve-item.is-seen .evolve-item__nr { color: var(--ok-text); }
+.evolve-item__video { color: var(--orange); }
+.evolve-viewer__video { display: block; height: calc(100vh - var(--safe-top) - 200px); max-height: calc(100vh - var(--safe-top) - 200px); max-width: 92vw; border-radius: 12px; background: var(--fg); }
+.evolve-viewer__video[hidden], .evolve-viewer__img[hidden], .evolve-viewer__tools .btn[hidden], .evolve-viewer__status[hidden] { display: none; }
+.evolve-viewer__tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.evolve-viewer__tools .btn { color: var(--fg); }
+.evolve-viewer__status { padding: 2px 8px; border-radius: 8px; background: var(--surface); color: var(--fg); }
+.evolve-viewer__status.is-bad { color: var(--danger); }
 .evolve-quiz { display: grid; gap: 10px; min-width: 0; margin: 10px 0; }
 .evolve-quiz__stats { margin: 0; font-variant-numeric: tabular-nums; }
 .evolve-quiz__card { display: grid; gap: 10px; min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
@@ -3320,3 +3336,482 @@ option.meal-opt--free { color: var(--ok-text); }
 .evolve-quiz__answer { padding-top: 10px; border-top: 1px solid var(--line); line-height: 1.5; overflow-wrap: break-word; }
 .evolve-quiz__actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .evolve-quiz__actions > .btn { flex: 1 1 8em; }
+/* Meine Gyms: Maschinenliste als PDF (1.229.0, wie PC 1.0.298) */
+.gym-pdf { display: grid; gap: 6px; margin: 6px 0 10px; min-width: 0; }
+.gym-pdf__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.gym-pdf p { margin: 0; }
+/* Scanner direkt aus dem Suchfeld (1.229.0, wie PC 1.0.298) */
+.plt-scan { flex: none; display: inline-grid; place-items: center; min-width: 44px; padding: 0 10px; }
+.plt-scan.is-active { border-color: var(--orange); color: var(--orange-text); }
+.plt-scanmenu { display: grid; grid-template-columns: repeat(auto-fit, minmax(9em, 1fr)); gap: 6px; margin-top: 8px; min-width: 0; }
+.plt-scanmenu > .btn { min-width: 0; white-space: normal; text-align: center; }
+.plt-scanmenu > p { grid-column: 1 / -1; margin: 0; }
+/* Check-Ins neu (1.229.0, wie PC 1.0.298): Posen-Raster, geführte Aufnahme, Vorher/nachher mit Schieber */
+.pose-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin: 8px 0; padding: 0; list-style: none; }
+.pose-tile { display: grid; gap: 3px; width: 100%; min-width: 0; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: inherit; font: inherit; text-align: left; }
+.pose-tile:active { background: var(--surface-2); }
+.pose-tile__img { position: relative; display: grid; place-items: center; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 8px; background: var(--surface-2); }
+.pose-tile.is-empty .pose-tile__img { border: 1px dashed var(--line); }
+.pose-tile__img img { width: 100%; height: 100%; object-fit: cover; }
+.pose-tile__plus { color: var(--muted); font-size: 1.6rem; line-height: 1; }
+.pose-tile__no { position: absolute; top: 4px; left: 4px; min-width: 1.6em; padding: 0 4px; border-radius: 999px; background: var(--blue); color: var(--bg); font-size: .72rem; font-weight: 800; text-align: center; }
+.pose-tile__name { min-width: 0; font-size: .84rem; font-weight: 700; line-height: 1.25; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+.pose-tile__meta { color: var(--muted); font-size: .72rem; }
+.checkin-session { display: grid; gap: 6px; margin: 6px 0 10px; padding: 8px 10px; border: 1px solid var(--orange); border-radius: 12px; background: var(--surface-2); }
+.checkin-session > strong { min-width: 0; overflow-wrap: break-word; }
+.checkin-slider { display: grid; gap: 6px; margin-top: 8px; min-width: 0; }
+.checkin-slider__stage { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.checkin-slider__img { display: block; width: 100%; max-height: 70vh; object-fit: contain; }
+.checkin-slider__img--top { position: absolute; inset: 0; height: 100%; }
+.checkin-slider__line { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--orange); pointer-events: none; }
+.checkin-slider__tag { position: absolute; top: 6px; padding: 1px 8px; border-radius: 999px; background: var(--blue); color: var(--bg); font-size: .72rem; font-weight: 700; }
+.checkin-slider__tag--left { left: 6px; }
+.checkin-slider__tag--right { right: 6px; }
+.checkin-slider input[type="range"] { width: 100%; accent-color: var(--orange); }
+.checkin-body { margin-top: 8px; }
+/* Posing (1.229.0, wie PC 1.0.298): Klassen, Posen-Karten mit eigener Figur, Lernkarte, Üben */
+.pose-fig { display: block; width: 100%; height: auto; }
+.pose-fig__torso, .pose-fig__head, .pose-fig__joint { fill: var(--blue); }
+.pose-fig__limb { stroke: var(--blue); stroke-linecap: round; }
+.pose-fig__hair { fill: var(--orange); }
+.pose-fig__detail { fill: none; stroke: var(--surface-2); stroke-width: 2; }
+.posing-classes { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.posing-classes .chip { min-height: 40px; }
+.posing-classes .chip.is-active { border-color: var(--blue); background: var(--surface-2); font-weight: 700; }
+.posing-classes__count { color: var(--muted); font-size: .74rem; font-variant-numeric: tabular-nums; }
+.posing-judged { margin: 0 0 6px; }
+.posing-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; margin: 10px 0; padding: 0; list-style: none; }
+.posing-tile { display: grid; gap: 3px; width: 100%; min-width: 0; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: inherit; font: inherit; text-align: left; }
+.posing-tile.is-active { border-color: var(--orange); background: var(--surface-2); }
+.posing-tile__fig { position: relative; display: block; padding: 6px 10px; border-radius: 8px; background: var(--surface-2); }
+.posing-tile__done { position: absolute; top: 4px; right: 4px; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 999px; background: var(--orange); color: var(--orange-ink); font-size: .72rem; font-weight: 800; }
+.posing-tile__name { min-width: 0; font-size: .84rem; font-weight: 700; line-height: 1.25; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+.posing-tile__meta { color: var(--muted); font-size: .72rem; }
+.posing-card { scroll-margin-top: 70px; }
+.posing-card__figure { max-width: 190px; margin: 8px auto; padding: 10px; border-radius: 12px; background: var(--surface-2); }
+.posing-card h4 { margin: 12px 0 4px; }
+.posing-steps, .posing-mistakes { margin: 0; padding-left: 1.3em; }
+.posing-steps li, .posing-mistakes li { margin-bottom: 4px; }
+.posing-focus { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; }
+.posing-focus .chip.is-strong { border-color: var(--orange); font-weight: 700; }
+.posing-card__map { margin: 10px 0; }
+.posing-card__map > summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+.posing-card__nav { align-items: center; justify-content: space-between; margin-top: 8px; }
+.posing-practice { display: grid; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); min-width: 0; }
+.posing-practice__compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start; }
+.posing-practice__ref, .posing-practice__photo { display: grid; gap: 4px; margin: 0; }
+.posing-practice__ref .pose-fig { padding: 8px; border-radius: 12px; background: var(--surface-2); }
+.posing-practice__photo img { width: 100%; max-height: 60vh; object-fit: contain; border-radius: 12px; background: var(--surface-2); }
+.posing-checklist { display: grid; gap: 6px; }
+.posing-check { display: flex; align-items: flex-start; gap: 8px; width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: inherit; font: inherit; text-align: left; }
+.posing-check.is-on { border-color: var(--ok-text); }
+.posing-check__box { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border: 2px solid var(--line); border-radius: 6px; color: var(--ok-text); font-weight: 800; }
+.posing-check.is-on .posing-check__box { border-color: var(--ok-text); }
+.posing-timer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.posing-timer__label { font-weight: 700; }
+.posing-timer__time { min-width: 4.5em; font-size: 1.3rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------------ Recovery-Cockpit wie am PC (1.229.0)
+   Aus src/ui/styles/06-uhr-ziele-gyms.css übernommen, Tokens auf die Namen des Handys umgestellt. */
+
+/* Recovery-Cockpit (1.0.251, ui/pages/logs/RecoveryCockpit.tsx) */
+.rc-hero__body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+}
+.rc-ring {
+  position: relative;
+  flex: none;
+  width: 200px;
+  height: 200px;
+}
+.rc-ring svg {
+  width: 100%;
+  height: 100%;
+}
+.rc-ring__track {
+  fill: none;
+  stroke: var(--c-sunken);
+  stroke-width: 18;
+}
+.rc-ring__value {
+  fill: none;
+  stroke-width: 18;
+  stroke-linecap: round;
+  stroke: var(--orange);
+}
+.rc-ring__label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.rc-ring__label strong {
+  font-family: var(--display);
+  font-size: 4rem;
+  line-height: 1;
+}
+.rc-ring__label span {
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 600;
+}
+.rc-hero__text {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.rc-hero .rc-hero__headline {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.9rem;
+  text-transform: uppercase;
+}
+.rc-hero__facts {
+  margin: 0;
+  color: var(--muted);
+}
+.rc-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: .875rem;
+  font-weight: 700;
+  background: var(--c-sunken);
+}
+.rc-pill.rc-band--high {
+  background: color-mix(in srgb, var(--orange) 18%, var(--surface));
+  color: var(--orange-text);
+}
+.rc-pill.rc-band--low {
+  background: color-mix(in srgb, var(--c-danger) 14%, var(--surface));
+  color: var(--c-danger);
+}
+/* Farben der Bänder: hoch = Orange, üblich = helles Orange, niedrig = Rot */
+.rc-band--high {
+  --rc-band: var(--orange);
+}
+.rc-band--normal {
+  --rc-band: color-mix(in srgb, var(--orange) 45%, var(--surface));
+}
+.rc-band--low {
+  --rc-band: color-mix(in srgb, var(--c-danger) 55%, var(--surface));
+}
+.rc-ring__value.rc-band--normal,
+.rc-ring__value.rc-band--low {
+  stroke: var(--rc-band);
+}
+.rc-tile__value {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 2.4rem;
+  line-height: 1.05;
+}
+.rc-tile__value span {
+  font-size: 1rem;
+  color: var(--muted);
+}
+.rc-tile__diff {
+  margin: 0;
+  font-size: .875rem;
+  color: var(--muted);
+}
+.rc-up {
+  color: var(--c-success);
+}
+.rc-down,
+/* Muskelkater je Region in „Nächste Einheit“ (1.0.264) */
+.rc-sore {
+  display: grid;
+  gap: 4px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--c-sunken);
+}
+.rc-sore__head,
+.rc-sore__rest,
+.rc-sore__label {
+  margin: 0;
+}
+.rc-sore__list {
+  margin: 0;
+  padding-left: 1.2em;
+}
+.rc-sore__list .rc-warn {
+  margin-left: 8px;
+}
+.rc-sore__label {
+  margin-top: 4px;
+  font-size: .875rem;
+  font-weight: 600;
+}
+.rc-warn {
+  color: var(--orange-text);
+}
+.rc-spark {
+  width: 100%;
+  height: 36px;
+}
+.rc-spark polyline {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+}
+.rc-phases {
+  display: flex;
+  height: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--c-sunken);
+}
+.rc-phases__deep {
+  background: #1e3a8a;
+}
+.rc-phases__light {
+  background: #6b8fd6;
+}
+.rc-phases__rem {
+  background: #a8c1f0;
+}
+.rc-phases__awake {
+  background: #f2b86a;
+}
+.rc-self {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+}
+.rc-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 160px;
+}
+.rc-bars__col {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  gap: 4px;
+}
+.rc-bars__bar {
+  display: block;
+  border-radius: 4px 4px 0 0;
+  background: var(--rc-band, var(--line));
+}
+.rc-bars__bar--none {
+  background: var(--line);
+}
+.rc-bars__day {
+  position: relative;
+  text-align: center;
+  font-size: .78rem;
+  color: var(--muted);
+}
+.rc-bars__dot {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: var(--navy);
+}
+.rc-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: .78rem;
+  color: var(--muted);
+}
+.rc-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--rc-band);
+}
+.rc-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+.rc-week__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 4px;
+  border-radius: 6px;
+  background: var(--c-sunken);
+  text-align: center;
+  font-size: .875rem;
+}
+.rc-week__day.rc-band--high,
+.rc-week__day.rc-band--normal,
+.rc-week__day.rc-band--low {
+  background: color-mix(in srgb, var(--rc-band) 30%, var(--surface));
+}
+.rc-week__day.is-today {
+  outline: 2px solid var(--orange);
+}
+.rc-week__day.is-future {
+  background: transparent;
+  border: 1px dashed var(--muted);
+  color: var(--muted);
+}
+.rc-week__what {
+  font-size: .78rem;
+  overflow-wrap: anywhere;
+}
+.rc-muscles,
+.rc-next__list,
+.rc-factors {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rc-muscles li {
+  display: grid;
+  grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr) 3.2rem;
+  align-items: center;
+  gap: 12px;
+  font-size: .875rem;
+}
+.rc-muscles b {
+  text-align: right;
+}
+.rc-meter {
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--c-sunken);
+  overflow: hidden;
+}
+.rc-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--rc-band);
+}
+.rc-meter > span.rc-band--high {
+  --rc-band: var(--c-success);
+}
+.rc-next__name {
+  margin: 0;
+}
+.rc-next__list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--c-sunken);
+  font-size: .875rem;
+}
+.rc-factors li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 4rem;
+  align-items: center;
+  gap: 12px;
+  font-size: .875rem;
+}
+.rc-factors b {
+  text-align: right;
+}
+.rc-factors__wait {
+  grid-column: span 2;
+}
+.rc-factors__axis {
+  position: relative;
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--c-sunken);
+}
+.rc-factors__pos,
+.rc-factors__neg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.rc-factors__pos {
+  left: 50%;
+  border-radius: 0 6px 6px 0;
+  background: var(--c-success);
+}
+.rc-factors__neg {
+  right: 50%;
+  border-radius: 6px 0 0 6px;
+  background: var(--orange);
+}
+.rc-forecast__value {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 2.6rem;
+  line-height: 1;
+}
+.rc-forecast__value span {
+  font-size: 1rem;
+  color: var(--muted);
+}
+.rc-forecast__choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rc-forecast__choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 6px;
+  background: var(--c-sunken);
+  font-size: .875rem;
+}
+.rc-forecast__choice span {
+  flex: 1;
+}
+.rc-lab td {
+  vertical-align: top;
+}
+@media (max-width: 560px) {
+  .rc-ring {
+    width: 160px;
+    height: 160px;
+  }
+  .rc-muscles li {
+    grid-template-columns: minmax(6rem, 1fr) minmax(0, 1fr) 3rem;
+  }
+  .rc-factors li {
+    grid-template-columns: minmax(0, 1fr) 4rem;
+  }
+  .rc-factors__axis {
+    display: none;
+  }
+}
+.rc-hero,
+.rc-tile,
+.rc-next,
+.rc-forecast {
+  gap: 12px;
+}
+
+/* Handy: Beschriftung im Ring nie über den Ring hinaus (Ring 160 px) */
+.rc-ring__label span { max-width: 62%; text-align: center; line-height: 1.25; }

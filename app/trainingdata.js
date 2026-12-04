@@ -10,6 +10,8 @@
 // so sehen alle Ansichten (auch Overview, Plan starten, Übungssuche) die Änderungen. Alles geht mit
 // „Körperwerte … senden“ an den PC (Import „Abgleichen“: neuerer `updated_at` gewinnt).
 
+import { lastSessionsFromRows, usageFromRows } from "./core.js";
+
 export const TRAIN_TABLES = [
   // Maschinen (1.99.0): eigene Maschinen anlegen, eigene Nummer, Notiz und Schlagworte
   "machine",
@@ -145,6 +147,14 @@ export function overlayCatalog(raw, local, plansFromRows) {
     out.focus = { ...base, machines: { ...(base.machines ?? {}), ...mf }, exercises: { ...(base.exercises ?? {}), ...ef } };
   }
   if (hasTable(raw, "training_plan")) out.plans = plansFromRows((name) => pc[name] ?? []);
+  // am Handy gelöschte Einheiten vom PC (1.229.0): sofort nicht mehr unter „Letztes Mal“ und in der Nutzung
+  const gone = new Set(deletedWorkoutIds(local));
+  if (gone.size && Array.isArray(raw.pc?.workout) && raw.pc.workout.some((w) => gone.has(w.id))) {
+    const workouts = raw.pc.workout.filter((w) => !gone.has(w.id));
+    const wex = raw.pc.workout_exercise ?? [];
+    out.last = lastSessionsFromRows(workouts, wex, raw.pc.workout_set ?? []);
+    out.usage = usageFromRows(workouts, wex);
+  }
   return out;
 }
 

@@ -3212,6 +3212,12 @@ Superhuman) gegen Schlafdauer, Einschlafdauer, Wachzeit, Tiefschlaf, HRV und Ruh
 - Geprüft: `node --test *.test.mjs` (247 bestanden, neu `stage.test.mjs`), Layout-Prüfung 159 Ansichten bei
   320/390/430 px ohne Funde.
 
+## Version 1.233.0 (04.12.2026): Quellenhinweis entfernt (wie PC 1.0.302)
+
+- Training → Stage: Der Quellenhinweis unter Posing und Peak Week nennt keine fremde Marke und keinen
+  fremden Autor mehr. Unter Posing steht nur noch „Kein Ersatz für Regelwerk und Coach.“, unter Peak Week
+  der Verweis auf die Fachliteratur mit den Studien.
+
 ## Version 1.232.0 (04.12.2026): Peak Week linksbündig und untereinander (wie PC 1.0.301)
 
 - Training → Stage: Die Abhak-Knöpfe (Packliste, Bereitschaft, Posing-Schritte) standen mittig statt

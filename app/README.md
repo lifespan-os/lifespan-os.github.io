@@ -3212,6 +3212,13 @@ Superhuman) gegen Schlafdauer, Einschlafdauer, Wachzeit, Tiefschlaf, HRV und Ruh
 - Geprüft: `node --test *.test.mjs` (247 bestanden, neu `stage.test.mjs`), Layout-Prüfung 159 Ansichten bei
   320/390/430 px ohne Funde.
 
+## Version 1.232.0 (04.12.2026): Peak Week linksbündig und untereinander (wie PC 1.0.301)
+
+- Training → Stage: Die Abhak-Knöpfe (Packliste, Bereitschaft, Posing-Schritte) standen mittig statt
+  linksbündig. Ursache: `.posing-check` ist ein `<button>`, und Chrome zentriert dessen Inhalt auch dann,
+  wenn er ein Flex-Container ist. `justify-content: flex-start` ergänzt (`app.css`).
+- Geprüft: `node --test *.test.mjs`, Layout-Prüfung ohne Funde.
+
 ## Version 1.231.0 (04.12.2026): HRT-Gaben direkt in den To-dos (wie PC 1.0.300)
 
 - Tipp auf den orangen Punkt eines Reiters (nicht im Menü) springt nach dem Reiterwechsel zur nächsten Karte mit

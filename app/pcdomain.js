@@ -35539,7 +35539,7 @@ var POSING_FAQ = [
     "Vor allem die Klasse: Bikini und Wellness mit Drehungen und Walk, Physique mit Pflichtposen und Side-Biceps-Varianten; dazu Tempo aus der H\xFCfte, Haare und Heels."
   ]
 ];
-var POSING_GUIDE_SOURCE = "Zusammengefasst in eigenen Worten nach dem Posing-Leitfaden von BellyProof (Robert Blundy) mit den dort genannten Studien. Kein Ersatz f\xFCr Regelwerk und Coach.";
+var POSING_GUIDE_SOURCE = "Kein Ersatz f\xFCr Regelwerk und Coach.";
 
 // src/domain/peakWeek.ts
 var peakWeek_exports = {};
@@ -36106,7 +36106,7 @@ var PW_FAQ = [
     "Die Di\xE4t senkt \xFCber Wochen das Fett; die Peak Week ver\xE4ndert kein Fett mehr, nur Glykogen, Wasser und Darminhalt."
   ]
 ];
-var PW_SOURCE = "Zahlen nach dem Peak-Week-Leitfaden von BellyProof (Robert Blundy) mit den dort genannten Studien (u. a. Escalante et al. 2021; Goforth et al. 2003; Bailey et al. 2015; Rao et al. 2015), in eigenen Worten.";
+var PW_SOURCE = "Ausgangswerte nach der Fachliteratur zur Wettkampfvorbereitung (u. a. Escalante et al. 2021; Goforth et al. 2003; Bailey et al. 2015; Rao et al. 2015). Kein Ersatz f\xFCr \xE4rztlichen Rat und Coach.";
 
 // src/domain/polarExportRows.ts
 var polarExportRows_exports = {};

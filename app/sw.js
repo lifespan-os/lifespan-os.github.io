@@ -1,6 +1,6 @@
 // Service Worker: hält die App offline verfügbar. Speichert nur die App-Dateien,
 // niemals Trainingsdaten (die liegen in IndexedDB auf dem Gerät).
-const VERSION = "lifespan-mobil-1.230.0";
+const VERSION = "lifespan-mobil-1.231.0";
 // Evolve-Lerngrafiken (1.228.0): eigener Speicher, der beim Versionswechsel der App erhalten bleibt
 // (rund 145 MB für alle Module, gefüllt aus den Paketen per „Modul laden“ bzw. „Alle Module laden“)
 const EVOLVE_CACHE = "lifespan-evolve";
@@ -30,6 +30,8 @@ const FILES = [
   "icons/apple-touch-icon.png",
   // Abbildung Wadenmuskulatur in Insights → Training (1.173.0)
   "icons/wade-anatomie.svg",
+  // Kanülen-Übersicht unter Superhuman → HRT (1.231.0, wie PC 1.0.300)
+  "icons/kanuele-uebersicht.webp",
   // Klänge des Pausentimers wie am PC (1.44.0)
   "sounds/yeah-buddy.mp3",
   "sounds/light-weight-baby.mp3",

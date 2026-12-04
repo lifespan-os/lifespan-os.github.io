@@ -17,7 +17,9 @@ import { buildDb, today } from "./diary.js";
 import { hasWearable, wearableOf, workoutHeartHtml, workoutHeartOf } from "./heart.js";
 import { energyHtml, focusIndex, machinesOf, stepGoalBar } from "./overview.js";
 import { REVIEW_LAYOUT_KEY, viewCardioTab, viewProgressTab, viewReviewTab } from "./trainingstats.js";
-import { DB_LAYOUT_KEY, viewDatabaseTab } from "./trainingdb.js";
+import { DB_LAYOUT_KEY, viewCheckinsTab, viewDatabaseTab } from "./trainingdb.js";
+import { posingTabHtml } from "./posing.js";
+import { peakWeekTabHtml, posingGuideHtml } from "./stage.js";
 import { layoutEditing } from "./layoutedit.js";
 import { activeGymSelectHtml, viewGymsTab } from "./gymsui.js";
 import * as GD from "./gymsdata.js";
@@ -55,6 +57,8 @@ export const TRAINING_GROUPS = [
   ["review", "Auswertung", [["review", "Auswertung"], ["progress", "Verlauf"]]],
   ["cardio", "Cardio & NEAT", [["cardio", "Cardio"], ["neat", "NEAT"]]],
   ["database", "Datenbank", [["exercises", "Übungen & Maschinen"], ["gyms", "Meine Gyms"]]],
+  // 1.230.0 wie PC 1.0.299: Check-Ins und Posing von Body & Longevity hierher, dazu Peak Week
+  ["stage", "Stage", [["checkins", "Check-Ins"], ["posing", "Posing"], ["peakweek", "Peak Week"]]],
 ];
 
 /** Alle Unterreiter mit Beschriftung (früher `TRAINING_TABS`). */
@@ -109,6 +113,9 @@ export function viewTrainingSection() {
     exercises: viewDatabaseTab,
     gyms: viewGymsTab,
     progress: viewProgressTab,
+    checkins: () => notice() + viewCheckinsTab(),
+    posing: () => posingTabHtml() + posingGuideHtml(),
+    peakweek: peakWeekTabHtml,
   };
   let body;
   try {

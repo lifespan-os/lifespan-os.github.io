@@ -53,6 +53,7 @@ import { initSettings, layoutChange, settingsChange, settingsInput, viewSettings
 import * as PS from "./pcsettings.js";
 import * as DP from "./devprefs.js";
 import { enhanceInfo, initInfoNotes } from "./infonotes.js";
+import { stageChange } from "./stage.js";
 import { failed as trainFailed, initTraining, persistTrain, setNotice as trainSetNotice, trainingChange, trainingInput, viewTrainingSection } from "./training.js";
 import { initTrainingStats } from "./trainingstats.js";
 import { initTrainingDb, machineNeighbor, saveExerciseRow, stepMachine } from "./trainingdb.js";
@@ -336,6 +337,7 @@ app.addEventListener("change", async (ev) => {
   if (healthChange(el)) return;
   if (superChange(el)) return;
   if (GY.gymsChange(el)) return;
+  if (stageChange(el)) return;
   if (trainingChange(el)) return;
   if (el.dataset?.cfield && S.active?.competition) {
     const c = S.active.competition;

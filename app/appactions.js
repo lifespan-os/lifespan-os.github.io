@@ -2,6 +2,7 @@
 import * as C from "./core.js";
 import { bodyParityActions } from "./bodyparity.js";
 import { posingActions } from "./posing.js";
+import { stageActions } from "./stage.js";
 import { goalsParityActions } from "./goalsparity.js";
 import { planParityActions } from "./planparity.js";
 import { recipeActions } from "./recipesui.js";
@@ -83,6 +84,7 @@ export const actions = {
   ...parityActions,
   ...bodyParityActions,
   ...posingActions,
+  ...stageActions,
   ...goalsParityActions,
   ...planParityActions,
   ...searchActions,

@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Body & Longevity → Posing (1.229.0, wie PC 1.0.298 `PosingTab.tsx`; Wahl des
+// LIFESPAN OS Mobil – Training → Stage → Posing (seit 1.230.0, vorher Body & Longevity) (1.229.0, wie PC 1.0.298 `PosingTab.tsx`; Wahl des
 // Nutzers 04.12.2026: A + B + C). Klassen-Bibliothek für Herren und Damen, Lernkarte mit Ausführung,
 // typischen Fehlern, Muskelkarte und „Gelernt“, Üben neben dem eigenen Check-In-Foto mit Checkliste
 // und Halte-Timer. Inhalte, Figuren und Regeln aus pcdomain.js (`D.posing` = src/domain/posing.ts).
@@ -7,6 +7,7 @@ import * as D from "./pcdomain.js";
 import * as TR from "./trainingdata.js";
 import { X } from "./diary.js";
 import { heatmapHtml } from "./overview.js";
+import { poseGuideParts } from "./stage.js";
 
 const esc = (v) => X.esc(v);
 const P = () => D.posing;
@@ -66,13 +67,15 @@ function cardHtml(cls, pose, index, count, sex) {
     }
   }
   const hold = S.posingHold ?? 30;
+  // 1.230.0: Bewertung, Aufbau, Mobilität und Foto-Tipp je Pflichtpose (wie PC 1.0.299)
+  const guide = poseGuideParts(pose.id);
   return `<section class="card posing-card" id="posing-card">
     <div class="wo-head"><h3>${esc(pose.name)}</h3><button class="btn sm" data-act="ps-open" data-arg="">Schließen</button></div>
     <p class="muted small">${esc(pose.subtitle)} · ${pose.kind === "pflicht" ? "Pflichtpose" : "Vierteldrehung"} · ${esc(cls.name)}</p>
     ${variant ? `<p class="notice small">${esc(variant)}</p>` : ""}
     <div class="posing-card__figure">${p.poseFigureSvg(pose, sex, `Figur: ${pose.name}`)}</div>
-    <h4>Ausführung</h4><ol class="posing-steps">${pose.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
-    <h4>Typische Fehler</h4><ul class="posing-mistakes">${pose.mistakes.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
+    ${guide.before}<h4>Ausführung</h4><ol class="posing-steps">${pose.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
+    <h4>Typische Fehler</h4><ul class="posing-mistakes">${guide.mistake}${pose.mistakes.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>${guide.after}
     <h4>Fokus</h4><p class="posing-focus">${pose.focus.map((m) => `<span class="chip is-strong">${esc(label(m))}</span>`).join("")}${pose.support.map((m) => `<span class="chip">${esc(label(m))}</span>`).join("")}</p>
     <details class="posing-card__map"><summary>Muskelkarte: Fokus dieser Pose</summary>
       ${heatmapHtml({ levels, describe: (m) => `${label(m)}${levels[m] === 5 ? " · Hauptfokus" : levels[m] === 3 ? " · Mitspieler" : ""}`, sex: sex === "f" ? "female" : "male", act: "ps-muscle", legend: ["", "", "Mitspieler", "", "Hauptfokus"], soreness: null })}</details>
@@ -111,7 +114,7 @@ function cardHtml(cls, pose, index, count, sex) {
   </section>`;
 }
 
-/** Reiter „Posing“ in Body & Longevity. */
+/** Reiter „Posing“ in Training → Stage (Leitfaden darunter aus stage.js). */
 export function posingTabHtml() {
   const p = P();
   const S = X.S;

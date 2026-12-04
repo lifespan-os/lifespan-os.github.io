@@ -1052,11 +1052,11 @@ function energyGoalView(totals4, goalKcal, planned = []) {
     fat: totals4.fatG * KCAL_PER_GRAM.fat
   };
   const macroSum = macroKcal.protein + macroKcal.carbs + macroKcal.fat;
-  const scale = macroSum > consumed && macroSum > 0 ? consumed / macroSum : 1;
+  const scale2 = macroSum > consumed && macroSum > 0 ? consumed / macroSum : 1;
   const parts2 = [
-    { key: "protein", kcal: macroKcal.protein * scale },
-    { key: "carbs", kcal: macroKcal.carbs * scale },
-    { key: "fat", kcal: macroKcal.fat * scale }
+    { key: "protein", kcal: macroKcal.protein * scale2 },
+    { key: "carbs", kcal: macroKcal.carbs * scale2 },
+    { key: "fat", kcal: macroKcal.fat * scale2 }
   ];
   const other = consumed - parts2.reduce((s, p) => s + p.kcal, 0);
   if (other > 0.5) parts2.push({ key: "other", kcal: other });
@@ -12544,7 +12544,7 @@ function dashboardTile(decimals, values, { today, range }) {
     outOfRange: inRange9.length === 0
   };
 }
-function sparkline(points2, width, height, pad9 = 3) {
+function sparkline(points2, width, height, pad10 = 3) {
   const p0 = points2[0];
   const pn = points2[points2.length - 1];
   if (points2.length < 2 || !p0 || !pn) return null;
@@ -12556,12 +12556,12 @@ function sparkline(points2, width, height, pad9 = 3) {
     lo -= 1;
     hi += 1;
   }
-  const x = (d) => pad9 + (t1 === t0 ? 0.5 : (toDay(d) - t0) / (t1 - t0)) * (width - 2 * pad9);
-  const y = (v) => pad9 + (1 - (v - lo) / (hi - lo)) * (height - 2 * pad9);
+  const x = (d) => pad10 + (t1 === t0 ? 0.5 : (toDay(d) - t0) / (t1 - t0)) * (width - 2 * pad10);
+  const y = (v) => pad10 + (1 - (v - lo) / (hi - lo)) * (height - 2 * pad10);
   const f = (n3) => Math.round(n3 * 10) / 10;
   const xy = points2.map((p) => [f(x(p.date)), f(y(p.value))]);
   const line = xy.map(([a2, b], i) => `${i ? "L" : "M"}${a2} ${b}`).join(" ");
-  const base = f(height - pad9);
+  const base = f(height - pad10);
   const [fx] = xy[0] ?? [0, 0];
   const [lx, ly] = xy[xy.length - 1] ?? [0, 0];
   const area = `${line} L${lx} ${base} L${fx} ${base} Z`;
@@ -15151,7 +15151,8 @@ var REMINDER_RULES = [
     label: "Check-In-Fotos",
     days: 28,
     evenIfNever: true,
-    where: "body",
+    // seit 1.0.299 unter Training → Stage
+    where: "training",
     tab: "checkins",
     anchor: "checkin-new-title"
   },
@@ -20970,17 +20971,17 @@ var Layout = class {
   table(columns, rows3) {
     const rowH = 15;
     const total = columns.reduce((s, c) => s + c.width, 0);
-    const scale = CONTENT_W / total;
+    const scale2 = CONTENT_W / total;
     const xs = [];
     let x = M;
     for (const c of columns) {
       xs.push(x);
-      x += c.width * scale;
+      x += c.width * scale2;
     }
     const head3 = () => {
       this.page.rect(M, this.y, CONTENT_W, rowH, { fill: SOFT });
       columns.forEach((c, i) => {
-        const w = c.width * scale - 6;
+        const w = c.width * scale2 - 6;
         const left = xs[i] + 3;
         this.page.text(
           c.align === "right" ? left + w : left,
@@ -21002,7 +21003,7 @@ var Layout = class {
       if (this.ensure(rowH)) head3();
       row2.forEach((cell2, i) => {
         const c = columns[i];
-        const w = c.width * scale - 6;
+        const w = c.width * scale2 - 6;
         const left = xs[i] + 3;
         this.page.text(
           c.align === "right" ? left + w : left,
@@ -21328,19 +21329,19 @@ var clean = (s) => s.replace(/\s+/g, " ").trim().replace(/:$/, "");
 function parseDateCell(text3) {
   const t = clean(text3);
   if (t === "") return null;
-  const pad9 = (n3) => String(n3).padStart(2, "0");
+  const pad10 = (n3) => String(n3).padStart(2, "0");
   const make = (y, m2, d) => {
     const dt = new Date(Date.UTC(y, m2 - 1, d));
     if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m2 - 1 || dt.getUTCDate() !== d)
       return null;
-    return `${y}-${pad9(m2)}-${pad9(d)}`;
+    return `${y}-${pad10(m2)}-${pad10(d)}`;
   };
   const timeOf = (rest) => {
     const m2 = /^(\d{1,2}):(\d{2})/.exec((rest ?? "").trim());
     if (!m2) return null;
     const h = Number(m2[1]);
     const min2 = Number(m2[2]);
-    return h < 24 && min2 < 60 ? `${pad9(h)}:${pad9(min2)}` : null;
+    return h < 24 && min2 < 60 ? `${pad10(h)}:${pad10(min2)}` : null;
   };
   let m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ](.*))?$/.exec(t);
   if (m) {
@@ -21358,11 +21359,11 @@ function parseDateCell(text3) {
     if (serial < 2e4 || serial > 8e4) return null;
     const ms = Math.round((serial - 25569) * 864e5);
     const dt = new Date(ms);
-    const date = `${dt.getUTCFullYear()}-${pad9(dt.getUTCMonth() + 1)}-${pad9(dt.getUTCDate())}`;
+    const date = `${dt.getUTCFullYear()}-${pad10(dt.getUTCMonth() + 1)}-${pad10(dt.getUTCDate())}`;
     const minutes3 = dt.getUTCHours() * 60 + dt.getUTCMinutes();
     return {
       date,
-      time: minutes3 > 0 ? `${pad9(dt.getUTCHours())}:${pad9(dt.getUTCMinutes())}` : null
+      time: minutes3 > 0 ? `${pad10(dt.getUTCHours())}:${pad10(dt.getUTCMinutes())}` : null
     };
   }
   return null;
@@ -21370,15 +21371,15 @@ function parseDateCell(text3) {
 function parseTimeCell(text3) {
   const t = clean(text3);
   const m = /^(\d{1,2}):(\d{2})/.exec(t);
-  const pad9 = (n3) => String(n3).padStart(2, "0");
+  const pad10 = (n3) => String(n3).padStart(2, "0");
   if (m) {
     const h = Number(m[1]);
     const min2 = Number(m[2]);
-    return h < 24 && min2 < 60 ? `${pad9(h)}:${pad9(min2)}` : null;
+    return h < 24 && min2 < 60 ? `${pad10(h)}:${pad10(min2)}` : null;
   }
   if (/^0?\.\d+$/.test(t)) {
     const minutes3 = Math.round(Number(t) * 1440);
-    return minutes3 > 0 && minutes3 < 1440 ? `${pad9(Math.floor(minutes3 / 60))}:${pad9(minutes3 % 60)}` : null;
+    return minutes3 > 0 && minutes3 < 1440 ? `${pad10(Math.floor(minutes3 / 60))}:${pad10(minutes3 % 60)}` : null;
   }
   return null;
 }
@@ -21386,9 +21387,9 @@ function splitHeaderUnit(header3) {
   const h = clean(header3);
   const square = /^(.*?)\s*\[([^\]]+)\]$/.exec(h);
   if (square) return { name: clean(square[1] ?? ""), unit: clean(square[2] ?? "") };
-  const round9 = /^(.*?)\s*\(([^)]+)\)$/.exec(h);
-  if (round9 && /[/%µ]|^(mg|g|ng|pg|µg|u|iu|ie|mmol|nmol|pmol|mu)\b/i.test(round9[2] ?? "")) {
-    return { name: clean(round9[1] ?? ""), unit: clean(round9[2] ?? "") };
+  const round10 = /^(.*?)\s*\(([^)]+)\)$/.exec(h);
+  if (round10 && /[/%µ]|^(mg|g|ng|pg|µg|u|iu|ie|mmol|nmol|pmol|mu)\b/i.test(round10[2] ?? "")) {
+    return { name: clean(round10[1] ?? ""), unit: clean(round10[2] ?? "") };
   }
   return { name: h, unit: "" };
 }
@@ -22307,8 +22308,8 @@ function daysUntil(date, today) {
 function reminderStart(a2) {
   if (a2.remindDays === null) return null;
   const d = new Date((dayNumber2(a2.date) - a2.remindDays) * 864e5);
-  const pad9 = (n3) => String(n3).padStart(2, "0");
-  return `${d.getUTCFullYear()}-${pad9(d.getUTCMonth() + 1)}-${pad9(d.getUTCDate())}`;
+  const pad10 = (n3) => String(n3).padStart(2, "0");
+  return `${d.getUTCFullYear()}-${pad10(d.getUTCMonth() + 1)}-${pad10(d.getUTCDate())}`;
 }
 function dueReminders2(appointments, today) {
   return appointments.filter((a2) => {
@@ -25516,10 +25517,10 @@ var PHOTO_GUIDE = {
 };
 function fitSize(width, height, max) {
   if (width <= 0 || height <= 0) return { width: 0, height: 0 };
-  const scale = Math.min(1, max / Math.max(width, height));
+  const scale2 = Math.min(1, max / Math.max(width, height));
   return {
-    width: Math.max(1, Math.round(width * scale)),
-    height: Math.max(1, Math.round(height * scale))
+    width: Math.max(1, Math.round(width * scale2)),
+    height: Math.max(1, Math.round(height * scale2))
   };
 }
 var stamp = (c) => `${c.date}T${c.time ?? "00:00"}`;
@@ -27281,17 +27282,17 @@ var Writer = class {
   /** Diagramm in einer Karte; `x`/`w` für halbe Breite. */
   chartCard(title, chart, note, x = M2, w = CW, sideBySide = false) {
     const inner = w - 24;
-    const scale = inner / chart.w;
+    const scale2 = inner / chart.w;
     const noteLines = note ? this.linesOf(note, inner, 7.3) : [];
-    const h = 32 + chart.h * scale + (noteLines.length ? noteLines.length * 9.5 + 8 : 6);
+    const h = 32 + chart.h * scale2 + (noteLines.length ? noteLines.length * 9.5 + 8 : 6);
     if (!sideBySide) this.ensure(h + 10);
     const p = this.page;
     const y = this.y;
     p.rect(x, y, w, h, { stroke: C.line, width: 0.6, radius: 6, fill: C.white });
     p.text(x + 12, y + 19, safe(title), { size: 10, bold: true, color: C.navy });
-    this.drawChart(chart, x + 12, y + 28, scale);
+    this.drawChart(chart, x + 12, y + 28, scale2);
     noteLines.forEach(
-      (l, i) => p.text(x + 12, y + 32 + chart.h * scale + 8 + i * 9.5, l, { size: 7.3, color: C.muted })
+      (l, i) => p.text(x + 12, y + 32 + chart.h * scale2 + 8 + i * 9.5, l, { size: 7.3, color: C.muted })
     );
     if (!sideBySide) this.y += h + 12;
     return h;
@@ -33287,11 +33288,11 @@ function describeNorm(norm8) {
 var averageKg = (leftKg, rightKg) => Math.round((leftKg + rightKg) / 2 * 10) / 10;
 var markerPosition = (percentile) => Math.min(99, Math.max(1, percentile));
 function levelLimitsKg(norm8) {
-  const round9 = (n3) => Math.round(n3 * 10) / 10;
+  const round10 = (n3) => Math.round(n3 * 10) / 10;
   return {
     p10: norm8.p10_kg,
-    p25: round9(norm8.mean_kg - 0.6745 * norm8.sd_kg),
-    p75: round9(norm8.mean_kg + 0.6745 * norm8.sd_kg),
+    p25: round10(norm8.mean_kg - 0.6745 * norm8.sd_kg),
+    p75: round10(norm8.mean_kg + 0.6745 * norm8.sd_kg),
     p90: norm8.p90_kg
   };
 }
@@ -34009,9 +34010,9 @@ var Layout2 = class {
     const top = this.y;
     p.rect(M3, top, IMG, IMG, { fill: SOFT2, stroke: LINE3, radius: 6 });
     if (e.image && e.image.width > 0 && e.image.height > 0) {
-      const scale = Math.min((IMG - 6) / e.image.width, (IMG - 6) / e.image.height);
-      const w = e.image.width * scale;
-      const ih = e.image.height * scale;
+      const scale2 = Math.min((IMG - 6) / e.image.width, (IMG - 6) / e.image.height);
+      const w = e.image.width * scale2;
+      const ih = e.image.height * scale2;
       p.image(this.imageName(e.image), M3 + (IMG - w) / 2, top + (IMG - ih) / 2, w, ih);
     } else {
       p.text(M3 + IMG / 2, top + IMG / 2 + 3, "kein Bild", {
@@ -34921,6 +34922,1162 @@ function classProgress(cls, learned) {
 }
 var HOLD_SECONDS = [10, 20, 30, 45, 60];
 
+// src/domain/stageGuide.ts
+var stageGuide_exports = {};
+__export(stageGuide_exports, {
+  CLASS_COMPARISON: () => CLASS_COMPARISON,
+  COSTS_PLACES: () => COSTS_PLACES,
+  DIAGNOSIS: () => DIAGNOSIS,
+  FEDERATIONS: () => FEDERATIONS,
+  ISOMETRIC_NOTES: () => ISOMETRIC_NOTES,
+  ISOMETRIC_PROTOCOL: () => ISOMETRIC_PROTOCOL,
+  JUDGING_ROUNDS: () => JUDGING_ROUNDS,
+  KUER_BPM: () => KUER_BPM,
+  KUER_LENGTHS: () => KUER_LENGTHS,
+  KUER_SEGMENTS: () => KUER_SEGMENTS,
+  KUER_TIPS: () => KUER_TIPS,
+  MENTAL: () => MENTAL,
+  MENTAL_HELP: () => MENTAL_HELP,
+  NON_COMPETITOR: () => NON_COMPETITOR,
+  NON_COMPETITOR_PLAN: () => NON_COMPETITOR_PLAN,
+  PHOTO_BEST: () => PHOTO_BEST,
+  PHOTO_RULES: () => PHOTO_RULES,
+  POSE_GUIDE: () => POSE_GUIDE,
+  POSING_FAQ: () => POSING_FAQ,
+  POSING_GUIDE_SOURCE: () => POSING_GUIDE_SOURCE,
+  PRACTICE_PHASES: () => PRACTICE_PHASES,
+  PUMP_METHODS: () => PUMP_METHODS,
+  QUARTER_TURNS: () => QUARTER_TURNS,
+  REPUTATION: () => REPUTATION,
+  SHRINK_WRAP: () => SHRINK_WRAP,
+  WOMEN_NOTES: () => WOMEN_NOTES,
+  holdVerdict: () => holdVerdict,
+  kuerPlan: () => kuerPlan,
+  poseGuideOf: () => poseGuideOf,
+  practicePhase: () => practicePhase,
+  weeksUntil: () => weeksUntil
+});
+var POSE_GUIDE = {
+  front_double_biceps: {
+    judges: "Bizepsspitze und -l\xE4nge, Unterarme, die V-Breite der Lats von vorn, Schwung und Trennung der Oberschenkel, Waden. Schwache Arme oder Beine fallen hier sofort auf.",
+    setup: "F\xFC\xDFe etwa schulterbreit, ein Fu\xDF eine Spur vor, Becken neutral, oberer R\xFCcken fest.",
+    mainMistake: "Ellbogen nur auf 90\xB0 heben. Bei 110\u2013120\xB0 bleibt die Spitze voll und der Brachialis wird sichtbar.",
+    mobility: "Au\xDFenrotation der Schulter \u2013 sonst wandern die Arme beim Lat-\xD6ffnen nach vorn. 6\u20138 Wochen vorher t\xE4glich Band-Pull-Aparts und Au\xDFenrotation \xFCben.",
+    photo: "Nicht frontal: 15\u201320\xB0 zur Kamera drehen und den vorderen Arm etwas senken. Frontal wirkt auf dem Foto flach, schr\xE4g plastisch."
+  },
+  front_lat_spread: {
+    judges: "Lat-Breite an der weitesten Stelle, Brustdicke, Schulterbreite, Verj\xFCngung zur Taille, sichtbare Oberschenkel und Waden.",
+    setup: "H\xE4nde am Beckenkamm, Daumen nach vorn, Kn\xF6chel am unteren R\xFCcken bzw. an den seitlichen Bauchmuskeln, Ellbogen leicht nach vorn.",
+    mainMistake: "Die Brust einsinken lassen, um breiter zu wirken \u2013 das wirkt geduckt. Brustbein oben lassen, erst die Taille fest machen, dann die Ellbogen nach vorn-au\xDFen schieben.",
+    mobility: "Streckung der Brustwirbels\xE4ule. Bei rundem oberem R\xFCcken t\xE4glich Faszienrolle f\xFCr die BWS und Y-Raises in Bauchlage.",
+    photo: "Etwa 30\xB0 drehen, damit der vordere Lat das Seitenlicht f\xE4ngt; den hinteren Arm etwas tiefer nehmen."
+  },
+  side_chest: {
+    judges: "Brusttiefe von der Seite, Bizepsspitze vorn, Trennung Brust\u2013Arm, Beinbeuger und Wade, hartes Ges\xE4\xDF am hinteren Bein.",
+    setup: "90\xB0 zur st\xE4rkeren Seite drehen (in der Vorbereitung herausfinden, welche das ist). Vorderes Bein leicht gebeugt, hinteres gestreckt auf dem Ballen.",
+    mainMistake: "Die Brust bleibt zur\xFCck und der Arm \xFCbernimmt. Die Brust f\xFChrt, der Arm unterst\xFCtzt.",
+    mobility: "Dorsalflexion im Sprunggelenk und volle H\xFCftstreckung hinten \u2013 sonst bleibt das Ges\xE4\xDF weich und die Linie bricht an der H\xFCfte.",
+    photo: "Fast wie auf der B\xFChne \u2013 die Pose ist schon ein Profil und \xFCbertr\xE4gt sich sehr gut."
+  },
+  side_triceps: {
+    judges: "Trizepsmasse mit sichtbarem seitlichem Kopf, Unterarm, Rundung der Schulter, Bogen des Beinbeugers, Wade von der Seite.",
+    setup: "Wie die Side Chest zur st\xE4rkeren Seite. H\xE4nde hinter dem R\xFCcken fassen, vorderer Arm fast gestreckt am K\xF6rper.",
+    mainMistake: "Den vorderen Arm beugen \u2013 dann verschwindet genau der Trizepskopf, um den es geht. Gestreckt gegen die hintere Hand dr\xFCcken.",
+    mobility: "Innenrotation der Schulter und BWS-Streckung; eine verk\xFCrzte Brust verhindert den bequemen Griff hinter dem R\xFCcken.",
+    photo: "Sehr gut f\xFCr Fotos, wenn Licht seitlich oder von hinten im 45\xB0-Winkel auf den Trizeps f\xE4llt."
+  },
+  back_double_biceps: {
+    judges: "Die ganze hintere Kette: Bizeps von hinten, Trapez, hintere Schultern, Lat-Details, R\xFCckenstrecker, Beinbeuger, Ges\xE4\xDF, Waden. Die ehrlichste Pose.",
+    setup: "Ganz abwenden, ein Fu\xDF einen Schritt zur\xFCck auf den Ballen \u2013 dieses Bein spannt Wade, Beinbeuger und Ges\xE4\xDF.",
+    mainMistake: "Ins Hohlkreuz gehen, damit das Ges\xE4\xDF h\xE4rter wirkt \u2013 dabei fallen die Lat-Details zusammen. Wirbels\xE4ule neutral, das Ges\xE4\xDF arbeitet \xFCber den Beindruck.",
+    mobility: "H\xFCftstreckung im hinteren Bein und eine lange, neutrale BWS.",
+    photo: "Die st\xE4rkste Fotopose \xFCberhaupt. Licht von oben und leicht seitlich, Kamera etwas tiefer \u2013 betont V-Form und Schulterbreite."
+  },
+  back_lat_spread: {
+    judges: "Lat-Breite und -Dicke von hinten, Ges\xE4\xDF, Beinbeuger, Waden.",
+    setup: "R\xFCcken zu den Kampfrichtern, ein Bein zur\xFCck auf dem Ballen, H\xE4nde an Taille bzw. Beckenkamm, Daumen nach vorn.",
+    mainMistake: "Ellbogen wandern auf Brusth\xF6he \u2013 das wirkt flatterig statt breit. Ellbogen tief und au\xDFen halten.",
+    mobility: "Schultermobilit\xE4t f\xFCr die Ellbogen-Position, ohne dass die Schulterbl\xE4tter abstehen.",
+    photo: "F\xFCr weite Bildausschnitte; f\xFCr enge Ausschnitte wirkt der Doppelbizeps von hinten besser."
+  },
+  abs_thighs: {
+    judges: "Gerade und schr\xE4ge Bauchmuskeln, S\xE4gemuskel, Zwischenrippenmuskeln, Oberschenkelmasse und -trennung, Waden, Kontrolle der Mitte.",
+    setup: "Frontal, vorderes Bein gestreckt mit Ferse in den Boden, Zehen angezogen; H\xE4nde hinter dem Kopf, Ellbogen weit.",
+    mainMistake: "Den Bauch einziehen statt anspannen \u2013 das wirkt hohl. Ganz ausatmen und von unten nach oben fest machen.",
+    mobility: "H\xFCftbeuger und Dorsalflexion des vorderen Beins.",
+    photo: "Auf Fotos selten stark: einen Ellbogen tiefer nehmen und von der Seite der schr\xE4gen Bauchmuskeln fotografieren."
+  },
+  most_muscular: {
+    judges: "Gesamte Muskulatur von vorn: Trapez, Schulterrundung, Brust, Arme, Unterarme, Bauch, Oberschenkel. Die Schlusspose, die im Ged\xE4chtnis bleibt.",
+    setup: "Zwei Formen: F\xE4uste vor dem Bauchnabel (\u201ECrab\u201C) oder modern eine Hand an der H\xFCfte, eine Faust vorn.",
+    mainMistake: "Alles ist angespannt, auch das Gesicht. Kiefer locker und Blick ruhig halten \u2013 auch in der h\xE4rtesten Pose.",
+    mobility: "Nichts Besonderes; Nacken- und Trapez-Beweglichkeit l\xE4sst den Trapez-Zug nat\xFCrlich aussehen.",
+    photo: "Die moderne Form mit Hand an der H\xFCfte fotografiert sich deutlich besser als der Crab."
+  }
+};
+var poseGuideOf = (poseId) => POSE_GUIDE[poseId] ?? null;
+var QUARTER_TURNS = [
+  {
+    id: "front",
+    name: "Vorn",
+    text: "F\xFC\xDFe etwa schulterbreit, ein Fu\xDF wenige Zentimeter vor. H\xE4nde locker auf Oberschenkelh\xF6he (keine F\xE4uste, keine flachen H\xE4nde), Bauch fest, Lat offen, Schultern zur\xFCck. Die Taille ist am schmalsten, wenn du ganz ausatmest und am tiefsten Punkt anspannst."
+  },
+  {
+    id: "left",
+    name: "Seite links",
+    text: "Drehung ohne Spannungsverlust. Oberk\xF6rper ein wenig zu den Kampfrichtern \xF6ffnen, damit Brust und Bauch sichtbar bleiben, beide Oberschenkel fest."
+  },
+  {
+    id: "back",
+    name: "Hinten",
+    text: "Lat leicht \xF6ffnen, Schultern tief, Ges\xE4\xDF und Beinbeuger angespannt, Waden bereit. Kein Hohlkreuz."
+  },
+  {
+    id: "right",
+    name: "Seite rechts",
+    text: "Wie links, nur gespiegelt. Die Spannung zwischen den Drehungen halten \u2013 bewertet wird die ganze Runde, nicht nur der Moment der Pose."
+  }
+];
+var KUER_SEGMENTS = [
+  {
+    id: "entry",
+    name: "Auftritt",
+    range: [5, 8],
+    text: "An den Platz gehen und auf einen klaren Schlag ins Front Relaxed. Die Musik 2\u20133 Sekunden laufen lassen, bevor die erste Pose kommt."
+  },
+  {
+    id: "opening",
+    name: "Er\xF6ffnungspose",
+    range: [5, 8],
+    text: "Die st\xE4rkste Pose zuerst \u2013 der erste Eindruck setzt den Ton."
+  },
+  {
+    id: "front",
+    name: "Front-Sequenz",
+    range: [15, 20],
+    text: "Flie\xDFende \xDCberg\xE4nge zwischen den Frontposen, H\xF6hepunkte auf die Akzente der Musik."
+  },
+  {
+    id: "back",
+    name: "R\xFCcken-Sequenz",
+    range: [15, 20],
+    text: "R\xFCckenposen genauso sauber wie vorn \u2013 hier fallen viele ab, weil sie den R\xFCcken nie im Spiegel sehen."
+  },
+  {
+    id: "closing",
+    name: "Schlusspose",
+    range: [5, 10],
+    text: "Die Pose, an die sich die Kampfrichter erinnern sollen, auf den letzten H\xF6hepunkt."
+  }
+];
+var KUER_LENGTHS = [30, 45, 60, 90];
+var KUER_BPM = { min: 60, max: 160, fallback: 100 };
+function kuerPlan(totalSeconds, bpm = KUER_BPM.fallback) {
+  const total = Number.isFinite(totalSeconds) && totalSeconds > 0 ? Math.round(totalSeconds) : 60;
+  const tempo = Number.isFinite(bpm) && bpm >= KUER_BPM.min && bpm <= KUER_BPM.max ? bpm : KUER_BPM.fallback;
+  const mids = KUER_SEGMENTS.map((s) => (s.range[0] + s.range[1]) / 2);
+  const sum = mids.reduce((a2, b) => a2 + b, 0);
+  const out = [];
+  let start = 0;
+  KUER_SEGMENTS.forEach((s, i) => {
+    const last = i === KUER_SEGMENTS.length - 1;
+    const end = last ? total : Math.round(start + mids[i] / sum * total);
+    const seconds = end - start;
+    out.push({
+      id: s.id,
+      name: s.name,
+      start,
+      end,
+      seconds,
+      beats: Math.round(seconds * tempo / 60),
+      text: s.text
+    });
+    start = end;
+  });
+  return out;
+}
+var KUER_TIPS = [
+  "Amateure haben 60 Sekunden, Profis bis zu 90. Bewertet werden Pr\xE4sentation, Fluss, Musikalit\xE4t und Ausstrahlung \u2013 nicht die Anzahl der Posen.",
+  "Musik mit klarem Tempo (90\u2013120 BPM passt f\xFCr die meisten) und mindestens zwei H\xF6hepunkten f\xFCr die st\xE4rksten Posen.",
+  "Kein Gesang w\xE4hrend der Posen und keine Lieder zum Mitsingen \u2013 die Aufmerksamkeit soll bei dir bleiben.",
+  "Dreierregel: Die ganze K\xFCr mit Br\xE4une und \xD6l dreimal hintereinander sauber zeigen k\xF6nnen; bis zum Wettkampf f\xFCnfmal."
+];
+var JUDGING_ROUNDS = [
+  {
+    round: 1,
+    name: "Symmetrie & Balance",
+    share: [25, 30],
+    text: "In den Vierteldrehungen: ausgewogene Entwicklung ohne Schwachstellen. Ein stimmiges Gesamtbild schl\xE4gt hier oft mehr Masse mit schwachen Waden oder hinteren Schultern."
+  },
+  {
+    round: 2,
+    name: "Vergleich der Pflichtposen",
+    share: [40, 50],
+    text: "Der gr\xF6\xDFte Teil: Gruppen von 3\u20135 zeigen dieselben Posen nebeneinander. Typische Verluste: schwacher R\xFCcken im Doppelbizeps von hinten und H\xE4rte, die nur von vorn stimmt."
+  },
+  {
+    round: 3,
+    name: "K\xFCr",
+    share: [15, 20],
+    text: "Fluss, Musikalit\xE4t, Ausstrahlung. Z\xE4hlt weniger, entscheidet aber bei Gleichstand."
+  },
+  {
+    round: 4,
+    name: "Posedown",
+    share: [5, 10],
+    text: "Nur die besten 5\u20136. Eher Show, kann aber noch verschieben, wenn jemand sichtbar nachl\xE4sst."
+  }
+];
+var COSTS_PLACES = [
+  "Zu wenig Ausdauer \u2013 Einbruch in den 30-Sekunden-Halten.",
+  "Verkrampftes Gesicht trotz starker Form.",
+  "Streifige oder falsche Br\xE4une f\xFCr das Licht.",
+  "Unruhiger Blick statt fester Fixpunkt.",
+  "Posen der falschen Klasse."
+];
+var CLASS_COMPARISON = [
+  {
+    name: "Open Bodybuilding",
+    poses: "Alle 8 Pflichtposen inkl. Most Muscular",
+    kuer: "60 s Amateure, 90 s Profis",
+    outfit: "Knappe Posing-Hose",
+    focus: "Masse, H\xE4rte, Dichte, Symmetrie (Wettkampfform etwa 4\u20136 % KFA)"
+  },
+  {
+    name: "Classic Physique",
+    poses: "5 Pflichtposen, keine Most Muscular, dazu Lieblingspose",
+    kuer: "60 s Amateure, 90 s Profis",
+    outfit: "Schwarze Shorts statt Posing-Hose",
+    focus: "Golden-Era-\xC4sthetik: V-Form, schmale Taille, Proportion vor Masse"
+  },
+  {
+    name: "Men\u2019s Physique",
+    poses: "Nur Vierteldrehungen",
+    kuer: "Keine",
+    outfit: "Boardshorts",
+    focus: "Oberk\xF6rper, schmale Taille, Ausstrahlung; Beine werden nicht bewertet"
+  },
+  {
+    name: "Bikini",
+    poses: "4 Vierteldrehungen und T-Walk",
+    kuer: "30\u201360 s Model-Walk",
+    outfit: "Wettkampf-Bikini, Posing-Heels",
+    focus: "Ges\xE4\xDF und Form des Unterk\xF6rpers, Anmut, Pr\xE4senz; wenig H\xE4rte"
+  },
+  {
+    name: "Wellness",
+    poses: "4 Vierteldrehungen, Schwerpunkt R\xFCckenansicht",
+    kuer: "Keine",
+    outfit: "Zweiteiler mit bedeckender Hose, Posing-Heels",
+    focus: "Unterk\xF6rper und Ges\xE4\xDF, Beinbeuger, weichere \xC4sthetik ohne Streifen"
+  },
+  {
+    name: "Women\u2019s Physique / Bodybuilding",
+    poses: "Pflichtposen mit Side-Biceps-Varianten",
+    kuer: "30\u201360 s K\xFCr",
+    outfit: "Zweiteiler, Heels freiwillig",
+    focus: "Muskulatur, Symmetrie, H\xE4rte \u2013 angepasst an den weiblichen K\xF6rperbau"
+  }
+];
+var WOMEN_NOTES = [
+  "Tempo aus der H\xFCfte beim Model-Walk und in den Drehungen wirkt souver\xE4n; der aufrechte Gang der Herren wirkt in Damenklassen steif.",
+  "H\xE4nde und Arme: Bikini lockere Finger, Wellness Hand an der H\xFCfte, Physique voll angespannt.",
+  "Haare geh\xF6ren bei Bikini und Wellness zur Pose (\xFCber die Schulter), bei Physique und Bodybuilding meist nach hinten.",
+  "Posing-Heels sind bei Bikini und Wellness Pflicht, bei Physique und Bodybuilding freiwillig."
+];
+var PRACTICE_PHASES = [
+  {
+    id: "base",
+    weeks: [99, 13],
+    label: "Mehr als 12 Wochen",
+    sessions: "2\xD7 pro Woche",
+    minutes: "10 Minuten",
+    hold: "10\u201315 s",
+    goal: "Posen der eigenen Klasse kennenlernen, Regelwerk des Verbands lesen.",
+    holdTarget: 15
+  },
+  {
+    id: "w12",
+    weeks: [12, 10],
+    label: "12\u201310 Wochen",
+    sessions: "2\u20133\xD7 pro Woche",
+    minutes: "5\u201310 Minuten",
+    hold: "noch kein Ziel",
+    goal: "Mechanik jeder Pflichtpose lernen, mit Spiegel.",
+    holdTarget: null
+  },
+  {
+    id: "w10",
+    weeks: [9, 8],
+    label: "10\u20138 Wochen",
+    sessions: "3\u20134\xD7 pro Woche",
+    minutes: "10\u201315 Minuten",
+    hold: "5 s",
+    goal: "Jede Pose sauber treffen und kurz halten.",
+    holdTarget: 5
+  },
+  {
+    id: "w8",
+    weeks: [7, 6],
+    label: "8\u20136 Wochen",
+    sessions: "4\u20135\xD7 pro Woche",
+    minutes: "15\u201320 Minuten",
+    hold: "10\u201320 s",
+    goal: "1\u20132 komplette K\xFCr-Durchg\xE4nge je Einheit.",
+    holdTarget: 20
+  },
+  {
+    id: "w6",
+    weeks: [5, 4],
+    label: "6\u20134 Wochen",
+    sessions: "t\xE4glich",
+    minutes: "20\u201330 Minuten",
+    hold: "30\u201345 s",
+    goal: "Videoanalyse, R\xFCcken t\xE4glich filmen.",
+    holdTarget: 45
+  },
+  {
+    id: "w4",
+    weeks: [3, 2],
+    label: "4\u20132 Wochen",
+    sessions: "t\xE4glich",
+    minutes: "30\u201340 Minuten",
+    hold: "45\u201360 s",
+    goal: "Generalprobe mit Br\xE4une, \xD6l und hartem Licht.",
+    holdTarget: 60
+  },
+  {
+    id: "w2",
+    weeks: [1, 1],
+    label: "Letzte 2 Wochen / Peak Week",
+    sessions: "t\xE4glich, in der Peak Week 2\xD7",
+    minutes: "30\u201340 bzw. 2\xD7 20\u201330 Minuten",
+    hold: "60 s",
+    goal: "Mindestens eine Generalprobe mit Br\xE4une und \xD6l, K\xFCr 3\u20135\xD7 am St\xFCck.",
+    holdTarget: 60
+  },
+  {
+    id: "day",
+    weeks: [0, 0],
+    label: "Wettkampftag",
+    sessions: "einmal",
+    minutes: "5\u201310 Minuten",
+    hold: "\u2014",
+    goal: "Nur Pump-up und kurzes Durchgehen der Posen.",
+    holdTarget: null
+  }
+];
+function weeksUntil(showIso, todayIso2) {
+  const a2 = Date.parse(`${todayIso2}T00:00:00Z`);
+  const b = Date.parse(`${showIso}T00:00:00Z`);
+  if (!Number.isFinite(a2) || !Number.isFinite(b)) return null;
+  const days3 = Math.round((b - a2) / 864e5);
+  if (days3 < 0) return null;
+  if (days3 === 0) return 0;
+  return Math.max(1, Math.floor(days3 / 7));
+}
+function practicePhase(weeksOut) {
+  if (weeksOut <= 0) return PRACTICE_PHASES.find((p) => p.id === "day");
+  if (weeksOut > 12) return PRACTICE_PHASES[0];
+  if (weeksOut <= 1) return PRACTICE_PHASES.find((p) => p.id === "w2");
+  return PRACTICE_PHASES.find((p) => weeksOut <= p.weeks[0] && weeksOut >= p.weeks[1]);
+}
+function holdVerdict(phase, ownSeconds) {
+  if (ownSeconds === null || !Number.isFinite(ownSeconds) || ownSeconds <= 0) {
+    return { tone: "info", text: "Trage deine l\xE4ngste saubere Haltedauer ein (ohne Zittern)." };
+  }
+  if (phase.holdTarget === null) {
+    return { tone: "info", text: "In dieser Phase z\xE4hlt die Technik, noch keine Haltedauer." };
+  }
+  if (ownSeconds >= phase.holdTarget) {
+    return { tone: "ok", text: `Ziel dieser Phase erreicht (${phase.holdTarget} s).` };
+  }
+  return {
+    tone: "warn",
+    text: `Noch ${phase.holdTarget - ownSeconds} s bis zum Ziel dieser Phase (${phase.holdTarget} s). Bei Profi-Shows wird eine Pose oft 30 s und l\xE4nger gehalten.`
+  };
+}
+var ISOMETRIC_PROTOCOL = [
+  ["Dauer", "30\u201360 s je Pose"],
+  ["H\xE4ufigkeit", "t\xE4glich in den letzten 4\u20136 Wochen"],
+  ["Umfang", "alle Pflichtposen der eigenen Klasse"],
+  ["Ziel", "Ausdauer, Muskelgef\xFChl, neuronale Ansteuerung"]
+];
+var ISOMETRIC_NOTES = [
+  "Halten bei mittlerer bis langer Muskell\xE4nge steigert die Kraftausdauer; messbare Anpassungen nach 8\u201312 Wochen (Lum & Barbosa 2019; Oranchuk et al. 2019).",
+  "Vakuum: morgens n\xFCchtern 3\u20135 S\xE4tze \xE0 30\u201360 s, \xFCber 4\u20136 Wochen \u2013 trainiert den queren Bauchmuskel und macht die Taille unter Licht sichtbar schmaler (Hodges & Richardson 1996).",
+  "Ohne Spiegel \xFCben: Auf der B\xFChne gibt es keinen. Die Pose muss sich von innen richtig anf\xFChlen.",
+  "Unter Erm\xFCdung \xFCben: K\xFCr direkt nach einer harten Einheit \u2013 dann f\xFChlt sich der Wettkampftag leichter an.",
+  "Bei hartem Licht \xFCben: mittags drau\xDFen (Licht von oben) kommt dem B\xFChnenlicht am n\xE4chsten.",
+  "Kiefer locker, Blick auf einen festen Punkt in der Reihe \u2013 nicht auf die Gesichter der Kampfrichter."
+];
+var PUMP_METHODS = [
+  [
+    "Konzentrisch",
+    "12\u201320 Wiederholungen mit mittlerem Widerstand f\xFCr Blutvolumen \u2013 die verl\xE4ssliche Grundf\xFClle."
+  ],
+  [
+    "Isometrisches Dr\xFCcken",
+    "5\u201310 s in der k\xFCrzesten Position halten \u2013 gut f\xFCr Unterarme, Waden, seitliche Schultern."
+  ],
+  [
+    "Pump-Snack",
+    "Reiswaffeln mit Honig oder Marmelade, Prise Salz, falls vertr\xE4glich etwas Zartbitterschokolade \u2013 20\u201340 min vor dem Auftritt."
+  ]
+];
+var SHRINK_WRAP = "Dieselben 5 kg Muskeln k\xF6nnen je nach Pump und Pose wie 8 kg oder wie 2 kg wirken: Haut liegt eng am Muskel, Adern sichtbar, nichts wirkt weich.";
+var DIAGNOSIS = [
+  {
+    id: "blackout",
+    symptom: "Einbruch nach zwei Posen",
+    sign: "Die ersten Posen sitzen, ab der dritten wird der K\xF6rper starr.",
+    fix: "Ausdauer fehlt: ab 4 Wochen vorher mindestens drei komplette K\xFCr-Durchg\xE4nge am St\xFCck."
+  },
+  {
+    id: "face",
+    symptom: "Verkrampftes Gesicht",
+    sign: "Starke Form, aber das Gesicht verr\xE4t die Anstrengung.",
+    fix: "Lockeren Kiefer und ruhigen Blick gezielt \xFCben \u2013 besonders in Most Muscular und Doppelbizeps."
+  },
+  {
+    id: "back",
+    symptom: "Schwache zweite H\xE4lfte",
+    sign: "Frontposen scharf, R\xFCckenposen weich.",
+    fix: "Ab Woche 4 den R\xFCcken t\xE4glich filmen und Doppelbizeps sowie Lat-Spread von hinten drillen."
+  },
+  {
+    id: "tan",
+    symptom: "Br\xE4une-Desaster",
+    sign: "Streifen unter dem Licht durch sp\xE4tes Auftragen, Schwei\xDF oder Reibung.",
+    fix: "Sp\xE4testens 2 Wochen vorher Generalprobe mit Br\xE4une, \xD6l und hartem Licht."
+  },
+  {
+    id: "cramps",
+    symptom: "Kr\xE4mpfe in den Posen",
+    sign: "Wade im Doppelbizeps, Oberschenkel in der Side Chest.",
+    fix: "Zu aggressives Wasser-/Natrium-Spiel in den letzten 24 h \u2013 ein Peak-Week-Fehler, kein Posing-Fehler (siehe Peak Week)."
+  },
+  {
+    id: "standing",
+    symptom: "Nachl\xE4ssiges Stehen",
+    sign: "Zwischen den Posen f\xE4llt die Spannung ab.",
+    fix: "Relaxed-Posen vorn, seitlich und hinten genauso ernst \xFCben wie die Pflichtposen."
+  },
+  {
+    id: "division",
+    symptom: "Posen der falschen Klasse",
+    sign: "Most Muscular in Classic Physique, Posing-Hose in Men\u2019s Physique.",
+    fix: "Regelwerk des Verbands zu Beginn der Vorbereitung lesen, nicht am Ende."
+  }
+];
+var MENTAL = [
+  {
+    id: "before",
+    name: "Vor der Show",
+    items: [
+      [
+        "Sicherheit aus Vorbereitung",
+        "Generalproben mit Br\xE4une, \xD6l, Licht und Musik \u2013 die K\xFCr soll vor dem Wettkampf fast langweilig sein."
+      ],
+      [
+        "Visualisieren",
+        "T\xE4glich 5 Minuten mit geschlossenen Augen den Auftritt durchgehen: B\xFChne, jede Pose, Blick zu den Kampfrichtern."
+      ],
+      [
+        "Kleine Erfolge notieren",
+        "Saubere K\xFCr, ein halbes Prozent weniger Fett, eine engere Side Chest \u2013 das h\xE4lt \xFCber die harten Wochen."
+      ]
+    ]
+  },
+  {
+    id: "stage",
+    name: "Auf der B\xFChne",
+    items: [
+      [
+        "Aufgabe statt Ergebnis",
+        "Wer an \u201EGewinne ich?\u201C denkt, posiert schlechter. Den Fokus auf die Abfolge der Muskeln je Pose legen \u2013 das l\xE4sst sich \xFCben."
+      ],
+      ["Fixpunkt", "Ein fester Punkt in der Reihe statt suchender Blicke."],
+      [
+        "Auch am Rand",
+        "Auch ganz au\xDFen in der Reihe sehen dich die Kampfrichter \u2013 die Spannung bleibt."
+      ]
+    ]
+  },
+  {
+    id: "after",
+    name: "Nach der Show",
+    items: [
+      [
+        "Tief einplanen",
+        "2\u20134 Wochen flach oder leer f\xFChlen ist normal. Die ersten zwei Wochen vorher planen: leichtes Training, lockere Mahlzeiten, neues Ziel."
+      ],
+      [
+        "Leben neben dem Spiegel",
+        "Arbeit, Freunde und Hobbys w\xE4hrend der Vorbereitung pflegen \u2013 dann f\xE4llt das Loch flacher aus."
+      ],
+      [
+        "Umdeuten",
+        "\u201EIch erhole mich \u2013 so sieht Woche 1 nach der Show aus\u201C statt \u201EIch sehe schlimm aus\u201C."
+      ]
+    ]
+  }
+];
+var MENTAL_HELP = "Hilfe holen bei Traurigkeit l\xE4nger als 4 Wochen, Anzeichen einer Essst\xF6rung, Substanzgebrauch zur Bew\xE4ltigung oder Gedanken an Selbstverletzung.";
+var PHOTO_RULES = [
+  ["15\u201330\xB0 drehen", "Frontal wirkt wie eine Wand, schr\xE4g wie eine Skulptur."],
+  [
+    "Seitenlicht 45\xB0 \xFCber Augenh\xF6he",
+    "Modelliert am zuverl\xE4ssigsten; Frontlicht macht flach, Gegenlicht nur Silhouette."
+  ],
+  ["Kinn leicht hoch, Schultern tief", "Streckt den Hals, der Trapez wirkt im Kontrast st\xE4rker."],
+  [
+    "Blick hinter die Kamera",
+    "Ein Punkt 30\u201360 cm hinter dem Objektiv wirkt souver\xE4n, direkt in die Linse bem\xFCht."
+  ],
+  ["Ausatmen, dann anspannen", "Am Ende der Ausatmung: Brust bleibt weit, Bauch wird sichtbar."],
+  ["Arm vom K\xF6rper", "15\u201320\xB0 Abstand \u2013 sonst verschmelzen Arm und Rumpf zu einer Fl\xE4che."],
+  [
+    "Etwas Bewegung",
+    "Gewicht verlagern, halber Schritt, Hand durchs Haar \u2013 rein statisch wirkt steif."
+  ],
+  ["Vor Ort pr\xFCfen", "Zwischen den Sets 2 Minuten auf die Vorschau schauen und anpassen."]
+];
+var PHOTO_BEST = "Am besten f\xFCr Fotos: Doppelbizeps von hinten, Side Chest und die moderne Most Muscular. Front Lat Spread und Bauch-Beine-Pose f\xFCr die Kamera abwandeln oder weglassen.";
+var FEDERATIONS = [
+  {
+    id: "ifbb",
+    name: "IFBB Pro League",
+    short: "Masse, Dichte, dramatische Proportionen",
+    text: "Gr\xF6\xDFe bei sehr guter H\xE4rte; F\xFClle z\xE4hlt mehr als hauchd\xFCnne Haut. Die Most Muscular ist ein Kernst\xFCck."
+  },
+  {
+    id: "natural",
+    name: "Natural-Verb\xE4nde",
+    short: "Moderater Standard, sehr scharfe H\xE4rte",
+    text: "Weniger Masse erwartet, daf\xFCr klare Trennung und Linien. Dopingkontrollen \u2013 Supplements vorher gegen die Liste des Verbands pr\xFCfen."
+  },
+  {
+    id: "classic",
+    name: "Classic Physique",
+    short: "V-Form, schmale Taille, Golden Era",
+    text: "Proportion und Linie vor Masse; Vakuum und Lieblingspose geh\xF6ren dazu, die Most Muscular nicht."
+  },
+  {
+    id: "mp",
+    name: "Men\u2019s Physique",
+    short: "Oberk\xF6rper, Taille, Ausstrahlung",
+    text: "Bewertet werden Oberk\xF6rper, Taille, Haltung und Gesicht; Beine bleiben unter den Shorts."
+  }
+];
+var REPUTATION = "Ungeschriebene Regel: Kampfrichter sprechen miteinander. Wer fr\xFCh da, vorbereitet und hilfsbereit ist, gewinnt \xFCber mehrere Shows bei knappen Entscheidungen eher.";
+var NON_COMPETITOR = [
+  [
+    "Besseres Muskelgef\xFChl",
+    "Innerer Fokus steigerte beim Bankdr\xFCcken die EMG-Aktivit\xE4t von Brust (+22 %) und Trizeps (+26 %) (Calatayud et al. 2016) \u2013 Posing ist innerer Fokus pur."
+  ],
+  ["Isometrische Kraft", "2\u20133\xD7 pro Woche Posing ist echtes Zusatztraining, keine Show."],
+  [
+    "Ehrlicher Blick",
+    "5 Minuten vor dem Spiegel zeigen Schwachstellen, Seitenunterschiede und Mobilit\xE4tsgrenzen deutlicher als jedes Foto."
+  ]
+];
+var NON_COMPETITOR_PLAN = "10 Minuten, 2\u20133\xD7 pro Woche nach dem Training im Pump: alle 8 Pflichtposen je 15 s halten, Schwaches oder Ungleiches notieren und alle 4 Wochen Check-In-Fotos aus denselben Winkeln.";
+var POSING_FAQ = [
+  [
+    "Welche 8 Pflichtposen gibt es?",
+    "Doppelbizeps vorn, Lat Spread vorn, Side Chest, Side Triceps, Doppelbizeps hinten, Lat Spread hinten, Bauch & Beine, Most Muscular. Classic Physique zeigt f\xFCnf davon ohne Most Muscular."
+  ],
+  [
+    "Was ist die \u201EArnold-Pose\u201C?",
+    "Meist der Doppelbizeps von vorn mit 110\u2013120\xB0 im Ellbogen und supinierten Handgelenken; manchmal auch die moderne Most Muscular mit Hand an der H\xFCfte."
+  ],
+  [
+    "Wie lange vorher mit dem \xDCben anfangen?",
+    "Sp\xE4testens 12 Wochen vorher \u2013 siehe \xDCbungsplan oben. Wer zu sp\xE4t anf\xE4ngt, verliert in den langen Halten."
+  ],
+  [
+    "Wie lange muss ich eine Pose halten k\xF6nnen?",
+    "Nach 12 Wochen jede Pflichtpose 60 s ohne Zittern. In Vergleichen dauert eine Pose oft 30 s und mehr."
+  ],
+  [
+    "Was betont das R\xFCcken-Posing?",
+    "Die ganze hintere Kette \u2013 Trapez, Lat, R\xFCckenstrecker, Ges\xE4\xDF, Beinbeuger, Waden. Es wird am wenigsten ge\xFCbt, weil man es nicht im Spiegel sieht: filmen."
+  ],
+  [
+    "Was unterscheidet Damen-Posing?",
+    "Vor allem die Klasse: Bikini und Wellness mit Drehungen und Walk, Physique mit Pflichtposen und Side-Biceps-Varianten; dazu Tempo aus der H\xFCfte, Haare und Heels."
+  ]
+];
+var POSING_GUIDE_SOURCE = "Zusammengefasst in eigenen Worten nach dem Posing-Leitfaden von BellyProof (Robert Blundy) mit den dort genannten Studien. Kein Ersatz f\xFCr Regelwerk und Coach.";
+
+// src/domain/peakWeek.ts
+var peakWeek_exports = {};
+__export(peakWeek_exports, {
+  AFTER_NOTES: () => AFTER_NOTES,
+  BODY_FAT_TEXT: () => BODY_FAT_TEXT,
+  GUT_DROP: () => GUT_DROP,
+  GUT_EMERGENCY: () => GUT_EMERGENCY,
+  GUT_FIBER: () => GUT_FIBER,
+  GUT_KEEP: () => GUT_KEEP,
+  LB_TO_KG: () => LB_TO_KG,
+  PACKING: () => PACKING,
+  PACKING_EXTRAS: () => PACKING_EXTRAS,
+  PACKING_KEY: () => PACKING_KEY,
+  PRESENTATION: () => PRESENTATION,
+  PUMP_NOTE: () => PUMP_NOTE,
+  PUMP_TECHNIQUE: () => PUMP_TECHNIQUE,
+  PW_BASICS: () => PW_BASICS,
+  PW_CAUTION: () => PW_CAUTION,
+  PW_CONTEXTS: () => PW_CONTEXTS,
+  PW_COUNTERINTUITIVE: () => PW_COUNTERINTUITIVE,
+  PW_FAQ: () => PW_FAQ,
+  PW_FEMALE: () => PW_FEMALE,
+  PW_FEMALE_CLASSES: () => PW_FEMALE_CLASSES,
+  PW_SAFETY: () => PW_SAFETY,
+  PW_SOURCE: () => PW_SOURCE,
+  PW_WHY: () => PW_WHY,
+  READINESS: () => READINESS,
+  READINESS_KEY: () => READINESS_KEY,
+  SHOW_CHECKLIST: () => SHOW_CHECKLIST,
+  SHOW_DAY_NOTE: () => SHOW_DAY_NOTE,
+  SPILLOVER_TEXT: () => SPILLOVER_TEXT,
+  TEST_PROTOCOL: () => TEST_PROTOCOL,
+  bodyFatStatus: () => bodyFatStatus,
+  leanMass: () => leanMass,
+  parseTicks: () => parseTicks,
+  peakWeekNotes: () => peakWeekNotes,
+  peakWeekPlan: () => peakWeekPlan,
+  pumpStack: () => pumpStack,
+  readinessVerdict: () => readinessVerdict,
+  reverseDiet: () => reverseDiet,
+  serializeTicks: () => serializeTicks,
+  showDaySchedule: () => showDaySchedule,
+  spilloverPlan: () => spilloverPlan,
+  targetBodyFat: () => targetBodyFat,
+  toggleTick: () => toggleTick
+});
+var LB_TO_KG = 0.45359237;
+var PW_CONTEXTS = [
+  ["stage", "Wettkampfb\xFChne"],
+  ["photo", "Fotoshooting"],
+  ["screen", "Bildschirm / Film"]
+];
+var PW_FEMALE_CLASSES = [
+  ["bodybuilding", "Bodybuilding"],
+  ["physique", "Women\u2019s Physique"],
+  ["wellness", "Wellness"],
+  ["bikini", "Bikini"]
+];
+var FEMALE_BF = {
+  bodybuilding: [8, 10],
+  physique: [9, 11],
+  wellness: [11, 13],
+  bikini: [10, 14]
+};
+var MALE_BF = {
+  stage: [6, 8],
+  photo: [8, 12],
+  screen: [8, 14]
+};
+function targetBodyFat(sex, context, cls) {
+  if (sex === "f") return FEMALE_BF[cls];
+  return MALE_BF[context];
+}
+function bodyFatStatus(bf, target) {
+  if (bf === null || !Number.isFinite(bf) || bf <= 0) return "unknown";
+  if (bf < target[0]) return "below";
+  if (bf > target[1]) return "above";
+  return "within";
+}
+var BODY_FAT_TEXT = {
+  unknown: "K\xF6rperfett eintragen, um zu sehen, wo du im Zielbereich stehst.",
+  below: "Unter dem Bereich \u2013 sehr trocken. Achte in der Woche auf Energie und Erholung.",
+  within: "Im Zielbereich f\xFCr diese Klasse.",
+  above: "\xDCber dem Bereich: Die Peak Week sch\xE4rft nur, was da ist \u2013 fehlender Fettabbau l\xE4sst sich in 7 Tagen nicht nachholen. Eher den Termin verschieben."
+};
+function leanMass(weightKg, bf) {
+  if (!Number.isFinite(weightKg) || weightKg <= 0) return null;
+  if (bf === null || !Number.isFinite(bf) || bf <= 0 || bf >= 70) return null;
+  return Math.round(weightKg * (1 - bf / 100) * 10) / 10;
+}
+var RULES3 = [
+  {
+    id: "deplete",
+    days: "7\u20135",
+    phase: "Entleeren",
+    carbs: [1, 2],
+    carbFoods: "Normal essen, Kohlenhydrate niedrig",
+    water: [100, 100],
+    sodium: [2, 3],
+    volumeCut: 40,
+    training: "Leichte Ganzk\xF6rper-Zirkel, 15\u201320 Wdh. bei 50\u201360 % 1RM (freiwillig)",
+    protein: [2.5, 3]
+  },
+  {
+    id: "load",
+    days: "4\u20133",
+    phase: "Laden",
+    carbs: [8, 12],
+    carbFoods: "Wei\xDFer Reis, Kartoffeln, Dextrose",
+    water: [100, 100],
+    sodium: [2, 3],
+    volumeCut: 50,
+    training: "Kein schweres Beintraining, Oberk\xF6rper erhalten, Posing",
+    protein: [2.5, 3]
+  },
+  {
+    id: "peak",
+    days: "2",
+    phase: "Peak",
+    carbs: [10, 12],
+    carbFoods: "Wei\xDFer Reis, Kartoffeln, Reiswaffeln",
+    water: [60, 80],
+    sodium: [2, 3],
+    volumeCut: 60,
+    training: "Minimales Volumen, leichter Pump, viel Posing",
+    protein: [2.2, 2.5]
+  },
+  {
+    id: "taper",
+    days: "1",
+    phase: "Ausklingen",
+    carbs: [4, 6],
+    carbFoods: "Ballaststoffarm, leicht verdaulich",
+    water: [60, 80],
+    sodium: [2, 3],
+    volumeCut: 60,
+    training: "Minimales Volumen, Posing",
+    protein: [2.2, 2.5]
+  },
+  {
+    id: "show",
+    days: "Tag X",
+    phase: "Wettkampftag",
+    carbs: [4, 6],
+    carbFoods: "Ballaststoffarm, leicht verdaulich",
+    water: [30, 40],
+    sodium: [4, 5],
+    volumeCut: null,
+    training: "Nur Pump: 15\u201320 min, 60\u201390 min vor dem Auftritt",
+    protein: [1.5, 2]
+  }
+];
+var round5 = (v, step2) => Number((Math.round(v / step2) * step2).toFixed(step2 < 1 ? 1 : 0));
+var scale = (r2, f, step2) => [
+  round5(r2[0] * f, step2),
+  round5(r2[1] * f, step2)
+];
+function peakWeekPlan(input) {
+  const w = input.weightKg;
+  if (!Number.isFinite(w) || w < 30 || w > 250) return [];
+  const lbm = leanMass(w, input.bodyFat);
+  const luteal = input.sex === "f" && input.luteal === true;
+  return RULES3.map((r2) => {
+    const carbs = luteal && (r2.id === "load" || r2.id === "peak") ? [6, 8] : r2.carbs;
+    return {
+      id: r2.id,
+      days: r2.days,
+      phase: r2.phase,
+      carbsG: scale(carbs, w, 5),
+      carbFoods: r2.carbFoods,
+      waterL: [round5(r2.water[0] * w / 1e3, 0.1), round5(r2.water[1] * w / 1e3, 0.1)],
+      sodiumG: r2.sodium,
+      volumeCut: r2.volumeCut,
+      training: r2.training,
+      proteinG: lbm === null ? null : scale(r2.protein, lbm, 5)
+    };
+  });
+}
+function peakWeekNotes(input) {
+  const out = [];
+  if (input.sex === "f") {
+    out.push(
+      "Natrium sanfter senken: in den letzten 48 h h\xF6chstens um etwa 30 % statt 50 % \u2013 der Aldosteron-R\xFCckschlag ist bei Frauen st\xE4rker."
+    );
+    if (input.luteal) {
+      out.push(
+        "Lutealphase: mit 0,5\u20131,5 kg zus\xE4tzlichem Wasser rechnen; das Laden ist schon auf 6\u20138 g/kg gesenkt."
+      );
+    } else {
+      out.push(
+        "Den Termin wenn m\xF6glich in die fr\xFChe Follikelphase (Tag 1\u20137 nach der Periode) legen \u2013 dort ist die Glykogenspeicherung am h\xF6chsten."
+      );
+    }
+    out.push(
+      "Termin in der Woche vor der Periode: in der letzten Woche Kalium vorladen (3\u20134 g/Tag) und akzeptieren, dass es weicher aussieht \u2013 das ist hormonell, nicht das Protokoll."
+    );
+  }
+  if (input.context === "photo") {
+    out.push(
+      "Fotoshooting: K\xF6rperfett eher 1\u20132 % h\xF6her (Kameras bestrafen D\xFCnnheit), Wasser in den letzten 24 h eher 30 ml/kg, und den Pump \xFCber das Shooting wiederholen (100\u2013150 ml Wasser, 20 g schnelle Kohlenhydrate, neu pumpen)."
+    );
+  }
+  if (input.context === "screen") {
+    out.push(
+      "Film/Drehtage: Form \xFCber mehrere Tage halten statt einmal spitz zu peaken \u2013 Energie f\xFCr lange Tage ist wichtiger als die letzte H\xE4rte."
+    );
+  }
+  return out;
+}
+var PW_WHY = [
+  [
+    "Kohlenhydrate pro kg",
+    "Glykogen wird in den Muskeln gespeichert und w\xE4chst mit der Muskelmasse. Erst entleeren, dann laden \u2013 sonst wird nur aufgef\xFCllt, nicht \xFCberkompensiert."
+  ],
+  [
+    "Wasser erst hoch, dann runter",
+    "Viel Trinken drosselt das Hormon, das Wasser zur\xFCckh\xE4lt. Das wirkt noch 1\u20132 Tage nach, wenn die Menge sinkt \u2013 du scheidest weiter aus."
+  ],
+  [
+    "Natrium gleichbleibend",
+    "Salz weglassen l\xF6st Aldosteron aus und h\xE4lt Wasser zur\xFCck \u2013 das Gegenteil der Absicht. Gleichm\xE4\xDFiges Natrium macht das Wasser-Ausklingen erst m\xF6glich."
+  ],
+  [
+    "Volumen runter, Intensit\xE4t bleibt",
+    "Weniger S\xE4tze, damit sich Glykogen sammelt, ohne die Muskeln wieder zu leeren."
+  ]
+];
+var PW_COUNTERINTUITIVE = [
+  "Wer backstage am trockensten ist, ist oft am flachsten: Jedes Gramm Glykogen bindet 2\u20133 g Wasser in der Zelle. Ziel ist F\xFClle im Muskel, nicht unter der Haut.",
+  "Die Entleerungstage f\xFChlen sich wie Verlust an \u2013 flach, schwach, gereizt. Genau das macht die Speicher danach gierig.",
+  "Salz zu streichen ist der schnellste Weg, am Tag X weich auszusehen.",
+  "8 Liter am Tag, um am Ende weniger zu halten: Die Reihenfolge ist das Protokoll."
+];
+var PW_SAFETY = [
+  "Ausgangswerte zum vorherigen \xDCben, keine \xE4rztliche Verordnung. Nichts in der Peak Week zum ersten Mal machen \u2013 Laden, Wasser und Supplements vorher in einer Trainingswoche testen.",
+  "Abbrechen und \xE4rztlich abkl\xE4ren bei Herzklopfen, Kr\xE4mpfen, die nicht nachlassen, Schwindel oder Unf\xE4higkeit zu stehen, Verwirrtheit oder dunklem Urin. Beschrieben sind Klinikaufnahmen wegen Hypokali\xE4mie sowie Wasservergiftung mit Rhabdomyolyse.",
+  "Keine Diuretika. Bei Nieren-, Herz-, Blutdruck- oder Blutzuckererkrankungen, Schwangerschaft oder Medikamenten, die Wasser oder Elektrolyte beeinflussen: vorher \xE4rztlich besprechen."
+];
+var READINESS = [
+  "Bauchmuskeln bei hellem Licht sichtbar, ohne einzuziehen \u2013 mit Ansatz der Leistenlinie im Stehen.",
+  "Trennung an Oberschenkeln und Schultern auch entspannt nachzeichenbar.",
+  "Adern an Armen, Schultern und Unterbauch, ohne ausgezehrt zu wirken.",
+  "Kaum Fett am unteren R\xFCcken \u2013 der letzte Speicher und der beste Hinweis auf echte Wettkampfform.",
+  "Keine H\xFCftpolster, auch entspannt mit vollem Atemzug.",
+  "Bewegungstest: Video beim Gehen im Tageslicht \u2013 der Bauch bleibt in Bewegung definiert.",
+  "Blitztest: Blitzfoto ohne \xD6l, Pump und Anspannen \u2013 immer noch hart und trocken."
+];
+function readinessVerdict(checked) {
+  const n3 = READINESS.length;
+  if (checked >= n3)
+    return { tone: "ok", text: "Alle Punkte erf\xFCllt \u2013 die Peak Week kann sch\xE4rfen." };
+  if (checked >= n3 - 2)
+    return { tone: "info", text: "Fast bereit \u2013 die offenen Punkte ehrlich pr\xFCfen." };
+  return {
+    tone: "warn",
+    text: "Noch nicht trocken genug. Kein Trick ersetzt fehlenden Fettabbau \u2013 lieber den Termin verschieben."
+  };
+}
+var READINESS_KEY = "lifespan.peakweek.bereit";
+var SHOW_STEPS = [
+  {
+    m: 720,
+    label: "Vorabend",
+    text: () => "Letzte kleine Kohlenhydrat-Mahlzeit: Reis und mageres Protein, fett- und ballaststoffarm, nichts Neues. 200\u2013300 ml Wasser dazu, danach nichts mehr."
+  },
+  {
+    m: 480,
+    label: "Aufstehen",
+    text: () => "Kleine trockene Mahlzeit: Reiswaffeln mit Marmelade und einer Prise Salz, 100\u2013200 ml Wasser mit Elektrolyten, 10 min gehen."
+  },
+  {
+    m: 240,
+    label: "T \u2212 4 h",
+    text: () => "Zweite kleine Kohlenhydrat-Mahlzeit (Reiswaffeln, S\xFC\xDFkartoffel oder Pfannkuchen), 300\u2013500 mg Natrium \xFCber das Essen, keine zus\xE4tzliche Fl\xFCssigkeit."
+  },
+  {
+    m: 120,
+    label: "T \u2212 2 h",
+    text: () => "Pump-Snack: 50\u201380 g schnelle Kohlenhydrate (Marmelade, Honig, Zartbitterschokolade) mit Salz; sanft Schultern, Bizeps und Waden pumpen."
+  },
+  {
+    m: 90,
+    label: "T \u2212 90 min",
+    text: () => "Letzte Schicht Br\xE4une auftragen und trocknen lassen, letzter Toilettengang."
+  },
+  {
+    m: 60,
+    label: "T \u2212 60 min",
+    text: (w) => `Wenn vorher getestet: Citrullin 6\u20138 g, Glycerol ${Math.round(w)} g (1 g/kg). Pump-up: viele Wiederholungen, wenig Widerstand f\xFCr Brust, R\xFCcken, Arme.`
+  },
+  {
+    m: 30,
+    label: "T \u2212 30 min",
+    text: () => "\xD6l d\xFCnn auftragen und abtupfen, Posing-Hose an, letzte 5\u201310 min Pump f\xFCr schw\xE4chere Partien."
+  },
+  {
+    m: 10,
+    label: "T \u2212 10 min",
+    text: () => "Pumpen beenden, ruhig stehen und atmen, Br\xE4une im Spiegel pr\xFCfen, Wasser aus dem Mund."
+  },
+  { m: 0, label: "B\xFChne", text: () => "Raus, Aufrufpose, halten. Die Arbeit ist getan." }
+];
+var pad3 = (n3) => String(n3).padStart(2, "0");
+function showDaySchedule(callTime, weightKg) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(callTime.trim());
+  if (!m) return null;
+  const h = Number(m[1]);
+  const min2 = Number(m[2]);
+  if (h > 23 || min2 > 59) return null;
+  const call = h * 60 + min2;
+  const w = Number.isFinite(weightKg) && weightKg > 0 ? weightKg : 80;
+  return SHOW_STEPS.map((s) => {
+    const t = ((call - s.m) % 1440 + 1440) % 1440;
+    return {
+      minutesBefore: s.m,
+      label: s.label,
+      clock: `${pad3(Math.floor(t / 60))}:${pad3(t % 60)}`,
+      text: s.text(w)
+    };
+  });
+}
+var SHOW_DAY_NOTE = "F\xFCr Abendshows dieselben Abst\xE4nde verschieben, aber nie zusammendr\xFCcken \u2013 ein gehetztes Pump-up wirkt auf der B\xFChne wie Panik. Jeder Schritt sollte in einer Generalprobe ge\xFCbt sein.";
+var SHOW_CHECKLIST = [
+  ["45 min vorher", ["Pump-Snacks essen", "Leicht aufw\xE4rmen", "Licht pr\xFCfen"]],
+  ["30 min vorher", ["Pump-up beginnen", "\xD6l bzw. Glanz auftragen", "Letzter Spiegel-Check"]],
+  ["10 min vorher", ["Pump-up beenden", "Posen durchgehen", "Mental sammeln"]]
+];
+function spilloverPlan(weightKg) {
+  if (!Number.isFinite(weightKg) || weightKg < 30 || weightKg > 250) return null;
+  return {
+    carbsG: scale([1, 2], weightKg, 5),
+    waterL: [round5(30 * weightKg / 1e3, 0.1), round5(40 * weightKg / 1e3, 0.1)],
+    reloadG: scale([3, 4], weightKg, 5)
+  };
+}
+var SPILLOVER_TEXT = [
+  "Spillover: Die Muskeln bekommen mehr Kohlenhydrate, als sie als Glykogen speichern k\xF6nnen \u2013 der Rest bleibt unter der Haut und wirkt weich. Meist zu viel (\xFCber 12 g/kg in 24 h), zu sp\xE4t (weniger als 36 h vorher) oder beides.",
+  "Die Speicher sind begrenzt: etwa 500\u2013800 g in der Muskulatur eines muskul\xF6sen Mannes plus 80\u2013120 g in der Leber. Danach hilft mehr nicht, sondern schadet.",
+  "Fr\xFCh erkannt (24 h vorher) meist korrigierbar, innerhalb von 12 h kaum noch. Deshalb das volle Laden einmal in der Vorbereitung testen."
+];
+function pumpStack(weightKg) {
+  const w = Number.isFinite(weightKg) && weightKg > 0 ? weightKg : null;
+  return [
+    ["L-Citrullin-Malat", "6\u20138 g", "mehr Durchblutung (\xFCber Arginin \u2192 Stickstoffmonoxid)"],
+    [
+      "Glycerol",
+      w ? `${Math.round(w)} g + 500 ml Wasser` : "1 g/kg + 500 ml Wasser",
+      "mehr Zellvolumen; nur getestet und nicht bei stark gesenktem Wasser (Kr\xE4mpfe, Hyponatri\xE4mie)"
+    ],
+    ["Rote-Bete-Extrakt", "500 mg", "Nitrat \u2192 Stickstoffmonoxid auf eigenem Weg"],
+    ["Natrium (freiwillig)", "300\u2013500 mg", "unterst\xFCtzt die Adern"]
+  ];
+}
+var PUMP_NOTE = "60 min vor dem Auftritt nehmen, Wirkung am st\xE4rksten nach 90\u2013120 min. Nur Getestetes verwenden.";
+var PW_CAUTION = [
+  [
+    "Kreatin",
+    "3\u20135 g/Tag beibehalten, wenn gut vertragen (F\xFClle). Nur wer leicht Wasser unter der Haut h\xE4lt, setzt 3\u20135 Tage vorher ab \u2013 Wochen vorher testen."
+  ],
+  [
+    "Yohimbin",
+    "L\xF6st die Bremse der Fettverbrennung an H\xFCfte und Bauch, aber in einer kohlenhydratarmen, wasserregulierten Woche deutlich h\xF6heres Herz- und Angstrisiko. Nie zum ersten Mal am Wettkampftag; in vielen Natural-Verb\xE4nden verboten."
+  ],
+  [
+    "Sauna und Hitze",
+    "Kurzer Wasserverlust mit schnellem R\xFCckschlag, Elektrolytst\xF6rung, Ersch\xF6pfung \u2013 weglassen."
+  ],
+  ["Entw\xE4sserungstees", "Unberechenbar, R\xFCckschlag m\xF6glich; nur wenn Wochen vorher getestet."],
+  [
+    "Verschreibungspflichtige Diuretika",
+    "Schwere Kr\xE4mpfe, Elektrolytst\xF6rungen, Herz- und Nierensch\xE4den. Nie ohne \xE4rztliche Aufsicht."
+  ]
+];
+var PUMP_TECHNIQUE = [
+  [
+    "Isometrisch halten",
+    "Spitzenkontraktion 5\u201310 s mit voller Spannung (Bizeps, Lat, Brust), 3\u20135 S\xE4tze, 30\u201345 s Pause \u2013 Pump h\xE4lt 15\u201325 min."
+  ],
+  [
+    "Langsam negativ",
+    "4\u20136 s exzentrisch bei 40\u201360 % 1RM, 2\u20133 S\xE4tze \xE0 8\u201312 \u2013 Pump 20\u201330 min mit mehr Adern."
+  ]
+];
+var GUT_FIBER = "Ab 72 h vorher Ballaststoffe von 25\u201335 g auf unter 10 g/Tag senken: wei\xDFer statt brauner Reis (0,4 statt 3,5 g/100 g), Wei\xDF- statt Vollkornbrot. Das senkt das Darmvolumen um etwa 30\u201340 %.";
+var GUT_DROP = [
+  "Ballaststoffreiches Gem\xFCse (Brokkoli, Bohnen, Blumenkohl)",
+  "FODMAPs: Knoblauch, Zwiebeln, Milchprodukte, Zuckeralkohole",
+  "Neue Supplements oder Probiotika",
+  "Starke Abf\xFChrmittel \u2013 machen auch die Muskeln flach",
+  "Bauchtraining in letzter Minute"
+];
+var GUT_KEEP = [
+  "Wei\xDFer Reis, Reiscreme, gesch\xE4lte Kartoffeln",
+  "Eiklar, mageres Gefl\xFCgel, wei\xDFer Fisch",
+  "Gleichm\xE4\xDFig trinken statt in Sch\xFCben",
+  "Magnesiumcitrat ~300 mg 24\u201336 h vorher \u2013 nur wenn getestet",
+  "Ein erprobtes, langweiliges Protokoll"
+];
+var GUT_EMERGENCY = [
+  "Simeticon bei akuten Bl\xE4hungen in der Tasche haben \u2013 nicht als Hauptstrategie.",
+  "Aktivkohle hilft manchen; vorher testen, sie st\xF6rt die Aufnahme von Medikamenten.",
+  "Leicht gehen oder dehnen bringt die Verdauung oft in Gang."
+];
+var PRESENTATION = [
+  [
+    "Licht",
+    "B\xFChnenlicht kommt hart von oben und zeigt alles. Unter einer starken Lichtquelle \xFCben \u2013 f\xFCr den Anfang reicht die Handy-Lampe."
+  ],
+  ["Br\xE4une", "Intensit\xE4t vor dem Tag unter \xE4hnlichem Licht testen \u2013 zu wenig wirkt ausgewaschen."],
+  ["\xD6l", "D\xFCnn auftragen und abtupfen; gl\xE4nzen, nicht glitschen."],
+  ["Pflege", "Rasur und K\xF6rperpflege vorher als ganzen Ablauf testen."],
+  [
+    "Fotoshooting",
+    "Seitenlicht zeigt Trennung, Gegenlicht die Form. Nach einem Testbild fragen ist professionell."
+  ],
+  [
+    "Film",
+    "Lange Tage mit vielen Setups: Pausen zum Nachpumpen nutzen, \xFCber Stunden gleich aussehen."
+  ]
+];
+var TEST_PROTOCOL = [
+  ["2 Wochen vorher", "Ganze Pflege-Routine, Br\xE4une mit Zeitplan, \xDCben unter \xE4hnlichem Licht."],
+  ["1 Woche vorher", "\xD6l testen, komplette Generalprobe, Foto und Video."],
+  ["Tag X", "Genau das Getestete \u2013 keine \xC4nderungen in letzter Minute."]
+];
+var PACKING = [
+  [
+    "Pump & Leistung",
+    [
+      "Widerstandsb\xE4nder und leichte Kurzhanteln",
+      "Pump-Snacks (Reiswaffeln, Marmelade, Honig, Zartbitter, Meersalz)",
+      "Wasserflasche mit Skala",
+      "Elektrolyttabletten"
+    ]
+  ],
+  [
+    "Pr\xE4sentation",
+    [
+      "Posing-\xD6l oder Glanzspray",
+      "Ersatz-Posing-Hose bzw. -Bikini",
+      "Sicherheitsnadeln, Schere, Posing-Kleber",
+      "Spiegel bzw. Handykamera"
+    ]
+  ],
+  [
+    "Pflege",
+    [
+      "Feucht- und Br\xE4une-Korrekturt\xFCcher",
+      "Trimmer bzw. Rasierer",
+      "Deo und duftfreie Creme",
+      "Flip-Flops"
+    ]
+  ],
+  ["Notfall", ["Simeticon-Tabletten"]]
+];
+var PACKING_KEY = "lifespan.peakweek.packliste";
+var PACKING_EXTRAS = [
+  "Zip-Beutel, Einweghandschuhe f\xFCr Br\xE4une und Essen",
+  "Ladeger\xE4t, Powerbank, etwas Bargeld",
+  "Mini-Erste-Hilfe (Pflaster, Desinfektion, Schmerzmittel)",
+  "Spr\xFChflasche mit Wasser \u2013 feiner Nebel betont die Definition vor dem Foto"
+];
+function parseTicks(raw) {
+  if (!raw) return /* @__PURE__ */ new Set();
+  try {
+    const v = JSON.parse(raw);
+    return new Set(Array.isArray(v) ? v.filter((x) => typeof x === "string") : []);
+  } catch {
+    return /* @__PURE__ */ new Set();
+  }
+}
+var serializeTicks = (s) => JSON.stringify([...s].sort());
+function toggleTick(s, key) {
+  const n3 = new Set(s);
+  if (n3.has(key)) n3.delete(key);
+  else n3.add(key);
+  return n3;
+}
+function reverseDiet(weightKg) {
+  if (!Number.isFinite(weightKg) || weightKg < 30 || weightKg > 250) return [];
+  const base = round5(4 * weightKg, 5);
+  const water = [round5(35 * weightKg / 1e3, 0.1), round5(45 * weightKg / 1e3, 0.1)];
+  const keep = "Mahlzeitenplan und Trainingsrhythmus beibehalten, auch wenn die Intensit\xE4t sinkt.";
+  const steps = [
+    [
+      "h48",
+      "Die ersten 48 h",
+      null,
+      "Sonntagabend bis Dienstagmorgen ist das kritische Fenster \u2013 auf dem Niveau des Ausklingens bleiben."
+    ],
+    ["w1", "Woche 1", [25, 50], keep],
+    ["w2", "Woche 2", [50, 100], keep],
+    ["w4", "Woche 4", [100, 200], keep],
+    ["w8", "Woche 8", [200, 400], "Der Stoffwechsel braucht 8\u201312 Wochen \u2013 den Rhythmus halten."]
+  ];
+  return steps.map(([id6, label, plus, focus]) => ({
+    id: id6,
+    label,
+    carbsG: plus ? [base + plus[0], base + plus[1]] : [base, base],
+    plus,
+    waterL: water,
+    focus
+  }));
+}
+var AFTER_NOTES = [
+  "+25\u201350 g Kohlenhydrate pro Woche landen als Glykogen und Trainingsenergie, nicht als Fett. Schneller hei\xDFt R\xFCckschlag.",
+  "3 kg mehr in der Woche danach sind Wasser und Glykogen \u2013 niemand baut in f\xFCnf Tagen 3 kg Fett auf. Jetzt nicht panisch k\xFCrzen.",
+  "Der Hunger wird nach der Di\xE4t lauter, nicht leiser \u2013 das sind Hormone, keine schwache Willenskraft.",
+  "Mehr Formen gehen in den 6 Wochen danach verloren als in der ganzen Vorbereitung. Gebraucht wird keine neue Di\xE4t, sondern der bekannte Rhythmus."
+];
+var PW_BASICS = [
+  [
+    "Fenster",
+    "Die letzten 5\u201310 Tage vor Wettkampf oder Shooting. Hier wird nichts aufgebaut, nur gesch\xE4rft."
+  ],
+  ["Vier Hebel", "Training, Kohlenhydrate, Wasser, Natrium \u2013 in fester Reihenfolge."],
+  [
+    "Reihenfolge",
+    "Erst entleeren, dann laden, zuletzt Wasser und Natrium ausklingen. Falsch herum wird man flach."
+  ],
+  [
+    "Ziel",
+    "Herren 6\u20138 %, Damen 8\u201314 % K\xF6rperfett je nach Klasse \u2013 an einem bestimmten Tag optimal aussehen."
+  ]
+];
+var PW_FEMALE = [
+  [
+    "Zyklus",
+    "Glykogen wird in der fr\xFChen Follikelphase (Tag 1\u20137 nach der Periode) am besten gespeichert, in der Lutealphase weniger. Termin m\xF6glichst dorthin legen; sonst 6\u20138 statt 8\u201312 g/kg laden und 0,5\u20131,5 kg mehr Wasser erwarten."
+  ],
+  [
+    "Natrium",
+    "Weniger K\xF6rperwasser und st\xE4rkerer Aldosteron-R\xFCckschlag: in den letzten 48 h nur um etwa 30 % senken."
+  ],
+  [
+    "Vor der Periode",
+    "In der letzten Woche Kalium 3\u20134 g/Tag vorladen; ein weicheres Finish ist hormonell bedingt."
+  ]
+];
+var PW_FAQ = [
+  [
+    "Spielt die Reihenfolge wirklich eine Rolle?",
+    "Ja \u2013 sie ist das ganze Protokoll. Laden ohne vorheriges Entleeren f\xFCllt nur auf; Wasser vor dem Laden zu k\xFCrzen macht flach."
+  ],
+  [
+    "Warum trinken Bodybuilder so viel?",
+    "Hohe Mengen schalten das wasserhaltende Hormon ab; beim Reduzieren bleibt es 1\u20132 Tage gedrosselt, und man scheidet weiter aus."
+  ],
+  [
+    "Wasser in 24 Stunden k\xFCrzen?",
+    "Nur moderat (auf 30\u201340 ml/kg) und nach einer Ladephase mit viel Wasser. Kompletter Entzug macht flach und krampfanf\xE4llig."
+  ],
+  [
+    "Wie lange laden?",
+    "Etwa 48 h (Tag 4\u20133) plus Peak-Tag; mehr als 12 g/kg in 24 h oder Beginn sp\xE4ter als 36 h vorher f\xFChrt leicht zum Spillover."
+  ],
+  [
+    "Ist ein Fotoshooting dasselbe?",
+    "Bis zum Vortag ja. Am Tag selbst: etwas mehr K\xF6rperfett erlaubt, sanfter beim Wasser, Pump \xFCber das Shooting wiederholen."
+  ],
+  [
+    "Unterschied zur Wettkampfdi\xE4t?",
+    "Die Di\xE4t senkt \xFCber Wochen das Fett; die Peak Week ver\xE4ndert kein Fett mehr, nur Glykogen, Wasser und Darminhalt."
+  ]
+];
+var PW_SOURCE = "Zahlen nach dem Peak-Week-Leitfaden von BellyProof (Robert Blundy) mit den dort genannten Studien (u. a. Escalante et al. 2021; Goforth et al. 2003; Bailey et al. 2015; Rao et al. 2015), in eigenen Worten.";
+
 // src/domain/polarExportRows.ts
 var polarExportRows_exports = {};
 __export(polarExportRows_exports, {
@@ -35019,10 +36176,10 @@ function clockSeconds(ts) {
   if (!/^\d\d:\d\d:\d\d/.test(t)) return null;
   return h < 24 && m < 60 && s < 61 ? h * 3600 + m * 60 + s : null;
 }
-var pad3 = (n3) => String(n3).padStart(2, "0");
+var pad4 = (n3) => String(n3).padStart(2, "0");
 var hhmm2 = (minute) => {
   const m = (minute % 1440 + 1440) % 1440;
-  return `${pad3(Math.floor(m / 60))}:${pad3(m % 60)}`;
+  return `${pad4(Math.floor(m / 60))}:${pad4(m % 60)}`;
 };
 function addDays5(date, days3) {
   const t = /* @__PURE__ */ new Date(`${date}T00:00:00Z`);
@@ -37662,10 +38819,10 @@ function stepsByTime(json2, size = 60) {
     activeBuckets: buckets.filter((b) => b.steps > 0).length
   };
 }
-var pad4 = (n3) => String(n3).padStart(2, "0");
+var pad5 = (n3) => String(n3).padStart(2, "0");
 function bucketLabel(start, size) {
   const end = start + size;
-  const clock8 = (m) => m >= 1440 ? "24:00" : `${pad4(Math.floor(m / 60))}:${pad4(m % 60)}`;
+  const clock8 = (m) => m >= 1440 ? "24:00" : `${pad5(Math.floor(m / 60))}:${pad5(m % 60)}`;
   return `${clock8(start)}\u2013${clock8(end)}`;
 }
 
@@ -37942,8 +39099,8 @@ function bedAxis(time2) {
 }
 function axisClock(value2) {
   const total = ((Math.round(value2) + NOON) % DAY3 + DAY3) % DAY3;
-  const pad9 = (n3) => String(n3).padStart(2, "0");
-  return `${pad9(Math.floor(total / 60))}:${pad9(total % 60)}`;
+  const pad10 = (n3) => String(n3).padStart(2, "0");
+  return `${pad10(Math.floor(total / 60))}:${pad10(total % 60)}`;
 }
 function mean8(values) {
   return values.reduce((s, v) => s + v, 0) / values.length;
@@ -37997,7 +39154,7 @@ function regularity(nights) {
 }
 
 // src/domain/periodReview.ts
-var pad5 = (n3) => String(n3).padStart(2, "0");
+var pad6 = (n3) => String(n3).padStart(2, "0");
 function lastDayOfMonth(year, month) {
   return new Date(Date.UTC(year, month, 0)).getUTCDate();
 }
@@ -38019,12 +39176,12 @@ function reviewRange(kind, key) {
   const prevMonth = month === 1 ? 12 : month - 1;
   return {
     kind,
-    from: `${year}-${pad5(month)}-01`,
-    to: `${year}-${pad5(month)}-${pad5(lastDayOfMonth(year, month))}`,
-    prevFrom: `${prevYear}-${pad5(prevMonth)}-01`,
-    prevTo: `${prevYear}-${pad5(prevMonth)}-${pad5(lastDayOfMonth(prevYear, prevMonth))}`,
+    from: `${year}-${pad6(month)}-01`,
+    to: `${year}-${pad6(month)}-${pad6(lastDayOfMonth(year, month))}`,
+    prevFrom: `${prevYear}-${pad6(prevMonth)}-01`,
+    prevTo: `${prevYear}-${pad6(prevMonth)}-${pad6(lastDayOfMonth(prevYear, prevMonth))}`,
     title: `Monatsr\xFCckblick ${monthLabel(key.slice(0, 7))}`,
-    prevLabel: monthLabel(`${prevYear}-${pad5(prevMonth)}`)
+    prevLabel: monthLabel(`${prevYear}-${pad6(prevMonth)}`)
   };
 }
 var inRange7 = (d, from, to) => d >= from && d <= to;
@@ -38067,9 +39224,9 @@ function sections(range) {
   if (range.kind === "year") {
     const y = Number(range.from.slice(0, 4));
     return Array.from({ length: 12 }, (_, i) => ({
-      label: monthLabel(`${y}-${pad5(i + 1)}`).split(" ")[0] ?? "",
-      from: `${y}-${pad5(i + 1)}-01`,
-      to: `${y}-${pad5(i + 1)}-${pad5(lastDayOfMonth(y, i + 1))}`
+      label: monthLabel(`${y}-${pad6(i + 1)}`).split(" ")[0] ?? "",
+      from: `${y}-${pad6(i + 1)}-01`,
+      to: `${y}-${pad6(i + 1)}-${pad6(lastDayOfMonth(y, i + 1))}`
     }));
   }
   const out = [];
@@ -38494,17 +39651,17 @@ function entry(kind, id6, label, href, detail, usage, extra) {
 function primaryHref(hit2) {
   return hit2.actions?.[0]?.href ?? hit2.href;
 }
-var pad6 = (n3) => String(n3).padStart(2, "0");
+var pad7 = (n3) => String(n3).padStart(2, "0");
 function shift2(date, days3) {
   const [y, m, d] = date.split("-").map(Number);
   const t = new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, (d ?? 1) + days3));
-  return `${t.getUTCFullYear()}-${pad6(t.getUTCMonth() + 1)}-${pad6(t.getUTCDate())}`;
+  return `${t.getUTCFullYear()}-${pad7(t.getUTCMonth() + 1)}-${pad7(t.getUTCDate())}`;
 }
 function valid(y, m, d) {
   if (m < 1 || m > 12 || d < 1 || d > 31 || y < 1900 || y > 2100) return null;
   const t = new Date(Date.UTC(y, m - 1, d));
   if (t.getUTCMonth() !== m - 1) return null;
-  return `${y}-${pad6(m)}-${pad6(d)}`;
+  return `${y}-${pad7(m)}-${pad7(d)}`;
 }
 function parseDayQuery(query, today) {
   const q = normalizeSearch2(query);
@@ -39509,7 +40666,7 @@ var REPORT_AREAS = [
 var areaLabel = (a2) => REPORT_AREAS.find((x) => x.key === a2)?.label ?? a2;
 var MIN_DAILY_FOR_CHANGE = 4;
 var fmt2 = (v, d = 0) => formatNumber(v, d);
-var round5 = (v, d) => Math.round(v * 10 ** d) / 10 ** d;
+var round6 = (v, d) => Math.round(v * 10 ** d) / 10 ** d;
 function daysBetween6(from, to) {
   const out = [];
   const d = /* @__PURE__ */ new Date(`${from}T12:00:00Z`);
@@ -39810,7 +40967,7 @@ function buildReport(data, wanted) {
         "h",
         1,
         "daily",
-        pick2(data.sleep, (s) => round5(s.sleepMin / 60, 2))
+        pick2(data.sleep, (s) => round6(s.sleepMin / 60, 2))
       ),
       series(
         "sleep",
@@ -39964,7 +41121,7 @@ function buildReport(data, wanted) {
           "kg",
           1,
           "level",
-          data.grip.map((g2) => ({ date: g2.date, value: round5((g2.leftKg + g2.rightKg) / 2, 1) })),
+          data.grip.map((g2) => ({ date: g2.date, value: round6((g2.leftKg + g2.rightKg) / 2, 1) })),
           grp
         ),
         series(
@@ -40966,12 +42123,12 @@ function needBlock(l, d) {
   const barX = M6 + 12 + labelW;
   const barW = CONTENT_W3 - 24 - labelW - valueW;
   const barH = 13;
-  const scale = (pct2) => barW * pct2 / 100;
+  const scale2 = (pct2) => barW * pct2 / 100;
   const needY = top + 34;
   const intakeY = top + 56;
   p.text(M6 + 12, needY + 9.5, n3.label, { size: 8.5, bold: true, color: MUTED5 });
   p.rect(barX, needY, barW, barH, { fill: WHITE4, radius: 3 });
-  p.rect(barX, needY, Math.max(6, scale(n3.markerPercent)), barH, {
+  p.rect(barX, needY, Math.max(6, scale2(n3.markerPercent)), barH, {
     fill: tint3(NAVY5, 0.45),
     radius: 3
   });
@@ -40985,7 +42142,7 @@ function needBlock(l, d) {
   p.rect(barX, intakeY, barW, barH, { fill: WHITE4, radius: 3 });
   let x = barX;
   for (const seg of n3.segments) {
-    const w = scale(seg.percent);
+    const w = scale2(seg.percent);
     if (w <= 0) continue;
     p.rect(x, intakeY, w, barH, { fill: MACRO_COLORS[seg.key] ?? MUTED5 });
     x += w;
@@ -41001,7 +42158,7 @@ function needBlock(l, d) {
       align: "right"
     }
   );
-  const mx = barX + scale(n3.markerPercent);
+  const mx = barX + scale2(n3.markerPercent);
   p.line(mx, needY - 3, mx, intakeY + barH + 3, INK5, 1, 2);
   let lx = barX;
   const ly = intakeY + barH + 15;
@@ -42281,7 +43438,7 @@ var APP_FAQ = [
     area: "Body & Longevity",
     device: "beide",
     question: "Was sind Check-Ins?",
-    answer: "Regelm\xE4\xDFige Fortschrittsfotos und Angaben unter Body & Longevity \u2192 Check-Ins, um Ver\xE4nderungen \xFCber Wochen zu vergleichen.",
+    answer: "Regelm\xE4\xDFige Fortschrittsfotos und Angaben unter Training \u2192 Stage \u2192 Check-Ins, um Ver\xE4nderungen \xFCber Wochen zu vergleichen.",
     keywords: ["check-in", "fotos", "fortschrittsfoto", "vergleich"]
   },
   {
@@ -43111,7 +44268,7 @@ var BLS_FILL_FIELDS = {
   waterG: { code: "WATER", label: "Wasser" }
 };
 var BLS_FILL_KEYS = Object.keys(BLS_FILL_FIELDS);
-var round6 = (v, digits) => Math.round(v * 10 ** digits) / 10 ** digits;
+var round7 = (v, digits) => Math.round(v * 10 ** digits) / 10 ** digits;
 function blsFill(food, empty3, hasAminos, limits = { carbsG: null, fatG: null }) {
   const byCode = new Map(food.values.map((v) => [v.code, v]));
   const values = {};
@@ -43126,7 +44283,7 @@ function blsFill(food, empty3, hasAminos, limits = { carbsG: null, fatG: null })
     const v = byCode.get(code);
     const amount = v?.amount != null ? v.amount : v?.flag ? 0 : null;
     if (amount === null) continue;
-    values[key] = round6(cap(key, amount), 2);
+    values[key] = round7(cap(key, amount), 2);
     labels2.push(label);
   }
   let aminos = null;
@@ -43134,7 +44291,7 @@ function blsFill(food, empty3, hasAminos, limits = { carbsG: null, fatG: null })
     const out = {};
     for (const a2 of AMINOS) {
       const v = byCode.get(a2.bls);
-      if (v?.amount != null) out[a2.key] = round6(Math.min(100, v.amount), 3);
+      if (v?.amount != null) out[a2.key] = round7(Math.min(100, v.amount), 3);
     }
     if (Object.keys(out).length > 0) {
       aminos = out;
@@ -48389,13 +49546,13 @@ var RULE_GROUPS = [
   ...new Set(TRAINING_CATALOG.rules.map((r2) => r2.group))
 ];
 var GUARD_GROUP = "Keine Empfehlung";
-var RULES3 = new Map(TRAINING_CATALOG.rules.map((r2) => [r2.id, r2]));
+var RULES4 = new Map(TRAINING_CATALOG.rules.map((r2) => [r2.id, r2]));
 var SOURCES2 = new Map(TRAINING_CATALOG.sources.map((s) => [s.id, s]));
 var SPLITS = new Map(TRAINING_CATALOG.splits.map((s) => [s.id, s]));
 var MODELS = new Map(TRAINING_CATALOG.models.map((m) => [m.id, m]));
 var isApproved = (x) => x.status === "freigegeben";
 function approvedRule(id6) {
-  const r2 = RULES3.get(id6);
+  const r2 = RULES4.get(id6);
   return r2 && isApproved(r2) ? r2 : null;
 }
 function approvedSplit(id6) {
@@ -50828,8 +51985,8 @@ var REGIONS = [
 ];
 function levelIn(clause, at) {
   const ok = (n3) => Number.isInteger(n3) && n3 >= 0 && n3 <= PAIN_MAX ? n3 : null;
-  const scale = /(\d{1,2})\s*(?:\/|von|out of|of)\s*10\b/i.exec(clause);
-  if (scale) return ok(Number(scale[1]));
+  const scale2 = /(\d{1,2})\s*(?:\/|von|out of|of)\s*10\b/i.exec(clause);
+  if (scale2) return ok(Number(scale2[1]));
   const named = /\b(?:stufe|level|skala|scale|vas|nrs)\s*:?\s*(\d{1,2})\b/i.exec(clause);
   if (named) return ok(Number(named[1]));
   const rest = clause.slice(at);
@@ -51385,12 +52542,12 @@ function cardioExerciseFor(exercises, kind) {
   const cardio = exercises.filter((e) => e.category === "cardio" && !e.archived);
   return cardio.find((e) => e.cardioKind === kind) ?? cardio.find((e) => e.cardioKind === "other") ?? cardio[0] ?? null;
 }
-var pad7 = (n3) => String(n3).padStart(2, "0");
+var pad8 = (n3) => String(n3).padStart(2, "0");
 function localStart(iso2) {
   const d = new Date(iso2);
   return {
-    date: `${d.getFullYear()}-${pad7(d.getMonth() + 1)}-${pad7(d.getDate())}`,
-    time: `${pad7(d.getHours())}:${pad7(d.getMinutes())}`
+    date: `${d.getFullYear()}-${pad8(d.getMonth() + 1)}-${pad8(d.getDate())}`,
+    time: `${pad8(d.getHours())}:${pad8(d.getMinutes())}`
   };
 }
 function activityWorkout(a2, exerciseId, fileName = "") {
@@ -55313,7 +56470,7 @@ function validBeats(beats) {
     return Math.abs(b.rr - m) <= STRAP.artifactShare * m;
   });
 }
-var round7 = (v, digits) => {
+var round8 = (v, digits) => {
   const f = 10 ** digits;
   return Math.round(v * f) / f;
 };
@@ -55356,8 +56513,8 @@ function strapResult(packets, fromMs = STRAP.settleSec * 1e3, toMs = (STRAP.sett
   const meanRr = validIdx.reduce((a2, i) => a2 + (all[i]?.rr ?? 0), 0) / valid2;
   const rmssd = Math.sqrt(sum / pairs);
   const values = {
-    rmssdMs: round7(rmssd, 1),
-    lnRmssd: rmssd > 0 ? round7(Math.log(rmssd), 2) : null,
+    rmssdMs: round8(rmssd, 1),
+    lnRmssd: rmssd > 0 ? round8(Math.log(rmssd), 2) : null,
     meanRrMs: Math.round(meanRr),
     restingHr: Math.round(6e4 / meanRr)
   };
@@ -55530,12 +56687,12 @@ function nameWithHint(e, hints) {
 }
 
 // src/domain/wearables/collect.ts
-var pad8 = (n3) => String(n3).padStart(2, "0");
+var pad9 = (n3) => String(n3).padStart(2, "0");
 function localDate(d) {
-  return `${d.getFullYear()}-${pad8(d.getMonth() + 1)}-${pad8(d.getDate())}`;
+  return `${d.getFullYear()}-${pad9(d.getMonth() + 1)}-${pad9(d.getDate())}`;
 }
 function localTime2(d) {
-  return `${pad8(d.getHours())}:${pad8(d.getMinutes())}`;
+  return `${pad9(d.getHours())}:${pad9(d.getMinutes())}`;
 }
 function validDate2(d) {
   return d instanceof Date && !Number.isNaN(d.getTime());
@@ -58752,7 +59909,7 @@ function gramsList(row2) {
   }
   return out;
 }
-var round8 = (v, d = 1) => Math.round(v * 10 ** d) / 10 ** d;
+var round9 = (v, d = 1) => Math.round(v * 10 ** d) / 10 ** d;
 function enhanceScan(scan, rawRows) {
   const notes = [];
   const values = { ...scan.values };
@@ -58786,8 +59943,8 @@ function enhanceScan(scan, rawRows) {
   if (portion && perPortionOnly(rawRows)) {
     const f = 100 / portion.amount;
     for (const k of Object.keys(values))
-      values[k] = round8(values[k] * f, k === "energyKcal" ? 0 : 2);
-    if (energyKj !== null) energyKj = round8(energyKj * f, 0);
+      values[k] = round9(values[k] * f, k === "energyKcal" ? 0 : 2);
+    if (energyKj !== null) energyKj = round9(energyKj * f, 0);
     basis = portion.unit;
     notes.push(
       `Das Etikett nennt nur Werte je ${portion.name} (${String(portion.amount).replace(".", ",")} ${portion.unit}) \u2013 auf 100 ${portion.unit} umgerechnet.`
@@ -59190,6 +60347,7 @@ export {
   parseWaterFoodInGoal,
   parseWearableFiles,
   parseWeeklyReport,
+  peakWeek_exports as peakWeek,
   pendingKinds,
   perServing,
   percentText,
@@ -59248,6 +60406,7 @@ export {
   sorting_exports as sorting,
   sparkline,
   sports_exports as sports,
+  stageGuide_exports as stageGuide,
   startArranger,
   stats_exports as stats,
   stepsByTime_exports as stepsByTime,

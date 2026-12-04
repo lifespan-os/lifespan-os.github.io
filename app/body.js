@@ -1,14 +1,12 @@
 // LIFESPAN OS Mobil – Body & Longevity (1.3.0): letzte Werte je Bereich wie am PC
 // (Verlauf → „… – letzte Werte“), Verlauf je Messgröße, Werte erfassen und an den PC senden.
 
+import { viewTrainingSection } from "./training.js";
 import { isPrime, primeTabList } from "./primemode.js";
 import * as B from "./bodydata.js";
 import * as BP from "./bodyparity.js";
 import * as D from "./pcdomain.js";
 import { appDay } from "./appday.js";
-import { notice as trainNotice } from "./training.js";
-import { viewCheckinsTab } from "./trainingdb.js";
-import { posingTabHtml } from "./posing.js";
 import { longevityTabHtml } from "./longevityview.js";
 import { protocolsTabHtml } from "./protocolsview.js";
 import { dotHtml, openTabsOf } from "./openitems.js";
@@ -178,9 +176,7 @@ export const BODY_TABS = [
   // 1.79.0: Longevity-Protokolle wie am PC 1.0.165
   ["protocols", "Protocols"],
   ["entry", "Erfassen"],
-  ["checkins", "Check-Ins"],
-  // 1.229.0 wie PC 1.0.298: Posen je Klasse lernen
-  ["posing", "Posing"],
+  // Check-Ins und Posing seit 1.230.0 unter Training → Stage (wie PC 1.0.299)
   // 1.90.0 wie am PC
   // 1.229.0: „Zeiträume vergleichen“ steht im Verlauf (wie PC 1.0.298)
   ["history", "Verlauf"],
@@ -196,6 +192,13 @@ const bodyTabsHtml = (tab, marks = openTabsOf("body")) =>
   ).join("")}</nav>`;
 
 export function viewBody() {
+  // Alte Verweise auf Check-Ins und Posing (seit 1.230.0 unter Training → Stage) dorthin umlenken
+  if (X.S.bodyTab === "checkins" || X.S.bodyTab === "posing") {
+    X.S.trainTab = X.S.bodyTab;
+    X.S.bodyTab = "overview";
+    X.S.view = "training";
+    return viewTrainingSection();
+  }
   const st = S();
   const tab = BODY_TAB_IDS.has(X.S.bodyTab) ? X.S.bodyTab : "overview";
   const head = X.header("Body & Longevity", { back: "home" });
@@ -227,26 +230,6 @@ export function viewBody() {
       body = `<section class="card"><p class="warn">Der Reiter konnte nicht angezeigt werden: ${esc(e.message)}</p></section>`;
     }
     return `${head}<main class="wrap">${nav}${body}</main>`;
-  }
-  if (tab === "posing") {
-    let body;
-    try {
-      body = posingTabHtml();
-    } catch (e) {
-      console.error(e);
-      body = `<section class="card"><p class="warn">Posing konnte nicht angezeigt werden: ${esc(e.message)}</p></section>`;
-    }
-    return `${head}<main class="wrap">${nav}${body}</main>`;
-  }
-  if (tab === "checkins") {
-    let body;
-    try {
-      body = viewCheckinsTab();
-    } catch (e) {
-      console.error(e);
-      body = `<section class="card"><p class="warn">Die Check-Ins konnten nicht angezeigt werden: ${esc(e.message)}</p></section>`;
-    }
-    return `${head}<main class="wrap">${nav}${trainNotice()}${body}</main>`;
   }
   if (["history", "lifestyle", "metrics"].includes(tab) && (X.S.catalog?.body || tab === "lifestyle")) {
     let body;

@@ -374,7 +374,7 @@ export function editTarget(table, row) {
     case "training_plan":
       return { view: "training", set: { trainTab: "plans" }, act: "plan-edit", arg: id };
     case "checkin_photo":
-      return { view: "body", set: { bodyTab: "checkins" }, act: "train-checkin-edit", arg: id };
+      return { view: "training", set: { trainTab: "checkins" }, act: "train-checkin-edit", arg: id };
     case "gym":
       return { view: "training", set: { trainTab: "gyms", gymSel: id, gymEdit: null } };
     case "gym_machine":

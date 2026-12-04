@@ -3193,3 +3193,21 @@ Superhuman) gegen Schlafdauer, Einschlafdauer, Wachzeit, Tiefschlaf, HRV und Ruh
 - Body & Longevity → Verlauf und „Zeiträume vergleichen“: höchstens 10 Zeilen sichtbar, der Rest per Bildlaufleiste,
   Kopfzeile bleibt stehen (`scrollrows.js`, Attribut `data-rows` an `.table-scroll`, nach jedem Zeichnen in `app.js`;
   wie `ScrollRows` am PC). Neue Versionsnummer, damit Handys mit 1.229.0 die Dateien neu laden.
+
+## Version 1.230.0 (04.12.2026): Training → Stage mit Posing-Leitfaden und Peak Week (wie PC 1.0.299)
+
+- Neue Gruppe **Stage** im Training (`training.js` `TRAINING_GROUPS`) mit **Check-Ins**, **Posing** und **Peak Week**.
+  Check-Ins und Posing stehen nicht mehr unter Body & Longevity; alte Verweise (`bodyTab` „checkins“/„posing“,
+  `pending.js`, Menüpunkt „Check-In“ in `navshell.js`, Erinnerung „Check-In-Fotos“) führen zu Training.
+- `stage.js`: Posing-Leitfaden unter der Posen-Bibliothek (Vierteldrehungen, Kür-Planer mit Länge und BPM, Bewertung,
+  Übungsplan nach Termin mit Haltedauer, Klassen, Isometrie/Vakuum, Pump, Fehler finden, Kopfsache, Foto-Regeln,
+  Verbände, ohne Wettkampf, Fragen) und Reiter **Peak Week** (7-Tage-Plan pro kg mit Zielbereich Körperfett und
+  fettfreier Masse, Lutealphase, Bereitschafts-Check, Wettkampftag nach Uhr, Spillover, Pump-Stack, Darm,
+  Präsentation, Packliste, Reverse-Diet). Lernkarte der acht Pflichtposen mit Bewertung, Aufbau, Hauptfehler,
+  Mobilität und Foto-Tipp (`poseGuideParts` in `posing.js`). Inhalte und Rechnungen aus `pcdomain.js`
+  (`D.stageGuide`, `D.peakWeek`). Eingaben und Häkchen nur im `localStorage`.
+- Layout-Prüfung (`scripts/tools/layout/app-layout.mjs`) misst jetzt alle Training-Unterreiter (vorher nur die der
+  ersten Gruppe, weil die Gruppenleiste außerhalb von `<main>` steht); zwei dabei gefundene ältere Funde behoben
+  (lange Quellen in „Trainingsregeln“, Studio-Pakete bei 320 px).
+- Geprüft: `node --test *.test.mjs` (247 bestanden, neu `stage.test.mjs`), Layout-Prüfung 159 Ansichten bei
+  320/390/430 px ohne Funde.

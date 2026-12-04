@@ -106,8 +106,9 @@ export function quickGo(id) {
   }
   if (id === "training") S.trainTab = "workouts";
   if (id === "checkin") {
-    S.bodyTab = "checkins";
-    return go("body");
+    // seit 1.230.0 unter Training → Stage (wie PC 1.0.299)
+    S.trainTab = "checkins";
+    return go("training");
   }
   if (id === "body") return bodyOpenEntry(null);
   if (id === "caffeine") S.icTab = "widgets";

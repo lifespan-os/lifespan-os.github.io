@@ -3818,3 +3818,53 @@ option.meal-opt--free { color: var(--ok-text); }
 /* Tabellen mit höchstens 10 sichtbaren Zeilen (scrollrows.js, wie ScrollRows am PC) */
 .table-scroll--rows { overflow-y: auto; overscroll-behavior: contain; }
 .table-scroll--rows thead th { position: sticky; top: 0; z-index: 1; background: var(--surface); }
+
+/* ------------------------------------------------------------------ Training → Stage (1.230.0, wie PC 1.0.299) */
+.stage-fold > .stage-fold__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-height: 44px; padding: 4px 0; cursor: pointer; list-style: none; }
+.stage-fold > .stage-fold__head::-webkit-details-marker { display: none; }
+.stage-fold > .stage-fold__head::before { content: "›"; display: inline-block; width: 1em; color: var(--muted); transition: transform .15s ease; }
+.stage-fold[open] > .stage-fold__head::before { transform: rotate(90deg); }
+.stage-fold__title { font-weight: 750; color: var(--fg); }
+.stage-fold__head .muted { min-width: 0; overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; }
+.stage-fold__body { display: grid; gap: 10px; margin-top: 8px; min-width: 0; }
+.stage-fold__body p { margin: 0; }
+.stage-h { margin: 6px 0 0; font-size: .95rem; }
+.stage-list { margin: 0; padding-left: 1.3em; }
+.stage-list li { margin-bottom: 4px; }
+.stage-defs { display: grid; gap: 8px; margin: 0; }
+.stage-defs__row { display: grid; gap: 2px; padding-bottom: 8px; border-bottom: 1px solid var(--line); min-width: 0; }
+.stage-defs__row:last-child { border-bottom: 0; padding-bottom: 0; }
+.stage-defs dt { font-weight: 700; min-width: 0; }
+.stage-defs dd { margin: 0; min-width: 0; }
+.stage-inputs { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.stage-field { min-width: 0; }
+.stage-field input { max-width: 14em; }
+.stage-seg { flex-wrap: wrap; max-width: 100%; }
+.stage-check { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: .9rem; }
+.field-label-row { margin: 10px 0 4px; }
+.stage-result { padding: 10px 12px; border-left: 3px solid var(--orange); border-radius: 8px; background: var(--surface-2); }
+.stage-result p { margin: 0 0 4px; }
+.stage-result p:last-child { margin-bottom: 0; }
+.stage-timeline { display: flex; overflow: hidden; border-radius: 8px; font-size: .78rem; font-weight: 700; }
+.stage-timeline__seg { flex-basis: 0; min-width: 0; padding: 4px 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: var(--surface-2); color: var(--fg); border-right: 2px solid var(--surface); }
+.stage-timeline__seg--opening, .stage-timeline__seg--closing { background: var(--orange); color: var(--orange-ink); }
+.stage-bars { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.stage-bars__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
+.stage-bars__track { display: block; height: 8px; margin: 4px 0; border-radius: 4px; background: var(--surface-2); }
+.stage-bars__track > span { display: block; height: 100%; border-radius: 4px; background: var(--orange); }
+.stage-table td.col-wide, .stage-table th.col-wide { white-space: normal; min-width: 16em; }
+.stage-table td.col-mid, .stage-table th.col-mid { white-space: normal; min-width: 9em; }
+.data-table tr.is-current td { background: var(--surface-2); font-weight: 700; }
+.stage-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr)); gap: 8px; margin: 10px 0; }
+.stage-kpis > div { display: grid; gap: 4px; min-width: 0; padding: 10px; border-radius: 12px; background: var(--surface-2); }
+.stage-kpis strong { font-size: 1.2rem; }
+.stage-schedule { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.stage-schedule li { display: grid; grid-template-columns: 3.6em minmax(0, 1fr); gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.stage-schedule__time { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--orange-text); }
+.stage-ticks { display: grid; gap: 6px; }
+
+/* Layout-Funde der erweiterten Prüfung (04.12.2026, Training-Unterreiter erstmals gemessen):
+   lange Quellen (DOI, Links) in „Trainingsregeln“ umbrechen; Studio-Pakete: Knopf unter den Text, wenn schmal */
+.advice-list .ta-source, .advice-list .conn-item__more p, .advice-list .ta-items li { overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; }
+.vendor-list li { flex-wrap: wrap; }
+.vendor-list li > span:first-child { flex: 1 1 12em; }

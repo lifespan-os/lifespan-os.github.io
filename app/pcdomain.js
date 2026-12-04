@@ -19053,6 +19053,7 @@ __export(hrtSchedule_exports, {
   HRT_INTERVALS_SETTING: () => HRT_INTERVALS_SETTING,
   HRT_INTERVAL_MAX: () => HRT_INTERVAL_MAX,
   HRT_ITEM_TITLE: () => HRT_ITEM_TITLE,
+  HRT_PREVIEW_DAYS: () => HRT_PREVIEW_DAYS,
   alarmKey: () => alarmKey,
   alarmText: () => alarmText,
   hrtDayItems: () => hrtDayItems,
@@ -19162,6 +19163,7 @@ function alarmText(s) {
   return `${s.hormone}: f\xE4llig seit ${when2} (seit ${h} Stunden), Intervall ${s.intervalDays} ${s.intervalDays === 1 ? "Tag" : "Tage"}.`;
 }
 var HRT_ITEM_TITLE = "HRT";
+var HRT_PREVIEW_DAYS = 60;
 var dm = (iso2) => `${iso2.slice(8, 10)}.${iso2.slice(5, 7)}.`;
 var every = (days3) => `alle ${days3} ${days3 === 1 ? "Tag" : "Tage"}`;
 function hrtDayItems(entries, intervals, days3, today) {
@@ -19201,6 +19203,18 @@ function hrtDayItems(entries, intervals, days3, today) {
     const last = sorted[sorted.length - 1];
     const dueDate = shift(last.date, intervalDays);
     const dueTime = last.time ?? HRT_DEFAULT_TIME;
+    const horizon = shift(today, HRT_PREVIEW_DAYS);
+    for (let d = shift(dueDate >= today ? dueDate : today, intervalDays); d <= horizon; d = shift(d, intervalDays)) {
+      if (!inRange9.has(d)) continue;
+      out.push({
+        key: `hrt-fix:${key}:${d}`,
+        date: d,
+        hormone,
+        time: dueTime,
+        done: false,
+        detail: `Geplant um ${dueTime} Uhr \xB7 ${every(intervalDays)}`
+      });
+    }
     if (inRange9.has(dueDate) && dueDate >= today) {
       out.push({
         key: `hrt-fix:${key}:${dueDate}`,
@@ -23407,6 +23421,22 @@ var MAGAZINE_CATEGORY_ORDER = [
   "longevity"
 ];
 var MAGAZINES = [
+  {
+    id: "gelenkkraefte",
+    title: "Gelenkkr\xE4fte, Scherkr\xE4fte & Zwangslagen",
+    series: "iCoach.Me Magazin \xB7 Biomechanik \xB7 Ausgabe 01",
+    category: "training",
+    pages: 2,
+    issued: "Dezember 2026",
+    summary: "Ein Muskel, der gegen einen langen Lastarm arbeitet, muss kr\xE4ftig ziehen \u2013 und dr\xFCckt das Gelenk dabei nicht nur zusammen, sondern schiebt die Gelenkpartner auch gegeneinander. Das Heft erkl\xE4rt Druck und Scherung im Gelenk, wer die Scherkr\xE4fte abf\xE4ngt und wie du sie bei gleichem Trainingsreiz senkst.",
+    learn: [
+      "Druck entlang der Knochenachse und Scherung quer dazu \u2013 wof\xFCr Gelenkfl\xE4chen gebaut sind und wof\xFCr nicht",
+      "Wer Scherkr\xE4fte abf\xE4ngt: Kreuzb\xE4nder, Kapsel und Gelenklippe, Facettengelenke und Bandscheibe \u2013 und vor allem Muskeln",
+      "Gleicher Reiz, weniger Scherung: Polster n\xE4her am Knie, an der Schulter Dr\xFCcken statt Fliegender",
+      "Warum die Endstellung eines Gelenks unter Last besondere Sorgfalt braucht"
+    ],
+    bytes: 383400
+  },
   {
     id: "kartoffel",
     title: "Die Kartoffel. Kohlenhydrat mit Upgrade.",

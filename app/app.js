@@ -1,5 +1,6 @@
 // LIFESPAN OS Mobil – Einstieg: Ansichten-Tabelle, Eingaben, Start. Logik in core.js, Speicher in store.js;
 // Oberfläche seit 1.74.0 auf Module verteilt (appbase, sheets, navshell, workoutview, transferview, appactions …).
+import { limitRows } from "./scrollrows.js";
 import { setModeSource } from "./primemode.js";
 import { readActivityFiles } from "./watchparity.js";
 import { readPolarExport, readWearableFiles } from "./wearableui.js";
@@ -154,6 +155,8 @@ function renderApp() {
   // Kleingedrucktes hinter das Info-Symbol (1.64.0) – sofort, damit nichts aufblitzt
   enhanceInfo(app);
   foldTabs();
+  // Verlauf und Zeiträume vergleichen (1.229.0): höchstens 10 Zeilen sichtbar, Rest per Bildlaufleiste
+  limitRows(app);
   renderNav();
   measureHead();
   if (S.view === "picker") {

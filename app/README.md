@@ -3187,3 +3187,9 @@ Superhuman) gegen Schlafdauer, Einschlafdauer, Wachzeit, Tiefschlaf, HRV und Ruh
 - Geprüft (Runde 4): `node --test *.test.mjs` (243 bestanden), Layout-Prüfung 117 Ansichten bei 320/390/430 px ohne
   Funde; Polar-ZIP und Recovery-Cockpit im 390-px-Format mit Playwright durchgespielt; neues Konto am Handy: alle
   13 Bereiche ohne Fehler.
+
+## Version 1.229.1 (04.12.2026): Verlauf mit 10 sichtbaren Zeilen
+
+- Body & Longevity → Verlauf und „Zeiträume vergleichen“: höchstens 10 Zeilen sichtbar, der Rest per Bildlaufleiste,
+  Kopfzeile bleibt stehen (`scrollrows.js`, Attribut `data-rows` an `.table-scroll`, nach jedem Zeichnen in `app.js`;
+  wie `ScrollRows` am PC). Neue Versionsnummer, damit Handys mit 1.229.0 die Dateien neu laden.

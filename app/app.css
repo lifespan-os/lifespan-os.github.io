@@ -3815,3 +3815,6 @@ option.meal-opt--free { color: var(--ok-text); }
 
 /* Handy: Beschriftung im Ring nie über den Ring hinaus (Ring 160 px) */
 .rc-ring__label span { max-width: 62%; text-align: center; line-height: 1.25; }
+/* Tabellen mit höchstens 10 sichtbaren Zeilen (scrollrows.js, wie ScrollRows am PC) */
+.table-scroll--rows { overflow-y: auto; overscroll-behavior: contain; }
+.table-scroll--rows thead th { position: sticky; top: 0; z-index: 1; background: var(--surface); }

@@ -113,7 +113,7 @@ export function historyTab() {
       chart = `${trendSvg(pts, { color: COLOR.body, decimals: d, label: `Verlauf ${metric.name}`, trend })}
         ${trend ? `<p class="muted small">${isWeight ? "Die dunkle Linie zeigt den Gewichtstrend: das Mittel aller Messungen der jeweils letzten 7 Tage." : "Die dunkle Linie zeigt das Mittel der jeweils letzten 7 Messungen."}</p>` : ""}`;
     }
-    const table = `<div class="table-scroll"><table class="data-table"><thead><tr><th>Datum</th><th class="tnum">Wert</th><th>Methode</th><th>Notiz</th></tr></thead><tbody>${[...values]
+    const table = `<div class="table-scroll" data-rows="10"><table class="data-table"><thead><tr><th>Datum</th><th class="tnum">Wert</th><th>Methode</th><th>Notiz</th></tr></thead><tbody>${[...values]
       .reverse()
       .map((v) => `<tr><td>${esc(D.formatDate(v.date))}${v.time ? `<span class="muted small dose-ctx__sub">${esc(v.time)} Uhr</span>` : ""}</td><td class="tnum">${esc(F(v.value, d))} ${esc(unit)}</td><td>${esc(v.method ?? "–")}</td><td>${esc(v.notes ?? "–")}</td></tr>`)
       .join("")}</tbody></table></div>
@@ -151,7 +151,7 @@ export function compareTab() {
       !invalid && !rows.length
         ? `<p class="muted">In beiden Zeiträumen gibt es keine Messwerte.</p>`
         : rows.length
-          ? `<div class="table-scroll"><table class="data-table"><thead><tr><th>Messgröße</th><th class="tnum">Mittel A</th><th class="tnum">Mittel B</th><th class="tnum">B − A</th></tr></thead><tbody>${rows
+          ? `<div class="table-scroll" data-rows="10"><table class="data-table"><thead><tr><th>Messgröße</th><th class="tnum">Mittel A</th><th class="tnum">Mittel B</th><th class="tnum">B − A</th></tr></thead><tbody>${rows
               .map(({ m, cmp }) => {
                 const f = (v, n) => (v === null ? "keine Werte" : `${F(v, m.decimals)} ${m.unit} (${n}×)`);
                 return `<tr><td>${esc(m.name)}<span class="muted small dose-ctx__sub">${esc(L().metricCategoryLabel(m.category))}</span></td><td class="tnum">${esc(f(cmp.a.mean, cmp.a.count))}</td><td class="tnum">${esc(f(cmp.b.mean, cmp.b.count))}</td><td class="tnum">${cmp.difference !== null ? esc(`${signed(cmp.difference, m.decimals)} ${m.unit}`) : `<span class="muted small">${esc(cmp.reason)}</span>`}</td></tr>`;

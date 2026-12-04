@@ -5,7 +5,8 @@
 // Logik: logsdata.js (wie der Rust-Kern), Rechenregeln aus pcdomain.js (= src/domain).
 // Änderungen gehen mit „Körperwerte senden“ an den PC.
 
-import { connData, connectionsCard, influenceCard, loadRecoveryCard, verdictCardBody, verdictData } from "./connections.js";
+import { connData, connectionsCard, influenceCard, loadRecoveryCard } from "./connections.js";
+import { cockpitCards } from "./recoverycockpit.js";
 import { arrangeCards } from "./layoutedit.js";
 import { isPrime, primeCardList } from "./primemode.js";
 import * as P from "./pcdb.js";
@@ -706,10 +707,14 @@ export function viewRecovery() {
       ${open ? `<p class="muted small">${open} ${open === 1 ? "Änderung" : "Änderungen"} noch nicht am PC · <button class="linkbtn" data-go="send">An den PC senden</button></p>` : ""}
     </section>${sorenessAdviceCard(db, t)}`;
   const cards = [];
-  // Tagesaussage (1.185.0, wie PC 1.0.254): dieselbe Aussage wie Overview und Insights
-  cards.push({ id: "verdict", node: card("Tagesaussage", "Heute", verdictCardBody(verdictData(db, t)), "recovery") });
+  // Recovery-Cockpit wie am PC (1.229.0, PC 1.0.251): „Erholung heute“ zeigt auch die Tagesaussage (vorher eigene
+  // Karte „verdict“), dazu HRV, Ruhepuls, Schlaf, Selbsteinschätzung, Verlauf, Woche, Muskeln, nächste Einheit, Griffkraft
+  const rc = cockpitCards(db, t);
+  const at = rc.findIndex((c) => c.id === "rc-grip");
+  cards.push(...rc.slice(0, at + 1));
   // Belastung gegen Erholung über 8 Wochen (1.216.0, wie PC 1.0.282)
   cards.push({ id: "rc-load", node: loadRecoveryCard(card, db, t) });
+  cards.push(...rc.slice(at + 1));
   if (!logs.length) {
     out += card("Keine Einschätzungen in diesem Zeitraum", "", `<p class="muted">Schätze täglich ein, wie erholt, müde, verkatert oder gestresst du dich fühlst. Es wird nichts berechnet oder bewertet.</p>`, "recovery");
   } else {

@@ -295,7 +295,8 @@ export function plateCardHtml() {
     : `<div class="plt-tabs" role="group" aria-label="Hinzufügen über"><button type="button" class="${tab === "search" ? "is-active" : ""}" aria-pressed="${tab === "search"}" data-act="plt-tab" data-arg="search">🔍 Suche</button><button type="button" class="${tab === "quick" ? "is-active" : ""}" aria-pressed="${tab === "quick"}" data-act="plt-tab" data-arg="quick">⚡ Schnelleintrag</button></div>`;
   // Suche (1.182.0): Suchfeld mit „Fertig“ und Teller-Zeile in einer Leiste, die im Suchmodus
   // oben unter dem Kopf stehen bleibt; Favoriten nur ohne Suchbegriff.
-  const search = `<div class="plt-searchbar"><div class="plt-searchbar__row"><input id="food-q" type="search" placeholder="${planned ? "Lebensmittel oder Gericht suchen" : "Lebensmittel, Gericht, Supplement, Koffein …"}" value="${esc(s.query)}" autocomplete="off" enterkeyhint="search"><button type="button" class="btn sm plt-searchbar__done" data-act="plt-search-done">Fertig</button></div>
+  const search = `<div class="plt-searchbar"><div class="plt-searchbar__row"><input id="food-q" type="search" placeholder="${planned ? "Lebensmittel oder Gericht suchen" : "Lebensmittel, Gericht, Supplement, Koffein …"}" value="${esc(s.query)}" autocomplete="off" enterkeyhint="search">${planned ? "" : `<button type="button" class="btn sm plt-scan ${s.scanMenu ? "is-active" : ""}" data-act="plt-scan" aria-expanded="${!!s.scanMenu}" aria-label="Scannen: Strichcode, Mahlzeit-Foto mit KI oder Etikett" title="Scannen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg></button>`}<button type="button" class="btn sm plt-searchbar__done" data-act="plt-search-done">Fertig</button></div>
+      ${!planned && s.scanMenu ? scanMenuHtml() : ""}
       <div id="plt-mini" class="plt-mini">${miniHtml(p)}</div></div>
       <div id="plt-favs" ${String(s.query ?? "").trim() ? "hidden" : ""}>${favHtml}</div>
       <div class="list" id="food-results">${H.foodResults(s.query, "plt-add")}</div>
@@ -531,7 +532,25 @@ async function save(skipTime = false) {
 
 // ------------------------------------------------------------------ Aktionen und Eingaben
 
+/**
+ * Scanner direkt aus dem Suchfeld (1.229.0, wie PC 1.0.298): Strichcode, Mahlzeit-Foto mit KI und
+ * Etikett an einer Stelle. Was gefunden oder angelegt wird, steht danach zum Eintragen bereit.
+ */
+function scanMenuHtml() {
+  return `<div class="plt-scanmenu" role="group" aria-label="Scannen">
+      <button type="button" class="btn" data-act="food-barcode-live">Strichcode scannen</button>
+      <label class="btn" for="scan-ai">Mahlzeit-Foto mit KI</label><input id="scan-ai" type="file" accept="image/*" capture="environment" hidden>
+      <label class="btn" for="scan-label">Etikett scannen</label><input id="scan-label" type="file" accept="image/*" capture="environment" hidden>
+      <p class="muted small">Gefunden oder neu angelegt → Menge wählen → eintragen. Das Mahlzeit-Foto geht erst nach „Mit KI erkennen“ an Google (eigener Gemini-Schlüssel).</p>
+    </div>`;
+}
+
 export const plateActions = {
+  "plt-scan": () => {
+    const s = H.F();
+    s.scanMenu = !s.scanMenu;
+    H.X.rerender();
+  },
   "plt-add": (el, amount) => {
     addFood(el.dataset.arg, typeof amount === "number" ? amount : null);
     refreshPlate();

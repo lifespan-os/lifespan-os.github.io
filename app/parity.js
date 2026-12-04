@@ -193,7 +193,7 @@ export function stepsDayHtml(date) {
     .join("")}</div>`;
   if (!r) {
     return `<section class="card card--training"><div class="wo-head"><h3>Schritte über 24 Stunden</h3></div>${seg}
-      <p class="muted small">Für den ${esc(D.formatDate(date))} gibt es keinen Schrittverlauf der Uhr. Er kommt mit der Polar-Synchronisierung am PC und dem nächsten Export.</p></section>`;
+      <p class="muted small">Für den ${esc(D.formatDate(date))} gibt es keinen Schrittverlauf der Uhr. Er kommt mit der Polar-Synchronisierung am PC und dem nächsten Export oder direkt am Handy über Import/Export → Polar-Datenexport bzw. „Werte von Uhr, Ring oder Waage“ (z. B. Apple Health).</p></section>`;
   }
   const Wd = 360;
   const Ht = 170;
@@ -214,7 +214,7 @@ export function stepsDayHtml(date) {
   return `<section class="card card--training"><div class="wo-head"><h3>Schritte über 24 Stunden</h3></div>${seg}
     <p class="muted small">${esc(F(r.total))} Schritte gemessen${r.peak ? ` · am meisten ${esc(SB.bucketLabel(r.peak.start, size))} Uhr (${esc(F(r.peak.steps))})` : ""} · in ${r.activeBuckets} von ${r.buckets.length} ${size === 60 ? "Stunden" : "Viertelstunden"} unterwegs</p>
     <svg class="steps24" viewBox="0 0 ${Wd} ${Ht}" role="img" aria-label="${esc(`Gemessene Schritte ${size === 60 ? "je Stunde" : "je Viertelstunde"} am ${D.formatDate(date)}`)}"><line x1="${PAD.left}" x2="${Wd - PAD.right}" y1="${PAD.top + plotH}" y2="${PAD.top + plotH}" class="steps24__axis"/>${bars}${ticks}${yl}</svg>
-    <p class="muted small">Gemessene Schritte der Uhr (Polar); die Tageszahl oben kann davon abweichen, wenn du sie selbst eingetragen hast.</p></section>`;
+    <p class="muted small">Gemessene Schritte der Uhr; die Tageszahl oben kann davon abweichen, wenn du sie selbst eingetragen hast.</p></section>`;
 }
 
 // ------------------------------------------------------------------ Aktionen

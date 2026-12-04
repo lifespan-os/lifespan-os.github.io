@@ -91,6 +91,10 @@ let evIndex = null; // Paketliste (D.evolve.parsePackageIndex)
 let evLoading = null;
 let evError = null;
 let evBusy = null; // { label, done, total } während Pakete geladen werden
+// eigene Videos je Lerneinheit (1.229.0): im Speicher „lifespan-evolve“ unter evolve/videos/<Nummer>
+const VIDEO_DIR = EVOLVE_DIR + "videos/";
+let evVideos = null; // Set der Nummern mit Video (null = noch nicht gelesen)
+let evVideosLoading = null;
 
 const lsGet = (k) => {
   try {
@@ -119,6 +123,82 @@ const saveLoadedParts = (set) => lsSet(EVOLVE_LOADED_KEY, JSON.stringify([...set
 
 const evolveSrc = (file) => EVOLVE_DIR + file.split("/").map(encodeURIComponent).join("/");
 
+// ------------------------------------------------------------------ Fortschritt (1.229.0, wie PC 1.0.298)
+
+const seenSet = () => D.evolve.parseSeen(lsGet(D.evolve.SEEN_KEY));
+/** Einheit als gesehen speichern; true, wenn sie neu war. */
+function markUnitSeen(nr) {
+  const s = seenSet();
+  const n = D.evolve.markSeen(s, nr);
+  if (n === s) return false;
+  lsSet(D.evolve.SEEN_KEY, D.evolve.serializeSeen(n));
+  return true;
+}
+const meter = (p, cls = "") => `<span class="evolve-meter ${cls}" aria-hidden="true"><span style="width:${p.percent}%"></span></span>`;
+const progressText = (p) => `${p.done}/${p.total} · ${p.percent}\u00a0%`;
+
+// ------------------------------------------------------------------ eigene Videos (1.229.0)
+
+const videoKey = (nr) => VIDEO_DIR + encodeURIComponent(nr);
+
+/** Liest, zu welchen Einheiten ein Video gespeichert ist. */
+function loadVideoList() {
+  if (evVideos || evVideosLoading) return;
+  evVideosLoading = (async () => {
+    const out = new Set();
+    try {
+      if ("caches" in self) {
+        const cache = await caches.open(EVOLVE_CACHE);
+        for (const req of await cache.keys()) {
+          const m = /\/evolve\/videos\/([^/?#]+)$/.exec(req.url);
+          const nr = m ? decodeURIComponent(m[1]) : "";
+          if (D.evolve.isUnitNr(nr)) out.add(nr);
+        }
+      }
+    } catch {
+      /* kein Speicher – dann ohne Videos */
+    }
+    evVideos = out;
+    evVideosLoading = null;
+    if (X.S.icTab === "evolve" || !X.S.icTab) X.rerender();
+  })();
+}
+
+async function saveUnitVideo(nr, file) {
+  const problem = D.evolve.checkVideo(file.name, file.type, file.size);
+  const ext = D.evolve.videoExtension(file.name, file.type);
+  if (problem || !ext) throw new Error(problem ?? "Dieses Videoformat wird nicht unterstützt.");
+  if (!("caches" in self)) throw new Error("Dieser Browser kann keine Videos speichern.");
+  await X.store.persist?.();
+  const type = D.evolve.VIDEO_TYPES[ext];
+  const cache = await caches.open(EVOLVE_CACHE);
+  await cache.put(videoKey(nr), new Response(file, { headers: { "Content-Type": type, "Content-Length": String(file.size) } }));
+  (evVideos ??= new Set()).add(nr);
+}
+
+async function deleteUnitVideo(nr) {
+  if ("caches" in self) await (await caches.open(EVOLVE_CACHE)).delete(videoKey(nr));
+  evVideos?.delete(nr);
+}
+
+async function videoBlobUrl(nr) {
+  try {
+    if (!("caches" in self)) return null;
+    const hit = await (await caches.open(EVOLVE_CACHE)).match(videoKey(nr));
+    return hit ? URL.createObjectURL(await hit.blob()) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Alle Grafiken aus dem Speicher „lifespan-evolve“ löschen, eigene Videos behalten. */
+async function clearGraphics() {
+  const cache = await caches.open(EVOLVE_CACHE);
+  for (const req of await cache.keys()) {
+    if (!/\/evolve\/videos\//.test(req.url)) await cache.delete(req);
+  }
+}
+
 function loadEvolve() {
   if (evCatalog || evLoading) return;
   evError = null;
@@ -129,7 +209,8 @@ function loadEvolve() {
       // Neuer Stand der Grafiken: alten Speicher leeren, damit keine veralteten Bilder bleiben
       const v = String(cat.version);
       if (lsGet(EVOLVE_VERSION_KEY) !== v) {
-        if (lsGet(EVOLVE_VERSION_KEY) !== null && "caches" in self) await caches.delete(EVOLVE_CACHE).catch(() => false);
+        // eigene Videos (evolve/videos/…) bleiben dabei erhalten (1.229.0)
+        if (lsGet(EVOLVE_VERSION_KEY) !== null && "caches" in self) await clearGraphics().catch(() => false);
         lsSet(EVOLVE_LOADED_KEY, null);
         lsSet(EVOLVE_VERSION_KEY, v);
       }
@@ -173,8 +254,11 @@ function evolveGroups(mod) {
   return out;
 }
 
-const entryButton = (modId, e, extra = "") =>
-  `<button class="evolve-item" data-act="ic-ev-open" data-arg="${esc(modId)}|${e.start}"><span class="evolve-item__nr">${esc(e.nr)}</span><span class="evolve-item__title">${esc(e.title)}</span><span class="evolve-item__type">${esc(extra || e.type)}</span></button>`;
+const entryButton = (modId, e, extra = "", seen = null) => {
+  const done = seen?.has(e.nr);
+  const video = evVideos?.has(e.nr) ? `<span class="evolve-item__video" aria-label="mit Video">▶︎</span> ` : "";
+  return `<button class="evolve-item ${done ? "is-seen" : ""}" data-act="ic-ev-open" data-arg="${esc(modId)}|${e.start}"><span class="evolve-item__nr">${done ? `<span aria-label="gesehen">✓</span> ` : ""}${esc(e.nr)}</span><span class="evolve-item__title">${esc(e.title)}</span><span class="evolve-item__type">${video}${esc(extra || e.type)}</span></button>`;
+};
 
 /** Laden-Knopf bzw. Stand eines Moduls (Pakete). */
 function modulePackageLine(mod) {
@@ -196,17 +280,27 @@ function evolveGraphics(open) {
   if (!mod) return "";
   const groups = evolveGroups(mod);
   const entries = groups.reduce((n, g) => n + g.entries.length, 0);
+  const seen = seenSet();
+  const total = D.evolve.moduleProgress(mod, seen);
+  const nextOpen = groups.flatMap((g) => g.entries).find((e) => !seen.has(e.nr));
   return `<div class="evolve-learn">
       <p class="evolve-learn__head"><strong>Lerngrafiken</strong> <span class="muted small">· ${unitWord(entries)} · ${mod.units.length}\u00a0Grafiken</span></p>
+      <div class="evolve-progress">
+        <span class="small">Fortschritt: <strong>${progressText(total)}</strong> gesehen</span>
+        <span class="evolve-meter" role="progressbar" aria-label="Fortschritt ${esc(mod.title)}" aria-valuemin="0" aria-valuemax="${total.total}" aria-valuenow="${total.done}"><span style="width:${total.percent}%"></span></span>
+      </div>
       <div class="evolve-learn__actions">
+        ${nextOpen && total.done > 0 ? `<button class="btn sm primary" data-act="ic-ev-open" data-arg="${esc(mod.id)}|${nextOpen.start}">Weiter mit ${esc(nextOpen.nr)}</button>` : ""}
         <button class="btn sm" data-act="ic-ev-open" data-arg="${esc(mod.id)}|0">Von vorn ansehen</button>
         ${modulePackageLine(mod)}
+        ${total.done > 0 ? `<button class="btn sm" data-act="ic-ev-reset" data-arg="${esc(mod.id)}">Fortschritt zurücksetzen</button>` : ""}
       </div>
       ${groups
-        .map(
-          (g, i) => `<details class="evolve-group" ${i === 0 ? "open" : ""}><summary><span>${esc(g.label)}</span><span class="muted small">${g.entries.length}</span></summary>
-        <div class="evolve-list">${g.entries.map((e) => entryButton(mod.id, e)).join("")}</div></details>`,
-        )
+        .map((g, i) => {
+          const p = D.evolve.progressOf(g.entries, seen);
+          return `<details class="evolve-group" ${i === 0 ? "open" : ""}><summary><span class="evolve-group__label">${esc(g.label)}</span><span class="evolve-group__progress">${meter(p, "evolve-meter--group")}<span class="muted small">${p.done}/${p.total}</span></span></summary>
+        <div class="evolve-list">${g.entries.map((e) => entryButton(mod.id, e, "", seen)).join("")}</div></details>`;
+        })
         .join("")}
     </div>`;
 }
@@ -230,12 +324,25 @@ function evolveTab() {
   const S = X.S;
   loadEvolve();
   loadQuiz(); // klein (Text) – für die Zahl der Fragen auf der Kachel
+  loadVideoList();
   const open = D.COACH_MODULES.find((m) => m.id === S.icModule) ?? null;
   const count = (id) => {
     const m = evCatalog ? D.evolve.findModule(evCatalog, id) : null;
     return m ? D.evolve.entriesOf(m).length : 0;
   };
   const tileMeta = (id) => (id === "quiz" ? (quizData ? questionWord(quizData.length) : "") : count(id) ? unitWord(count(id)) : "");
+  // Fortschritt je Kachel (1.229.0)
+  const seen = seenSet();
+  const tileProgress = (id) => {
+    if (id === "quiz") return quizData ? D.evolve.quizProgress(quizData, quizProgress()) : null;
+    const m = evCatalog ? D.evolve.findModule(evCatalog, id) : null;
+    return m ? D.evolve.moduleProgress(m, seen) : null;
+  };
+  const tileExtra = (id) => {
+    const p = tileProgress(id);
+    if (!p || !p.total) return "";
+    return `${p.done ? `<span class="icoach-tile__pct">${p.percent}\u00a0%</span>` : ""}${meter(p, "evolve-meter--tile")}`;
+  };
   return `${
     open
       ? `<section class="card icoach-module" data-sheet-panel="${esc(open.title)}" data-close="ic-module|">
@@ -249,7 +356,7 @@ function evolveTab() {
   }
     <section class="card"><h3>Module</h3>
       <div class="icoach-tiles">${D.COACH_MODULES.map(
-        (m) => `<button class="icoach-tile ${open?.id === m.id ? "is-active" : ""}" data-act="ic-module" data-arg="${esc(m.id)}"><strong>${esc(m.title)}</strong><span class="muted small">${esc(m.description)}</span>${tileMeta(m.id) ? `<span class="icoach-tile__count">${tileMeta(m.id)}</span>` : ""}</button>`,
+        (m) => `<button class="icoach-tile ${open?.id === m.id ? "is-active" : ""}" data-act="ic-module" data-arg="${esc(m.id)}"><strong>${esc(m.title)}</strong><span class="muted small">${esc(m.description)}</span>${tileMeta(m.id) ? `<span class="icoach-tile__count">${tileMeta(m.id)}</span>` : ""}${tileExtra(m.id)}</button>`,
       ).join("")}</div>
       ${allPackagesLine()}
       ${evolveSearch()}
@@ -270,15 +377,51 @@ function openEvolveViewer(mod, start) {
   box.setAttribute("aria-label", mod.title);
   box.innerHTML = `<button class="lightbox__close" aria-label="Grafik schließen">✕</button>
     <button class="lightbox__nav lightbox__nav--prev" aria-label="Vorige Grafik">‹</button>
-    <figure class="lightbox__figure"><img class="lightbox__img evolve-viewer__img" alt=""><figcaption class="lightbox__caption"><span class="evolve-viewer__title"></span><span class="evolve-viewer__meta"></span><button class="btn sm evolve-viewer__answer" hidden>Auflösung zeigen</button></figcaption></figure>
+    <figure class="lightbox__figure"><img class="lightbox__img evolve-viewer__img" alt=""><video class="evolve-viewer__video" controls playsinline hidden></video><figcaption class="lightbox__caption"><span class="evolve-viewer__title"></span><span class="evolve-viewer__meta"></span><button class="btn sm evolve-viewer__answer" hidden>Auflösung zeigen</button>
+      <span class="evolve-viewer__tools"><button class="btn sm evolve-viewer__play" hidden>▶︎ Video abspielen</button><button class="btn sm evolve-viewer__add">Video hinzufügen</button><button class="btn sm evolve-viewer__del" hidden>Video entfernen</button><input type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.m4v,.webm,.mov" hidden></span>
+      <span class="evolve-viewer__status small" hidden></span></figcaption></figure>
     <button class="lightbox__nav lightbox__nav--next" aria-label="Nächste Grafik">›</button>`;
   const img = box.querySelector("img");
   const title = box.querySelector(".evolve-viewer__title");
   const meta = box.querySelector(".evolve-viewer__meta");
   const answer = box.querySelector(".evolve-viewer__answer");
+  const video = box.querySelector("video");
+  const playBtn = box.querySelector(".evolve-viewer__play");
+  const addBtn = box.querySelector(".evolve-viewer__add");
+  const delBtn = box.querySelector(".evolve-viewer__del");
+  const fileInput = box.querySelector("input[type=file]");
+  const status = box.querySelector(".evolve-viewer__status");
   let blobUrl = null;
+  let videoUrl = null;
+  let changed = false; // Fortschritt oder Videos geändert → Liste beim Schließen neu zeichnen
+  const say = (text, bad = false) => {
+    status.hidden = !text;
+    status.textContent = text ?? "";
+    status.classList.toggle("is-bad", bad);
+  };
+  const hideVideo = () => {
+    video.pause();
+    video.hidden = true;
+    img.hidden = false;
+    video.removeAttribute("src");
+    if (videoUrl) URL.revokeObjectURL(videoUrl);
+    videoUrl = null;
+    playBtn.textContent = "▶︎ Video abspielen";
+  };
+  const videoTools = () => {
+    const has = !!evVideos?.has(mod.units[at].nr);
+    playBtn.hidden = !has;
+    delBtn.hidden = !has;
+    delBtn.dataset.armed = "";
+    delBtn.textContent = "Video entfernen";
+    addBtn.textContent = has ? "Video ersetzen" : "Video hinzufügen";
+  };
   const show = () => {
     const u = mod.units[at];
+    hideVideo();
+    say(null);
+    if (markUnitSeen(u.nr)) changed = true;
+    videoTools();
     // Grafik direkt aus dem Speicher „lifespan-evolve“ (auch ohne Service Worker); sonst aus dem Netz
     const want = at;
     cachedBlobUrl(u.file).then((url) => {
@@ -301,11 +444,14 @@ function openEvolveViewer(mod, start) {
     show();
   };
   const close = () => {
+    hideVideo();
     if (blobUrl) URL.revokeObjectURL(blobUrl);
     box.remove();
     document.removeEventListener("keydown", onKey);
+    if (changed) X.rerender();
   };
   const onKey = (e) => {
+    if (e.target instanceof HTMLVideoElement && e.key !== "Escape") return;
     if (e.key === "Escape") close();
     else if (e.key === "ArrowLeft") step(-1);
     else if (e.key === "ArrowRight") step(1);
@@ -316,8 +462,53 @@ function openEvolveViewer(mod, start) {
   box.querySelector(".lightbox__nav--prev").addEventListener("click", (e) => (e.stopPropagation(), step(-1)));
   box.querySelector(".lightbox__nav--next").addEventListener("click", (e) => (e.stopPropagation(), step(1)));
   answer.addEventListener("click", (e) => (e.stopPropagation(), step(1)));
+  // eigenes Video (1.229.0): bleibt nur auf diesem Handy
+  playBtn.addEventListener("click", async (e) => {
+    e.stopPropagation();
+    if (!video.hidden) return hideVideo();
+    const url = await videoBlobUrl(mod.units[at].nr);
+    if (!url) return say("Das Video ist nicht mehr gespeichert.", true);
+    videoUrl = url;
+    video.src = url;
+    img.hidden = true;
+    video.hidden = false;
+    playBtn.textContent = "Grafik zeigen";
+    video.play().catch(() => {});
+  });
+  addBtn.addEventListener("click", (e) => (e.stopPropagation(), fileInput.click()));
+  fileInput.addEventListener("change", async () => {
+    const file = fileInput.files?.[0];
+    fileInput.value = "";
+    if (!file) return;
+    const nr = mod.units[at].nr;
+    say("Video wird gespeichert …");
+    try {
+      await saveUnitVideo(nr, file);
+      changed = true;
+      if (mod.units[at].nr === nr) {
+        videoTools();
+        say("Video gespeichert (nur auf diesem Handy).");
+      }
+    } catch (err) {
+      say(err.message, true);
+    }
+  });
+  delBtn.addEventListener("click", async (e) => {
+    e.stopPropagation();
+    if (delBtn.dataset.armed !== "1") {
+      delBtn.dataset.armed = "1";
+      delBtn.textContent = "Wirklich entfernen?";
+      return;
+    }
+    const nr = mod.units[at].nr;
+    hideVideo();
+    await deleteUnitVideo(nr);
+    changed = true;
+    videoTools();
+    say("Video entfernt.");
+  });
   let x0 = null;
-  box.addEventListener("touchstart", (e) => (x0 = e.touches.length === 1 ? e.touches[0].clientX : null), { passive: true });
+  box.addEventListener("touchstart", (e) => (x0 = e.touches.length === 1 && e.target !== video ? e.touches[0].clientX : null), { passive: true });
   box.addEventListener("touchend", (e) => {
     const dx = x0 === null ? 0 : (e.changedTouches[0]?.clientX ?? x0) - x0;
     x0 = null;
@@ -329,7 +520,7 @@ function openEvolveViewer(mod, start) {
   box.addEventListener("click", (e) => {
     if (box.dataset.swiped) return void delete box.dataset.swiped;
     if (e.target === img) return step(1);
-    if (e.target.closest(".lightbox__caption")) return;
+    if (e.target === video || e.target.closest(".lightbox__caption")) return;
     close();
   });
   document.addEventListener("keydown", onKey);
@@ -948,6 +1139,13 @@ export const icoachActions = {
     const [id, index] = String(el.dataset.arg).split("|");
     const mod = evCatalog ? D.evolve.findModule(evCatalog, id) : null;
     if (mod) openEvolveViewer(mod, Number(index) || 0);
+  },
+  // Fortschritt eines Moduls zurücksetzen (1.229.0), zweimal tippen
+  "ic-ev-reset": (el) => {
+    const mod = evCatalog ? D.evolve.findModule(evCatalog, el.dataset.arg) : null;
+    if (!mod || !X.confirmTwice(el, "Wirklich zurücksetzen?")) return;
+    lsSet(D.evolve.SEEN_KEY, D.evolve.serializeSeen(D.evolve.resetSeen(seenSet(), mod)));
+    X.rerender();
   },
   "ic-ev-retry": () => {
     evError = null;

@@ -1,6 +1,7 @@
 // LIFESPAN OS Mobil – Aktionen der Knöpfe (`data-act`) der Handy-App (aus app.js, 1.74.0).
 import * as C from "./core.js";
 import { bodyParityActions } from "./bodyparity.js";
+import { posingActions } from "./posing.js";
 import { goalsParityActions } from "./goalsparity.js";
 import { planParityActions } from "./planparity.js";
 import { recipeActions } from "./recipesui.js";
@@ -9,7 +10,8 @@ import { searchActions } from "./searchview.js";
 import { imageSearchActions } from "./imagesearch.js";
 import { pdfParityActions } from "./pdfparity.js";
 import { activityImportActions, watchParityActions } from "./watchparity.js";
-import { wearableActions } from "./wearableui.js";
+import { polarExportActions, wearableActions } from "./wearableui.js";
+import { cockpitActions } from "./recoverycockpit.js";
 import { setupActions } from "./setupparity.js";
 import * as store from "./store.js";
 import { foodActions } from "./food.js";
@@ -54,6 +56,8 @@ import { backupActions, exportAccount, markSent, sendFile } from "./transferview
 export const actions = {
   ...backupActions,
   ...wearableActions,
+  ...polarExportActions,
+  ...cockpitActions,
   ...foodActions,
   ...recipeActions,
   ...nutriDbActions,
@@ -78,6 +82,7 @@ export const actions = {
   ...overviewActions,
   ...parityActions,
   ...bodyParityActions,
+  ...posingActions,
   ...goalsParityActions,
   ...planParityActions,
   ...searchActions,

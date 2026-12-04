@@ -2,7 +2,7 @@
 // Oberfläche seit 1.74.0 auf Module verteilt (appbase, sheets, navshell, workoutview, transferview, appactions …).
 import { setModeSource } from "./primemode.js";
 import { readActivityFiles } from "./watchparity.js";
-import { readWearableFiles } from "./wearableui.js";
+import { readPolarExport, readWearableFiles } from "./wearableui.js";
 import "./sheets.js";
 import { bodyParityChange } from "./bodyparity.js";
 import { goalsParityChange } from "./goalsparity.js";
@@ -371,6 +371,10 @@ app.addEventListener("change", async (ev) => {
   } else if (el.id === "wearable-in" && el.files?.length) {
     // Werte von Uhr, Ring oder Waage (1.194.0)
     await readWearableFiles([...el.files]);
+    el.value = "";
+  } else if (el.id === "polar-export-in" && el.files?.[0]) {
+    // Polar-Datenexport direkt am Handy (1.229.0)
+    await readPolarExport(el.files[0]);
     el.value = "";
   } else if (el.id === "activity-in" && el.files?.length) {
     // Aktivitäten aus FIT/TCX (1.176.0)

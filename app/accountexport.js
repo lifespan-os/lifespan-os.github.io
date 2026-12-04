@@ -10,8 +10,12 @@
 import { expandCompact } from "./core.js";
 import { valueId } from "./supplements.js";
 
-/** Tabellen, die die Desktop-App beim Import kennt (import.rs, DATA_TABLES). */
-export const DATA_TABLES = ["profile", "settings", "machine", "sport", "exercise", "machine_muscle_focus", "exercise_muscle_focus", "gym", "gym_machine", "training_plan", "training_plan_day", "training_plan_exercise", "training_plan_set", "training_plan_slot", "workout", "workout_exercise", "workout_set", "food", "meal", "meal_item", "meal_value", "meal_day", "nutrition_day_entry", "nutrition_day_value", "recipe", "recipe_item", "sleep_log", "recovery_log", "body_metric", "body_measurement", "daily_goal", "lifestyle_note", "neat_day", "nutrient_field", "supplement", "supplement_value", "supplement_stack", "supplement_stack_item", "supplement_intake", "supplement_intake_item", "sleep_nap", "checklist", "checklist_item", "todo_list", "todo", "water_intake", "protocol_substance", "protocol_entry", "hrt_product", "hrt_entry", "training_day_status", "checkin_photo", "grip_strength_measurement", "vendor_package", "vendor_package_item", "lab_analyte", "lab_draw", "lab_result", "lifetime_record", "caffeine_intake", "cycle_day", "deleted_record"];
+/**
+ * Tabellen, die die Desktop-App beim Import kennt (import.rs, DATA_TABLES, gleiche Reihenfolge). Seit 1.229.0 vollständig:
+ * vorher fehlten u. a. Blutzucker, Ziele, Termine, Mahlzeitenplan, geplante Mahlzeiten und die Uhr-Tabellen –
+ * die Kontodatei eines Kontos nur am Handy hätte sie nicht an den PC gebracht (Test accountexport.test.mjs).
+ */
+export const DATA_TABLES = ["profile", "settings", "machine", "sport", "exercise", "machine_muscle_focus", "exercise_muscle_focus", "gym", "gym_machine", "training_plan", "training_plan_day", "training_plan_exercise", "training_plan_set", "training_plan_slot", "workout", "workout_exercise", "workout_set", "food", "meal", "meal_item", "meal_value", "meal_day", "nutrition_day_entry", "nutrition_day_value", "recipe", "recipe_item", "sleep_log", "recovery_log", "body_metric", "body_measurement", "daily_goal", "lifestyle_note", "neat_day", "nutrient_field", "supplement", "supplement_value", "supplement_stack", "supplement_stack_item", "supplement_intake", "supplement_intake_item", "recipe_supplement", "sleep_nap", "checklist", "checklist_item", "todo_list", "todo", "water_intake", "protocol_substance", "protocol_entry", "hrt_product", "hrt_entry", "training_day_status", "checkin_photo", "grip_strength_measurement", "vendor_package", "vendor_package_item", "lab_analyte", "lab_draw", "lab_result", "lifetime_record", "caffeine_intake", "heart_rate_day", "wearable_sleep", "wearable_recovery", "wearable_exercise", "wearable_day", "wearable_sleepwise", "wearable_biosensing", "glucose_reading", "cycle_day", "wearable_raw", "weekly_report", "goal", "appointment", "meal_plan_entry", "planned_meal", "planned_meal_item", "deleted_record"];
 
 const keyOf = (table, row) => (table === "settings" ? row.key : row.id);
 
@@ -84,6 +88,8 @@ const CHILDREN = [
   ["training_plan_slot", "plan_day_id", "training_plan_day"],
   ["vendor_package_item", "package_id", "vendor_package"],
   ["supplement_value", "supplement_id", "supplement"],
+  ["planned_meal_item", "planned_meal_id", "planned_meal"],
+  ["recipe_supplement", "recipe_id", "recipe"],
 ];
 
 /** Nur Zuordnungen (wie `SOFT_REFERENCES` am PC): fehlt das Gym, bleibt der Eintrag ohne Gym. */

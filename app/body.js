@@ -8,6 +8,7 @@ import * as D from "./pcdomain.js";
 import { appDay } from "./appday.js";
 import { notice as trainNotice } from "./training.js";
 import { viewCheckinsTab } from "./trainingdb.js";
+import { posingTabHtml } from "./posing.js";
 import { longevityTabHtml } from "./longevityview.js";
 import { protocolsTabHtml } from "./protocolsview.js";
 import { dotHtml, openTabsOf } from "./openitems.js";
@@ -178,9 +179,11 @@ export const BODY_TABS = [
   ["protocols", "Protocols"],
   ["entry", "Erfassen"],
   ["checkins", "Check-Ins"],
+  // 1.229.0 wie PC 1.0.298: Posen je Klasse lernen
+  ["posing", "Posing"],
   // 1.90.0 wie am PC
+  // 1.229.0: „Zeiträume vergleichen“ steht im Verlauf (wie PC 1.0.298)
   ["history", "Verlauf"],
-  ["compare", "Zeiträume vergleichen"],
   ["lifestyle", "Lebensstil"],
   ["metrics", "Messgrößen"],
 ];
@@ -225,6 +228,16 @@ export function viewBody() {
     }
     return `${head}<main class="wrap">${nav}${body}</main>`;
   }
+  if (tab === "posing") {
+    let body;
+    try {
+      body = posingTabHtml();
+    } catch (e) {
+      console.error(e);
+      body = `<section class="card"><p class="warn">Posing konnte nicht angezeigt werden: ${esc(e.message)}</p></section>`;
+    }
+    return `${head}<main class="wrap">${nav}${body}</main>`;
+  }
   if (tab === "checkins") {
     let body;
     try {
@@ -235,10 +248,14 @@ export function viewBody() {
     }
     return `${head}<main class="wrap">${nav}${trainNotice()}${body}</main>`;
   }
-  if (["history", "compare", "lifestyle", "metrics"].includes(tab) && (X.S.catalog?.body || tab === "lifestyle")) {
+  if (["history", "lifestyle", "metrics"].includes(tab) && (X.S.catalog?.body || tab === "lifestyle")) {
     let body;
     try {
-      body = { history: BP.historyTab, compare: BP.compareTab, lifestyle: BP.lifestyleTab, metrics: BP.metricsTab }[tab]();
+      body = {
+        history: () => BP.historyTab() + (isPrime() ? "" : BP.compareTab()),
+        lifestyle: BP.lifestyleTab,
+        metrics: BP.metricsTab,
+      }[tab]();
     } catch (e) {
       console.error(e);
       body = `<section class="card"><p class="warn">Der Reiter konnte nicht angezeigt werden: ${esc(e.message)}</p></section>`;

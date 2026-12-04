@@ -7,7 +7,9 @@
 
 import * as G from "./gymsdata.js";
 import * as D from "./pcdomain.js";
-import { appDay, allExercises, machineMuscles, usageOf } from "./core.js";
+import { appDay, allExercises, lastSessionFor, machineMuscles, usageOf } from "./core.js";
+import { buildDb } from "./diary.js";
+import * as O from "./pcoverview.js";
 import { cropPhoto } from "./photocrop.js";
 import { thumbButton, has as hasImage, imageUrl } from "./machineimages.js";
 import * as TR from "./trainingdata.js";
@@ -708,9 +710,145 @@ function gymTileHtml(S, e, m) {
           </div>`;
 }
 
+// ------------------------------------------------------------------ Maschinenliste als PDF (1.229.0, wie PC 1.0.298)
+
+const PDF_BESTS_KEY = "lifespan.gymPdf.bests";
+const pdfBests = () => {
+  try {
+    return localStorage.getItem(PDF_BESTS_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+const pdfState = () => (X.S.gymPdf ??= { busy: null, message: null, pdf: null, gymId: null });
+
+function gymPdfHtml(g, count) {
+  if (!count) return "";
+  const st = pdfState();
+  const mine = st.gymId === g.id;
+  return `<div class="gym-pdf">
+      <div class="gym-pdf__row"><button class="btn sm" data-act="gym-pdf" data-arg="${esc(g.id)}" ${st.busy ? "disabled" : ""}>Maschinenliste als PDF</button>
+        <label class="toggle"><input type="checkbox" data-gym="pdfbests" ${pdfBests() ? "checked" : ""}> mit Bestwerten</label></div>
+      ${mine && st.busy ? `<p class="muted small">${esc(st.busy)}</p>` : ""}
+      ${mine && st.message ? `<p class="${st.message.tone === "error" ? "warn" : "muted"} small">${esc(st.message.text)}</p>` : ""}
+      ${mine && st.pdf ? `<a class="btn blue block" href="${st.pdf.url}" download="${esc(st.pdf.name)}">${esc(st.pdf.name)}</a>` : ""}
+    </div>`;
+}
+
+/** Bild (Objekt-URL) als JPEG fürs PDF, höchstens 360 px; null, wenn es nicht geht. */
+async function jpegPdfImage(url, max = 360) {
+  try {
+    const blob = await (await fetch(url)).blob();
+    const bmp = await createImageBitmap(blob);
+    const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const width = Math.max(1, Math.round(bmp.width * scale));
+    const height = Math.max(1, Math.round(bmp.height * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, width, height);
+    ctx.drawImage(bmp, 0, 0, width, height);
+    bmp.close?.();
+    const jpeg = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
+    return jpeg ? { width, height, data: new Uint8Array(await jpeg.arrayBuffer()), format: "jpeg" } : null;
+  } catch {
+    return null;
+  }
+}
+
+async function createGymPdf(gymId) {
+  const S = X.S;
+  const g = G.gymList(S.catalog, S.gyms).find((x) => x.id === gymId);
+  const st = pdfState();
+  if (st.pdf) URL.revokeObjectURL(st.pdf.url);
+  Object.assign(st, { gymId, pdf: null, message: null, busy: "Einstellungen und Bestwerte werden gesammelt …" });
+  X.rerender();
+  try {
+    if (!g) throw new Error("Das Gym wurde nicht gefunden.");
+    const { all } = gymRows(S, g);
+    const groups = D.gymMachineOrder.orderGymMachines(all, ({ e, m }) => orderMachine(S, e, m), gymSort());
+    const withBests = pdfBests();
+    const ids = new Set(all.map((r) => r.m.id));
+    const atMachine = new Map();
+    for (const e of allExercises(S.catalog, S.localExercises ?? [])) {
+      if (!e.machine_id || e.archived || !ids.has(e.machine_id)) continue;
+      atMachine.set(e.machine_id, [...(atMachine.get(e.machine_id) ?? []), { id: e.id, name: String(e.name ?? ""), category: e.category ?? "strength" }]);
+    }
+    const logBy = new Map();
+    if (withBests) for (const s of O.setLog(buildDb())) logBy.set(s.exerciseId, [...(logBy.get(s.exerciseId) ?? []), s]);
+    const images = new Map();
+    let n = 0;
+    for (const id of ids) {
+      n += 1;
+      st.busy = `Bilder werden vorbereitet (${n} von ${ids.size}) …`;
+      if (n % 10 === 1) X.rerender();
+      const url = await imageUrl(id);
+      images.set(id, url ? await jpegPdfImage(url) : null);
+    }
+    st.busy = "PDF wird erstellt …";
+    X.rerender();
+    const P = D.gymMachinePdf;
+    const now = new Date();
+    const bytes = P.gymMachinesToPdf({
+      gymName: g.name,
+      address: String(g.address ?? "").trim() || null,
+      createdAt: `${D.formatDate(appDay())}, ${now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}`,
+      withBests,
+      groups: groups.map((gr) => ({
+        label: gr.label,
+        entries: gr.items.map(({ e, m }) => {
+          const d = P.machineDetails(
+            atMachine.get(m.id) ?? [],
+            (id) => {
+              const l = lastSessionFor(S.catalog, S.workouts ?? [], id);
+              return l ? { date: l.date, settings: l.settings } : null;
+            },
+            (id) => logBy.get(id) ?? [],
+          );
+          return {
+            number: String(e.number ?? "").trim() || null,
+            name: String(m.display_name ?? m.name ?? ""),
+            maker: [m.manufacturer, m.series].filter(Boolean).join(" · "),
+            machineNote: String(m.notes ?? "").trim() || null,
+            gymNote: String(e.note ?? "").trim() || null,
+            settings: d.settings,
+            bests: d.bests,
+            image: images.get(m.id) ?? null,
+          };
+        }),
+      })),
+    });
+    const name = `${P.gymPdfFileName(g.name, appDay())}.pdf`;
+    const blob = new Blob([bytes], { type: "application/pdf" });
+    const file = new File([blob], name, { type: "application/pdf" });
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: name });
+        st.message = { tone: "ok", text: `„${name}“ weitergegeben.` };
+        return;
+      } catch (e) {
+        if (e.name === "AbortError") {
+          st.message = { tone: "ok", text: "Abgebrochen." };
+          return;
+        }
+      }
+    }
+    st.pdf = { url: URL.createObjectURL(blob), name };
+    st.message = { tone: "ok", text: "Das PDF ist bereit – zum Öffnen oder Sichern antippen:" };
+  } catch (e) {
+    st.message = { tone: "error", text: e?.message ?? String(e) };
+  } finally {
+    st.busy = null;
+    X.rerender();
+  }
+}
+
 function gymRowsHtml(S, g) {
   const { all, rows } = gymRows(S, g);
-  const head = `<div class="wo-head"><h3>Maschinen (${rows.length === all.length ? all.length : `${rows.length} von ${all.length}`})</h3></div>`;
+  const head = `<div class="wo-head"><h3>Maschinen (${rows.length === all.length ? all.length : `${rows.length} von ${all.length}`})</h3></div>${gymPdfHtml(g, all.length)}`;
   if (!all.length) return `${head}<p class="empty">Noch keine Maschinen – unten suchen und antippen.</p>`;
   if (!rows.length) return `${head}<p class="muted small">Keine Maschine dieses Gyms passt zu den Filtern.</p>`;
   const sort = gymSort();
@@ -1004,6 +1142,10 @@ export const gymsActions = {
     const nr = String(e?.number ?? "").trim();
     X.toast(`„${m?.display_name ?? "Maschine"}“ steht schon ${g?.name ? `in ${g.name}` : "im Gym"}${nr ? ` (Nr. ${nr})` : ""}.`);
   },
+  "gym-pdf": (el) => {
+    if (pdfState().busy) return;
+    void createGymPdf(el.dataset.arg);
+  },
   "gym-sort": (el) => {
     try {
       localStorage.setItem(SORT_KEY, el.dataset.arg);
@@ -1108,6 +1250,15 @@ export function gymsChange(el) {
     } else {
       it.action = el.value;
       it.target = null;
+    }
+    return true;
+  }
+  // Maschinenliste als PDF: Bestwerte mitnehmen (1.229.0)
+  if (kind === "pdfbests") {
+    try {
+      localStorage.setItem(PDF_BESTS_KEY, el.checked ? "1" : "0");
+    } catch {
+      /* ohne Speicher gilt die Wahl nur bis zum Neuladen */
     }
     return true;
   }

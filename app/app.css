@@ -2424,6 +2424,12 @@ html[data-theme="dark"] .mtl-mark--water { background: #12324a; }
 .tabbar__item .nav__dot { left: calc(50% + 10px); top: 22px; width: 9px; height: 9px; }
 body.bar-icons .tabbar__item .nav__dot { top: auto; bottom: 10px; }
 .tab__dot { right: 3px; bottom: 3px; width: 7px; height: 7px; }
+/* Tipp auf den Reiterpunkt springt zum nächsten offenen Eintrag (1.231.0, openjump.js): größere Tippfläche */
+.tab__dot { pointer-events: auto; cursor: pointer; }
+.tab__dot::before { content: ""; position: absolute; inset: -9px; border-radius: 50%; }
+.open-jump { animation: open-jump-glow 1.6s ease-out; }
+@keyframes open-jump-glow { from { box-shadow: 0 0 0 3px var(--orange); } to { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .open-jump { animation: none; } }
 /* Orange Punkte auf der Seite (1.143.0): Knöpfe und Felder, bei denen heute noch etwas einzutragen ist */
 .open-mark { position: relative; }
 .open-mark::after { content: ""; position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 2px var(--surface); pointer-events: none; }
@@ -3868,3 +3874,12 @@ option.meal-opt--free { color: var(--ok-text); }
 .advice-list .ta-source, .advice-list .conn-item__more p, .advice-list .ta-items li { overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; }
 .vendor-list li { flex-wrap: wrap; }
 .vendor-list li > span:first-child { flex: 1 1 12em; }
+
+/* HRT-Gaben im Injektionsintervall in den To-dos (1.231.0, wie PC 1.0.300) */
+.todo-item--hrt .todo-check { display: inline-grid; place-items: center; flex: none; }
+.todo-item--hrt .todo-item__text { text-align: left; color: var(--fg); padding: 0; min-height: 32px; }
+
+/* Kanülen-Übersicht unter Superhuman → HRT (1.231.0) */
+.needle-help { grid-column: 1 / -1; margin: 4px 0 8px; }
+.needle-help > summary { min-height: 44px; display: flex; align-items: center; color: var(--blue); font-size: .9rem; cursor: pointer; }
+.needle-help > img { display: block; width: 100%; height: auto; border-radius: 10px; }

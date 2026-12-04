@@ -73,18 +73,7 @@ function dayStatusCard(date) {
   }
   const pOpen = planned.filter((p) => !p.done).length;
   // Punkt „HRT“ bei eingestelltem Injektionsintervall (1.126.0, wie PC 1.0.201)
-  let hrt = [];
-  try {
-    if (secretOn()) {
-      const HS = D.hrtSchedule;
-      const intervals = HS.parseHrtIntervals(PS.effective(S.catalog, S.pcsettings, HS.HRT_INTERVALS_SETTING));
-      const entries = SD.hrtEntriesOf(S.catalog, S.super).filter((e) => e.date <= date);
-      hrt = HS.hrtDayItems(entries, intervals, [date], today());
-    }
-  } catch (e) {
-    console.error(e);
-    hrt = [];
-  }
+  const hrt = hrtItemsFor(date);
   const hOpen = hrt.filter((h) => !h.done).length;
   const st = { ...base, done: base.done + planned.length - pOpen + hrt.length - hOpen, open: base.open + pOpen + hOpen };
   const isToday = date === today();
@@ -112,6 +101,34 @@ function dayStatusCard(date) {
     ${S.todoDate && !isToday ? "" : ""}</section>`;
 }
 
+/**
+ * HRT-Gaben eines Tages im Injektionsintervall (1.126.0; seit 1.231.0 wie PC 1.0.300 auch die Gaben bis 60 Tage im
+ * Voraus und direkt in den To-dos des Tages).
+ */
+function hrtItemsFor(date) {
+  const S = X.S;
+  try {
+    if (!secretOn()) return [];
+    const HS = D.hrtSchedule;
+    const intervals = HS.parseHrtIntervals(PS.effective(S.catalog, S.pcsettings, HS.HRT_INTERVALS_SETTING));
+    const entries = SD.hrtEntriesOf(S.catalog, S.super).filter((e) => e.date <= date);
+    return HS.hrtDayItems(entries, intervals, [date], today());
+  } catch (e) {
+    console.error(e);
+    return [];
+  }
+}
+
+/** HRT-Zeilen in den To-dos: Haken zeigt nur den Stand, Antippen öffnet Superhuman → HRT. */
+const hrtTodoRows = (hrt) =>
+  hrt
+    .map(
+      (h) => `<li class="todo-item todo-item--hrt ${h.done ? "is-done" : ""}">
+        <span class="todo-check ${h.done ? "is-done" : ""}" aria-label="${h.done ? "eingetragen" : "offen"}">${h.done ? "✓" : ""}</span>
+        <button class="linkbtn todo-item__text" data-act="menu-go" data-arg="superhuman" data-tab="hrt">${esc(D.hrtSchedule.HRT_ITEM_TITLE)} · ${esc(h.hormone)} <span class="muted small">· ${esc(h.detail)}</span></button></li>`,
+    )
+    .join("");
+
 /** Zeilen einer To-do-Liste (Tag oder eigene Liste): Haken, Text, ↑ ↓, ✎ bearbeiten, ✕ löschen. */
 function todoRows(list) {
   const editing = X.S.todoEdit;
@@ -138,13 +155,16 @@ function todosCard(date) {
   const S = X.S;
   // Nur die To-dos des Tages; Punkte eigener Listen stehen in der Karte „Listen“ (1.156.0)
   const list = T.todosFor(S.catalog, S.todos, date, null);
-  const open = list.filter((t) => !Number(t.done)).length;
+  // HRT-Gaben des Tages im Intervall (1.231.0, wie PC 1.0.300) zählen mit
+  const hrt = hrtItemsFor(date);
+  const total = list.length + hrt.length;
+  const open = list.filter((t) => !Number(t.done)).length + hrt.filter((h) => !h.done).length;
   const add = S.todoAdd ?? { text: "", when: "day", end: "" };
   const rows = todoRows(list);
   const repeating = add.when === "daily" || add.when === "weekly" || add.when === "monthly";
-  return `<section class="card" id="todos-card"><div class="wo-head"><h3>To-dos</h3><span class="tag">${list.length ? `${open} offen von ${list.length}` : "keine"}</span></div>
+  return `<section class="card" id="todos-card"><div class="wo-head"><h3>To-dos</h3><span class="tag">${total ? `${open} offen von ${total}` : "keine"}</span></div>
     <div class="todos-daynav"><button class="btn sm" data-act="todo-shift" data-arg="-1" aria-label="To-dos vom Vortag">‹</button><strong>${esc(D.formatWeekdayDate(date))}</strong><button class="btn sm" data-act="todo-shift" data-arg="1" aria-label="To-dos vom Folgetag">›</button></div>
-    ${list.length ? `<ul class="todo-list">${rows}</ul>` : `<p class="muted">Für diesen Tag sind keine To-dos eingetragen.</p>`}
+    ${total ? `<ul class="todo-list">${hrtTodoRows(hrt)}${rows}</ul>` : `<p class="muted">Für diesen Tag sind keine To-dos eingetragen.</p>`}
     <div class="todo-add">
       <input type="text" data-todo="text" value="${esc(add.text)}" placeholder="Neue Aufgabe" maxlength="${T.TEXT_MAX_CHARS}" aria-label="Neue Aufgabe">
       <div class="todo-add__row">

@@ -186,7 +186,7 @@ let tabMarks = () => new Set();
 export function setNutritionMarks(fn) {
   tabMarks = fn;
 }
-const dotHtml = () => `<i class="tab__dot" aria-label="offen"></i>`;
+const dotHtml = () => `<i class="tab__dot" aria-label="offen" title="Offen – Tippen springt zum nächsten offenen Eintrag"></i>`;
 
 export function nutritionTabs(active) {
   const view = VIEW_OF[active] ?? active;

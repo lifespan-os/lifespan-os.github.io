@@ -19,6 +19,7 @@ import { bodyChange, bodyInput, bodyState, initBody, viewBody, viewBodyEntry, vi
 import { barSlots } from "./nav.js";
 import * as P from "./pcdb.js";
 import { openTabsOf } from "./openitems.js";
+import { startOpenJump } from "./openjump.js";
 import { setNutritionMarks, diaryCaffeineChange, diaryChange, diaryInput, initDiary, initTimelineDrag, timelineChange, today as todayIso, viewDiary, viewFastEntry, viewNutritionHistory, viewSuppIntake } from "./diary.js";
 import * as FT from "./fastdata.js";
 import * as SP from "./supplements.js";
@@ -167,6 +168,7 @@ function renderApp() {
   renderRest();
 }
 setRender(renderApp);
+startOpenJump();
 setBackupRerender(() => rerenderKeepScroll());
 
 // ------------------------------------------------------------------ Eingaben

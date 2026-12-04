@@ -3211,3 +3211,21 @@ Superhuman) gegen Schlafdauer, Einschlafdauer, Wachzeit, Tiefschlaf, HRV und Ruh
   (lange Quellen in „Trainingsregeln“, Studio-Pakete bei 320 px).
 - Geprüft: `node --test *.test.mjs` (247 bestanden, neu `stage.test.mjs`), Layout-Prüfung 159 Ansichten bei
   320/390/430 px ohne Funde.
+
+## Version 1.231.0 (04.12.2026): HRT-Gaben direkt in den To-dos (wie PC 1.0.300)
+
+- Tipp auf den orangen Punkt eines Reiters (nicht im Menü) springt nach dem Reiterwechsel zur nächsten Karte mit
+  offenem Eintrag, jeder weitere Tipp eine weiter (`openjump.js`, Test `openjump.test.mjs`; im Browser geprüft:
+  Recovery und Nutrition springen und leuchten kurz auf).
+- iCoach.me → Magazin: neues Heft „Gelenkkräfte, Scherkräfte & Zwangslagen“ (`gelenkkraefte`, Training, 2 Seiten, 374 KB).
+  PDF (Seiten als JPEG 1240 px, Qualität 60, A4) unter `media/icoach/magazin/`, Titelbild (280 px) unter
+  `app/icoach/magazin/`; Eintrag in `MAGAZINES` (`pcdomain.js` und `app.bundle.js` neu erzeugt).
+- Superhuman → HRT: unter dem Feld Kanüle aufklappbare Kanülen-Übersicht (`icons/kanuele-uebersicht.webp`, 1200 px,
+  WebP, 230 KB; im Service Worker vorgehalten).
+
+- Bei eingestelltem Injektionsintervall steht jede anstehende HRT-Gabe in den To-dos des Tages, ab heute 60 Tage im
+  Voraus (`todos.js` `hrtItemsFor`, `hrtTodoRows`; Regel `D.hrtSchedule.hrtDayItems` mit `HRT_PREVIEW_DAYS`). Haken nur
+  Anzeige; Antippen öffnet Superhuman → HRT. Test `hrttodo.test.mjs`. Geprüft: 249 Tests, Layout Checklisten ohne Funde
+  (Demo-Daten ohne HRT).
+- Superhuman → HRT-Protokoll: die letzten 7 Gaben sichtbar, der Rest per Bildlaufleiste (`supertabs.js` mit
+  `data-rows="7"`; `scrollrows.js` kann jetzt auch Listen `ul > li` begrenzen; PC `HrtTab.tsx` mit `ScrollRows rows={7}`).

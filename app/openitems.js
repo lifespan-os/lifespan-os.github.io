@@ -219,4 +219,4 @@ export function applyPageMarks(root, items = openItemsNow()) {
 }
 
 /** Kleiner oranger Punkt (für Reiter) */
-export const dotHtml = () => `<i class="tab__dot" aria-label="offen"></i>`;
+export const dotHtml = () => `<i class="tab__dot" aria-label="offen" title="Offen – Tippen springt zum nächsten offenen Eintrag"></i>`;

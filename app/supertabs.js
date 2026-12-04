@@ -8,6 +8,13 @@ import { doseContextHtml } from "./parity.js";
 import { CL, CUSTOM, DC, entries, esc, fmt, HL, HR, numberToInput, positive, products, RANGES, viewSuper, X } from "./super.js";
 import { autoAttrs, autoSaveHtml } from "./autosave.js";
 
+/**
+ * Kanülen-Übersicht (1.231.0, wie PC 1.0.300 beim Überfahren der Beschriftung „Kanüle“): am Handy zum Aufklappen
+ * unter dem Feld; Bild vom Nutzer, auf 1200 px WebP verkleinert (230 KB).
+ */
+const NEEDLE_HELP = `<details class="needle-help"><summary>ⓘ Kanülen-Übersicht: Aufbau, Farbcode, Injektionsarten</summary>
+  <img src="icons/kanuele-uebersicht.webp" loading="lazy" width="1200" height="3796" alt="Die Kanüle – Aufbau, Größen, Anwendung: Bauteile einer 27G-Kanüle, Farbcode nach ISO 6009 (18G bis 30G mit Außen- und Innendurchmesser, typischer Länge und Einsatz), Injektionsarten intrakutan, subkutan, intramuskulär, intravenös und intraarteriell mit Einstichwinkel, Schliffe und Anschlüsse"></details>`;
+
 // ------------------------------------------------------------------ HRT
 
 export function fromFor(range, t) {
@@ -57,7 +64,7 @@ export function hrtTab() {
         <select data-super="range" aria-label="Zeitraum">${RANGES.map(([v, l]) => `<option value="${v}" ${v === range ? "selected" : ""}>${l}</option>`).join("")}</select></div>
       ${
         shown.length
-          ? `<ul class="hrt-log">${shown
+          ? `<div class="table-scroll" data-rows="7"><ul class="hrt-log">${shown
               .map(
                 (e) => `<li class="${e.status === "missed" ? "is-missed" : ""}">
           <div class="hrt-log__head"><strong>${esc(D.formatDate(e.date))}${e.time ? ` · ${esc(e.time)} Uhr` : ""}</strong>
@@ -71,7 +78,7 @@ export function hrtTab() {
           <div class="row-actions"><button class="btn sm" data-act="hrt-edit" data-arg="${esc(e.id)}">Bearbeiten</button><button class="btn sm danger" data-act="hrt-delete" data-arg="${esc(e.id)}">Löschen</button></div>
         </li>`,
               )
-              .join("")}</ul>`
+              .join("")}</ul></div>`
           : `<p class="muted">In diesem Zeitraum gibt es keine Einträge.</p>`
       }
     </section>`
@@ -229,6 +236,7 @@ export function viewHrtEdit() {
       ${f.customSite ? field("site", "Anderer Injektionsort", d.site, { placeholder: "z. B. Gesäß links", error: e.site }) : ""}
       ${needles.length ? select("needleSelect", "Kanüle (optional)", f.customNeedle ? CUSTOM : d.needle.trim(), [["", "Keine Angabe"], ...needles.map((n) => [n, n]), [CUSTOM, "Andere Kanüle …"]], f.customNeedle ? "" : e.needle) : ""}
       ${f.customNeedle ? field("needle", needles.length ? "Andere Kanüle" : "Kanüle (optional)", d.needle, { placeholder: "z. B. 25G 1″", hint: "Wird mit der Gabe gespeichert und steht beim nächsten Mal zur Auswahl.", error: e.needle }) : ""}
+      ${NEEDLE_HELP}
       ${textarea("reaction", "Beobachtungen (optional)", d.reaction, "Frei beschrieben, z. B. an der Einstichstelle – die App bewertet nichts.", e.reaction)}
       ${textarea("notes", "Notiz (optional)", d.notes, "", e.notes)}
       ${f.message ? `<p class="field-error">${esc(f.message)}</p>` : ""}

@@ -2,15 +2,15 @@
  "format": "lifespan-os-evolve-pakete",
  "version": 2,
  "created": "2026-12-05",
- "files": 2036,
- "bytes": 198426283,
+ "files": 2385,
+ "bytes": 234625587,
  "parts": [
   {
    "file": "Evolve-training-1.json",
    "module": "training",
    "title": "Training",
    "part": 1,
-   "parts": 4,
+   "parts": 5,
    "count": 38,
    "bytes": 3620070
   },
@@ -19,7 +19,7 @@
    "module": "training",
    "title": "Training",
    "part": 2,
-   "parts": 4,
+   "parts": 5,
    "count": 39,
    "bytes": 3668997
   },
@@ -28,7 +28,7 @@
    "module": "training",
    "title": "Training",
    "part": 3,
-   "parts": 4,
+   "parts": 5,
    "count": 37,
    "bytes": 3651201
   },
@@ -37,9 +37,18 @@
    "module": "training",
    "title": "Training",
    "part": 4,
-   "parts": 4,
-   "count": 35,
-   "bytes": 3163064
+   "parts": 5,
+   "count": 39,
+   "bytes": 3606052
+  },
+  {
+   "file": "Evolve-training-5.json",
+   "module": "training",
+   "title": "Training",
+   "part": 5,
+   "parts": 5,
+   "count": 9,
+   "bytes": 919154
   },
   {
    "file": "Evolve-biomechanik-1.json",
@@ -83,8 +92,8 @@
    "title": "Biomechanik",
    "part": 5,
    "parts": 5,
-   "count": 17,
-   "bytes": 1602847
+   "count": 26,
+   "bytes": 2504328
   },
   {
    "file": "Evolve-muskelaufbau-1.json",
@@ -101,8 +110,8 @@
    "title": "Muskelaufbau",
    "part": 2,
    "parts": 2,
-   "count": 5,
-   "bytes": 458426
+   "count": 14,
+   "bytes": 1364740
   },
   {
    "file": "Evolve-muskelkatalog-1.json",
@@ -145,7 +154,7 @@
    "module": "ernaehrung",
    "title": "Ernährung",
    "part": 1,
-   "parts": 7,
+   "parts": 8,
    "count": 38,
    "bytes": 3571606
   },
@@ -154,7 +163,7 @@
    "module": "ernaehrung",
    "title": "Ernährung",
    "part": 2,
-   "parts": 7,
+   "parts": 8,
    "count": 38,
    "bytes": 3590110
   },
@@ -163,7 +172,7 @@
    "module": "ernaehrung",
    "title": "Ernährung",
    "part": 3,
-   "parts": 7,
+   "parts": 8,
    "count": 38,
    "bytes": 3575570
   },
@@ -172,7 +181,7 @@
    "module": "ernaehrung",
    "title": "Ernährung",
    "part": 4,
-   "parts": 7,
+   "parts": 8,
    "count": 38,
    "bytes": 3609834
   },
@@ -181,7 +190,7 @@
    "module": "ernaehrung",
    "title": "Ernährung",
    "part": 5,
-   "parts": 7,
+   "parts": 8,
    "count": 37,
    "bytes": 3606432
   },
@@ -190,7 +199,7 @@
    "module": "ernaehrung",
    "title": "Ernährung",
    "part": 6,
-   "parts": 7,
+   "parts": 8,
    "count": 37,
    "bytes": 3591828
   },
@@ -199,9 +208,18 @@
    "module": "ernaehrung",
    "title": "Ernährung",
    "part": 7,
-   "parts": 7,
-   "count": 24,
-   "bytes": 2403711
+   "parts": 8,
+   "count": 36,
+   "bytes": 3550007
+  },
+  {
+   "file": "Evolve-ernaehrung-8.json",
+   "module": "ernaehrung",
+   "title": "Ernährung",
+   "part": 8,
+   "parts": 8,
+   "count": 2,
+   "bytes": 240145
   },
   {
    "file": "Evolve-fettverbrennung-1.json",
@@ -218,8 +236,8 @@
    "title": "Fettverbrennung",
    "part": 2,
    "parts": 2,
-   "count": 7,
-   "bytes": 590203
+   "count": 20,
+   "bytes": 1919460
   },
   {
    "file": "Evolve-hormone-1.json",
@@ -389,8 +407,8 @@
    "title": "Verletzungen",
    "part": 2,
    "parts": 2,
-   "count": 3,
-   "bytes": 308264
+   "count": 11,
+   "bytes": 1145519
   },
   {
    "file": "Evolve-mindset-1.json",
@@ -506,8 +524,8 @@
    "title": "Medikamente",
    "part": 2,
    "parts": 2,
-   "count": 7,
-   "bytes": 681483
+   "count": 15,
+   "bytes": 1515918
   },
   {
    "file": "Evolve-longevity-1.json",
@@ -569,8 +587,8 @@
    "title": "Longevity",
    "part": 7,
    "parts": 7,
-   "count": 9,
-   "bytes": 884489
+   "count": 16,
+   "bytes": 1557477
   },
   {
    "file": "Evolve-coach-1.json",
@@ -596,8 +614,107 @@
    "title": "Querverbindungen",
    "part": 1,
    "parts": 1,
-   "count": 25,
-   "bytes": 2220337
+   "count": 32,
+   "bytes": 2899123
+  },
+  {
+   "file": "Evolve-zellalterung-1.json",
+   "module": "zellalterung",
+   "title": "Zellalterung",
+   "part": 1,
+   "parts": 2,
+   "count": 35,
+   "bytes": 3643979
+  },
+  {
+   "file": "Evolve-zellalterung-2.json",
+   "module": "zellalterung",
+   "title": "Zellalterung",
+   "part": 2,
+   "parts": 2,
+   "count": 5,
+   "bytes": 552118
+  },
+  {
+   "file": "Evolve-ausdauer-1.json",
+   "module": "ausdauer",
+   "title": "Ausdauer & Alltag",
+   "part": 1,
+   "parts": 2,
+   "count": 35,
+   "bytes": 3668900
+  },
+  {
+   "file": "Evolve-ausdauer-2.json",
+   "module": "ausdauer",
+   "title": "Ausdauer & Alltag",
+   "part": 2,
+   "parts": 2,
+   "count": 12,
+   "bytes": 1270700
+  },
+  {
+   "file": "Evolve-planung-1.json",
+   "module": "planung",
+   "title": "Planung & Bühne",
+   "part": 1,
+   "parts": 2,
+   "count": 35,
+   "bytes": 3585727
+  },
+  {
+   "file": "Evolve-planung-2.json",
+   "module": "planung",
+   "title": "Planung & Bühne",
+   "part": 2,
+   "parts": 2,
+   "count": 2,
+   "bytes": 232150
+  },
+  {
+   "file": "Evolve-lebensphasen-1.json",
+   "module": "lebensphasen",
+   "title": "Frau, Mann, Alter",
+   "part": 1,
+   "parts": 1,
+   "count": 34,
+   "bytes": 3669693
+  },
+  {
+   "file": "Evolve-psyche-1.json",
+   "module": "psyche",
+   "title": "Psyche & Kognition",
+   "part": 1,
+   "parts": 1,
+   "count": 32,
+   "bytes": 3297842
+  },
+  {
+   "file": "Evolve-hautundhaare-1.json",
+   "module": "hautundhaare",
+   "title": "Haut & Haare",
+   "part": 1,
+   "parts": 1,
+   "count": 32,
+   "bytes": 3293714
+  },
+  {
+   "file": "Evolve-praxis-1.json",
+   "module": "praxis",
+   "title": "Praxis & Mythen",
+   "part": 1,
+   "parts": 2,
+   "count": 35,
+   "bytes": 3639706
+  },
+  {
+   "file": "Evolve-praxis-2.json",
+   "module": "praxis",
+   "title": "Praxis & Mythen",
+   "part": 2,
+   "parts": 2,
+   "count": 4,
+   "bytes": 435676
   }
  ]
 }

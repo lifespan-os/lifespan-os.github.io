@@ -1197,9 +1197,113 @@
      "type": "Coach-Check",
      "level": 3,
      "part": "Auflösung"
+    },
+    {
+     "nr": "TRA-147",
+     "file": "training/TRA-147.webp",
+     "title": "Kraft entsteht im Nervensystem",
+     "type": "Kernaussage",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "TRA-148",
+     "file": "training/TRA-148.webp",
+     "title": "Die Bremsen des Nervensystems",
+     "type": "Mechanismus",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "TRA-149",
+     "file": "training/TRA-149.webp",
+     "title": "Zentrale Ermüdung erkennen",
+     "type": "Werkzeug",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "TRA-150",
+     "file": "training/TRA-150.webp",
+     "title": "Zurück aus der Ermüdung",
+     "type": "Praxis",
+     "level": 2,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "TRA-151",
+     "file": "training/TRA-151.webp",
+     "title": "Kraft oder Masse",
+     "type": "Entscheidung",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "TRA-152",
+     "file": "training/TRA-152.webp",
+     "title": "Warum es langsamer wird",
+     "type": "Kernaussage",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "TRA-153",
+     "file": "training/TRA-153.webp",
+     "title": "Myostatin: die eingebaute Bremse",
+     "type": "Mechanismus",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "TRA-154",
+     "file": "training/TRA-154.webp",
+     "title": "Kakao, Grüntee, Brokkoli",
+     "type": "Faktencheck",
+     "level": 3,
+     "evidence": "offen"
+    },
+    {
+     "nr": "TRA-155",
+     "file": "training/TRA-155.webp",
+     "title": "Warum Pausen den Reiz schützen",
+     "type": "Mechanismus",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "TRA-156",
+     "file": "training/TRA-156.webp",
+     "title": "Die alte Definitionsregel ist falsch",
+     "type": "Kernaussage",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "TRA-157",
+     "file": "training/TRA-157.webp",
+     "title": "Die drei belegten Hebel im Defizit",
+     "type": "Zahlen",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "TRA-158",
+     "file": "training/TRA-158a-Frage.webp",
+     "title": "Coach-Check: Was sagst du?",
+     "type": "Coach-Check",
+     "level": 3,
+     "part": "Frage"
+    },
+    {
+     "nr": "TRA-158",
+     "file": "training/TRA-158b-Auflösung.webp",
+     "title": "Auflösung: Alle drei Stellschrauben stehen falsch",
+     "type": "Coach-Check",
+     "level": 3,
+     "part": "Auflösung"
     }
    ],
-   "count": 149
+   "count": 162
   },
   {
    "id": "biomechanik",
@@ -2540,9 +2644,81 @@
      "type": "Coach-Check",
      "level": 3,
      "part": "Auflösung"
+    },
+    {
+     "nr": "BIO-165",
+     "file": "biomechanik/BIO-165.webp",
+     "title": "Was EMG misst",
+     "type": "Kernaussage",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "BIO-166",
+     "file": "biomechanik/BIO-166.webp",
+     "title": "Warum hohe Werte täuschen",
+     "type": "Mechanismus",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "BIO-167",
+     "file": "biomechanik/BIO-167.webp",
+     "title": "Warum sich Übungen schwer vergleichen lassen",
+     "type": "Einordnung",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "BIO-168",
+     "file": "biomechanik/BIO-168.webp",
+     "title": "Die Grenzen der Mind-Muscle-Connection",
+     "type": "Begriff",
+     "level": 2,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "BIO-169",
+     "file": "biomechanik/BIO-169.webp",
+     "title": "Anatomische Denkmodelle",
+     "type": "Bewertung",
+     "level": 3,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "BIO-170",
+     "file": "biomechanik/BIO-170.webp",
+     "title": "Woran du eine Übungsrangliste prüfst",
+     "type": "Werkzeug",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "BIO-171",
+     "file": "biomechanik/BIO-171.webp",
+     "title": "Was statt Aktivierung zählt",
+     "type": "Praxis",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "BIO-172",
+     "file": "biomechanik/BIO-172a-Frage.webp",
+     "title": "Coach-Check: Was sagst du?",
+     "type": "Coach-Check",
+     "level": 3,
+     "part": "Frage"
+    },
+    {
+     "nr": "BIO-172",
+     "file": "biomechanik/BIO-172b-Auflösung.webp",
+     "title": "Auflösung: Aktivierung ist nicht Wachstum",
+     "type": "Coach-Check",
+     "level": 3,
+     "part": "Auflösung"
     }
    ],
-   "count": 167
+   "count": 176
   },
   {
    "id": "muskelaufbau",
@@ -2875,9 +3051,81 @@
      "type": "Coach-Check",
      "level": 3,
      "part": "Auflösung"
+    },
+    {
+     "nr": "MAB-039",
+     "file": "muskelaufbau/MAB-039.webp",
+     "title": "Spannung schlägt Schaden",
+     "type": "Kernaussage",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "MAB-040",
+     "file": "muskelaufbau/MAB-040.webp",
+     "title": "Warum Schaden anfangs bremst",
+     "type": "Studienlage",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "MAB-041",
+     "file": "muskelaufbau/MAB-041.webp",
+     "title": "Es muss nicht schwer sein",
+     "type": "Faktencheck",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "MAB-042",
+     "file": "muskelaufbau/MAB-042.webp",
+     "title": "Wie Spannung zu Protein wird",
+     "type": "Mechanismus",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "MAB-043",
+     "file": "muskelaufbau/MAB-043.webp",
+     "title": "Pump und Muskelkater",
+     "type": "Mythos-Check",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "MAB-044",
+     "file": "muskelaufbau/MAB-044.webp",
+     "title": "Was daraus für den Plan folgt",
+     "type": "Praxis",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "MAB-045",
+     "file": "muskelaufbau/MAB-045.webp",
+     "title": "Wenn jemand nur auf das Brennen trainiert",
+     "type": "Bewertung",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "MAB-046",
+     "file": "muskelaufbau/MAB-046a-Frage.webp",
+     "title": "Coach-Check: Was sagst du?",
+     "type": "Coach-Check",
+     "level": 3,
+     "part": "Frage"
+    },
+    {
+     "nr": "MAB-046",
+     "file": "muskelaufbau/MAB-046b-Auflösung.webp",
+     "title": "Auflösung: Muskelkater misst Gewöhnung",
+     "type": "Coach-Check",
+     "level": 3,
+     "part": "Auflösung"
     }
    ],
-   "count": 41
+   "count": 50
   },
   {
    "id": "muskelkatalog",
@@ -5777,9 +6025,121 @@
      "type": "Coach-Check",
      "level": 3,
      "part": "Auflösung"
+    },
+    {
+     "nr": "ERN-248",
+     "file": "ernaehrung/ERN-248.webp",
+     "title": "Das tägliche Dutzend",
+     "type": "Werkzeug",
+     "level": 2,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "ERN-249",
+     "file": "ernaehrung/ERN-249.webp",
+     "title": "Die Portionen im Überblick",
+     "type": "Tabelle",
+     "level": 2,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "ERN-250",
+     "file": "ernaehrung/ERN-250.webp",
+     "title": "Der Rezeptbaukasten",
+     "type": "Praxis",
+     "level": 2,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "ERN-251",
+     "file": "ernaehrung/ERN-251.webp",
+     "title": "Die Fettleber: wie sie entsteht",
+     "type": "Kernaussage",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ERN-252",
+     "file": "ernaehrung/ERN-252.webp",
+     "title": "Fettleber: was wirkt",
+     "type": "Praxis",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ERN-253",
+     "file": "ernaehrung/ERN-253.webp",
+     "title": "Erhöhte Leberwerte",
+     "type": "Warnung",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ERN-254",
+     "file": "ernaehrung/ERN-254.webp",
+     "title": "Heilpilze: was belegt ist",
+     "type": "Faktencheck",
+     "level": 2,
+     "evidence": "offen"
+    },
+    {
+     "nr": "ERN-255",
+     "file": "ernaehrung/ERN-255.webp",
+     "title": "Das größere Problem: Qualität",
+     "type": "Warnung",
+     "level": 3,
+     "evidence": "offen"
+    },
+    {
+     "nr": "ERN-256",
+     "file": "ernaehrung/ERN-256.webp",
+     "title": "Darmkur und Reset",
+     "type": "Faktencheck",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ERN-257",
+     "file": "ernaehrung/ERN-257.webp",
+     "title": "Fermentiertes im Alltag",
+     "type": "Praxis",
+     "level": 3,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "ERN-258",
+     "file": "ernaehrung/ERN-258.webp",
+     "title": "Wie du ein Pilzpräparat prüfst",
+     "type": "Bewertung",
+     "level": 3,
+     "evidence": "offen"
+    },
+    {
+     "nr": "ERN-259",
+     "file": "ernaehrung/ERN-259.webp",
+     "title": "Leber, Blutzucker und Bauchfett",
+     "type": "Querverbindung",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ERN-260",
+     "file": "ernaehrung/ERN-260a-Frage.webp",
+     "title": "Coach-Check: Was sagst du?",
+     "type": "Coach-Check",
+     "level": 3,
+     "part": "Frage"
+    },
+    {
+     "nr": "ERN-260",
+     "file": "ernaehrung/ERN-260b-Auflösung.webp",
+     "title": "Auflösung: Abklären und abnehmen",
+     "type": "Coach-Check",
+     "level": 3,
+     "part": "Auflösung"
     }
    ],
-   "count": 250
+   "count": 264
   },
   {
    "id": "fettverbrennung",
@@ -6144,9 +6504,113 @@
      "type": "Coach-Check",
      "level": 3,
      "part": "Auflösung"
+    },
+    {
+     "nr": "FET-043",
+     "file": "fettverbrennung/FET-043.webp",
+     "title": "Drei Arten von Bauchfett",
+     "type": "Kernaussage",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "FET-044",
+     "file": "fettverbrennung/FET-044.webp",
+     "title": "Warum manches Fett zuletzt geht",
+     "type": "Mechanismus",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "FET-045",
+     "file": "fettverbrennung/FET-045.webp",
+     "title": "Was Bauchübungen leisten",
+     "type": "Faktencheck",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "FET-046",
+     "file": "fettverbrennung/FET-046.webp",
+     "title": "Was bei hartnäckigem Fett hilft",
+     "type": "Praxis",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "FET-047",
+     "file": "fettverbrennung/FET-047.webp",
+     "title": "Was die Waage wirklich zeigt",
+     "type": "Kernaussage",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "FET-048",
+     "file": "fettverbrennung/FET-048.webp",
+     "title": "Warum die erste Diätwoche täuscht",
+     "type": "Zahlen",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "FET-049",
+     "file": "fettverbrennung/FET-049.webp",
+     "title": "Richtig messen",
+     "type": "Praxis",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "FET-050",
+     "file": "fettverbrennung/FET-050.webp",
+     "title": "Perimenopause: eine Umverteilung",
+     "type": "Kernaussage",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "FET-051",
+     "file": "fettverbrennung/FET-051.webp",
+     "title": "Die Reihenfolge in der Perimenopause",
+     "type": "Praxis",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "FET-052",
+     "file": "fettverbrennung/FET-052.webp",
+     "title": "Wenn die Waage seit zwei Wochen steht",
+     "type": "Bewertung",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "FET-053",
+     "file": "fettverbrennung/FET-053.webp",
+     "title": "Warum viszeral zuerst geht",
+     "type": "Querverbindung",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "FET-054",
+     "file": "fettverbrennung/FET-054a-Frage.webp",
+     "title": "Coach-Check: Was sagst du?",
+     "type": "Coach-Check",
+     "level": 3,
+     "part": "Frage"
+    },
+    {
+     "nr": "FET-054",
+     "file": "fettverbrennung/FET-054b-Auflösung.webp",
+     "title": "Auflösung: Die Reihenfolge stimmt nicht",
+     "type": "Coach-Check",
+     "level": 3,
+     "part": "Auflösung"
     }
    ],
-   "count": 45
+   "count": 58
   },
   {
    "id": "hormone",
@@ -10457,9 +10921,73 @@
      "type": "Coach-Check",
      "level": 3,
      "part": "Auflösung"
+    },
+    {
+     "nr": "VER-039",
+     "file": "verletzungen/VER-039.webp",
+     "title": "Was ein Muskelknoten ist",
+     "type": "Kernaussage",
+     "level": 2,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "VER-040",
+     "file": "verletzungen/VER-040.webp",
+     "title": "Zwei Erklärungen, ein Befund",
+     "type": "Einordnung",
+     "level": 2,
+     "evidence": "offen"
+    },
+    {
+     "nr": "VER-041",
+     "file": "verletzungen/VER-041.webp",
+     "title": "Wo sie typischerweise sitzen",
+     "type": "Tabelle",
+     "level": 2,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "VER-042",
+     "file": "verletzungen/VER-042.webp",
+     "title": "Was wirkt",
+     "type": "Praxis",
+     "level": 2,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "VER-043",
+     "file": "verletzungen/VER-043.webp",
+     "title": "Wie zuverlässig das Tasten ist",
+     "type": "Bewertung",
+     "level": 3,
+     "evidence": "offen"
+    },
+    {
+     "nr": "VER-044",
+     "file": "verletzungen/VER-044.webp",
+     "title": "Wann es nicht der Knoten ist",
+     "type": "Entscheidung",
+     "level": 3,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "VER-045",
+     "file": "verletzungen/VER-045a-Frage.webp",
+     "title": "Coach-Check: Was sagst du?",
+     "type": "Coach-Check",
+     "level": 3,
+     "part": "Frage"
+    },
+    {
+     "nr": "VER-045",
+     "file": "verletzungen/VER-045b-Auflösung.webp",
+     "title": "Auflösung: Der Auslöser sitzt am Schreibtisch",
+     "type": "Coach-Check",
+     "level": 3,
+     "part": "Auflösung"
     }
    ],
-   "count": 41
+   "count": 49
   },
   {
    "id": "mindset",
@@ -13684,9 +14212,73 @@
      "type": "Coach-Check",
      "level": 3,
      "part": "Auflösung"
+    },
+    {
+     "nr": "MED-042",
+     "file": "medikamente/MED-042.webp",
+     "title": "Injektionen sind kein Technikthema",
+     "type": "Kernaussage",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "MED-043",
+     "file": "medikamente/MED-043.webp",
+     "title": "Diese Warnzeichen gehören sofort abgeklärt",
+     "type": "Warnung",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "MED-044",
+     "file": "medikamente/MED-044.webp",
+     "title": "Was an den Standardangaben stimmt",
+     "type": "Einordnung",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "MED-045",
+     "file": "medikamente/MED-045.webp",
+     "title": "Teilen und Graumarkt",
+     "type": "Warnung",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "MED-046",
+     "file": "medikamente/MED-046.webp",
+     "title": "Hygiene und Entsorgung",
+     "type": "Praxis",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "MED-047",
+     "file": "medikamente/MED-047.webp",
+     "title": "Wie du ein Online-Tutorial prüfst",
+     "type": "Bewertung",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "MED-048",
+     "file": "medikamente/MED-048a-Frage.webp",
+     "title": "Coach-Check: Was sagst du?",
+     "type": "Coach-Check",
+     "level": 3,
+     "part": "Frage"
+    },
+    {
+     "nr": "MED-048",
+     "file": "medikamente/MED-048b-Auflösung.webp",
+     "title": "Auflösung: Das ist kein Technikproblem",
+     "type": "Coach-Check",
+     "level": 3,
+     "part": "Auflösung"
     }
    ],
-   "count": 44
+   "count": 52
   },
   {
    "id": "longevity",
@@ -15643,9 +16235,65 @@
      "type": "Coach-Check",
      "level": 3,
      "part": "Auflösung"
+    },
+    {
+     "nr": "LON-242",
+     "file": "longevity/LON-242.webp",
+     "title": "Das Altern selbst behandeln",
+     "type": "Kernaussage",
+     "level": 2,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "LON-243",
+     "file": "longevity/LON-243.webp",
+     "title": "Die vier Forschungslinien",
+     "type": "Tabelle",
+     "level": 2,
+     "evidence": "offen"
+    },
+    {
+     "nr": "LON-244",
+     "file": "longevity/LON-244.webp",
+     "title": "Was realistisch versprochen wird",
+     "type": "Einordnung",
+     "level": 2,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "LON-245",
+     "file": "longevity/LON-245.webp",
+     "title": "Wie du eine Schlagzeile dazu liest",
+     "type": "Bewertung",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "LON-246",
+     "file": "longevity/LON-246.webp",
+     "title": "Was heute schon wirkt",
+     "type": "Querverbindung",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "LON-247",
+     "file": "longevity/LON-247.webp",
+     "title": "Die gesellschaftliche Frage",
+     "type": "Einordnung",
+     "level": 3,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "LON-248",
+     "file": "longevity/LON-248.webp",
+     "title": "Was du einem Kunden sagst, der warten will",
+     "type": "Bewertung",
+     "level": 3,
+     "evidence": "gut belegt"
     }
    ],
-   "count": 244
+   "count": 251
   },
   {
    "id": "coach",
@@ -16260,9 +16908,2202 @@
      "type": "Zusammenhangs-Netz",
      "level": 2,
      "evidence": "nicht empfohlen"
+    },
+    {
+     "nr": "QV-026",
+     "file": "querverbindungen/QV-026.webp",
+     "title": "Ein Netz, kein Baum",
+     "type": "Kernaussage",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "QV-027",
+     "file": "querverbindungen/QV-027.webp",
+     "title": "Die sieben Knoten",
+     "type": "Landkarte",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "QV-028",
+     "file": "querverbindungen/QV-028.webp",
+     "title": "Die Messgrößen je Knoten",
+     "type": "Werkzeug",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "QV-029",
+     "file": "querverbindungen/QV-029.webp",
+     "title": "Der schwächste Knoten",
+     "type": "Prinzip",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "QV-030",
+     "file": "querverbindungen/QV-030.webp",
+     "title": "Warum die großen Hebel so breit wirken",
+     "type": "Prinzip",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "QV-031",
+     "file": "querverbindungen/QV-031.webp",
+     "title": "Eine Kette aufbrechen",
+     "type": "Werkzeug",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "QV-032",
+     "file": "querverbindungen/QV-032.webp",
+     "title": "Wenn ein Ratschlag nur einen Knoten kennt",
+     "type": "Bewertung",
+     "level": 2,
+     "evidence": "gut belegt"
     }
    ],
-   "count": 25
+   "count": 32
+  },
+  {
+   "id": "zellalterung",
+   "title": "Zellalterung",
+   "units": [
+    {
+     "nr": "ZEL-001",
+     "file": "zellalterung/ZEL-001.webp",
+     "title": "Was in der Zelle altert",
+     "type": "Modul-Landkarte",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ZEL-002",
+     "file": "zellalterung/ZEL-002.webp",
+     "title": "Autophagie: Selbstreinigung der Zelle",
+     "type": "Kernaussage",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ZEL-003",
+     "file": "zellalterung/ZEL-003.webp",
+     "title": "Mitophagie und Lipophagie",
+     "type": "Begriff",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ZEL-004",
+     "file": "zellalterung/ZEL-004.webp",
+     "title": "Die zwei Schalter",
+     "type": "Mechanismus",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ZEL-005",
+     "file": "zellalterung/ZEL-005.webp",
+     "title": "Welcher Zustand was anschaltet",
+     "type": "Tabelle",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ZEL-006",
+     "file": "zellalterung/ZEL-006.webp",
+     "title": "Was Autophagie beim Menschen auslöst",
+     "type": "Beleglage",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ZEL-007",
+     "file": "zellalterung/ZEL-007.webp",
+     "title": "Die Stundenzahlen im Fasten",
+     "type": "Mythos-Check",
+     "level": 1,
+     "evidence": "offen"
+    },
+    {
+     "nr": "ZEL-008",
+     "file": "zellalterung/ZEL-008.webp",
+     "title": "Wo zu viel schadet",
+     "type": "Grenze",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ZEL-009",
+     "file": "zellalterung/ZEL-009.webp",
+     "title": "Autophagie: so setzt du es um",
+     "type": "Praxis",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ZEL-010",
+     "file": "zellalterung/ZEL-010.webp",
+     "title": "Mitochondrien: die Kraftwerke",
+     "type": "Kernaussage",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ZEL-011",
+     "file": "zellalterung/ZEL-011.webp",
+     "title": "Was mit dem Alter geschieht",
+     "type": "Tabelle",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ZEL-012",
+     "file": "zellalterung/ZEL-012a-Frage.webp",
+     "title": "Coach-Check: Was sagst du?",
+     "type": "Coach-Check",
+     "level": 1,
+     "part": "Frage"
+    },
+    {
+     "nr": "ZEL-012",
+     "file": "zellalterung/ZEL-012b-Auflösung.webp",
+     "title": "Auflösung: Kein Mittel kommt in die Nähe",
+     "type": "Coach-Check",
+     "level": 1,
+     "part": "Auflösung"
+    },
+    {
+     "nr": "ZEL-013",
+     "file": "zellalterung/ZEL-013.webp",
+     "title": "Der Hauptschalter PGC-1α",
+     "type": "Mechanismus",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ZEL-014",
+     "file": "zellalterung/ZEL-014.webp",
+     "title": "Was Training wirklich bringt",
+     "type": "Zahlen",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ZEL-015",
+     "file": "zellalterung/ZEL-015.webp",
+     "title": "Zone 2 oder Intervalle?",
+     "type": "Vergleich",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ZEL-016",
+     "file": "zellalterung/ZEL-016.webp",
+     "title": "Die Mittel der Reihe nach",
+     "type": "Faktencheck",
+     "level": 1,
+     "evidence": "offen"
+    },
+    {
+     "nr": "ZEL-017",
+     "file": "zellalterung/ZEL-017.webp",
+     "title": "Wenn Antioxidantien bremsen",
+     "type": "Warnung",
+     "level": 1,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "ZEL-018",
+     "file": "zellalterung/ZEL-018.webp",
+     "title": "Was eine seneszente Zelle ist",
+     "type": "Kernaussage",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ZEL-019",
+     "file": "zellalterung/ZEL-019.webp",
+     "title": "Die laute Kollegin",
+     "type": "Einfach erklärt",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ZEL-020",
+     "file": "zellalterung/ZEL-020.webp",
+     "title": "Nützlich oder schädlich",
+     "type": "Tabelle",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ZEL-021",
+     "file": "zellalterung/ZEL-021.webp",
+     "title": "Warum sie sich ansammeln",
+     "type": "Mechanismus",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ZEL-022",
+     "file": "zellalterung/ZEL-022.webp",
+     "title": "Inflammaging: das Bindeglied",
+     "type": "Querverbindung",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ZEL-023",
+     "file": "zellalterung/ZEL-023.webp",
+     "title": "Senolytika: Stand beim Menschen",
+     "type": "Beleglage",
+     "level": 2,
+     "evidence": "offen"
+    },
+    {
+     "nr": "ZEL-024",
+     "file": "zellalterung/ZEL-024.webp",
+     "title": "Die erste große Studie",
+     "type": "Studienlage",
+     "level": 2,
+     "evidence": "offen"
+    },
+    {
+     "nr": "ZEL-025",
+     "file": "zellalterung/ZEL-025a-Frage.webp",
+     "title": "Coach-Check: Was sagst du?",
+     "type": "Coach-Check",
+     "level": 2,
+     "part": "Frage"
+    },
+    {
+     "nr": "ZEL-025",
+     "file": "zellalterung/ZEL-025b-Auflösung.webp",
+     "title": "Auflösung: Das Kit ersetzt keine Studie",
+     "type": "Coach-Check",
+     "level": 2,
+     "part": "Auflösung"
+    },
+    {
+     "nr": "ZEL-026",
+     "file": "zellalterung/ZEL-026.webp",
+     "title": "Was die Seneszenzlast senkt",
+     "type": "Praxis",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ZEL-027",
+     "file": "zellalterung/ZEL-027.webp",
+     "title": "Glykierung: wenn Zucker klebt",
+     "type": "Kernaussage",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ZEL-028",
+     "file": "zellalterung/ZEL-028.webp",
+     "title": "Was AGEs anrichten",
+     "type": "Mechanismus",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ZEL-029",
+     "file": "zellalterung/ZEL-029.webp",
+     "title": "AGEs aus der Nahrung",
+     "type": "Tabelle",
+     "level": 2,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "ZEL-030",
+     "file": "zellalterung/ZEL-030.webp",
+     "title": "Drei Faktoren, ein Gegenmittel",
+     "type": "Praxis",
+     "level": 2,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "ZEL-031",
+     "file": "zellalterung/ZEL-031.webp",
+     "title": "Wie man AGEs misst",
+     "type": "Messen",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ZEL-032",
+     "file": "zellalterung/ZEL-032.webp",
+     "title": "Drei Klassen von Gewebe",
+     "type": "Kernaussage",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ZEL-033",
+     "file": "zellalterung/ZEL-033.webp",
+     "title": "Ist schon Narbe da?",
+     "type": "Leitfrage",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ZEL-034",
+     "file": "zellalterung/ZEL-034.webp",
+     "title": "Die Leber: fünf Stadien",
+     "type": "Organ",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ZEL-035",
+     "file": "zellalterung/ZEL-035.webp",
+     "title": "Niere, Herz, Lunge",
+     "type": "Organ",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ZEL-036",
+     "file": "zellalterung/ZEL-036.webp",
+     "title": "Gefäße, Nerven, Gehirn",
+     "type": "Organ",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "ZEL-037",
+     "file": "zellalterung/ZEL-037a-Frage.webp",
+     "title": "Coach-Check: Was sagst du?",
+     "type": "Coach-Check",
+     "level": 3,
+     "part": "Frage"
+    },
+    {
+     "nr": "ZEL-037",
+     "file": "zellalterung/ZEL-037b-Auflösung.webp",
+     "title": "Auflösung: Das Stadium entscheidet",
+     "type": "Coach-Check",
+     "level": 3,
+     "part": "Auflösung"
+    }
+   ],
+   "count": 40
+  },
+  {
+   "id": "ausdauer",
+   "title": "Ausdauer & Alltag",
+   "units": [
+    {
+     "nr": "AUS-001",
+     "file": "ausdauer/AUS-001.webp",
+     "title": "Die andere Hälfte des Trainings",
+     "type": "Modul-Landkarte",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-002",
+     "file": "ausdauer/AUS-002.webp",
+     "title": "Was die VO₂max ist",
+     "type": "Kernaussage",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-003",
+     "file": "ausdauer/AUS-003.webp",
+     "title": "Zehn Prozent pro Jahrzehnt",
+     "type": "Zahlen",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-004",
+     "file": "ausdauer/AUS-004.webp",
+     "title": "Die fünf Zonen",
+     "type": "Tabelle",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-005",
+     "file": "ausdauer/AUS-005.webp",
+     "title": "Die Formel 220 minus Alter",
+     "type": "Warnung",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-006",
+     "file": "ausdauer/AUS-006.webp",
+     "title": "Zone 2 soll sich langweilig anfühlen",
+     "type": "Praxis",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-007",
+     "file": "ausdauer/AUS-007.webp",
+     "title": "Das Niemandsland",
+     "type": "Mythos-Check",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-008",
+     "file": "ausdauer/AUS-008.webp",
+     "title": "Das norwegische 4×4",
+     "type": "Protokoll",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-009",
+     "file": "ausdauer/AUS-009.webp",
+     "title": "Fünf Intervallformen",
+     "type": "Tabelle",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-010",
+     "file": "ausdauer/AUS-010.webp",
+     "title": "Wie sicher Intervalle sind",
+     "type": "Beleglage",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-011",
+     "file": "ausdauer/AUS-011.webp",
+     "title": "Die Mischung der Woche",
+     "type": "Wochenplan",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-012",
+     "file": "ausdauer/AUS-012.webp",
+     "title": "Erst Dauer, dann Härte",
+     "type": "Aufbau",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-013",
+     "file": "ausdauer/AUS-013.webp",
+     "title": "Zwölf Wochen Einstieg",
+     "type": "Tabelle",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-014",
+     "file": "ausdauer/AUS-014.webp",
+     "title": "Sechs Wege, deine Ausdauer zu prüfen",
+     "type": "Messen",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-015",
+     "file": "ausdauer/AUS-015a-Frage.webp",
+     "title": "Coach-Check: Was sagst du?",
+     "type": "Coach-Check",
+     "level": 1,
+     "part": "Frage"
+    },
+    {
+     "nr": "AUS-015",
+     "file": "ausdauer/AUS-015b-Auflösung.webp",
+     "title": "Auflösung: Raus aus der grauen Zone",
+     "type": "Coach-Check",
+     "level": 1,
+     "part": "Auflösung"
+    },
+    {
+     "nr": "AUS-016",
+     "file": "ausdauer/AUS-016.webp",
+     "title": "Die anderen 23 Stunden",
+     "type": "Kernaussage",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-017",
+     "file": "ausdauer/AUS-017.webp",
+     "title": "Was beim Sitzen geschieht",
+     "type": "Mechanismus",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-018",
+     "file": "ausdauer/AUS-018.webp",
+     "title": "„Sitzen ist das neue Rauchen“",
+     "type": "Einordnung",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-019",
+     "file": "ausdauer/AUS-019.webp",
+     "title": "Was Schritte wirklich bedeuten",
+     "type": "Zahlen",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-020",
+     "file": "ausdauer/AUS-020.webp",
+     "title": "Das Sitzen unterbrechen",
+     "type": "Praxis",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-021",
+     "file": "ausdauer/AUS-021.webp",
+     "title": "Mobilität ist nicht Dehnen",
+     "type": "Begriff",
+     "level": 1,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "AUS-022",
+     "file": "ausdauer/AUS-022.webp",
+     "title": "Die drei Bewegungsprinzipien",
+     "type": "Prinzip",
+     "level": 1,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "AUS-023",
+     "file": "ausdauer/AUS-023.webp",
+     "title": "Die Mitte verankern",
+     "type": "Ablauf",
+     "level": 1,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "AUS-024",
+     "file": "ausdauer/AUS-024.webp",
+     "title": "Die Zwei-Hände-Regel",
+     "type": "Werkzeug",
+     "level": 1,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "AUS-025",
+     "file": "ausdauer/AUS-025.webp",
+     "title": "Warum Stürze alles verändern",
+     "type": "Kernaussage",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-026",
+     "file": "ausdauer/AUS-026.webp",
+     "title": "Neun Sturzursachen",
+     "type": "Tabelle",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-027",
+     "file": "ausdauer/AUS-027.webp",
+     "title": "Wie Gleichgewicht entsteht",
+     "type": "Mechanismus",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-028",
+     "file": "ausdauer/AUS-028.webp",
+     "title": "Zwei Tests für den Alltag",
+     "type": "Test",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-029",
+     "file": "ausdauer/AUS-029.webp",
+     "title": "Balance üben, ohne Zeit zu verlieren",
+     "type": "Praxis",
+     "level": 2,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "AUS-030",
+     "file": "ausdauer/AUS-030a-Frage.webp",
+     "title": "Coach-Check: Was sagst du?",
+     "type": "Coach-Check",
+     "level": 2,
+     "part": "Frage"
+    },
+    {
+     "nr": "AUS-030",
+     "file": "ausdauer/AUS-030b-Auflösung.webp",
+     "title": "Auflösung: Schonung ist die Ursache, nicht die Lösung",
+     "type": "Coach-Check",
+     "level": 2,
+     "part": "Auflösung"
+    },
+    {
+     "nr": "AUS-031",
+     "file": "ausdauer/AUS-031.webp",
+     "title": "Knochen werden durch Zug und Stoß stark",
+     "type": "Kernaussage",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-032",
+     "file": "ausdauer/AUS-032.webp",
+     "title": "Calisthenics: was wirklich geht",
+     "type": "Kernaussage",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-033",
+     "file": "ausdauer/AUS-033.webp",
+     "title": "Eigengewicht oder Hantel",
+     "type": "Vergleich",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-034",
+     "file": "ausdauer/AUS-034.webp",
+     "title": "Die Steigerungsleiter",
+     "type": "Ablauf",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-035",
+     "file": "ausdauer/AUS-035.webp",
+     "title": "Was ohne Studio gut wächst",
+     "type": "Tabelle",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-036",
+     "file": "ausdauer/AUS-036.webp",
+     "title": "Warum alles zusammen zählt",
+     "type": "Querverbindung",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-037",
+     "file": "ausdauer/AUS-037.webp",
+     "title": "Frauen, Ältere, besondere Lagen",
+     "type": "Zielgruppe",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-038",
+     "file": "ausdauer/AUS-038.webp",
+     "title": "Woran du ein gutes Ausdauerprogramm erkennst",
+     "type": "Bewertung",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-039",
+     "file": "ausdauer/AUS-039.webp",
+     "title": "Wenn jemand sagt: „Ich gehe doch meine 10.000 Schritte“",
+     "type": "Bewertung",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-040",
+     "file": "ausdauer/AUS-040.webp",
+     "title": "Die Pufferzone bewerten",
+     "type": "Bewertung",
+     "level": 3,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "AUS-041",
+     "file": "ausdauer/AUS-041.webp",
+     "title": "Wenig Zeit: was zuerst?",
+     "type": "Entscheidung",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-042",
+     "file": "ausdauer/AUS-042.webp",
+     "title": "Wann Intervalle warten müssen",
+     "type": "Entscheidung",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-043",
+     "file": "ausdauer/AUS-043.webp",
+     "title": "Was deine Ausdauer sonst noch verrät",
+     "type": "Querverbindung",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "AUS-044",
+     "file": "ausdauer/AUS-044a-Frage.webp",
+     "title": "Coach-Check: Was sagst du?",
+     "type": "Coach-Check",
+     "level": 3,
+     "part": "Frage"
+    },
+    {
+     "nr": "AUS-044",
+     "file": "ausdauer/AUS-044b-Auflösung.webp",
+     "title": "Auflösung: Beide Hebel gleichzeitig",
+     "type": "Coach-Check",
+     "level": 3,
+     "part": "Auflösung"
+    }
+   ],
+   "count": 47
+  },
+  {
+   "id": "planung",
+   "title": "Planung & Bühne",
+   "units": [
+    {
+     "nr": "PLA-001",
+     "file": "planung/PLA-001.webp",
+     "title": "Vom Reiz zum Plan",
+     "type": "Modul-Landkarte",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PLA-002",
+     "file": "planung/PLA-002.webp",
+     "title": "Split oder Ganzkörper?",
+     "type": "Kernaussage",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PLA-003",
+     "file": "planung/PLA-003.webp",
+     "title": "Wie eine Übung aufgebaut ist",
+     "type": "Ablauf",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PLA-004",
+     "file": "planung/PLA-004.webp",
+     "title": "Die Doppelprogression",
+     "type": "Methode",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PLA-005",
+     "file": "planung/PLA-005.webp",
+     "title": "Periodisierung und Muscle Confusion",
+     "type": "Mythos-Check",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PLA-006",
+     "file": "planung/PLA-006.webp",
+     "title": "Was ein Deload bringt",
+     "type": "Faktencheck",
+     "level": 1,
+     "evidence": "offen"
+    },
+    {
+     "nr": "PLA-007",
+     "file": "planung/PLA-007.webp",
+     "title": "Was die Fachgesellschaft empfiehlt",
+     "type": "Leitlinie",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PLA-008",
+     "file": "planung/PLA-008.webp",
+     "title": "Die Sarkopenie-Falle",
+     "type": "Kernaussage",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PLA-009",
+     "file": "planung/PLA-009.webp",
+     "title": "Warum Schnellkraft zuerst geht",
+     "type": "Mechanismus",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PLA-010",
+     "file": "planung/PLA-010.webp",
+     "title": "Es ist umkehrbar",
+     "type": "Beleg",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PLA-011",
+     "file": "planung/PLA-011.webp",
+     "title": "Muskel ist mehr als Sturzschutz",
+     "type": "Querverbindung",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PLA-012",
+     "file": "planung/PLA-012.webp",
+     "title": "Zwei bis drei Einheiten genügen",
+     "type": "Praxis",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PLA-013",
+     "file": "planung/PLA-013.webp",
+     "title": "Struktur prüfen",
+     "type": "Checkliste",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PLA-014",
+     "file": "planung/PLA-014.webp",
+     "title": "Übungen und Ausführung",
+     "type": "Checkliste",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PLA-015",
+     "file": "planung/PLA-015.webp",
+     "title": "Rund ums Training",
+     "type": "Checkliste",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PLA-016",
+     "file": "planung/PLA-016.webp",
+     "title": "Eine Übung in einer Minute analysieren",
+     "type": "Werkzeug",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PLA-017",
+     "file": "planung/PLA-017.webp",
+     "title": "In der Peak Week entsteht nichts Neues",
+     "type": "Kernaussage",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PLA-018",
+     "file": "planung/PLA-018.webp",
+     "title": "Der Bereitschafts-Check",
+     "type": "Voraussetzung",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PLA-019",
+     "file": "planung/PLA-019.webp",
+     "title": "Der einzige verlässliche Hebel",
+     "type": "Mechanismus",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PLA-020",
+     "file": "planung/PLA-020a-Frage.webp",
+     "title": "Coach-Check: Was sagst du?",
+     "type": "Coach-Check",
+     "level": 1,
+     "part": "Frage"
+    },
+    {
+     "nr": "PLA-020",
+     "file": "planung/PLA-020b-Auflösung.webp",
+     "title": "Auflösung: Flach heißt leer, nicht nass",
+     "type": "Coach-Check",
+     "level": 1,
+     "part": "Auflösung"
+    },
+    {
+     "nr": "PLA-021",
+     "file": "planung/PLA-021.webp",
+     "title": "Die Woche in vier Stufen",
+     "type": "Ablauf",
+     "level": 2,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "PLA-022",
+     "file": "planung/PLA-022.webp",
+     "title": "Warum Salz streichen nach hinten losgeht",
+     "type": "Warnung",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PLA-023",
+     "file": "planung/PLA-023.webp",
+     "title": "Wie du einen Plan beurteilst",
+     "type": "Bewertung",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PLA-024",
+     "file": "planung/PLA-024.webp",
+     "title": "Wenn das Plateau kommt",
+     "type": "Entscheidung",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PLA-025",
+     "file": "planung/PLA-025.webp",
+     "title": "Wie viele Tage passen wirklich?",
+     "type": "Entscheidung",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PLA-026",
+     "file": "planung/PLA-026.webp",
+     "title": "Einstieg jenseits der 50",
+     "type": "Zielgruppe",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PLA-027",
+     "file": "planung/PLA-027.webp",
+     "title": "Posing ist Training",
+     "type": "Bewertung",
+     "level": 2,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "PLA-028",
+     "file": "planung/PLA-028.webp",
+     "title": "Warum Form keine Dauerform ist",
+     "type": "Querverbindung",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PLA-029",
+     "file": "planung/PLA-029.webp",
+     "title": "Volumen: wie viel ist zu viel?",
+     "type": "Bewertung",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PLA-030",
+     "file": "planung/PLA-030.webp",
+     "title": "Wenn ein Programm Versagen verlangt",
+     "type": "Bewertung",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PLA-031",
+     "file": "planung/PLA-031a-Frage.webp",
+     "title": "Coach-Check: Was sagst du?",
+     "type": "Coach-Check",
+     "level": 3,
+     "part": "Frage"
+    },
+    {
+     "nr": "PLA-031",
+     "file": "planung/PLA-031b-Auflösung.webp",
+     "title": "Auflösung: Ohne Konstanz kein Fortschritt",
+     "type": "Coach-Check",
+     "level": 3,
+     "part": "Auflösung"
+    },
+    {
+     "nr": "PLA-032",
+     "file": "planung/PLA-032.webp",
+     "title": "Kraft oder Cardio zuerst?",
+     "type": "Entscheidung",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PLA-033",
+     "file": "planung/PLA-033.webp",
+     "title": "Was den Plan von außen kippt",
+     "type": "Querverbindung",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PLA-034",
+     "file": "planung/PLA-034a-Frage.webp",
+     "title": "Coach-Check: Was sagst du?",
+     "type": "Coach-Check",
+     "level": 3,
+     "part": "Frage"
+    },
+    {
+     "nr": "PLA-034",
+     "file": "planung/PLA-034b-Auflösung.webp",
+     "title": "Auflösung: Erst die Form, dann der Feinschliff",
+     "type": "Coach-Check",
+     "level": 3,
+     "part": "Auflösung"
+    }
+   ],
+   "count": 37
+  },
+  {
+   "id": "lebensphasen",
+   "title": "Frau, Mann, Alter",
+   "units": [
+    {
+     "nr": "LEB-001",
+     "file": "lebensphasen/LEB-001.webp",
+     "title": "Dieselben Regeln, andere Gewichtung",
+     "type": "Modul-Landkarte",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "LEB-002",
+     "file": "lebensphasen/LEB-002.webp",
+     "title": "Das Gesundheits-Überlebens-Paradox",
+     "type": "Kernaussage",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "LEB-003",
+     "file": "lebensphasen/LEB-003.webp",
+     "title": "Wer bekommt was früher",
+     "type": "Tabelle",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "LEB-004",
+     "file": "lebensphasen/LEB-004.webp",
+     "title": "Warum zwei X einen Unterschied machen",
+     "type": "Mechanismus",
+     "level": 1,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "LEB-005",
+     "file": "lebensphasen/LEB-005.webp",
+     "title": "Östrogen und Testosteron",
+     "type": "Mechanismus",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "LEB-006",
+     "file": "lebensphasen/LEB-006.webp",
+     "title": "Die vier Lebensphasen der Frau",
+     "type": "Tabelle",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "LEB-007",
+     "file": "lebensphasen/LEB-007.webp",
+     "title": "Der Zyklus in vier Phasen",
+     "type": "Ablauf",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "LEB-008",
+     "file": "lebensphasen/LEB-008.webp",
+     "title": "Training im Zyklus",
+     "type": "Praxis",
+     "level": 1,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "LEB-009",
+     "file": "lebensphasen/LEB-009.webp",
+     "title": "Wenn die Periode ausbleibt",
+     "type": "Warnung",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "LEB-010",
+     "file": "lebensphasen/LEB-010.webp",
+     "title": "Schwangerschaft: was gilt",
+     "type": "Zielgruppe",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "LEB-011",
+     "file": "lebensphasen/LEB-011.webp",
+     "title": "Nährstoffe in der Schwangerschaft",
+     "type": "Tabelle",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "LEB-012",
+     "file": "lebensphasen/LEB-012.webp",
+     "title": "Frauen im gebärfähigen Alter",
+     "type": "Zielgruppe",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "LEB-013",
+     "file": "lebensphasen/LEB-013.webp",
+     "title": "Wechseljahre: was jetzt zählt",
+     "type": "Zielgruppe",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "LEB-014",
+     "file": "lebensphasen/LEB-014.webp",
+     "title": "Hormontherapie: der heutige Stand",
+     "type": "Beleglage",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "LEB-015",
+     "file": "lebensphasen/LEB-015.webp",
+     "title": "Der Beckenboden",
+     "type": "Praxis",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "LEB-016",
+     "file": "lebensphasen/LEB-016.webp",
+     "title": "Männer: die vermeidbaren Jahre",
+     "type": "Zielgruppe",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "LEB-017",
+     "file": "lebensphasen/LEB-017.webp",
+     "title": "Typische Fallen beim Mann",
+     "type": "Warnung",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "LEB-018",
+     "file": "lebensphasen/LEB-018.webp",
+     "title": "Was sich ab etwa 65 ändert",
+     "type": "Kernaussage",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "LEB-019",
+     "file": "lebensphasen/LEB-019.webp",
+     "title": "Ab 65: Bewegung nach Empfehlung",
+     "type": "Praxis",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "LEB-020",
+     "file": "lebensphasen/LEB-020a-Frage.webp",
+     "title": "Coach-Check: Was sagst du?",
+     "type": "Coach-Check",
+     "level": 2,
+     "part": "Frage"
+    },
+    {
+     "nr": "LEB-020",
+     "file": "lebensphasen/LEB-020b-Auflösung.webp",
+     "title": "Auflösung: Der fehlende Reiz ist Kraft",
+     "type": "Coach-Check",
+     "level": 2,
+     "part": "Auflösung"
+    },
+    {
+     "nr": "LEB-021",
+     "file": "lebensphasen/LEB-021.webp",
+     "title": "Warum Eiweiß im Alter steigt",
+     "type": "Querverbindung",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "LEB-022",
+     "file": "lebensphasen/LEB-022.webp",
+     "title": "Abnehmen ab 70",
+     "type": "Warnung",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "LEB-023",
+     "file": "lebensphasen/LEB-023.webp",
+     "title": "Warum Studien oft nicht passen",
+     "type": "Bewertung",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "LEB-024",
+     "file": "lebensphasen/LEB-024.webp",
+     "title": "Drei Sätze über Frauen und Training",
+     "type": "Mythos-Check",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "LEB-025",
+     "file": "lebensphasen/LEB-025.webp",
+     "title": "Welcher Hebel zuerst?",
+     "type": "Entscheidung",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "LEB-026",
+     "file": "lebensphasen/LEB-026.webp",
+     "title": "Wann es ärztlich gehört",
+     "type": "Entscheidung",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "LEB-027",
+     "file": "lebensphasen/LEB-027.webp",
+     "title": "Was in jeder Phase gleich bleibt",
+     "type": "Querverbindung",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "LEB-028",
+     "file": "lebensphasen/LEB-028.webp",
+     "title": "Wenn eine App nach Zyklusphasen plant",
+     "type": "Bewertung",
+     "level": 3,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "LEB-029",
+     "file": "lebensphasen/LEB-029.webp",
+     "title": "Vorsorge einordnen",
+     "type": "Bewertung",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "LEB-030",
+     "file": "lebensphasen/LEB-030.webp",
+     "title": "Was Verhalten erklärt – und was nicht",
+     "type": "Querverbindung",
+     "level": 3,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "LEB-031",
+     "file": "lebensphasen/LEB-031.webp",
+     "title": "Der Fahrplan für Frauen",
+     "type": "Praxis",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "LEB-032",
+     "file": "lebensphasen/LEB-032a-Frage.webp",
+     "title": "Coach-Check: Was sagst du?",
+     "type": "Coach-Check",
+     "level": 3,
+     "part": "Frage"
+    },
+    {
+     "nr": "LEB-032",
+     "file": "lebensphasen/LEB-032b-Auflösung.webp",
+     "title": "Auflösung: Ungewollt ist das entscheidende Wort",
+     "type": "Coach-Check",
+     "level": 3,
+     "part": "Auflösung"
+    }
+   ],
+   "count": 34
+  },
+  {
+   "id": "psyche",
+   "title": "Psyche & Kognition",
+   "units": [
+    {
+     "nr": "PSY-001",
+     "file": "psyche/PSY-001.webp",
+     "title": "Was den Kopf trägt",
+     "type": "Modul-Landkarte",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PSY-002",
+     "file": "psyche/PSY-002.webp",
+     "title": "Bewegung ist der belegteste Hebel",
+     "type": "Kernaussage",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PSY-003",
+     "file": "psyche/PSY-003.webp",
+     "title": "Der Dosis-Effekt",
+     "type": "Zahlen",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PSY-004",
+     "file": "psyche/PSY-004.webp",
+     "title": "Schlaf ist kein Nebenschauplatz",
+     "type": "Querverbindung",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PSY-005",
+     "file": "psyche/PSY-005.webp",
+     "title": "Licht, Kontakte, Alkohol",
+     "type": "Beleglage",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PSY-006",
+     "file": "psyche/PSY-006.webp",
+     "title": "Traurig, gestresst – oder krank?",
+     "type": "Kernaussage",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PSY-007",
+     "file": "psyche/PSY-007.webp",
+     "title": "Wo es sofort Hilfe gibt",
+     "type": "Hilfe",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PSY-008",
+     "file": "psyche/PSY-008.webp",
+     "title": "Zwei Fragen als Erstcheck",
+     "type": "Werkzeug",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PSY-009",
+     "file": "psyche/PSY-009.webp",
+     "title": "Warum es bei Männern übersehen wird",
+     "type": "Warnung",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PSY-010",
+     "file": "psyche/PSY-010.webp",
+     "title": "Was Burnout ist – und was nicht",
+     "type": "Begriff",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PSY-011",
+     "file": "psyche/PSY-011.webp",
+     "title": "Keine Charakterschwäche",
+     "type": "Einordnung",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PSY-012",
+     "file": "psyche/PSY-012.webp",
+     "title": "Was das Gehirn leistungsfähig macht",
+     "type": "Kernaussage",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PSY-013",
+     "file": "psyche/PSY-013.webp",
+     "title": "Lebensstil wirkt auch im Alter",
+     "type": "Studienlage",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PSY-014",
+     "file": "psyche/PSY-014.webp",
+     "title": "Lerntechniken nach Wirksamkeit",
+     "type": "Tabelle",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PSY-015",
+     "file": "psyche/PSY-015.webp",
+     "title": "Lernen, das hängen bleibt",
+     "type": "Praxis",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PSY-016",
+     "file": "psyche/PSY-016.webp",
+     "title": "Multitasking kostet Leistung",
+     "type": "Faktencheck",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PSY-017",
+     "file": "psyche/PSY-017.webp",
+     "title": "„Gehirn-Booster“",
+     "type": "Faktencheck",
+     "level": 1,
+     "evidence": "offen"
+    },
+    {
+     "nr": "PSY-018",
+     "file": "psyche/PSY-018.webp",
+     "title": "Was Stimmung und Gedächtnis teilen",
+     "type": "Querverbindung",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PSY-019",
+     "file": "psyche/PSY-019.webp",
+     "title": "Wenn jemand sagt: „Ich brauche nur mehr Disziplin“",
+     "type": "Bewertung",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PSY-020",
+     "file": "psyche/PSY-020a-Frage.webp",
+     "title": "Coach-Check: Was sagst du?",
+     "type": "Coach-Check",
+     "level": 2,
+     "part": "Frage"
+    },
+    {
+     "nr": "PSY-020",
+     "file": "psyche/PSY-020b-Auflösung.webp",
+     "title": "Auflösung: Beides, nicht eines",
+     "type": "Coach-Check",
+     "level": 2,
+     "part": "Auflösung"
+    },
+    {
+     "nr": "PSY-021",
+     "file": "psyche/PSY-021.webp",
+     "title": "Der Einstieg, wenn nichts geht",
+     "type": "Praxis",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PSY-022",
+     "file": "psyche/PSY-022.webp",
+     "title": "Wie du über Alkohol sprichst",
+     "type": "Bewertung",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PSY-023",
+     "file": "psyche/PSY-023.webp",
+     "title": "Wann du als Coach abgibst",
+     "type": "Entscheidung",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PSY-024",
+     "file": "psyche/PSY-024.webp",
+     "title": "Was Ernährung für die Stimmung tut",
+     "type": "Bewertung",
+     "level": 2,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "PSY-025",
+     "file": "psyche/PSY-025.webp",
+     "title": "Hören, Sehen, Blutdruck",
+     "type": "Querverbindung",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PSY-026",
+     "file": "psyche/PSY-026.webp",
+     "title": "Fokus im Alltag",
+     "type": "Praxis",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PSY-027",
+     "file": "psyche/PSY-027.webp",
+     "title": "Was eine Stimmungs-App leisten kann",
+     "type": "Bewertung",
+     "level": 3,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "PSY-028",
+     "file": "psyche/PSY-028.webp",
+     "title": "Der Kreis aus Schlaf und Stimmung",
+     "type": "Querverbindung",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PSY-029",
+     "file": "psyche/PSY-029.webp",
+     "title": "Soziale Kontakte als Maßnahme",
+     "type": "Praxis",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PSY-030",
+     "file": "psyche/PSY-030a-Frage.webp",
+     "title": "Coach-Check: Was sagst du?",
+     "type": "Coach-Check",
+     "level": 3,
+     "part": "Frage"
+    },
+    {
+     "nr": "PSY-030",
+     "file": "psyche/PSY-030b-Auflösung.webp",
+     "title": "Auflösung: Der Schlaf speichert, nicht das Lesen",
+     "type": "Coach-Check",
+     "level": 3,
+     "part": "Auflösung"
+    }
+   ],
+   "count": 32
+  },
+  {
+   "id": "hautundhaare",
+   "title": "Haut & Haare",
+   "units": [
+    {
+     "nr": "HAA-001",
+     "file": "hautundhaare/HAA-001.webp",
+     "title": "Der sichtbarste Spiegel",
+     "type": "Modul-Landkarte",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "HAA-002",
+     "file": "hautundhaare/HAA-002.webp",
+     "title": "Drei Schichten",
+     "type": "Kernaussage",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "HAA-003",
+     "file": "hautundhaare/HAA-003.webp",
+     "title": "Die Matratze",
+     "type": "Einfach erklärt",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "HAA-004",
+     "file": "hautundhaare/HAA-004.webp",
+     "title": "Was die Haut altern lässt",
+     "type": "Tabelle",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "HAA-005",
+     "file": "hautundhaare/HAA-005.webp",
+     "title": "Der Beweis für Sonnenschutz",
+     "type": "Studienlage",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "HAA-006",
+     "file": "hautundhaare/HAA-006.webp",
+     "title": "Sonnenschutz richtig",
+     "type": "Praxis",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "HAA-007",
+     "file": "hautundhaare/HAA-007.webp",
+     "title": "Wirkstoffe, die belegt sind",
+     "type": "Faktencheck",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "HAA-008",
+     "file": "hautundhaare/HAA-008.webp",
+     "title": "Was eine schwächere Beweislage hat",
+     "type": "Faktencheck",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "HAA-009",
+     "file": "hautundhaare/HAA-009.webp",
+     "title": "Haarausfall hat fast immer eine Ursache",
+     "type": "Kernaussage",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "HAA-010",
+     "file": "hautundhaare/HAA-010.webp",
+     "title": "Was im Follikel passiert",
+     "type": "Mechanismus",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "HAA-011",
+     "file": "hautundhaare/HAA-011.webp",
+     "title": "Der Signalweg in vier Schritten",
+     "type": "Mechanismus",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "HAA-012",
+     "file": "hautundhaare/HAA-012.webp",
+     "title": "Warum der Zeitpunkt zählt",
+     "type": "Praxis",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "HAA-013",
+     "file": "hautundhaare/HAA-013.webp",
+     "title": "Pflege: was wirkt",
+     "type": "Faktencheck",
+     "level": 1,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "HAA-014",
+     "file": "hautundhaare/HAA-014.webp",
+     "title": "Wie belastbar die Koffein-Studien sind",
+     "type": "Einordnung",
+     "level": 1,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "HAA-015",
+     "file": "hautundhaare/HAA-015.webp",
+     "title": "Natürliche Öle",
+     "type": "Faktencheck",
+     "level": 1,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "HAA-016",
+     "file": "hautundhaare/HAA-016.webp",
+     "title": "Schuppen verursachen keinen Haarausfall",
+     "type": "Mechanismus",
+     "level": 1,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "HAA-017",
+     "file": "hautundhaare/HAA-017.webp",
+     "title": "Nährstoffe und Haar",
+     "type": "Querverbindung",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "HAA-018",
+     "file": "hautundhaare/HAA-018.webp",
+     "title": "Was Haut und Haare teilen",
+     "type": "Querverbindung",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "HAA-019",
+     "file": "hautundhaare/HAA-019.webp",
+     "title": "Wann es zur Dermatologie gehört",
+     "type": "Bewertung",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "HAA-020",
+     "file": "hautundhaare/HAA-020a-Frage.webp",
+     "title": "Coach-Check: Was sagst du?",
+     "type": "Coach-Check",
+     "level": 2,
+     "part": "Frage"
+    },
+    {
+     "nr": "HAA-020",
+     "file": "hautundhaare/HAA-020b-Auflösung.webp",
+     "title": "Auflösung: Der Zeitpunkt entscheidet",
+     "type": "Coach-Check",
+     "level": 2,
+     "part": "Auflösung"
+    },
+    {
+     "nr": "HAA-021",
+     "file": "hautundhaare/HAA-021.webp",
+     "title": "Was du selbst verursachst",
+     "type": "Praxis",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "HAA-022",
+     "file": "hautundhaare/HAA-022.webp",
+     "title": "Wie du eine Haut- oder Haar-Werbung prüfst",
+     "type": "Bewertung",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "HAA-023",
+     "file": "hautundhaare/HAA-023.webp",
+     "title": "Die Reihenfolge bei der Haut",
+     "type": "Entscheidung",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "HAA-024",
+     "file": "hautundhaare/HAA-024.webp",
+     "title": "Die Reihenfolge beim Haar",
+     "type": "Entscheidung",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "HAA-025",
+     "file": "hautundhaare/HAA-025.webp",
+     "title": "Wechseljahre und Haut",
+     "type": "Querverbindung",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "HAA-026",
+     "file": "hautundhaare/HAA-026.webp",
+     "title": "Stress und Haarausfall",
+     "type": "Bewertung",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "HAA-027",
+     "file": "hautundhaare/HAA-027.webp",
+     "title": "Rotlicht und Geräte",
+     "type": "Faktencheck",
+     "level": 3,
+     "evidence": "offen"
+    },
+    {
+     "nr": "HAA-028",
+     "file": "hautundhaare/HAA-028.webp",
+     "title": "Die Kopfhaut pflegen",
+     "type": "Praxis",
+     "level": 3,
+     "evidence": "plausibel"
+    },
+    {
+     "nr": "HAA-029",
+     "file": "hautundhaare/HAA-029.webp",
+     "title": "Was beide beschleunigt",
+     "type": "Querverbindung",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "HAA-030",
+     "file": "hautundhaare/HAA-030a-Frage.webp",
+     "title": "Coach-Check: Was sagst du?",
+     "type": "Coach-Check",
+     "level": 3,
+     "part": "Frage"
+    },
+    {
+     "nr": "HAA-030",
+     "file": "hautundhaare/HAA-030b-Auflösung.webp",
+     "title": "Auflösung: Der Auslöser liegt drei Monate zurück",
+     "type": "Coach-Check",
+     "level": 3,
+     "part": "Auflösung"
+    }
+   ],
+   "count": 32
+  },
+  {
+   "id": "praxis",
+   "title": "Praxis & Mythen",
+   "units": [
+    {
+     "nr": "PRA-001",
+     "file": "praxis/PRA-001.webp",
+     "title": "Vom Wissen zur Entscheidung",
+     "type": "Modul-Landkarte",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-002",
+     "file": "praxis/PRA-002.webp",
+     "title": "Was in acht Wochen geht",
+     "type": "Kernaussage",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-003",
+     "file": "praxis/PRA-003.webp",
+     "title": "Rückwärts planen",
+     "type": "Ablauf",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-004",
+     "file": "praxis/PRA-004.webp",
+     "title": "Das Defizit richtig einstellen",
+     "type": "Praxis",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-005",
+     "file": "praxis/PRA-005.webp",
+     "title": "Die drei häufigsten Fehler",
+     "type": "Warnung",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-006",
+     "file": "praxis/PRA-006.webp",
+     "title": "Die Ultima in LIFESPAN OS",
+     "type": "App",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-007",
+     "file": "praxis/PRA-007.webp",
+     "title": "Die acht Karten auf Sleep",
+     "type": "App",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-008",
+     "file": "praxis/PRA-008.webp",
+     "title": "Die Schlafeffizienz",
+     "type": "App",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-009",
+     "file": "praxis/PRA-009.webp",
+     "title": "Ernährung: vier Klassiker",
+     "type": "Mythos-Check",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-010",
+     "file": "praxis/PRA-010.webp",
+     "title": "Fett und Öle",
+     "type": "Mythos-Check",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-011",
+     "file": "praxis/PRA-011.webp",
+     "title": "Darm und Verarbeitung",
+     "type": "Mythos-Check",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-012",
+     "file": "praxis/PRA-012.webp",
+     "title": "Fettabbau: was nicht stimmt",
+     "type": "Mythos-Check",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-013",
+     "file": "praxis/PRA-013.webp",
+     "title": "Fettabbau: was stimmt",
+     "type": "Mythos-Check",
+     "level": 1,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-014",
+     "file": "praxis/PRA-014a-Frage.webp",
+     "title": "Coach-Check: Was sagst du?",
+     "type": "Coach-Check",
+     "level": 1,
+     "part": "Frage"
+    },
+    {
+     "nr": "PRA-014",
+     "file": "praxis/PRA-014b-Auflösung.webp",
+     "title": "Auflösung: Drei Maßnahmen, drei Irrtümer",
+     "type": "Coach-Check",
+     "level": 1,
+     "part": "Auflösung"
+    },
+    {
+     "nr": "PRA-015",
+     "file": "praxis/PRA-015.webp",
+     "title": "Langlebigkeit: die Versprechen",
+     "type": "Mythos-Check",
+     "level": 2,
+     "evidence": "offen"
+    },
+    {
+     "nr": "PRA-016",
+     "file": "praxis/PRA-016.webp",
+     "title": "Kälte: vier Aussagen",
+     "type": "Mythos-Check",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-017",
+     "file": "praxis/PRA-017.webp",
+     "title": "Muskeln: die alten Regeln",
+     "type": "Mythos-Check",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-018",
+     "file": "praxis/PRA-018.webp",
+     "title": "Muskeln: was belegt ist",
+     "type": "Mythos-Check",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-019",
+     "file": "praxis/PRA-019.webp",
+     "title": "Ernährung auf einen Blick",
+     "type": "Kennzahlen",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-020",
+     "file": "praxis/PRA-020.webp",
+     "title": "Longevity auf einen Blick",
+     "type": "Kennzahlen",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-021",
+     "file": "praxis/PRA-021.webp",
+     "title": "Training auf einen Blick",
+     "type": "Kennzahlen",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-022",
+     "file": "praxis/PRA-022.webp",
+     "title": "Was realistisch wächst",
+     "type": "Kennzahlen",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-023",
+     "file": "praxis/PRA-023.webp",
+     "title": "Echte Stagnation erkennen",
+     "type": "Werkzeug",
+     "level": 2,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-024",
+     "file": "praxis/PRA-024a-Frage.webp",
+     "title": "Coach-Check: Was sagst du?",
+     "type": "Coach-Check",
+     "level": 2,
+     "part": "Frage"
+    },
+    {
+     "nr": "PRA-024",
+     "file": "praxis/PRA-024b-Auflösung.webp",
+     "title": "Auflösung: Elf Tage sind Rauschen",
+     "type": "Coach-Check",
+     "level": 2,
+     "part": "Auflösung"
+    },
+    {
+     "nr": "PRA-025",
+     "file": "praxis/PRA-025.webp",
+     "title": "Wie du eine Behauptung einordnest",
+     "type": "Bewertung",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-026",
+     "file": "praxis/PRA-026.webp",
+     "title": "Warum Diabetes hier auftaucht",
+     "type": "Bewertung",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-027",
+     "file": "praxis/PRA-027.webp",
+     "title": "Die gefährlichen Mythen",
+     "type": "Bewertung",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-028",
+     "file": "praxis/PRA-028.webp",
+     "title": "Was die App nicht leistet",
+     "type": "App",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-029",
+     "file": "praxis/PRA-029.webp",
+     "title": "Die letzte Woche",
+     "type": "Praxis",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-030",
+     "file": "praxis/PRA-030.webp",
+     "title": "Was du bei acht Wochen versprichst",
+     "type": "Entscheidung",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-031",
+     "file": "praxis/PRA-031.webp",
+     "title": "Welche Kennzahl warnt zuerst",
+     "type": "Querverbindung",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-032",
+     "file": "praxis/PRA-032.webp",
+     "title": "Wenn jemand mit einer Studie kommt",
+     "type": "Bewertung",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-033",
+     "file": "praxis/PRA-033.webp",
+     "title": "Dein Fahrplan in vier Schritten",
+     "type": "Praxis",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-034",
+     "file": "praxis/PRA-034.webp",
+     "title": "Dieselbe Regel in allen Bänden",
+     "type": "Querverbindung",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-035",
+     "file": "praxis/PRA-035.webp",
+     "title": "Die zwei Wörter, die alles entscheiden",
+     "type": "Bewertung",
+     "level": 3,
+     "evidence": "gut belegt"
+    },
+    {
+     "nr": "PRA-036",
+     "file": "praxis/PRA-036a-Frage.webp",
+     "title": "Coach-Check: Was sagst du?",
+     "type": "Coach-Check",
+     "level": 3,
+     "part": "Frage"
+    },
+    {
+     "nr": "PRA-036",
+     "file": "praxis/PRA-036b-Auflösung.webp",
+     "title": "Auflösung: Die fehlende Stufe dazwischen",
+     "type": "Coach-Check",
+     "level": 3,
+     "part": "Auflösung"
+    }
+   ],
+   "count": 39
   }
  ]
 }

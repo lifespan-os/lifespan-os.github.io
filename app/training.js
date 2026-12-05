@@ -16,7 +16,7 @@ import * as CD from "./checklistdata.js";
 import { buildDb, today } from "./diary.js";
 import { hasWearable, wearableOf, workoutHeartHtml, workoutHeartOf } from "./heart.js";
 import { energyHtml, focusIndex, machinesOf, stepGoalBar } from "./overview.js";
-import { REVIEW_LAYOUT_KEY, viewCardioTab, viewProgressTab, viewReviewTab } from "./trainingstats.js";
+import { cardioSessionsFull, REVIEW_LAYOUT_KEY, viewCardioTab, viewProgressTab, viewReviewTab } from "./trainingstats.js";
 import { DB_LAYOUT_KEY, viewCheckinsTab, viewDatabaseTab } from "./trainingdb.js";
 import { posingTabHtml } from "./posing.js";
 import { peakWeekTabHtml, posingGuideHtml } from "./stage.js";
@@ -495,6 +495,122 @@ function awakeBarHtml(db, date, entered) {
     <p class="muted small">Zeit zum Verteilen ${esc(T.awakeWindowText(w))}.</p></div>`;
 }
 
+// ------------------------------------------------------------------ Verläufe (wie PC 1.0.306)
+
+/** Schritte aller erfassten Tage als {date, steps} für die Verlaufsgrafiken. */
+function stepDaysOf(db) {
+  return [...db.neatByDate.values()].map((r) => ({ date: r.date, steps: r.steps ?? null }));
+}
+
+/** Cardio-Einheiten als {date, workoutId, durationSeconds, zoneSeconds}. */
+function cardioEntriesOf(db) {
+  return cardioSessionsFull(db).map((s) => ({ date: s.date, workoutId: s.workoutId, durationSeconds: s.durationSeconds, zoneSeconds: s.zoneSeconds }));
+}
+
+export const NEAT_PERIOD_KEY = "neatPeriod";
+
+const neatPeriodKey = () => X.S.neatPeriod ?? D.neatChart.DEFAULT_NEAT_PERIOD;
+const neatMeasure = () => X.S.neatMeasure ?? "minutes";
+
+function periodSwitchHtml(label) {
+  const cur = neatPeriodKey();
+  return `<div class="segmented" role="radiogroup" aria-label="${esc(label)}">${D.neatChart.NEAT_PERIODS.map(
+    (p) => `<button type="button" role="radio" aria-checked="${p.key === cur}" class="${p.key === cur ? "is-active" : ""}" data-act="neat-period" data-arg="${p.key}">${esc(p.label)}</button>`,
+  ).join("")}</div>`;
+}
+
+function measureSwitchHtml() {
+  const cur = neatMeasure();
+  return `<div class="segmented" role="radiogroup" aria-label="Was die Säulen zeigen">${D.neatChart.CARDIO_MEASURES.map(
+    (m) => `<button type="button" role="radio" aria-checked="${m.key === cur}" class="${m.key === cur ? "is-active" : ""}" data-act="neat-measure" data-arg="${m.key}">${esc(m.label)}</button>`,
+  ).join("")}</div>`;
+}
+
+/** Säulen mit gestrichelter Durchschnittslinie (gleiche Aussage wie das Diagramm am PC). */
+function trendSvgHtml(series, fmt, aria) {
+  const Wd = 360;
+  const Ht = 160;
+  const PAD = { left: 44, right: 10, top: 12, bottom: 22 };
+  const plotW = Wd - PAD.left - PAD.right;
+  const plotH = Ht - PAD.top - PAD.bottom;
+  const pts = series.points;
+  const max = Math.max(1, ...pts.map((p) => p.value), series.average ?? 0);
+  const bw = plotW / Math.max(1, pts.length);
+  const last = pts.length - 1;
+  const bars = pts
+    .map((p, i) => {
+      const h = (p.value / max) * plotH;
+      return `<rect x="${(PAD.left + i * bw + 0.6).toFixed(1)}" y="${(PAD.top + plotH - h).toFixed(1)}" width="${Math.max(0.6, bw - 1.2).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" class="neattrend__bar${i === last ? " is-last" : ""}"><title>${esc(`${D.formatDate(p.date)}: ${fmt(p.value)}`)}</title></rect>`;
+    })
+    .join("");
+  const avgY = series.average !== null ? PAD.top + plotH - (series.average / max) * plotH : null;
+  const avg =
+    avgY === null
+      ? ""
+      : `<line x1="${PAD.left}" x2="${Wd - PAD.right}" y1="${avgY.toFixed(1)}" y2="${avgY.toFixed(1)}" class="neattrend__avg"/>`;
+  const every = Math.max(1, Math.ceil(pts.length / 4));
+  const ticks = pts
+    .map((p, i) => (i % every === 0 || i === last ? `<text x="${(PAD.left + i * bw + bw / 2).toFixed(1)}" y="${Ht - 6}" text-anchor="middle" class="neattrend__tick">${esc(D.formatDateShort(p.date))}</text>` : ""))
+    .join("");
+  const yl = `<text x="${PAD.left - 5}" y="${PAD.top + 8}" text-anchor="end" class="neattrend__tick">${esc(fmt(max))}</text><text x="${PAD.left - 5}" y="${(PAD.top + plotH).toFixed(1)}" text-anchor="end" class="neattrend__tick">0</text>`;
+  return `<svg class="neattrend" viewBox="0 0 ${Wd} ${Ht}" role="img" aria-label="${esc(aria)}"><line x1="${PAD.left}" x2="${Wd - PAD.right}" y1="${PAD.top + plotH}" y2="${PAD.top + plotH}" class="neattrend__axis"/>${bars}${avg}${ticks}${yl}</svg>`;
+}
+
+const bucketWord = (b) => (b === "day" ? "Tag" : b === "week" ? "Woche" : "Monat");
+const bucketPlural = (b) => (b === "day" ? "Tage" : b === "week" ? "Wochen" : "Monate");
+
+/** Kopfkachel: Schritte des Tages, Ø der letzten sieben Tage und Cardio der Woche. */
+function neatTodayHtml(db, date, steps, goal) {
+  const NC = D.neatChart;
+  const p = D.neat.stepProgress(steps, goal);
+  const week = NC.weekCardioMinutes(cardioEntriesOf(db), date);
+  const avg7 = NC.stepSeries(stepDaysOf(db), date, NC.neatPeriod("7d")).average;
+  const bar =
+    p.goal !== null && p.percent !== null
+      ? `<div class="goal-bar" role="img" aria-label="${esc(`${F(p.steps)} von ${F(p.goal)} Schritten`)}"><span class="goal-bar__fill" style="width:${Math.min(100, p.percent).toFixed(1)}%"></span></div>
+         <p class="muted small">${Math.round(p.percent)} % von ${esc(F(p.goal))}${p.reached ? " · Ziel erreicht" : ` · noch ${esc(F(p.remaining ?? 0))}`}</p>`
+      : `<p class="muted small">Kein Tagesschrittziel festgelegt.</p>`;
+  return `<section class="card card--training neat-today">
+    <h3 class="neat-today__label">${date === today() ? "Heute" : esc(fmtDate(date))}</h3>
+    <p class="neat-today__value">${steps !== null ? esc(F(steps)) : "–"}<span class="neat-today__unit">Schritte</span></p>
+    ${bar}
+    <dl class="neat-today__facts">
+      <div><dt>Ø 7 Tage</dt><dd>${avg7 !== null ? esc(F(avg7)) : "–"}</dd></div>
+      <div><dt>Cardio diese Woche</dt><dd>${week > 0 ? esc(D.formatDuration(week)) : "–"}</dd></div>
+    </dl>
+  </section>`;
+}
+
+/** Schritte und Cardio als Säulen mit Durchschnittslinie und Zeitraumwahl. */
+function neatTrendsHtml(db, date) {
+  const NC = D.neatChart;
+  const period = NC.neatPeriod(neatPeriodKey());
+  const measure = neatMeasure();
+  const steps = NC.stepSeries(stepDaysOf(db), date, period);
+  const cardio = NC.cardioSeries(cardioEntriesOf(db), date, period, measure);
+  const fmtSteps = (v) => F(v);
+  const fmtCardio = measure === "sessions" ? (v) => F(v) : (v) => (v > 0 ? D.formatDuration(v) : "0 min");
+  const facts = (s, forSteps, fmt) =>
+    s.average === null || s.withData === 0
+      ? `<p class="muted small">Für diesen Zeitraum ist nichts erfasst.</p>`
+      : `<p class="muted small">Ø <strong>${esc(fmt(s.average))}</strong> ${esc(NC.averagePer(s.bucket, forSteps))} · zusammen ${esc(fmt(s.total))} · ${esc(F(s.withData))} ${forSteps ? `erfasste ${bucketPlural(s.bucket)}` : "mit Cardio"}</p>`;
+  const measureName =
+    measure === "sessions" ? `Einheiten je ${bucketWord(cardio.bucket)}` : measure === "intense" ? `Zone 3–5 je ${bucketWord(cardio.bucket)}` : `Minuten je ${bucketWord(cardio.bucket)}`;
+  return `<section class="card card--training neat-chart">
+      <div class="wo-head"><h3>Schritte</h3><span class="tag">${esc(period.label)}</span></div>
+      ${periodSwitchHtml("Zeitraum der Verlaufsgrafiken")}
+      ${facts(steps, true, fmtSteps)}
+      ${trendSvgHtml(steps, fmtSteps, `Schritte der letzten ${period.label}${steps.average !== null ? ` mit Durchschnitt ${fmtSteps(steps.average)}` : ""}`)}
+    </section>
+    <section class="card card--training neat-chart">
+      <div class="wo-head"><h3>Cardio-Einheiten</h3><span class="tag">${esc(period.label)}</span></div>
+      ${measureSwitchHtml()}
+      ${facts(cardio, false, fmtCardio)}
+      ${trendSvgHtml(cardio, fmtCardio, `${measureName} der letzten ${period.label}${cardio.average !== null ? ` mit Durchschnitt ${fmtCardio(cardio.average)}` : ""}`)}
+      <p class="muted small">Leere ${bucketPlural(cardio.bucket)} zählen in den Durchschnitt. Zeitraum wie bei den Schritten.</p>
+    </section>`;
+}
+
 export function neatTab() {
   const S = X.S;
   const day0 = today();
@@ -540,6 +656,7 @@ export function neatTab() {
           <div class="row-actions"><button class="btn sm primary" data-act="menu-go" data-arg="body">Gewicht erfassen</button><button class="btn sm" data-act="train-weigh-ok" data-arg="${esc(date)}">Verstanden</button></div></section>`
         : ""
     }
+    ${neatTodayHtml(db, date, Number.isFinite(stepsNow) ? stepsNow : (row?.steps ?? null), goal)}
     <section class="card card--training" id="neat-title" ${autoAttrs("neat")}>
       <div class="wo-head"><h3>Alltagsbewegung am ${fmtDate(date)}</h3><span class="tag">Non-Exercise Activity (NEAT)</span></div>
       <p class="card__note">Jede Bewegung, die kein geplantes Training ist. Gehen in Schritten, alles andere in Minuten. Leere Felder gelten als nicht erfasst.</p>
@@ -560,6 +677,7 @@ export function neatTab() {
       ${autoSaveHtml("train-neat-save")}
       ${row ? `<div class="row-actions"><button class="btn danger" data-act="train-neat-delete">Eintrag löschen</button></div>` : ""}
     </section>
+    ${neatTrendsHtml(db, date)}
     ${stepsDayHtml(date)}
     ${
       energy

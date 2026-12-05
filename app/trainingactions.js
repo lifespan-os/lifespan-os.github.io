@@ -137,6 +137,18 @@ export const trainingActions = {
     S.trainErrors = {};
     X.rerender();
   },
+  // Zeitraum und Messgröße der Verlaufsgrafiken (1.236.x, wie PC 1.0.306); der Entwurf im
+  // Formular bleibt erhalten, es wird nur neu gezeichnet.
+  "neat-period": (el) => {
+    X.S.neatPeriod = el.dataset.arg;
+    X.S.trainNeatDraft = neatDraftNow();
+    X.rerender();
+  },
+  "neat-measure": (el) => {
+    X.S.neatMeasure = el.dataset.arg;
+    X.S.trainNeatDraft = neatDraftNow();
+    X.rerender();
+  },
   "train-neat-pick": (el) => {
     const S = X.S;
     S.trainNeatDate = el.dataset.arg;

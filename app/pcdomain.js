@@ -67,6 +67,10 @@ function parseInteger(input) {
 function formatForInput(value2) {
   return Number.isInteger(value2) ? String(value2) : formatNumber(value2, 1);
 }
+function formatDateShort(iso2) {
+  const m = ISO_DATE.exec(iso2);
+  return m ? `${m[3]}.${m[2]}.` : iso2;
+}
 function addDaysIso(iso2, days3) {
   const date = parseIsoDate(iso2);
   date.setDate(date.getDate() + days3);
@@ -15804,6 +15808,134 @@ function awakeWindowText(w) {
   const src3 = w.source === "own" ? "Schlafprotokoll" : "Uhr";
   const end = w.end === "now" ? "bis jetzt" : w.end === "bed" ? `bis ${hhmm(w.endMin)} (Zubettgehen)` : "bis Mitternacht";
   return `seit dem Aufwachen um ${w.start} (${src3}) ${end}`;
+}
+
+// src/domain/neatChart.ts
+var neatChart_exports = {};
+__export(neatChart_exports, {
+  CARDIO_MEASURES: () => CARDIO_MEASURES,
+  DEFAULT_NEAT_PERIOD: () => DEFAULT_NEAT_PERIOD,
+  NEAT_PERIODS: () => NEAT_PERIODS,
+  averagePer: () => averagePer,
+  bucketStart: () => bucketStart,
+  bucketStarts: () => bucketStarts,
+  cardioMeasureLabel: () => cardioMeasureLabel,
+  cardioSeries: () => cardioSeries,
+  monthStart: () => monthStart,
+  neatPeriod: () => neatPeriod,
+  periodFrom: () => periodFrom,
+  stepSeries: () => stepSeries,
+  weekCardioMinutes: () => weekCardioMinutes
+});
+var NEAT_PERIODS = [
+  { key: "7d", label: "7 Tage", days: 7, bucket: "day", cardioBucket: "day" },
+  { key: "14d", label: "14 Tage", days: 14, bucket: "day", cardioBucket: "day" },
+  { key: "1m", label: "1 Monat", days: 30, bucket: "day", cardioBucket: "week" },
+  { key: "6m", label: "6 Monate", days: 182, bucket: "week", cardioBucket: "week" },
+  { key: "1y", label: "1 Jahr", days: 365, bucket: "month", cardioBucket: "month" }
+];
+var DEFAULT_NEAT_PERIOD = "14d";
+function neatPeriod(key) {
+  return NEAT_PERIODS.find((p) => p.key === key) ?? NEAT_PERIODS[1];
+}
+function periodFrom(today, period) {
+  return addDaysIso(today, -(period.days - 1));
+}
+function monthStart(iso2) {
+  return `${iso2.slice(0, 7)}-01`;
+}
+function bucketStart(iso2, bucket) {
+  if (bucket === "week") return weekStart2(iso2);
+  if (bucket === "month") return monthStart(iso2);
+  return iso2;
+}
+function bucketStarts(today, period, bucket) {
+  const from = periodFrom(today, period);
+  const out = [];
+  let cursor = bucketStart(from, bucket);
+  const last = bucketStart(today, bucket);
+  for (let i = 0; i <= period.days && cursor <= last; i++) {
+    out.push(cursor);
+    cursor = bucket === "day" ? addDaysIso(cursor, 1) : bucket === "week" ? addDaysIso(cursor, 7) : monthStart(addDaysIso(`${cursor.slice(0, 7)}-28`, 7));
+  }
+  return out;
+}
+function stepSeries(days3, today, period) {
+  const from = periodFrom(today, period);
+  const starts = bucketStarts(today, period, period.bucket);
+  const sums = new Map(starts.map((d) => [d, { sum: 0, days: 0 }]));
+  let total = 0;
+  let counted = 0;
+  for (const d of days3) {
+    if (d.steps === null || d.date < from || d.date > today) continue;
+    const key = bucketStart(d.date, period.bucket);
+    const slot = sums.get(key);
+    if (!slot) continue;
+    slot.sum += d.steps;
+    slot.days += 1;
+    total += d.steps;
+    counted += 1;
+  }
+  const points2 = starts.map((date) => {
+    const slot = sums.get(date) ?? { sum: 0, days: 0 };
+    const value2 = period.bucket === "day" ? slot.sum : slot.days > 0 ? Math.round(slot.sum / slot.days) : 0;
+    return { date, value: value2, entries: slot.days };
+  });
+  return {
+    points: points2,
+    bucket: period.bucket,
+    average: counted > 0 ? Math.round(total / counted) : null,
+    total,
+    withData: points2.filter((p) => p.entries > 0).length,
+    from,
+    to: today
+  };
+}
+var CARDIO_MEASURES = [
+  { key: "minutes", label: "Minuten", unit: "min" },
+  { key: "sessions", label: "Einheiten", unit: "Einheiten" },
+  { key: "intense", label: "Zone 3\u20135", unit: "min" }
+];
+function cardioMeasureLabel(measure) {
+  return CARDIO_MEASURES.find((m) => m.key === measure)?.label ?? "Minuten";
+}
+function cardioSeries(entries, today, period, measure = "minutes") {
+  const from = periodFrom(today, period);
+  const bucket = period.cardioBucket;
+  const starts = bucketStarts(today, period, bucket);
+  const sums = new Map(starts.map((d) => [d, { seconds: 0, workouts: /* @__PURE__ */ new Set() }]));
+  for (const e of entries) {
+    if (e.date < from || e.date > today) continue;
+    const slot = sums.get(bucketStart(e.date, bucket));
+    if (!slot) continue;
+    slot.workouts.add(e.workoutId);
+    slot.seconds += measure === "intense" ? (e.zoneSeconds ?? []).slice(2, 5).reduce((a2, s) => a2 + s, 0) : e.durationSeconds;
+  }
+  const points2 = starts.map((date) => {
+    const slot = sums.get(date) ?? { seconds: 0, workouts: /* @__PURE__ */ new Set() };
+    const value2 = measure === "sessions" ? slot.workouts.size : Math.round(slot.seconds / 60);
+    return { date, value: value2, entries: slot.workouts.size };
+  });
+  const total = points2.reduce((a2, p) => a2 + p.value, 0);
+  return {
+    points: points2,
+    bucket,
+    average: points2.length > 0 ? Math.round(total / points2.length) : null,
+    total,
+    withData: points2.filter((p) => p.value > 0).length,
+    from,
+    to: today
+  };
+}
+function weekCardioMinutes(entries, date) {
+  const from = weekStart2(date);
+  const to = addDaysIso(from, 6);
+  const seconds = entries.filter((e) => e.date >= from && e.date <= to).reduce((a2, e) => a2 + e.durationSeconds, 0);
+  return Math.round(seconds / 60);
+}
+function averagePer(bucket, forSteps) {
+  if (forSteps) return "je erfasstem Tag";
+  return bucket === "day" ? "je Tag" : bucket === "week" ? "je Woche" : "je Monat";
 }
 
 // src/domain/cycle.ts
@@ -38859,7 +38991,7 @@ function parseRows(json2) {
   }
 }
 var numOrNull = (v) => typeof v === "number" && Number.isFinite(v) ? v : null;
-function stepSeries(json2) {
+function stepSeries2(json2) {
   return parseRows(json2 ?? null).flatMap((r2) => {
     const minute = numOrNull(r2[0]);
     const steps = numOrNull(r2[1]);
@@ -38869,7 +39001,7 @@ function stepSeries(json2) {
 
 // src/domain/stepsByTime.ts
 function stepsByTime(json2, size = 60) {
-  const series2 = stepSeries(json2);
+  const series2 = stepSeries2(json2);
   if (series2.length === 0) return null;
   const count2 = 1440 / size;
   const buckets = Array.from({ length: count2 }, (_, i) => ({
@@ -60273,6 +60405,7 @@ export {
   foodWater,
   formatAmount,
   formatDate,
+  formatDateShort,
   formatDuration,
   formatGrams,
   formatKcal,
@@ -60372,6 +60505,7 @@ export {
   muscleMapForRange,
   nameWithHint,
   neat_exports as neat,
+  neatChart_exports as neatChart,
   neatTime_exports as neatTime,
   nextHrtDoses,
   normalRange_exports as normalRange,

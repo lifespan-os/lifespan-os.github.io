@@ -3250,3 +3250,18 @@ Superhuman) gegen Schlafdauer, Einschlafdauer, Wachzeit, Tiefschlaf, HRV und Ruh
   (Demo-Daten ohne HRT).
 - Superhuman → HRT-Protokoll: die letzten 7 Gaben sichtbar, der Rest per Bildlaufleiste (`supertabs.js` mit
   `data-rows="7"`; `scrollrows.js` kann jetzt auch Listen `ul > li` begrenzen; PC `HrtTab.tsx` mit `ScrollRows rows={7}`).
+## Version 1.237.0 (05.12.2026): Alltagsbewegung mit Verläufen und Kopfkachel (wie PC 1.0.306)
+
+- Training → NEAT beginnt jetzt mit der Kachel **Heute**: Schritte des Tages groß, Zielbalken,
+  Ø der letzten sieben Tage und Cardio-Minuten der laufenden Woche.
+- Darunter zwei neue Verlaufskarten mit gestrichelter Durchschnittslinie:
+  - **Schritte** als Säulen über einen wählbaren Zeitraum (7 Tage, 14 Tage, 1 Monat, 6 Monate,
+    1 Jahr). Bis zu einem Monat eine Säule je Tag, bei 6 Monaten je Woche, bei einem Jahr je
+    Monat; zusammengefasste Säulen zeigen den Durchschnitt je erfasstem Tag.
+  - **Cardio-Einheiten** im selben Zeitraum, umschaltbar zwischen Minuten, Einheiten und
+    Zone 3–5. Cardio fasst früher zusammen (ab einem Monat je Woche, ab einem Jahr je Monat).
+- Durchschnitt: Bei den Schritten zählen nur erfasste Tage (ein leerer Tag ist nicht null
+  Schritte). Beim Cardio zählt jeder Eimer des Zeitraums, auch eine Woche ohne Einheit.
+- Gerechnet wird mit `neatChart` aus `pcdomain.js` (`src/domain/neatChart.ts`, mit Tests), die
+  Säulen zeichnet `training.js` als SVG (`.neattrend`). Am PC steht die Erfassung links und die
+  Verläufe rechts, am Handy untereinander.

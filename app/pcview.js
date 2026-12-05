@@ -192,7 +192,8 @@ export function barTrendSvg(data, { color = COLOR.training, format = (v) => D.fo
   // Mit festen Skalenstrichen (wie BarTrend `ticks`): Achse bis zum größten Wert bzw. Strich
   const nice = ticks ? Math.max(max, ...ticks) : niceMax(max);
   const step = (W - L - R) / Math.max(1, data.length);
-  const bw = Math.max(2, step * 0.66);
+  // 1.233.0: nie breiter als der Abstand, sonst überlappen die Balken bei 365 Tagen
+  const bw = Math.max(0.4, step * 0.66);
   const y = (v) => T + (1 - v / nice) * (H - T - B);
   const lines = ticks ?? [0, nice / 2, nice];
   const label0 = ticks ? tickFormat : (v) => D.formatNumber(v, 0);
@@ -248,7 +249,7 @@ export function trendSvg(points, { color = COLOR.body, decimals = 1, height = 16
     ${ticks.map((v, i) => `<line x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="grid"/><text x="${L - 4}" y="${(y(v) + 3).toFixed(1)}" text-anchor="end">${esc(tickLabels[i])}</text>`).join("")}
     ${trend && trend.length > 1 ? `<polyline points="${line(trend)}" fill="none" stroke="${COLOR.ink}" stroke-width="2.5" stroke-linejoin="round"/>` : ""}
     <polyline points="${line(points)}" fill="none" stroke="${color}" stroke-width="${trend ? 1.4 : 2}" stroke-linejoin="round" ${trend ? 'stroke-opacity=".7"' : ""}/>
-    ${points.map((p) => `<circle cx="${x(p.date).toFixed(1)}" cy="${y(p.value).toFixed(1)}" r="2.4" fill="${color}"><title>${esc(D.formatDate(p.date))}: ${esc(D.formatNumber(p.value, decimals))}</title></circle>`).join("")}
+    ${points.length > 90 ? "" : points.map((p) => `<circle cx="${x(p.date).toFixed(1)}" cy="${y(p.value).toFixed(1)}" r="2.4" fill="${color}"><title>${esc(D.formatDate(p.date))}: ${esc(D.formatNumber(p.value, decimals))}</title></circle>`).join("")}
     <text x="${L}" y="${H - 6}" text-anchor="start">${shortDate(first)}</text>
     <text x="${W - R}" y="${H - 6}" text-anchor="end">${shortDate(last)}</text>
   </svg>`;

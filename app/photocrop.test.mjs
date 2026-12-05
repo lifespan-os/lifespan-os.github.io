@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { clampView, cropBox, cropRect, cropSize, initialView, panView, zoomView } from "./photocrop.js";
+import { clampView, cropBox, cropRect, cropSize, frameAspect, initialView, panView, zoomView } from "./photocrop.js";
 
 // gleiche Fälle wie src/domain/photoCrop.test.ts
 test("Bildausschnitt: Start, Zoom, Verschieben, Grenzen", () => {
@@ -21,4 +21,11 @@ test("Bildausschnitt: Seitenverhältnis 3:4 und 4:3 (wie am PC)", () => {
   const r = cropRect(900, 1600, initialView(900, 1600), 4 / 3);
   assert.deepEqual([r.sx, r.sw, r.sh], [0, 900, 675]);
   assert.equal(cropRect(900, 1600, panView(900, 1600, initialView(900, 1600), 0, 5000, 300, 4 / 3), 4 / 3).sy, 0);
+});
+
+test("Bildausschnitt: Rahmen „Ganzes Bild“ (wie am PC 1.0.166)", () => {
+  assert.equal(frameAspect(3, 1170, 2532), 3);
+  assert.equal(frameAspect(0, 0, 0), 1);
+  assert.equal(frameAspect(Number.NaN, 400, 200), 2);
+  assert.deepEqual(cropRect(1200, 800, initialView(1200, 800), frameAspect(0, 1200, 800)), { sx: 0, sy: 0, sw: 1200, sh: 800, size: 1200 });
 });

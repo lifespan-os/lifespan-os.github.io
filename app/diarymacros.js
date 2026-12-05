@@ -88,7 +88,7 @@ function historySvg(points, keys, label, reference) {
   const ticks = niceTicks(Math.max(...withData.map((p) => p.totalG ?? 0), reference ?? 0));
   const top = ticks[ticks.length - 1];
   const step = (W - L - R) / points.length;
-  const bw = Math.max(2, step * 0.62);
+  const bw = Math.max(0.4, step * 0.62);
   const y = (v) => T + (1 - v / top) * (H - T - B);
   const cx = (i) => L + i * step + step / 2;
   const bars = points

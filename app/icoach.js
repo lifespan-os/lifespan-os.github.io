@@ -35,21 +35,25 @@ const TABS = [
  * wenn man das Passwort eines Buchs nicht eingibt (1.16.1).
  */
 const MEDIA = "../media/icoach/";
-/** PDF-Dateien der Bücher (mit Passwort verschlüsselt). */
+/** PDF-Dateien der sieben Bände der Ultima-Edition (mit Passwort verschlüsselt, seit 1.0.304). */
 const BOOK_FILES = {
-  masterclass: `${MEDIA}books/iCoachMe_Die_Masterclass.pdf`,
-  blutwerte: `${MEDIA}books/iCoachMe_Die_Masterclass_Blutwerte_Plus.pdf`,
-  longevity: `${MEDIA}books/iCoachMe_Die_Masterclass_Longevity.pdf`,
-  schlaf: `${MEDIA}books/iCoachMe_Die_Masterclass_Schlaf.pdf`,
-  biomechanik: `${MEDIA}books/iCoachMe_Die_Masterclass_Biomechanik.pdf`,
+  ultima1: `${MEDIA}books/iCoachMe_Die_Masterclass_Ultima_Band1_Fundament.pdf`,
+  ultima2: `${MEDIA}books/iCoachMe_Die_Masterclass_Ultima_Band2_Bewegung_und_Koerper.pdf`,
+  ultima3: `${MEDIA}books/iCoachMe_Die_Masterclass_Ultima_Band3_Ernaehrung_und_Stoffwechsel.pdf`,
+  ultima4: `${MEDIA}books/iCoachMe_Die_Masterclass_Ultima_Band4_Hormone_und_Blut.pdf`,
+  ultima5: `${MEDIA}books/iCoachMe_Die_Masterclass_Ultima_Band5_Schlaf_Nervensystem_und_Geist.pdf`,
+  ultima6: `${MEDIA}books/iCoachMe_Die_Masterclass_Ultima_Band6_Organe_Abwehr_und_Substanzen.pdf`,
+  ultima7: `${MEDIA}books/iCoachMe_Die_Masterclass_Ultima_Band7_Praxis_und_Nachschlagen.pdf`,
 };
 const magazinePdf = (id) => `${MEDIA}magazin/${encodeURIComponent(id)}.pdf`;
 const FAQ_FILES = [
-  ["masterclass", "icoach/icoachme-faq.json"],
-  ["blutwerte", "icoach/icoachme-faq-blutwerte-plus.json"],
-  ["longevity", "icoach/icoachme-faq-longevity.json"],
-  ["schlaf", "icoach/icoachme-faq-schlaf.json"],
-  ["biomechanik", "icoach/icoachme-faq-biomechanik.json"],
+  ["ultima1", "icoach/icoachme-faq-ultima1.json"],
+  ["ultima2", "icoach/icoachme-faq-ultima2.json"],
+  ["ultima3", "icoach/icoachme-faq-ultima3.json"],
+  ["ultima4", "icoach/icoachme-faq-ultima4.json"],
+  ["ultima5", "icoach/icoachme-faq-ultima5.json"],
+  ["ultima6", "icoach/icoachme-faq-ultima6.json"],
+  ["ultima7", "icoach/icoachme-faq-ultima7.json"],
 ];
 const PAGE = 40;
 
@@ -62,7 +66,7 @@ export function viewICoach() {
   const tab = S.icTab ?? "evolve";
   const views = { evolve: evolveTab, ask: askTab, downloads: downloadsTab, magazin: magazineTab, widgets: widgetsTab };
   return `${X.header("iCoach.me")}<main class="wrap icoach">
-    <p class="icoach__brand">iCoach.Me · Die Masterclass</p>
+    <p class="icoach__brand">iCoach.Me · Die Masterclass Ultima</p>
     <nav class="tabs" aria-label="iCoach.me">${TABS.map(
       ([v, l]) => `<button class="tab ${v === tab ? "active" : ""}" data-act="ic-tab" data-arg="${v}" ${v === tab ? 'aria-current="page"' : ""}>${l}</button>`,
     ).join("")}</nav>
@@ -235,7 +239,7 @@ function loadEvolve() {
 // geschütztes Leerzeichen: Zahl und Wort brechen nie um
 const unitWord = (n) => `${n}\u00a0${n === 1 ? "Lerneinheit" : "Lerneinheiten"}`;
 
-/** Gruppen der Liste: Stufen 1–3, das Quiz (ohne Stufe) nach Masterclass. */
+/** Gruppen der Liste: Stufen 1–3, das Quiz (ohne Stufe) nach Band. */
 function evolveGroups(mod) {
   const E = D.evolve;
   const out = [];
@@ -656,7 +660,7 @@ function quizSection() {
     : `<div class="evolve-quiz__card"><p><strong>Alles gewusst</strong> – ${questionWord(st.total)}${src ? ` aus „${esc(src)}“` : ""}.</p>
         <button class="btn" data-act="ic-qz-reset">Von vorn beginnen</button></div>`;
   return `<div class="evolve-quiz">
-      <label class="field"><span>Masterclass</span>
+      <label class="field"><span>Band</span>
         <select data-ic="qzsrc"><option value="">Alle (${questionWord(quizData.length)})</option>${E.quizSources(quizData)
           .map((x) => `<option value="${esc(x.source)}" ${x.source === src ? "selected" : ""}>${esc(x.source)} (${questionWord(x.count)})</option>`)
           .join("")}</select></label>

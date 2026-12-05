@@ -339,9 +339,13 @@ function facts(m, values) {
   </div>`;
 }
 
-/** Einfaches Liniendiagramm (die letzten 60 Werte), ohne Bibliothek. */
+/**
+ * Einfaches Liniendiagramm ohne Bibliothek: alle Messungen des gewählten Zeitraums.
+ * 1.233.0: vorher nur die letzten 60 Werte – darüber stand aber „… Messungen“ für den ganzen
+ * Zeitraum, die Kurve begann also mitten darin (Rückmeldung des Nutzers 04.12.2026).
+ */
 function chart(m, values) {
-  const pts = [...values].reverse().slice(-60).map((v) => v.row);
+  const pts = [...values].reverse().map((v) => v.row);
   const W = 320;
   const H = 140;
   const L = 34;
@@ -372,7 +376,7 @@ function chart(m, values) {
       )
       .join("")}
     <polyline points="${line}" class="line"/>
-    ${pts.map((p) => `<circle cx="${x(p).toFixed(1)}" cy="${y(p.value).toFixed(1)}" r="2.6" class="dot"/>`).join("")}
+    ${pts.length > 90 ? "" : pts.map((p) => `<circle cx="${x(p).toFixed(1)}" cy="${y(p.value).toFixed(1)}" r="2.6" class="dot"/>`).join("")}
     <text x="${L}" y="${H - 6}" text-anchor="start">${fmtShort(pts[0].date)}${pts[0].date.slice(0, 4)}</text>
     <text x="${W - R}" y="${H - 6}" text-anchor="end">${fmtShort(pts[pts.length - 1].date)}${pts[pts.length - 1].date.slice(0, 4)}</text>
   </svg>`;

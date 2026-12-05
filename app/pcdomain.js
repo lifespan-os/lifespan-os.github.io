@@ -12502,7 +12502,6 @@ var DASHBOARD_RANGES = [
 ];
 var DEFAULT_DASHBOARD_RANGE = "90";
 var parseDashRange = (v) => DASHBOARD_RANGES.some((r2) => r2.value === v) ? v : DEFAULT_DASHBOARD_RANGE;
-var SPARK_MAX_POINTS = 60;
 var STALE_DAYS = 60;
 var dayMs = 864e5;
 var toDay = (iso2) => Date.UTC(Number(iso2.slice(0, 4)), Number(iso2.slice(5, 7)) - 1, Number(iso2.slice(8, 10)));
@@ -12539,7 +12538,7 @@ function dashboardTile(decimals, values, { today, range }) {
     min: Math.min(...nums),
     max: Math.max(...nums),
     count: inRange9.length,
-    points: used.slice(-SPARK_MAX_POINTS),
+    points: used,
     stale: (toDay(today) - toDay(latest.date)) / dayMs > STALE_DAYS,
     outOfRange: inRange9.length === 0
   };
@@ -18190,7 +18189,7 @@ var RHESUS_OPTIONS = ["positiv", "negativ"];
 var KELL_NAME = "Kell-System";
 var KELL_OPTIONS = ["K (Kell-positiv)", "k (Kell-negativ)"];
 var KELL_HINT = "Der dritth\xE4ufigste Marker, der schwere Immunreaktionen ausl\xF6sen kann.";
-var KELL_QUESTION = "P06-066";
+var KELL_QUESTION = "U4C-011";
 var BLOOD_GROUP_FIXED = [AB0_NAME, RHESUS_NAME, KELL_NAME];
 function emptyLifetimeDraft(category, name = "") {
   return { id: null, category, name, value: "", date: "", source: "", notes: "" };
@@ -22686,7 +22685,7 @@ function buildLibrary(sets2) {
 }
 var BLOOD_GROUPS_THEME = "Blutgruppen";
 function bookOf(q) {
-  return q.buch ?? "masterclass";
+  return q.buch ?? "ultima1";
 }
 function parseFaq(raw) {
   const data = JSON.parse(raw);
@@ -22695,7 +22694,7 @@ function parseFaq(raw) {
   }
   return data;
 }
-var mc = (thema) => ({ kind: "book", book: "masterclass", thema });
+var ul = (book, thema) => ({ kind: "book", book, thema });
 var COACH_MODULES = [
   // Training (Coach-Werkzeuge zuerst)
   {
@@ -22716,72 +22715,72 @@ var COACH_MODULES = [
     id: "biomechanik",
     title: "Biomechanik",
     description: "Hebel, Kraftkurven und Maschinen \u2013 warum eine \xDCbung wirkt, wie sie wirkt.",
-    ask: { kind: "book", book: "biomechanik", thema: null },
+    ask: ul("ultima2", "Die Physik des Trainings"),
     videos: false
   },
   {
     id: "training",
     title: "Training",
     description: "Trainingsprinzipien, Volumen, Intensit\xE4t und Planung.",
-    ask: mc("Training")
+    ask: ul("ultima2", "Warum Training wirkt")
   },
   {
     id: "muskelaufbau",
     title: "Muskelaufbau",
     description: "Was Muskeln wachsen l\xE4sst \u2013 Reiz, Erholung und Fortschritt.",
-    ask: mc("Muskelaufbau")
+    ask: ul("ultima2", "Muskelaufbau")
   },
   // Nutrition
   {
     id: "ernaehrung",
     title: "Ern\xE4hrung",
     description: "Kalorien, Makros, Mikron\xE4hrstoffe und Essensgestaltung.",
-    ask: mc("Ern\xE4hrung")
+    ask: ul("ultima3", "Grundlagen der Ern\xE4hrung")
   },
   {
     id: "fettverbrennung",
     title: "Fettverbrennung",
     description: "Fettstoffwechsel, Defizit und nachhaltiger Fettverlust.",
-    ask: mc("Fettverbrennung")
+    ask: ul("ultima3", "Fettabbau")
   },
   {
     id: "hunger",
     title: "Hunger",
     description: "Hunger, S\xE4ttigung und Appetitsteuerung.",
-    ask: mc("Hunger & S\xE4ttigung")
+    ask: ul("ultima3", "Hunger und S\xE4ttigung")
   },
   {
     id: "supplements",
     title: "Supplements",
     description: "Was wirkt, was nicht \u2013 Studienlage und Einsatz.",
-    ask: mc("Supplements")
+    ask: ul("ultima6", "Supplemente")
   },
   // Sleep
   {
     id: "schlaf",
     title: "Schlafoptimierung",
     description: "Schlafdauer, Schlafqualit\xE4t und Abendroutine.",
-    ask: mc("Schlaf")
+    ask: ul("ultima5", "Grundlagen des Schlafs")
   },
   // Recovery
   {
     id: "verletzungen",
     title: "Verletzungen",
     description: "Verletzungen vorbeugen, Regeneration und R\xFCckkehr ins Training.",
-    ask: mc("Verletzungen & Regeneration")
+    ask: ul("ultima2", "Verletzungen und Regeneration")
   },
   {
     id: "immunsystem",
     title: "Immunsystem",
     description: "Abwehrkr\xE4fte st\xE4rken \u2013 Schlaf, Ern\xE4hrung und Belastung.",
-    ask: mc("Immunsystem")
+    ask: ul("ultima6", "Immunsystem")
   },
   // Body & Longevity
   {
     id: "longevity",
     title: "Longevity",
     description: "Altern verstehen und bremsen \u2013 Kennzeichen, Vorsorge, Pl\xE4ne und Fallbeispiele.",
-    ask: { kind: "book", book: "longevity", thema: null },
+    ask: { kind: "book", book: "ultima1", thema: null },
     videos: false
   },
   // Health
@@ -22789,19 +22788,19 @@ var COACH_MODULES = [
     id: "blutwerte",
     title: "Blutwerte",
     description: "Laborwerte und Hormone verstehen, Zusammenh\xE4nge erkennen, Befunde richtig lesen.",
-    ask: { kind: "book", book: "blutwerte", thema: null }
+    ask: ul("ultima4", "Blutwerte")
   },
   {
     id: "blutgruppen",
     title: "Blutgruppen",
     description: "ABO, Rhesus und Kell \u2013 Transfusion, Schwangerschaft und Mythen.",
-    ask: { kind: "book", book: "blutwerte", thema: BLOOD_GROUPS_THEME }
+    ask: ul("ultima4", BLOOD_GROUPS_THEME)
   },
   {
     id: "hormone",
     title: "Hormone",
     description: "Hormonsystem, Einflussfaktoren und Zusammenh\xE4nge.",
-    ask: mc("Hormone")
+    ask: ul("ultima4", "Das Hormonsystem")
   },
   {
     id: "medikamente",
@@ -22814,7 +22813,7 @@ var COACH_MODULES = [
     id: "hrt",
     title: "HRT",
     description: "Hormonersatztherapie: Zulassung, Studienlage und Risiken.",
-    ask: mc("Testosteronersatztherapie")
+    ask: ul("ultima4", "Das Hormonsystem")
   },
   {
     id: "peptide",
@@ -22839,7 +22838,7 @@ var COACH_MODULES = [
   {
     id: "quiz",
     title: "Quiz",
-    description: "Fragen aus allen Masterclassen \u2013 erst \xFCberlegen, dann aufl\xF6sen.",
+    description: "Fragen aus allen sieben B\xE4nden \u2013 erst \xFCberlegen, dann aufl\xF6sen.",
     ask: null,
     videos: false
   }
@@ -22939,71 +22938,95 @@ function highlight(text3, query) {
   return parts2.length ? parts2 : [{ text: text3, hit: false }];
 }
 var BOOKS = {
-  masterclass: {
-    id: "masterclass",
-    title: "Die Masterclass",
+  ultima1: {
+    id: "ultima1",
+    title: "Die Masterclass Ultima \xB7 Band 1",
     brand: "iCoach.Me",
-    subtitle: "Das Wissensbuch f\xFCr Training, Ern\xE4hrung und Gesundheit",
-    description: "14 Teile von Training \xFCber Ern\xE4hrung, Hunger und Fettstoffwechsel bis zu Hormonen, Schlaf und Immunsystem.",
-    pages: 474,
-    parts: 14,
-    edition: "Stand Oktober 2026",
-    collection: "Masterclass"
+    subtitle: "Fundament: Altern, Gene und wie du Wissen pr\xFCfst",
+    description: "3 Teile mit 15 Kapiteln: was Altern ist, die zw\xF6lf Kennzeichen, die Schaltzentrale aus mTOR, AMPK, Sirtuinen und Insulin/IGF-1, Autophagie, Mitochondrien, Seneszenz und Senolytika, Glykierung, biologisches Alter und seine Uhren, Selbstheilung der Organe, Genetik und Epigenetik sowie Evidenz lesen und Denkfehler erkennen.",
+    pages: 108,
+    parts: 3,
+    edition: "Ultima-Edition, Stand Dezember 2026",
+    collection: "Ultima \xB7 Band 1 Fundament"
   },
-  blutwerte: {
-    id: "blutwerte",
-    title: "Die Masterclass Blutwerte+",
+  ultima2: {
+    id: "ultima2",
+    title: "Die Masterclass Ultima \xB7 Band 2",
     brand: "iCoach.Me",
-    subtitle: "Das gro\xDFe Buch der Blutwerte, Hormone und Blutgruppen",
-    description: "8 Teile: Grundlagen und Vorbereitung, jeder wichtige Laborwert einzeln und in Alltagssprache erkl\xE4rt, alle Hormonachsen und ihre Zusammenh\xE4nge, Muster und Fallbeispiele, Sportler, Hormontherapie und Longevity, die Blutgruppen ABO, Rhesus und Kell, die Praxis vom Befund bis zum Basis-Check und ein Lexikon mit \xFCber 100 Blutwerten von A bis Z.",
-    pages: 145,
+    subtitle: "Bewegung und K\xF6rper: Training, Biomechanik, Muskeln, Regeneration",
+    description: "8 Teile mit 46 Kapiteln: warum Training wirkt, die Physik des Trainings mit Hebeln und Widerstandskurven, Muskelaufbau von den Grundlagen bis f\xFCr Fortgeschrittene, Kraftger\xE4te verstehen, alle \xDCbungen nach Muskelgruppe, Ausdauer, Alltagsbewegung und Beweglichkeit, Verletzungen und Regeneration sowie Planung, Zielgruppen und Wettkampf.",
+    pages: 284,
     parts: 8,
-    edition: "Stand November 2026",
-    collection: "Masterclass Blutwerte+"
+    edition: "Ultima-Edition, Stand Dezember 2026",
+    collection: "Ultima \xB7 Band 2 Bewegung und K\xF6rper"
   },
-  longevity: {
-    id: "longevity",
-    title: "Die Masterclass Longevity",
+  ultima3: {
+    id: "ultima3",
+    title: "Die Masterclass Ultima \xB7 Band 3",
     brand: "iCoach.Me",
-    subtitle: "Das gro\xDFe Handbuch: Altern verstehen, gesunde Jahre gewinnen",
-    description: "10 Teile mit 75 Kapiteln: Grundlagen des Alterns, Bewegung, Ern\xE4hrung und Stoffwechsel, Darm und Mikrobiom, Schlaf, Atmung und Nervensystem, Organe und Systeme, Reize, Umwelt und Substanzen, Sinn und Gemeinschaft, die Programme der ausgewerteten B\xFCcher im Vergleich und die Praxis mit Standortbestimmung, Wochenpl\xE4nen, 12-Wochen-Plan und Checklisten. Dazu Glossar, Quellen- und Stichwortverzeichnis.",
-    pages: 579,
+    subtitle: "Ern\xE4hrung und Stoffwechsel: von den Grundlagen bis zur Fettleber",
+    description: "6 Teile mit 42 Kapiteln: Grundlagen der Ern\xE4hrung mit Kalorien, Eiwei\xDF, Fetten und Kohlenhydraten, Ern\xE4hrungsformen und Timing samt Fasten und Carb Cycling, Hunger und S\xE4ttigung, Fettabbau mit Defizit, Stagnation und Bestform, Blutzucker und Insulinresistenz sowie Darm, Mikrobiom und Leber.",
+    pages: 306,
+    parts: 6,
+    edition: "Ultima-Edition, Stand Dezember 2026",
+    collection: "Ultima \xB7 Band 3 Ern\xE4hrung und Stoffwechsel"
+  },
+  ultima4: {
+    id: "ultima4",
+    title: "Die Masterclass Ultima \xB7 Band 4",
+    brand: "iCoach.Me",
+    subtitle: "Hormone und Blut: Achsen, Laborwerte und Blutgruppen",
+    description: "3 Teile mit 27 Kapiteln: das Hormonsystem mit allen Achsen von Schilddr\xFCse \xFCber Nebenniere bis zu den Geschlechtshormonen und der Hormontherapie, jeder wichtige Blutwert einzeln und in Alltagssprache erkl\xE4rt mit Mustern und Fallbeispielen sowie die Blutgruppen ABO, Rhesus und Kell.",
+    pages: 162,
+    parts: 3,
+    edition: "Ultima-Edition, Stand Dezember 2026",
+    collection: "Ultima \xB7 Band 4 Hormone und Blut"
+  },
+  ultima5: {
+    id: "ultima5",
+    title: "Die Masterclass Ultima \xB7 Band 5",
+    brand: "iCoach.Me",
+    subtitle: "Schlaf, Nervensystem und Geist",
+    description: "10 Teile mit 47 Kapiteln: Grundlagen und Architektur der Nacht, was Schlaf leistet, Tr\xE4ume, alle wichtigen Schlafst\xF6rungen, Schlaf messen mit jedem Wert aus Schlaflabor und Wearables, was den Schlaf st\xF6rt und f\xF6rdert, besser schlafen mit Verhaltenstherapie und Entspannung, Atmung, Stress und Nervensystem, Psyche und Kognition sowie Sinn und Gemeinschaft.",
+    pages: 269,
     parts: 10,
-    edition: "Stand November 2026",
-    collection: "Masterclass Longevity"
+    edition: "Ultima-Edition, Stand Dezember 2026",
+    collection: "Ultima \xB7 Band 5 Schlaf, Nervensystem und Geist"
   },
-  schlaf: {
-    id: "schlaf",
-    title: "Die Masterclass Schlaf",
+  ultima6: {
+    id: "ultima6",
+    title: "Die Masterclass Ultima \xB7 Band 6",
     brand: "iCoach.Me",
-    subtitle: "Das gro\xDFe Buch vom Schlaf: verstehen, messen, verbessern",
-    description: "10 Teile mit 44 Kapiteln: Grundlagen und Architektur der Nacht, warum wir schlafen, Tr\xE4ume, alle wichtigen Schlafst\xF6rungen, Schlaf messen mit jedem Wert aus Schlaflabor, Polar-Uhren und anderen Wearables, was den Schlaf st\xF6rt und f\xF6rdert, Schlafformel, Verhaltenstherapie, Entspannung, Nickerchen und Schlafmittel, Schlaf und Gesellschaft sowie die Praxis mit Pl\xE4nen, Rezepten, Fallbeispielen und Checklisten. Dazu Glossar, Quellen- und Stichwortverzeichnis.",
-    pages: 179,
-    parts: 10,
-    edition: "Stand November 2026",
-    collection: "Masterclass Schlaf"
+    subtitle: "Organe, Abwehr und Substanzen",
+    description: "6 Teile mit 30 Kapiteln: die Organe einzeln von Herz und Gef\xE4\xDFen \xFCber Leber, Niere und Lunge bis zu Haut, Haaren und Knochen, das Immunsystem, Reize und Umwelt mit K\xE4lte, Hitze und Licht, Supplemente der Reihe nach eingeordnet, Medikamente, Peptide und Injektionen sowie Protokolle und Ausblick.",
+    pages: 207,
+    parts: 6,
+    edition: "Ultima-Edition, Stand Dezember 2026",
+    collection: "Ultima \xB7 Band 6 Organe, Abwehr und Substanzen"
   },
-  biomechanik: {
-    id: "biomechanik",
-    title: "Die Masterclass Biomechanik",
+  ultima7: {
+    id: "ultima7",
+    title: "Die Masterclass Ultima \xB7 Band 7",
     brand: "iCoach.Me",
-    subtitle: "Kraft, Hebel und Widerstandskurven: \xDCbungen und Ger\xE4te verstehen",
-    description: "4 Teile mit 32 Kapiteln: die Physik des Trainings (Hebel, Drehmoment, Wirkungslinie, Kraft- und Widerstandskurven, Tr\xE4gheit, Gelenkkr\xE4fte, Muskelaktivierung und Muskell\xE4nge), Kraftger\xE4te verstehen (Bauarten, Merkmale guter Ger\xE4te, Ger\xE4te im Portr\xE4t, Ger\xE4te selbst verbessern), \xDCbungen nach Muskelgruppe von Brust bis Bein und die Praxis mit Training ohne Studio, Lernwegen, Intensit\xE4tstechniken, Planung, Checklisten und h\xE4ufigen Fragen. Dazu Glossar und Quellenverzeichnis.",
-    pages: 97,
-    parts: 5,
-    edition: "Stand Dezember 2026",
-    collection: "Masterclass Biomechanik"
+    subtitle: "Praxis und Nachschlagen",
+    description: "3 Teile mit 14 Kapiteln: Standortbestimmung \xFCber alle Bereiche, das 12-Wochen-Gesamtprogramm, Wochenpl\xE4ne f\xFCr jede Lebenslage, Beispieltage, Rezepte, Fallbeispiele und alle Checklisten, dazu das Nachschlagewerk mit Gesamt-FAQ, Mythen-Check, Lexikon der Blutwerte von A bis Z, Gesamtglossar, Quellen- und Stichwortverzeichnis.",
+    pages: 265,
+    parts: 3,
+    edition: "Ultima-Edition, Stand Dezember 2026",
+    collection: "Ultima \xB7 Band 7 Praxis und Nachschlagen"
   }
 };
 var BOOK_ORDER = [
-  "masterclass",
-  "blutwerte",
-  "longevity",
-  "schlaf",
-  "biomechanik"
+  "ultima1",
+  "ultima2",
+  "ultima3",
+  "ultima4",
+  "ultima5",
+  "ultima6",
+  "ultima7"
 ];
-var BOOK = BOOKS.masterclass;
-function firstPage(pages, book = "masterclass") {
+var BOOK = BOOKS.ultima1;
+function firstPage(pages, book = "ultima1") {
   const max = BOOKS[book].pages;
   const valid2 = pages.filter((p) => Number.isInteger(p) && p >= 1 && p <= max);
   return valid2.length ? Math.min(...valid2) : null;
@@ -28201,51 +28224,68 @@ function parseConsent(raw) {
 function serializeConsent(acceptedAt) {
   return JSON.stringify({ version: CONSENT_VERSION, acceptedAt });
 }
-var src = (question, title, pages) => ({
+var src = (book, question, title, pages) => ({
+  book,
   question,
   title,
   pages
 });
 var SOURCES = {
-  proteinMuscle: src(
-    "T02-037",
-    "Wie viel Protein brauche ich f\xFCr Muskelaufbau?",
-    [22, 23, 59, 75, 76, 77, 132, 154]
-  ),
+  proteinMuscle: src("ultima3", "U3A-092", "Was solltest du zu \u201EWie viel Protein?\u201C wissen?", [29]),
   fatLossOrder: src(
-    "T07-118",
-    "Was ist die Rangfolge der wichtigsten Ma\xDFnahmen beim Abnehmen?",
-    [293]
+    "ultima3",
+    "U3D-148",
+    "Wie gehst du bei \u201EAbnehmen auf Dauer: Di\xE4t- und Aufbauphasen steuern\u201C Schritt f\xFCr Schritt vor?",
+    [188]
   ),
-  deficit: src("T07-117", "Wie gro\xDF sollte mein Kaloriendefizit sein?", [231, 260, 262, 293, 294]),
+  deficit: src(
+    "ultima3",
+    "U3D-147",
+    "Was solltest du dir bei \u201EAbnehmen auf Dauer: Di\xE4t- und Aufbauphasen steuern\u201C merken?",
+    [187]
+  ),
   surplus: src(
-    "T02-133",
-    "Wie gro\xDF sollte mein Kalorien\xFCberschuss im Muskelaufbau sein?",
-    [108, 109, 152, 154]
+    "ultima3",
+    "U3D-172",
+    "Was solltest du zu \u201EAufbau: Wie gro\xDF sollte der \xDCberschuss sein?\u201C wissen?",
+    [186]
   ),
   dirtyBulk: src(
-    "T02-135",
-    "Bringt ein gro\xDFer Kalorien\xFCberschuss (Dirty Bulk) mehr Muskeln?",
-    [108, 109]
+    "ultima3",
+    "U3D-144",
+    "Worauf musst du bei \u201EAbnehmen auf Dauer: Di\xE4t- und Aufbauphasen steuern\u201C unbedingt achten?",
+    [184]
   ),
-  dietStrength: src("T07-052", "Wie sollte ich in der Di\xE4t Krafttraining machen?", [274, 275]),
+  dietStrength: src(
+    "ultima2",
+    "U2C-124",
+    "Wie setzt du \u201ETraining im Aufbau, in der Di\xE4t und Body Recomposition\u201C im Alltag um?",
+    [93]
+  ),
   acsm: src(
-    "T01-132",
-    "Was empfiehlt das neue ACSM-Positionspapier 2026 zum Krafttraining?",
-    [52, 53]
+    "ultima2",
+    "U2H-013",
+    "Was solltest du zu \u201EDas neue ACSM-Positionspapier (2026)\u201C wissen?",
+    [234]
   ),
-  cardio: src("T01-066", "Wie viel Ausdauertraining pro Woche wird empfohlen?", [30, 31]),
-  sleepDiet: src("T07-062", "Wie wirkt sich Schlafmangel auf meine Di\xE4t aus?", [278, 279]),
-  sleepHours: src("T12-032", "Wie viele Stunden Schlaf brauche ich?", [22, 59, 278, 412, 413]),
-  wakeTime: src("T12-040", "Darf ich am Wochenende ausschlafen?", [413]),
-  latency: src("T12-021", "Wie lange darf das Einschlafen normalerweise dauern?", [409, 410]),
-  awake: src(
-    "T12-022",
-    "Wie lange darf ich nachts wach liegen, ohne dass es ein Problem ist?",
-    [409, 410]
+  cardio: src(
+    "ultima2",
+    "U2F-021",
+    "Wie setzt du \u201EAusdauer: Herz, Gef\xE4\xDFe, Zone 2, VO2max und HIIT\u201C im Alltag um?",
+    [183]
   ),
-  steps: src("T01-075", "Wie viele Schritte pro Tag sollte ich gehen?", [31, 32, 59]),
-  hrv: src("T12-031", "Welcher HRV-Wert und Ruhepuls sind gut?", [410, 432])
+  sleepDiet: src("ultima3", "U3D-107", "Was solltest du zu \u201ESchlaf im Defizit\u201C wissen?", [166]),
+  sleepHours: src("ultima5", "U5A-042", "Wie viel Schlaf braucht ein Erwachsener?", [28]),
+  wakeTime: src("ultima5", "U5A-048", "Kann man Schlaf am Wochenende nachholen?", [28]),
+  latency: src(
+    "ultima5",
+    "U5D-006",
+    "Was solltest du dir bei \u201EWie viel Schlaf brauche ich \u2013 und wann ist er gest\xF6rt?\u201C merken?",
+    [90]
+  ),
+  awake: src("ultima5", "U5G-009", "Was tun, wenn ich nachts wach liege?", [168]),
+  steps: src("ultima2", "U2F-068", "Was solltest du zu \u201EDein Schrittziel finden\u201C wissen?", [188]),
+  hrv: src("ultima5", "U5A-071", "Was solltest du zu \u201EHRV und Ruhepuls\u201C wissen?", [27])
 };
 var ADVICE_DAYS = 14;
 var MIN_DAYS = 4;
@@ -45896,7 +45936,7 @@ var trainingsregeln_default = {
         "Q-01",
         "Q-17"
       ],
-      masterclassRef: "Teil I Kap. 6 (S. 25\u201326) und Kap. 17 (S. 56)",
+      masterclassRef: "Band 2, Teil V Kap. 44 (S. 146); Teil II Kap. 23 (S. 44)",
       evidence: "hoch",
       dataNote: "vorhanden (Bewegungsmuster je Maschine/\xDCbung)",
       review: "Schwelle 3 Einheiten vom Nutzer (25.11.2026).",
@@ -45923,7 +45963,7 @@ var trainingsregeln_default = {
         "Q-01",
         "Q-17"
       ],
-      masterclassRef: "Teil I Kap. 6 (S. 25\u201326)",
+      masterclassRef: "Band 2, Teil II Kap. 23 (S. 45); Teil V Kap. 44 (S. 146)",
       evidence: "mittel",
       dataNote: "vorhanden",
       review: "ENTSCHEIDEN: Die Masterclass empfiehlt als zweite Beinbeuger-\xDCbung das Rum\xE4nische Kreuzheben (TR-UE-003), nicht den liegenden Beinbeuger. Regel behalten (Wunsch: beide Richtungen) oder sperren? Der liegende Beinbeuger ist ebenfalls eine Option die angboten werden kann. Liegender Beinbeuger (Lying Leg Curl)\n\n* H\xFCftposition: Die H\xFCfte ist weitgehend gestreckt.\n* Muskelspannung: Die Hamstrings starten in einer weniger stark vorgedehnten, eher verk\xFCrzten Position.\n* Praxis & Komfort: Oft angenehm f\xFCr Einsteiger, im Deload oder wenn eine sitzende Maschine nicht optimal passt.\n* Einsatz im Plan: Gut geeignet als Erg\xE4nzung im Trainingsplan oder f\xFCr einseitiges (unilaterales) Arbeiten, je nach Ger\xE4t.",
@@ -45950,7 +45990,7 @@ var trainingsregeln_default = {
         "Q-12",
         "Q-13"
       ],
-      masterclassRef: "Teil I Kap. 2 (S. 14), Kap. 17 (S. 56\u201357)",
+      masterclassRef: "Band 2, Teil V Kap. 44 (S. 144\u2013146); Kap. 46 (S. 169)",
       evidence: "mittel",
       dataNote: "vorhanden",
       review: null,
@@ -45976,7 +46016,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-02"
       ],
-      masterclassRef: "Teil I Kap. 6 (S. 25), Kap. 17 (S. 55)",
+      masterclassRef: "Band 2, Teil V Kap. 40 (S. 122\u2013123)",
       evidence: "hoch",
       dataNote: "vorhanden",
       review: null,
@@ -46003,7 +46043,7 @@ var trainingsregeln_default = {
         "Q-03",
         "Q-04"
       ],
-      masterclassRef: "Teil I Kap. 2 (S. 13), Kap. 17 (S. 56)",
+      masterclassRef: "Band 2, Teil V Kap. 45 (S. 149); Kap. 46 (S. 170)",
       evidence: "hoch",
       dataNote: "vorhanden",
       review: null,
@@ -46030,7 +46070,7 @@ var trainingsregeln_default = {
         "Q-05",
         "Q-06"
       ],
-      masterclassRef: "Teil I Kap. 2 (S. 13), Kap. 17 (S. 56)",
+      masterclassRef: "Band 2, Teil V Kap. 43 (S. 140, 143); Kap. 46 (S. 151)",
       evidence: "hoch",
       dataNote: "vorhanden",
       review: null,
@@ -46056,7 +46096,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-05"
       ],
-      masterclassRef: "Teil I Kap. 2 (S. 13)",
+      masterclassRef: "Band 2, Teil V Kap. 46 (S. 151); Kap. 43 (S. 140)",
       evidence: "hoch",
       dataNote: "vorhanden",
       review: null,
@@ -46083,7 +46123,7 @@ var trainingsregeln_default = {
         "Q-07",
         "Q-08"
       ],
-      masterclassRef: "Teil I Kap. 2 (S. 13\u201314), Kap. 17 (S. 55)",
+      masterclassRef: "Band 2, Teil V Kap. 46 (S. 151\u2013152); Kap. 36 (S. 112)",
       evidence: "mittel",
       dataNote: "vorhanden",
       review: null,
@@ -46109,7 +46149,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-09"
       ],
-      masterclassRef: "Teil I Kap. 2 (S. 13), Kap. 17 (S. 55\u201357)",
+      masterclassRef: "Band 2, Teil V Kap. 36 (S. 114); Kap. 46 (S. 151)",
       evidence: "mittel",
       dataNote: "vorhanden",
       review: null,
@@ -46136,7 +46176,7 @@ var trainingsregeln_default = {
         "Q-10",
         "Q-11"
       ],
-      masterclassRef: "Teil I Kap. 17 (S. 55)",
+      masterclassRef: "Band 2, Teil V Kap. 40 (S. 123); Kap. 46 (S. 156)",
       evidence: "mittel",
       dataNote: "teilweise \u2013 das Muster unterscheidet die Curl-Arten nicht; Erkennung \xFCber den \xDCbungsnamen",
       review: "ENTSCHEIDEN: Erkennung nur \xFCber den \xDCbungsnamen m\xF6glich (ungenau). Behalten.",
@@ -46161,7 +46201,7 @@ var trainingsregeln_default = {
       sourceIds: [
         "Q-MC"
       ],
-      masterclassRef: "Teil I Kap. 2 (S. 14), Kap. 17 (S. 55)",
+      masterclassRef: "Band 2, Teil V Kap. 37 (S. 115\u2013116)",
       evidence: "gering",
       dataNote: "vorhanden",
       review: "Hinweis: Vergleichsstudien zum Wachstum fehlen hier, die Regel folgt der Funktionslogik der Masterclass.",
@@ -46188,7 +46228,7 @@ var trainingsregeln_default = {
         "Q-12",
         "Q-13"
       ],
-      masterclassRef: "Teil I Kap. 17 (S. 56)",
+      masterclassRef: "Band 2, Teil V Kap. 44 (S. 146); Kap. 46 (S. 151)",
       evidence: "mittel",
       dataNote: "vorhanden",
       review: null,
@@ -46214,7 +46254,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-14"
       ],
-      masterclassRef: "Teil I Kap. 17 (S. 55)",
+      masterclassRef: "Band 2, Teil V Kap. 36 (S. 114); Kap. 46 (S. 154)",
       evidence: "mittel",
       dataNote: "vorhanden",
       review: null,
@@ -46239,7 +46279,7 @@ var trainingsregeln_default = {
       sourceIds: [
         "Q-MC"
       ],
-      masterclassRef: "Teil I Kap. 2 (S. 14), Kap. 17 (S. 55)",
+      masterclassRef: "Band 2, Teil V Kap. 36 (S. 114); Kap. 46 (S. 154)",
       evidence: "gering",
       dataNote: "vorhanden",
       review: "Funktionslogik, keine Vergleichsstudie.",
@@ -46268,7 +46308,7 @@ var trainingsregeln_default = {
         "Q-03",
         "Q-04"
       ],
-      masterclassRef: "Teil I Kap. 6 (S. 25\u201326), Kap. 17 (S. 56\u201357), Kap. 18 (S. 59)",
+      masterclassRef: "Band 2, Teil II Kap. 23 (S. 45); Teil V Kap. 44 (S. 146)",
       evidence: "hoch",
       dataNote: "vorhanden (Zuordnung Dehnung je Muster im Blatt \u201EBewegungsmuster\u201C)",
       review: "Zuordnung \u201EDehnung\u201C je Bewegungsmuster bitte im Blatt \u201EBewegungsmuster\u201C pr\xFCfen.",
@@ -46295,7 +46335,7 @@ var trainingsregeln_default = {
         "Q-20",
         "Q-21"
       ],
-      masterclassRef: "Teil I Kap. 4 (S. 19), Kap. 9 (S. 34\u201335)",
+      masterclassRef: "Band 2, Teil III Kap. 27 (S. 73); Teil VIII Kap. 57 (S. 234)",
       evidence: "hoch",
       dataNote: "vorhanden (Wochenvolumen je Muskel)",
       review: null,
@@ -46323,7 +46363,7 @@ var trainingsregeln_default = {
         "Q-21",
         "Q-22"
       ],
-      masterclassRef: "Teil I Kap. 4 (S. 19\u201320), Kap. 9 (S. 34\u201335), Kap. 16 (S. 52)",
+      masterclassRef: "Band 2, Teil III Kap. 27 (S. 75); Teil VIII Kap. 57 (S. 234)",
       evidence: "hoch",
       dataNote: "vorhanden; Ziel braucht das Trainingsprofil",
       review: "ENTSCHEIDEN: Ziel (Muskelaufbau/Kraft/Gesundheit) steht nicht in deiner Liste der Angaben \u2013 ins Trainingsprofil aufnehmen? JA",
@@ -46350,7 +46390,7 @@ var trainingsregeln_default = {
         "Q-21",
         "Q-23"
       ],
-      masterclassRef: "Teil I Kap. 4 (S. 19), Kap. 9 (S. 35)",
+      masterclassRef: "Band 2, Teil III Kap. 27 (S. 73)",
       evidence: "mittel",
       dataNote: "vorhanden",
       review: null,
@@ -46376,7 +46416,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-24"
       ],
-      masterclassRef: "Teil I Kap. 4 (S. 19\u201320), Kap. 9 (S. 34)",
+      masterclassRef: "Band 2, Teil III Kap. 27 (S. 73\u201374)",
       evidence: "gering",
       dataNote: "vorhanden",
       review: "ENTSCHEIDEN: Schwelle f\xFCr den Hinweis (> 4 aus der Empfehlung 2\u20134",
@@ -46401,7 +46441,7 @@ var trainingsregeln_default = {
       sourceIds: [
         "Q-MC"
       ],
-      masterclassRef: "Teil I Kap. 1 (S. 12), Kap. 4 (S. 20), Kap. 9 (S. 35)",
+      masterclassRef: "Band 2, Teil III Kap. 24 (S. 50\u201351)",
       evidence: "mittel",
       dataNote: "vorhanden; Schwerpunkte aus dem Trainingsprofil",
       review: null,
@@ -46427,7 +46467,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-25"
       ],
-      masterclassRef: "Teil I Kap. 10 (S. 37\u201338)",
+      masterclassRef: "Band 2, Teil III Kap. 32 (S. 91\u201392)",
       evidence: "mittel",
       dataNote: "Energiebilanz vorhanden; Phase evtl. im Profil",
       review: "ENTSCHEIDEN: Di\xE4tphase aus der Energiebilanz erkennen oder als Angabe \u201EPhase\u201C (Aufbau/Erhalt/Di\xE4t) im Trainingsprofil?",
@@ -46454,7 +46494,7 @@ var trainingsregeln_default = {
         "Q-21",
         "Q-26"
       ],
-      masterclassRef: "Teil I Kap. 9 (S. 34\u201335), Kap. 16 (S. 52)",
+      masterclassRef: "Band 2, Teil III Kap. 27 (S. 73, 75)",
       evidence: "mittel",
       dataNote: "vorhanden",
       review: null,
@@ -46480,7 +46520,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-21"
       ],
-      masterclassRef: "Teil I Kap. 9 (S. 34\u201335)",
+      masterclassRef: "Band 2, Teil III Kap. 27 (S. 75); Kap. 24 (S. 50)",
       evidence: "mittel",
       dataNote: "vorhanden; Ziel aus Profil",
       review: null,
@@ -46507,7 +46547,7 @@ var trainingsregeln_default = {
         "Q-28",
         "Q-29"
       ],
-      masterclassRef: "Teil I Kap. 4 (S. 20), Kap. 11 (S. 40\u201341)",
+      masterclassRef: "Band 2, Teil III Kap. 28 (S. 77); Kap. 27 (S. 74)",
       evidence: "hoch",
       dataNote: "vorhanden (RPE je Satz)",
       review: null,
@@ -46534,7 +46574,7 @@ var trainingsregeln_default = {
         "Q-30",
         "Q-31"
       ],
-      masterclassRef: "Teil I Kap. 5 (S. 23), Kap. 11 (S. 40\u201341)",
+      masterclassRef: "Band 2, Teil III Kap. 28 (S. 78); Kap. 24 (S. 51)",
       evidence: "hoch",
       dataNote: "vorhanden (Fail, Muster, Ausr\xFCstung)",
       review: "ENTSCHEIDEN: gilt auch f\xFCr dich mit HIT-Modell? (HIT nimmt Versagen bewusst in Kauf \u2013 Vorschlag: Regel bei erkanntem HIT nur f\xFCr freie Langhantel\xFCbungen und Kurzhantel\xFCbungen",
@@ -46560,7 +46600,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-30"
       ],
-      masterclassRef: "Teil I Kap. 11 (S. 40\u201341)",
+      masterclassRef: "Band 2, Teil III Kap. 27 (S. 74); Kap. 28 (S. 78)",
       evidence: "mittel",
       dataNote: "vorhanden",
       review: null,
@@ -46587,7 +46627,7 @@ var trainingsregeln_default = {
         "Q-29",
         "Q-16"
       ],
-      masterclassRef: "Teil I Kap. 4 (S. 20), Kap. 11 (S. 41)",
+      masterclassRef: "Band 2, Teil III Kap. 27 (S. 74)",
       evidence: "mittel",
       dataNote: "vorhanden",
       review: null,
@@ -46614,7 +46654,7 @@ var trainingsregeln_default = {
         "Q-32",
         "Q-33"
       ],
-      masterclassRef: "Teil I Kap. 3 (S. 16\u201317), Kap. 16 (S. 51)",
+      masterclassRef: "Band 2, Teil III Kap. 24 (S. 50); Kap. 31 (S. 89)",
       evidence: "hoch",
       dataNote: "vorhanden",
       review: "ENTSCHEIDEN: Schwelle \u201E> 15 Wdh",
@@ -46640,7 +46680,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-22"
       ],
-      masterclassRef: "Teil I Kap. 3 (S. 17), Kap. 16 (S. 52)",
+      masterclassRef: "Band 2, Teil VIII Kap. 57 (S. 234); Teil III Kap. 27 (S. 75)",
       evidence: "hoch",
       dataNote: "vorhanden; Ziel aus Profil",
       review: null,
@@ -46667,7 +46707,7 @@ var trainingsregeln_default = {
         "Q-34",
         "Q-35"
       ],
-      masterclassRef: "Teil I Kap. 13 (S. 44\u201345)",
+      masterclassRef: "Band 2, Teil III Kap. 29 (S. 83); Kap. 24 (S. 50)",
       evidence: "hoch",
       dataNote: "NEU: Zeitstempel je Satz (wird gebaut)",
       review: null,
@@ -46693,7 +46733,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-36"
       ],
-      masterclassRef: "Teil I Kap. 13 (S. 44\u201345)",
+      masterclassRef: "Band 2, Teil III Kap. 29 (S. 83)",
       evidence: "mittel",
       dataNote: "NEU: Zeitstempel",
       review: null,
@@ -46718,7 +46758,7 @@ var trainingsregeln_default = {
       sourceIds: [
         "Q-MC"
       ],
-      masterclassRef: "Teil I Kap. 13 (S. 45)",
+      masterclassRef: "Band 2, Teil III Kap. 29 (S. 83\u201384)",
       evidence: "gering",
       dataNote: "NEU: Zeitstempel",
       review: null,
@@ -46744,7 +46784,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-37"
       ],
-      masterclassRef: "Teil I Kap. 12 (S. 42\u201343), Kap. 13 (S. 45)",
+      masterclassRef: "Band 2, Teil III Kap. 29 (S. 84); Kap. 28 (S. 79)",
       evidence: "mittel",
       dataNote: "NEU: Zeitstempel + Profil",
       review: "ENTSCHEIDEN: Schwelle \u201E> 20 % \xFCber Plan\u201C",
@@ -46771,7 +46811,7 @@ var trainingsregeln_default = {
         "Q-38",
         "Q-39"
       ],
-      masterclassRef: "Teil I Kap. 4 (S. 20), Kap. 16 (S. 51)",
+      masterclassRef: "Band 2, Teil VIII Kap. 57 (S. 233\u2013234)",
       evidence: "hoch",
       dataNote: "vorhanden (doppelte Progression ist schon in der App)",
       review: null,
@@ -46796,7 +46836,7 @@ var trainingsregeln_default = {
       sourceIds: [
         "Q-MC"
       ],
-      masterclassRef: "Teil I Kap. 1 (S. 12), Kap. 16 (S. 51)",
+      masterclassRef: "Band 2, Teil I Kap. 17 (S. 15); Teil VIII Kap. 57 (S. 234)",
       evidence: "mittel",
       dataNote: "vorhanden (Pl\xE4ne mit Datum)",
       review: "Auch als Grundregel f\xFCr die App: h\xF6chstens eine \xC4nderungsempfehlung je Muskel gleichzeitig.",
@@ -46822,7 +46862,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-31"
       ],
-      masterclassRef: "Teil I Kap. 5 (S. 22\u201323)",
+      masterclassRef: "Band 2, Teil III Kap. 29 (S. 81\u201382)",
       evidence: "mittel",
       dataNote: "vorhanden",
       review: null,
@@ -46847,7 +46887,7 @@ var trainingsregeln_default = {
       sourceIds: [
         "Q-MC"
       ],
-      masterclassRef: "Teil I Kap. 5 (S. 23), Kap. 9 (S. 35)",
+      masterclassRef: "Band 2, Teil III Kap. 29 (S. 82)",
       evidence: "mittel",
       dataNote: "vorhanden",
       review: "ENTSCHEIDEN: Schwelle 14 Tage",
@@ -46874,7 +46914,7 @@ var trainingsregeln_default = {
         "Q-40",
         "Q-41"
       ],
-      masterclassRef: "Teil I Kap. 16 (S. 52), Kap. 18 (S. 59)",
+      masterclassRef: "Band 2, Teil VIII Kap. 57 (S. 234)",
       evidence: "mittel",
       dataNote: "vorhanden (Schlaf, S\xE4tze); Gelenkschmerz NEU",
       review: "ENTSCHEIDEN: Schmerz/Gelenkbeschwerden erfassen (siehe TR-VE-002)?",
@@ -46900,7 +46940,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-42"
       ],
-      masterclassRef: "Teil I Kap. 14 (S. 46\u201347)",
+      masterclassRef: "Band 2, Teil VI Kap. 49 (S. 196)",
       evidence: "mittel",
       dataNote: "vorhanden (Aufw\xE4rmsatz-Markierung)",
       review: null,
@@ -46925,7 +46965,7 @@ var trainingsregeln_default = {
       sourceIds: [
         "Q-MC"
       ],
-      masterclassRef: "Teil I Kap. 11 (S. 40), Kap. 16 (S. 51)",
+      masterclassRef: "Band 2, Teil VI Kap. 49 (S. 196); Teil III Kap. 27 (S. 74)",
       evidence: "gering",
       dataNote: "vorhanden",
       review: null,
@@ -46950,7 +46990,7 @@ var trainingsregeln_default = {
       sourceIds: [
         "Q-MC"
       ],
-      masterclassRef: "Teil I Kap. 16 (S. 52), Kap. 18 (S. 59)",
+      masterclassRef: "Band 2, Teil VIII Kap. 61 (S. 260); Kap. 57 (S. 233)",
       evidence: "gering",
       dataNote: "vorhanden",
       review: null,
@@ -46976,7 +47016,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-43"
       ],
-      masterclassRef: "Teil I Kap. 16 (S. 51\u201353)",
+      masterclassRef: "Band 2, Teil VIII Kap. 57 (S. 233\u2013234)",
       evidence: "hoch",
       dataNote: "vorhanden; Tage aus Profil",
       review: null,
@@ -47003,7 +47043,7 @@ var trainingsregeln_default = {
         "Q-44",
         "Q-24"
       ],
-      masterclassRef: "Teil I Kap. 15 (S. 49\u201350)",
+      masterclassRef: "Band 2, Teil I Kap. 17 (S. 15\u201316); Teil III Kap. 27 (S. 73)",
       evidence: "mittel",
       dataNote: "vorhanden",
       review: null,
@@ -47028,7 +47068,7 @@ var trainingsregeln_default = {
       sourceIds: [
         "Q-MC"
       ],
-      masterclassRef: "Teil I Kap. 13 (S. 45)",
+      masterclassRef: "Band 2, Teil III Kap. 29 (S. 84)",
       evidence: "gering",
       dataNote: "vorhanden",
       review: null,
@@ -47055,7 +47095,7 @@ var trainingsregeln_default = {
         "Q-19",
         "Q-20"
       ],
-      masterclassRef: "Teil I Kap. 4 (S. 19\u201320)",
+      masterclassRef: "Band 2, Teil III Kap. 27 (S. 73\u201374)",
       evidence: "mittel",
       dataNote: "vorhanden",
       review: "Vom Nutzer festgelegt (25.11.2026): HIT = Fail und/oder RPE 8\u201310; ideal 1\u20132 Arbeitss\xE4tze je \xDCbung, so empfehlen.",
@@ -47081,7 +47121,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-20"
       ],
-      masterclassRef: "Teil I Kap. 4 (S. 19), Kap. 9 (S. 34)",
+      masterclassRef: "Band 2, Teil III Kap. 27 (S. 73); Kap. 24 (S. 51)",
       evidence: "hoch",
       dataNote: "vorhanden",
       review: null,
@@ -47108,7 +47148,7 @@ var trainingsregeln_default = {
         "Q-36",
         "Q-33"
       ],
-      masterclassRef: "Teil I Kap. 3 (S. 17), Kap. 13 (S. 44)",
+      masterclassRef: "Band 2, Teil III Kap. 29 (S. 83); Kap. 24 (S. 50)",
       evidence: "mittel",
       dataNote: "NEU: Zeitstempel; Ziel aus Profil",
       review: null,
@@ -47137,7 +47177,7 @@ var trainingsregeln_default = {
         "Q-57",
         "Q-46"
       ],
-      masterclassRef: "Teil I Kap. 8 (S. 30\u201331)",
+      masterclassRef: "Band 2, Teil VI Kap. 47 (S. 178\u2013179)",
       evidence: "hoch",
       dataNote: "vorhanden (Cardio, HF-Zonen)",
       review: null,
@@ -47164,7 +47204,7 @@ var trainingsregeln_default = {
         "Q-46",
         "Q-47"
       ],
-      masterclassRef: "Teil I Kap. 8 (S. 30\u201331)",
+      masterclassRef: "Band 2, Teil VI Kap. 47 (S. 178\u2013179)",
       evidence: "mittel",
       dataNote: "vorhanden (Position) bzw. NEU (Zeitstempel)",
       review: null,
@@ -47191,7 +47231,7 @@ var trainingsregeln_default = {
         "Q-48",
         "Q-27"
       ],
-      masterclassRef: "Teil I Kap. 8 (S. 31)",
+      masterclassRef: "Band 2, Teil VI Kap. 47 (S. 179)",
       evidence: "mittel",
       dataNote: "vorhanden (HF-Zonen)",
       review: null,
@@ -47217,7 +47257,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-49"
       ],
-      masterclassRef: "Teil I Kap. 8 (S. 31)",
+      masterclassRef: "Band 2, Teil VI Kap. 47 (S. 179); Kap. 48 (S. 188)",
       evidence: "mittel",
       dataNote: "vorhanden (NEAT/Schritte)",
       review: "Hinweis: Schritte gibt es schon unter Training \u2192 NEAT; nur \xFCbernehmen, wenn es im Bereich Training erscheinen soll.",
@@ -47242,7 +47282,7 @@ var trainingsregeln_default = {
       sourceIds: [
         "Q-MC"
       ],
-      masterclassRef: "Teil IV Kap. 10 (S. 185\u2013186)",
+      masterclassRef: "Band 2, Teil VII Kap. 56 (S. 230)",
       evidence: "mittel",
       dataNote: "NEU: Trainingsprofil",
       review: "Grundregel: hat Vorrang vor allen anderen Regeln.",
@@ -47268,7 +47308,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-50"
       ],
-      masterclassRef: "Teil IV Kap. 4 (S. 166\u2013167)",
+      masterclassRef: "Band 2, Teil VII Kap. 53 (S. 218)",
       evidence: "mittel",
       dataNote: "NEU: Schmerzwert je \xDCbung (eigenes Feld n\xF6tig)",
       review: "ENTSCHEIDEN: Schmerz-Feld (0\u201310) je \xDCbung im Training einbauen? Grundsatz 4: nur Hinweis auf die Regel der Masterclass, keine Diagnose.",
@@ -47293,7 +47333,7 @@ var trainingsregeln_default = {
       sourceIds: [
         "Q-MC"
       ],
-      masterclassRef: "Teil IV Kap. 4 (S. 166\u2013167)",
+      masterclassRef: "Band 2, Teil VII Kap. 53 (S. 218); Kap. 54 (S. 221)",
       evidence: "mittel",
       dataNote: "NEU: Schmerzwert",
       review: "Nur Hinweis, keine Diagnose (Grundsatz 4).",
@@ -47320,7 +47360,7 @@ var trainingsregeln_default = {
         "Q-51",
         "Q-52"
       ],
-      masterclassRef: "Teil IV Kap. 4 (S. 167)",
+      masterclassRef: "Band 2, Teil VII Kap. 53 (S. 218)",
       evidence: "gering",
       dataNote: "vorhanden",
       review: "Faustregel der Masterclass; App zeigt nur Hinweis.",
@@ -47346,7 +47386,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-14"
       ],
-      masterclassRef: "Teil I Kap. 17 (S. 55\u201356)",
+      masterclassRef: "Band 2, Teil V Kap. 44 (S. 146); Kap. 36 (S. 114)",
       evidence: "hoch",
       dataNote: "\u2014",
       review: null,
@@ -47372,7 +47412,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-15"
       ],
-      masterclassRef: "Teil I Kap. 17 (S. 56)",
+      masterclassRef: "Band 2, Teil V Kap. 44 (S. 146)",
       evidence: "mittel",
       dataNote: "\u2014",
       review: null,
@@ -47398,7 +47438,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-53"
       ],
-      masterclassRef: "Teil I Kap. 7 (S. 28\u201329)",
+      masterclassRef: "Band 2, Teil III Kap. 29 (S. 82\u201383)",
       evidence: "hoch",
       dataNote: "\u2014",
       review: null,
@@ -47424,7 +47464,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-54"
       ],
-      masterclassRef: "Teil I Kap. 3 (S. 16\u201317)",
+      masterclassRef: "Band 2, Teil III Kap. 24 (S. 48\u201349)",
       evidence: "mittel",
       dataNote: "\u2014",
       review: null,
@@ -47450,7 +47490,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-43"
       ],
-      masterclassRef: "Teil I Kap. 16 (S. 51)",
+      masterclassRef: "Band 2, Teil VIII Kap. 57 (S. 233)",
       evidence: "hoch",
       dataNote: "\u2014",
       review: null,
@@ -47476,7 +47516,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-40"
       ],
-      masterclassRef: "Teil I Kap. 16 (S. 52)",
+      masterclassRef: "Band 2, Teil VIII Kap. 57 (S. 234)",
       evidence: "hoch",
       dataNote: "\u2014",
       review: null,
@@ -47501,7 +47541,7 @@ var trainingsregeln_default = {
       sourceIds: [
         "Q-MC"
       ],
-      masterclassRef: "Teil I Kap. 12 (S. 42\u201343)",
+      masterclassRef: "Band 2, Teil III Kap. 28 (S. 78\u201379)",
       evidence: "mittel",
       dataNote: "\u2014",
       review: null,
@@ -47527,7 +47567,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-55"
       ],
-      masterclassRef: "Teil I Kap. 12 (S. 42\u201343)",
+      masterclassRef: "Band 2, Teil III Kap. 28 (S. 79)",
       evidence: "mittel",
       dataNote: "\u2014",
       review: null,
@@ -47553,7 +47593,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-56"
       ],
-      masterclassRef: "Teil I Kap. 14 (S. 46\u201347)",
+      masterclassRef: "Band 2, Teil VI Kap. 49 (S. 195\u2013196)",
       evidence: "mittel",
       dataNote: "\u2014",
       review: null,
@@ -47579,7 +47619,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-46"
       ],
-      masterclassRef: "Teil I Kap. 8 (S. 30)",
+      masterclassRef: "Band 2, Teil VI Kap. 47 (S. 179)",
       evidence: "hoch",
       dataNote: "\u2014",
       review: null,
@@ -47605,7 +47645,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-44"
       ],
-      masterclassRef: "Teil I Kap. 1 (S. 12), Kap. 15 (S. 49\u201350)",
+      masterclassRef: "Band 2, Teil I Kap. 17 (S. 15\u201316)",
       evidence: "mittel",
       dataNote: "\u2014",
       review: null,
@@ -47631,7 +47671,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-32"
       ],
-      masterclassRef: "Teil I Kap. 3 (S. 16)",
+      masterclassRef: "Band 2, Teil III Kap. 24 (S. 49); Kap. 25 (S. 58)",
       evidence: "mittel",
       dataNote: "\u2014",
       review: null,
@@ -47658,7 +47698,7 @@ var trainingsregeln_default = {
         "Q-73",
         "Q-74"
       ],
-      masterclassRef: "Teil VII Kap. 2 (S. 268\u2013269)",
+      masterclassRef: "Band 3, Teil IV Kap. 81 (S. 137\u2013138)",
       evidence: "mittel",
       dataNote: "\u2014",
       review: null,
@@ -47685,7 +47725,7 @@ var trainingsregeln_default = {
         "Q-75",
         "Q-76"
       ],
-      masterclassRef: "Teil VII Kap. 3 (S. 270)",
+      masterclassRef: "Band 3, Teil IV Kap. 81 (S. 139)",
       evidence: "mittel",
       dataNote: "\u2014",
       review: null,
@@ -47711,7 +47751,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-77"
       ],
-      masterclassRef: "Teil VII Kap. 3 (S. 270)",
+      masterclassRef: "Band 3, Teil IV Kap. 81 (S. 139)",
       evidence: "mittel",
       dataNote: "\u2014",
       review: null,
@@ -47737,7 +47777,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-78"
       ],
-      masterclassRef: "Teil VII Kap. 6 (S. 276\u2013277)",
+      masterclassRef: "Band 3, Teil IV Kap. 85 (S. 165)",
       evidence: "mittel",
       dataNote: "\u2014",
       review: null,
@@ -47763,7 +47803,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-79"
       ],
-      masterclassRef: "Teil VII Kap. 7 (S. 278\u2013279)",
+      masterclassRef: "Band 3, Teil IV Kap. 85 (S. 166)",
       evidence: "mittel",
       dataNote: "\u2014",
       review: null,
@@ -47790,7 +47830,7 @@ var trainingsregeln_default = {
         "Q-62",
         "Q-63"
       ],
-      masterclassRef: "Teil VII Kap. 5 (S. 274\u2013275), Kap. 13 (S. 293); Teil I Kap. 10 (S. 37)",
+      masterclassRef: "Band 2, Teil III Kap. 32 (S. 91\u201392)",
       evidence: "hoch",
       dataNote: "vorhanden; Ziel aus Profil",
       review: null,
@@ -47816,7 +47856,7 @@ var trainingsregeln_default = {
         "Q-MC",
         "Q-64"
       ],
-      masterclassRef: "Teil VII Kap. 4 (S. 273), Kap. 6 (S. 276\u2013277)",
+      masterclassRef: "Band 3, Teil IV Kap. 85 (S. 165\u2013166)",
       evidence: "mittel",
       dataNote: "vorhanden (Schritte/NEAT)",
       review: "ENTSCHEIDEN: Schwelle \u201E\u221215 %",
@@ -47844,7 +47884,7 @@ var trainingsregeln_default = {
         "Q-65",
         "Q-66"
       ],
-      masterclassRef: "Teil VII Kap. 6 (S. 276\u2013277); Teil I Kap. 8 (S. 31)",
+      masterclassRef: "Band 2, Teil VI Kap. 47 (S. 179); Band 3, Teil IV Kap. 85 (S. 165)",
       evidence: "mittel",
       dataNote: "vorhanden",
       review: null,
@@ -47871,7 +47911,7 @@ var trainingsregeln_default = {
         "Q-67",
         "Q-68"
       ],
-      masterclassRef: "Teil VII Kap. 7 (S. 278\u2013279)",
+      masterclassRef: "Band 3, Teil IV Kap. 85 (S. 166)",
       evidence: "mittel",
       dataNote: "vorhanden (Schlaf)",
       review: null,
@@ -47898,7 +47938,7 @@ var trainingsregeln_default = {
         "Q-69",
         "Q-70"
       ],
-      masterclassRef: "Teil VII Kap. 4\u20135, 13 (S. 273\u2013275, 293); Teil I Kap. 10 (S. 37\u201338)",
+      masterclassRef: "Band 3, Teil IV Kap. 89 (S. 187); Band 2, Teil III Kap. 32 (S. 92)",
       evidence: "mittel",
       dataNote: "vorhanden (K\xF6rpergewicht)",
       review: "Grenzt an Ern\xE4hrung \u2013 nur Hinweis, keine Kalorienvorgabe der App.",
@@ -47926,7 +47966,7 @@ var trainingsregeln_default = {
         "Q-60",
         "Q-72"
       ],
-      masterclassRef: "Teil VII Kap. 4 (S. 272\u2013273), Kap. 13 (S. 293)",
+      masterclassRef: "Band 3, Teil IV Kap. 84 (S. 162\u2013163); Kap. 89 (S. 188)",
       evidence: "mittel",
       dataNote: "vorhanden (Gewicht, Schritte, Ern\xE4hrung)",
       review: null,
@@ -47951,7 +47991,7 @@ var trainingsregeln_default = {
       sourceIds: [
         "Q-MC"
       ],
-      masterclassRef: "Teil VII Kap. 13 (S. 293); Teil I Kap. 10 (S. 38)",
+      masterclassRef: "Band 3, Teil IV Kap. 89 (S. 188); Kap. 87 (S. 174)",
       evidence: "gering",
       dataNote: "vorhanden (K\xF6rper, Check-ins, Training)",
       review: null,
@@ -51831,9 +51871,9 @@ function detectSplit(c) {
       id6 = "PPLGK";
   } else if (upperLike && n3("legs") && share2("upper", "torso", "legs") >= 0.75) {
     id6 = "UL";
-    const ul = kinds.filter((k) => k.kind === "upper" || k.kind === "torso" || k.kind === "legs");
-    const upper = ul.filter((k) => k.kind !== "legs");
-    const lower2 = ul.filter((k) => k.kind === "legs");
+    const ul2 = kinds.filter((k) => k.kind === "upper" || k.kind === "torso" || k.kind === "legs");
+    const upper = ul2.filter((k) => k.kind !== "legs");
+    const lower2 = ul2.filter((k) => k.kind === "legs");
     const pu = power(upper);
     const pl = power(lower2);
     if (pu > 0 && pu < upper.length && pl > 0 && pl < lower2.length) id6 = "PHUL";
@@ -52817,10 +52857,13 @@ var CONN_AREA_TITLES = {
   health: "Verbindungen: Gesundheit"
 };
 var CONN_BOOK_LABELS = {
-  masterclass: "Masterclass",
-  blutwerte: "Masterclass Blutwerte",
-  longevity: "Masterclass Longevity",
-  schlaf: "Masterclass Schlaf"
+  ultima1: "Ultima \xB7 Band 1 Fundament",
+  ultima2: "Ultima \xB7 Band 2 Bewegung und K\xF6rper",
+  ultima3: "Ultima \xB7 Band 3 Ern\xE4hrung und Stoffwechsel",
+  ultima4: "Ultima \xB7 Band 4 Hormone und Blut",
+  ultima5: "Ultima \xB7 Band 5 Schlaf, Nervensystem und Geist",
+  ultima6: "Ultima \xB7 Band 6 Organe, Abwehr und Substanzen",
+  ultima7: "Ultima \xB7 Band 7 Praxis und Nachschlagen"
 };
 var MICRO_MIN_COVERAGE = 0.8;
 var src2 = (book, question, title, pages) => ({
@@ -52831,132 +52874,112 @@ var src2 = (book, question, title, pages) => ({
 });
 var CONN_SOURCES = {
   strengthInDiet: src2(
-    "masterclass",
-    "T07-013",
-    "Was sollte ich beim Abnehmen au\xDFer dem Gewicht noch messen?",
-    [38, 267]
+    "ultima3",
+    "U3D-165",
+    "Was solltest du zu \u201EMessen: BMI, Bauchumfang und mehr\u201C wissen?",
+    [182]
   ),
   lossRate: src2(
-    "masterclass",
-    "T02-137",
-    "Wie schnell sollte ich abnehmen, ohne Muskeln zu verlieren?",
-    [108, 109]
+    "ultima3",
+    "U3D-173",
+    "Was solltest du zu \u201EDi\xE4t: Wie schnell abnehmen?\u201C wissen?",
+    [187]
   ),
-  proteinDiet: src2(
-    "masterclass",
-    "T02-038",
-    "Wie viel Protein brauche ich in einer Di\xE4t?",
-    [37, 38, 75, 76, 77, 241, 242, 274]
-  ),
+  proteinDiet: src2("ultima3", "U3D-101", "Was solltest du zu \u201EProtein im Defizit\u201C wissen?", [163]),
   weightSwing: src2(
-    "masterclass",
-    "T07-014",
-    "Warum schwankt mein Gewicht von Tag zu Tag so stark?",
-    [267]
+    "ultima3",
+    "U3A-051",
+    "Was solltest du zu \u201EGrund 3: Wasser verdeckt den Fettverlust\u201C wissen?",
+    [19]
   ),
-  plateau: src2("masterclass", "T03-144", "Was tun, wenn meine Kraft \xFCber Wochen stagniert?", [153]),
+  plateau: src2("ultima2", "U2C-027", "Was solltest du zu \u201EPeriodisierung\u201C wissen?", [54]),
   restLength: src2(
-    "masterclass",
-    "T01-109",
-    "Wie lange sollte ich zwischen den S\xE4tzen pausieren?",
-    [44, 45]
+    "ultima2",
+    "U2C-094",
+    "Was solltest du dir bei \u201EWiederholung, Tempo, Satzpausen, Ruhetage \u2013 Reiz und Erholung\u201C merken?",
+    [81]
   ),
   restGrowth: src2(
-    "masterclass",
-    "T01-110",
-    "Bringen l\xE4ngere Satzpausen mehr Muskelwachstum?",
-    [44, 45]
+    "ultima2",
+    "U2C-095",
+    "Womit h\xE4ngt \u201EWiederholung, Tempo, Satzpausen, Ruhetage \u2013 Reiz und Erholung\u201C zusammen?",
+    [83]
   ),
-  lastMeal: src2("schlaf", "S06-016", "Wie lange vor dem Schlafen sollte ich zuletzt essen?", [118]),
-  eveningSport: src2("schlaf", "S06-019", "St\xF6rt Sport am Abend den Schlaf?", [118]),
+  lastMeal: src2(
+    "ultima5",
+    "U5F-051",
+    "Wie setzt du \u201EEssen, Trinken und Sport am Abend\u201C im Alltag um?",
+    [151]
+  ),
+  eveningSport: src2("ultima5", "U5G-018", "St\xF6rt Sport am Abend den Schlaf?", [168]),
   eveningAll: src2(
-    "schlaf",
-    "S06-015",
-    "Was ist das Wichtigste zum Thema \u201EEssen, Trinken und Sport am Abend\u201C?",
-    [116]
+    "ultima5",
+    "U5F-052",
+    "Womit h\xE4ngt \u201EEssen, Trinken und Sport am Abend\u201C zusammen?",
+    [151]
   ),
-  awake: src2(
-    "masterclass",
-    "T12-022",
-    "Wie lange darf ich nachts wach liegen, ohne dass es ein Problem ist?",
-    [409, 410]
-  ),
-  tracking: src2("masterclass", "T02-146", "Muss ich dauerhaft Kalorien tracken?", [111, 112]),
+  awake: src2("ultima5", "U5G-009", "Was tun, wenn ich nachts wach liege?", [168]),
+  tracking: src2("ultima3", "U3A-011", "Muss ich Kalorien z\xE4hlen?", [14]),
   scaleStill: src2(
-    "masterclass",
-    "T07-045",
-    "Meine Waage steht still \u2013 was soll ich pr\xFCfen?",
-    [67, 273, 287, 293]
+    "ultima3",
+    "U3D-123",
+    "Was solltest du zu \u201EWas die Waage wirklich anzeigt\u201C wissen?",
+    [174]
   ),
   adaptation: src2(
-    "masterclass",
-    "T07-035",
-    "Schaltet mein Stoffwechsel in der Di\xE4t auf Sparflamme?",
-    [272, 273]
+    "ultima3",
+    "U3D-099",
+    "Was solltest du zu \u201EAdaptive Thermogenese: wie gro\xDF ist sie?\u201C wissen?",
+    [162]
   ),
   microGaps: src2(
-    "masterclass",
-    "T02-011",
-    "Wie beuge ich Vitamin- und Mineralstoffl\xFCcken am einfachsten vor?",
-    [64, 65]
+    "ultima4",
+    "U4B-076",
+    "Kannst du \u201EEisen, B12, Fols\xE4ure, Vitamine und Mineralstoffe\u201C einfach erkl\xE4ren?",
+    [119]
   ),
   energyHormones: src2(
-    "blutwerte",
-    "P03-086",
-    "Warum bremst Energiemangel die Fortpflanzungshormone?",
-    [70]
+    "ultima4",
+    "U4B-114",
+    "Was solltest du zu \u201EEnergiemangel: RED-S\u201C wissen?",
+    [136]
   ),
-  deload: src2("masterclass", "T01-131", "Brauche ich regelm\xE4\xDFig eine Deload-Woche?", [51, 52, 59]),
-  overtraining: src2("longevity", "L02-075", "Woran erkenne ich \xDCbertraining?", [135]),
+  deload: src2("ultima2", "U2H-012", "Was solltest du zu \u201EDeloads\u201C wissen?", [234]),
+  overtraining: src2("ultima2", "U2H-043", "Woran erkenne ich \xDCbertraining?", [246]),
   loadRamp: src2(
-    "masterclass",
-    "T04-056",
-    "Wie schnell darf ich mein Training nach einer Verletzung steigern?",
-    [167]
+    "ultima2",
+    "U2G-023",
+    "Was solltest du zu \u201EBelastung klug steigern\u201C wissen?",
+    [218]
   ),
-  soreRecovered: src2(
-    "masterclass",
-    "T01-045",
-    "Bin ich noch nicht erholt, solange ich Muskelkater habe?",
-    [22, 23]
-  ),
-  weeklySets: src2(
-    "masterclass",
-    "T01-033",
-    "Wie viele S\xE4tze pro Muskel und Woche brauche ich?",
-    [19, 34, 35, 152, 153, 154]
-  ),
+  soreRecovered: src2("ultima2", "U2H-042", "Darf ich mit Muskelkater trainieren?", [246]),
+  weeklySets: src2("ultima2", "U2C-078", "Was solltest du zu \u201EVolumen: die Zahlen\u201C wissen?", [75]),
   manySets: src2(
-    "masterclass",
-    "T01-082",
-    "Bringen mehr als 20 S\xE4tze pro Muskel und Woche noch etwas?",
-    [34, 35]
+    "ultima2",
+    "U2C-015",
+    "Was solltest du zu \u201EVolumen: die Dosis-Wirkungs-Kurve\u201C wissen?",
+    [51]
   ),
   salt: src2(
-    "masterclass",
-    "T02-101",
-    "Senkt weniger Salz den Blutdruck auch, wenn er normal ist?",
-    [95, 96]
+    "ultima3",
+    "U3A-175",
+    "Was solltest du zu \u201ESalz: zwei Lager, eine Messfrage\u201C wissen?",
+    [59]
   ),
-  potassium: src2("masterclass", "T02-080", "Wie viel Kalium brauche ich?", [89, 90]),
+  potassium: src2("ultima7", "U7C-166", "Was solltest du zu \u201EKalium\u201C wissen?", [105]),
   alcoholNight: src2(
-    "masterclass",
-    "T12-090",
-    "Sieht man schon ein Glas Alkohol in meinen n\xE4chtlichen Erholungswerten?",
-    [422]
+    "ultima5",
+    "U5F-048",
+    "Was solltest du zu \u201EAlkohol und n\xE4chtliche Erholung (n = 4.098)\u201C wissen?",
+    [148]
   ),
-  hrvOwn: src2("masterclass", "T12-031", "Welcher HRV-Wert und Ruhepuls sind gut?", [410, 432]),
-  sleepHours: src2(
-    "masterclass",
-    "T12-032",
-    "Wie viele Stunden Schlaf brauche ich?",
-    [22, 59, 278, 412, 413]
-  ),
+  hrvOwn: src2("ultima5", "U5A-071", "Was solltest du zu \u201EHRV und Ruhepuls\u201C wissen?", [27]),
+  sleepHours: src2("ultima5", "U5A-042", "Wie viel Schlaf braucht ein Erwachsener?", [28]),
   autoregulation: src2(
-    "masterclass",
-    "T01-130",
-    "Sollte ich meine Gewichte nach Gef\xFChl (RIR/RPE) oder nach festen Prozentwerten w\xE4hlen?",
-    [52, 60]
+    "ultima2",
+    "U2H-011",
+    "Was solltest du zu \u201EAutoregulation: nach Gef\xFChl statt nach Prozent\u201C wissen?",
+    [234]
   )
 };
 var avg = (xs) => xs.length ? xs.reduce((a2, b) => a2 + b, 0) / xs.length : null;

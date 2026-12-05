@@ -151,9 +151,215 @@ test("Kontaktfelder: Telefon, E-Mail, Social Media (Prüfung und Links wie am PC
   assert.ok(bad.errors.phone && bad.errors.email);
   const ok = G.saveGym(c, local, { name: "X", phone: "+43 1 234 56-78", email: "info@x.at", social: "@x" }, uuid);
   assert.deepEqual([ok.row.phone, ok.row.email, ok.row.social], ["+43 1 234 56-78", "info@x.at", "@x"]);
-  assert.deepEqual(Object.keys(G.gymTables(local).gym[0]).slice(-3), ["phone", "email", "social"]);
+  assert.deepEqual(Object.keys(G.gymTables(local).gym[0]).slice(-7), ["phone", "email", "social", "access_code", "access_code_back", "amenities", "amenities_note"]);
   assert.equal(G.phoneHref("0664 / 12 34 567"), "tel:06641234567");
   assert.equal(G.emailHref("info@dasgym.at"), "mailto:info@dasgym.at");
   assert.equal(G.socialHref("@dasgym"), null);
   assert.equal(G.socialHref("instagram.com/dasgym"), "https://instagram.com/dasgym");
+});
+
+test("Zutrittscode (1.78.0): Bildgröße, Prüfung, setzen und entfernen", () => {
+  assert.deepEqual(G.accessCodeSize(4032, 3024), { width: 1600, height: 1200 });
+  assert.deepEqual(G.accessCodeSize(1170, 2532), { width: 739, height: 1600 });
+  assert.deepEqual(G.accessCodeSize(800, 400), { width: 800, height: 400 });
+  const c = { pc: { gym: [], gym_machine: [], settings: [] }, machines: [] };
+  const local = G.emptyGymsLocal();
+  let n = 0;
+  const uuid = () => `00000000-0000-0000-0000-00000000000${++n}`;
+  const g = G.saveGym(c, local, { name: "Studio", member_number: "M-1", photo: "data:image/jpeg;base64,AA" }, uuid).row;
+  assert.equal(g.access_code, null);
+  assert.ok(G.setAccessCode(c, local, g.id, "12345", uuid).errors.access_code, "nur Bilder");
+  assert.ok(G.setAccessCode(c, local, g.id, "data:image/jpeg;base64," + "A".repeat(G.MAX_ACCESS_CODE_CHARS), uuid).errors.access_code, "zu groß");
+  const r = G.setAccessCode(c, local, g.id, "data:image/jpeg;base64,QUJD", uuid);
+  assert.equal(r.row.access_code, "data:image/jpeg;base64,QUJD");
+  assert.equal(r.row.member_number, "M-1", "andere Angaben bleiben");
+  assert.equal(r.row.photo, "data:image/jpeg;base64,AA");
+  assert.ok(G.gymTables(local).gym[0].access_code, "geht an den PC");
+  assert.equal(G.setAccessCode(c, local, g.id, null, uuid).row.access_code, null);
+  assert.ok(G.setAccessCode(c, local, "unbekannt", null, uuid).errors);
+});
+
+test("Zutrittscode (1.80.0): Rahmen wie am PC – ganzes Bild vorgewählt", () => {
+  assert.deepEqual(G.ACCESS_CODE_FRAMES.map((f) => f.id), ["whole", "barcode", "card", "qr"]);
+  assert.equal(G.ACCESS_CODE_FRAMES[0].aspect, 0);
+  assert.equal(G.ACCESS_CODE_FRAMES[1].aspect, 3);
+  assert.equal(G.ACCESS_CODE_FRAMES[3].aspect, 1);
+});
+
+test("Zutrittscode (1.82.0): Vorder- und Rückseite", () => {
+  const c = { pc: { gym: [], gym_machine: [], settings: [] }, machines: [] };
+  const local = G.emptyGymsLocal();
+  let n = 0;
+  const uuid = () => `00000000-0000-0000-0000-00000000010${++n}`;
+  const g = G.saveGym(c, local, { name: "Studio", access_code: "data:image/jpeg;base64,VORN" }, uuid).row;
+  const r = G.setAccessCode(c, local, g.id, "data:image/jpeg;base64,HINTEN", uuid, new Date(), "back");
+  assert.equal(r.row.access_code, "data:image/jpeg;base64,VORN", "Vorderseite bleibt");
+  assert.equal(r.row.access_code_back, "data:image/jpeg;base64,HINTEN");
+  assert.ok(G.setAccessCode(c, local, g.id, "kein Bild", uuid, new Date(), "back").errors.access_code_back);
+  assert.ok(G.GYM_COLUMNS.includes("access_code_back"));
+  assert.deepEqual(G.accessCodeImages({ access_code: "A", access_code_back: "B" }), { front: "A", back: "B" });
+  assert.deepEqual(G.accessCodeImages({ access_code: null, access_code_back: "B" }), { front: "B", back: null });
+  const cleared = G.setAccessCode(c, local, g.id, null, uuid, new Date(), "back");
+  assert.equal(cleared.row.access_code_back, null);
+  assert.equal(cleared.row.access_code, "data:image/jpeg;base64,VORN");
+});
+
+test("Mitgeliefertes Studio Grünblick (1.97.0): einmal anlegen, nicht doppelt, Gelöschtes bleibt weg", () => {
+  const pkg = G.BUILTIN_PACKAGES[0];
+  const id = G.stableId(`gym:${pkg.id}`);
+  // ohne eine seiner Maschinen: noch nicht
+  const c0 = catalog();
+  const l0 = G.emptyGymsLocal();
+  assert.equal(G.ensureBuiltin(c0, l0), false);
+  assert.ok(!G.gymList(c0, l0).some((g) => g.id === id));
+  // mit seinen Maschinen: angelegt mit Nummern, danach unverändert
+  const c = catalog();
+  c.machines.push(...pkg.machines.map((m) => ({ id: m.machine, name: m.name, display_name: m.name })));
+  const local = G.emptyGymsLocal();
+  assert.equal(G.ensureBuiltin(c, local), true);
+  assert.equal(G.gymList(c, local).find((g) => g.id === id)?.name, "Grünblick Private Gym");
+  assert.equal(G.gymEntries(c, local, id).length, pkg.machines.length);
+  assert.equal(G.ensureBuiltin(c, local), false);
+  // gelöscht: kommt nicht wieder (einmal angelegt ist vermerkt)
+  G.removeGym(c, local, id);
+  assert.equal(G.ensureBuiltin(c, local), false);
+  assert.ok(!G.gymList(c, local).some((g) => g.id === id));
+  // vom PC geliefert: nicht doppelt
+  const c2 = catalog();
+  c2.machines.push(...pkg.machines.map((m) => ({ id: m.machine, name: m.name, display_name: m.name })));
+  c2.pc.gym.push({ id: "eigen", name: "Grünblick Private Gym", archived: 0, created_at: "a", updated_at: "a" });
+  const l2 = G.emptyGymsLocal();
+  G.ensureBuiltin(c2, l2);
+  assert.equal(G.gymList(c2, l2).filter((g) => g.name === "Grünblick Private Gym").length, 1);
+});
+
+test("Referenz-Studio vom PC (1.134.0): neue Maschine mit dasGym-Nummer fehlt noch in der Liste – kommt dazu wie am PC", () => {
+  const c = catalog();
+  c.machines.push({ id: "m4", name: "Torso Arm", display_name: "Torso Arm", own_number: null, gym_number: " 989 ", archived: 0 });
+  c.machines.push({ id: "m5", name: "Alt", display_name: "Alt", own_number: null, gym_number: "5", archived: 1 });
+  const local = G.emptyGymsLocal();
+  const entries = G.gymEntries(c, local, REF);
+  assert.deepEqual(entries.map((e) => [e.machine_id, e.number]), [["m1", "12"], ["m4", "989"]]);
+  assert.equal(entries[1].id, G.entryId(REF, "m4"), "gleiche ID wie `entry_id` am PC");
+  assert.equal(G.unsentGyms(local), 0, "nichts zu senden");
+  const cat = G.gymCatalog(c, entries);
+  assert.equal(cat.machines.find((m) => m.id === "m4").gym_number, "989");
+  // am PC aus der Liste genommen (Löschvermerk): bleibt weg
+  c.pc.deleted_record = [{ table_name: "gym_machine", record_id: G.entryId(REF, "m4") }];
+  assert.deepEqual(G.gymEntries(c, local, REF).map((e) => e.machine_id), ["m1"]);
+  // anderes Studio: nichts ergänzt
+  const g = G.saveGym(c, local, { name: "Zweit" }, uuid).row;
+  assert.deepEqual(G.gymEntries(c, local, g.id), []);
+});
+
+test("Gyms teilen (1.137.0, wie PC 1.0.208): alles außer Mitgliedsnummer und Zutrittscode, Installation füllt nur leere Felder", () => {
+  const c = catalog();
+  const local = G.emptyGymsLocal();
+  const g = G.saveGym(c, local, { name: "Grünblick Home", address: "Gasse 1", member_number: "MITGLIED-77", contact: "Trainer Max", phone: "0664 111", email: "info@home.at", social: "@home", photo: "data:image/jpeg;base64,FOTO" }, uuid).row;
+  local.gyms[g.id].row.access_code = "data:image/png;base64,ZUTRITT";
+  local.gyms[g.id].row.access_code_back = "data:image/png;base64,ZUTRITTHINTEN";
+  G.setEntry(c, local, g.id, "m2", "3", "OG hinten", uuid);
+  G.setEntry(c, local, g.id, "m3", null, null, uuid);
+  assert.ok(G.shareBundle(c, local, []).error);
+  const { bundle } = G.shareBundle(c, local, [g.id, g.id], new Date("2026-11-24T10:00:00Z"));
+  assert.equal(bundle.format, G.BUNDLE_FORMAT);
+  assert.equal(bundle.studios.length, 1);
+  const json = JSON.stringify(bundle);
+  assert.ok(!json.includes("MITGLIED") && !json.includes("ZUTRITT") && !json.includes("access"));
+  const s = bundle.studios[0];
+  assert.equal(s.id, `gruenblick-home-${g.id.slice(0, 8)}`, "Paket-ID wie `slug` am PC");
+  assert.deepEqual([s.contact, s.phone, s.email, s.social, s.photo], ["Trainer Max", "0664 111", "info@home.at", "@home", "data:image/jpeg;base64,FOTO"]);
+  assert.deepEqual(s.machines.map((m) => [m.machine, m.number, m.note ?? null]), [["m2", "3", "OG hinten"], ["m3", null, null]]);
+  assert.equal(G.shareFileName(new Date("2026-11-24T10:00:00Z")), "Gyms teilen 2026-11-24.json");
+
+  // anderes Gerät
+  const c2 = catalog();
+  const l2 = G.emptyGymsLocal();
+  const parsed = G.parseGymFile(json);
+  assert.equal(parsed.pkgs.length, 1);
+  const r = G.installPackage(c2, l2, parsed.pkgs[0]);
+  assert.equal(r.added, 2);
+  const home = G.gymList(c2, l2).find((x) => x.id === r.gymId);
+  assert.deepEqual([home.contact, home.phone, home.email, home.social, home.photo, home.member_number ?? null, home.access_code ?? null], ["Trainer Max", "0664 111", "info@home.at", "@home", "data:image/jpeg;base64,FOTO", null, null]);
+  assert.equal(G.gymEntries(c2, l2, r.gymId).find((e) => e.machine_id === "m2").note, "OG hinten");
+  // eigene Angaben bleiben
+  l2.gyms[r.gymId].row.contact = "meiner";
+  G.setEntry(c2, l2, r.gymId, "m2", "3", "meine Notiz", uuid);
+  const r2 = G.installPackage(c2, l2, G.parseGymFile(json).pkgs[0]);
+  assert.equal(r2.unchanged, 2);
+  assert.equal(G.gymList(c2, l2).find((x) => x.id === r.gymId).contact, "meiner");
+  assert.equal(G.gymEntries(c2, l2, r.gymId).find((e) => e.machine_id === "m2").note, "meine Notiz");
+  // einzelnes Paket weiterhin, fehlerhafte Dateien nicht
+  assert.equal(G.parseGymFile(JSON.stringify(s)).pkgs.length, 1);
+  assert.ok(G.parseGymFile(JSON.stringify({ format: G.BUNDLE_FORMAT, version: 1, studios: [] })).error);
+  assert.ok(G.parseGymFile("kein json").error);
+});
+
+test("Gyms teilen mit Maschinen (1.138.0, wie PC 1.0.209): Angaben, Muskelfokus, gemerkte Entscheidungen", async () => {
+  const TR = await import("./trainingdata.js");
+  const c = catalog();
+  c.machines.push({ id: "eigen-x", manufacturer: "Eigenbau", series: "", name: "Nackenmaschine", display_name: "Nackenmaschine", category: "Kraft", machine_type: "", muscle_groups: '["Nacken"]', tags: "[]", origin: "app", own_photo: "data:image/jpeg;base64,QUFB" });
+  c.focus = { machines: { "eigen-x": [["neck", 80], ["traps_upper", 20]] }, exercises: {} };
+  const local = G.emptyGymsLocal();
+  const g = G.saveGym(c, local, { name: "Home" }, uuid).row;
+  G.setEntry(c, local, g.id, "m1", "1", null, uuid);
+  G.setEntry(c, local, g.id, "eigen-x", "2", null, uuid);
+  const { bundle } = G.shareBundle(c, local, [g.id]);
+  const x = bundle.machines.find((m) => m.id === "eigen-x");
+  assert.deepEqual(x.focus, [{ muscle: "neck", percent: 80 }, { muscle: "traps_upper", percent: 20 }]);
+  assert.deepEqual(x.muscleGroups, ["Nacken"]);
+  assert.equal(x.photo, "data:image/jpeg;base64,QUFB");
+  const parsed = G.parseGymFile(JSON.stringify(bundle));
+  assert.equal(parsed.machines.length, 2);
+
+  // Empfänger ohne eigen-x: zuerst fehlt sie, „neu übernehmen“ legt sie mit Fokus an
+  const c2 = catalog();
+  const raw = { machines: c2.machines, exercises: [], sports: [], pc: { machine_muscle_focus: [] } };
+  const train = TR.emptyTrainLocal();
+  const l2 = G.emptyGymsLocal();
+  assert.equal(G.installPackage(c2, l2, parsed.pkgs[0]).missing.length, 1);
+  const muscles = new Set(["neck", "traps_upper", "lats"]);
+  TR.addSharedMachine(raw, train, x, { uuid, muscles });
+  const over = TR.overlayCatalog(raw, train, () => []);
+  assert.equal(over.machines.find((m) => m.id === "eigen-x").origin, "app");
+  assert.deepEqual(over.focus.machines["eigen-x"], [["neck", 80], ["traps_upper", 20]]);
+  assert.deepEqual(Object.keys(TR.trainTables(train)).sort(), ["machine", "machine_muscle_focus"]);
+  const r = G.installPackage({ ...c2, machines: over.machines }, l2, parsed.pkgs[0]);
+  assert.equal(r.missing.length, 0);
+
+  // Zusammenführen: Fokus nur, wenn die eigene Maschine keinen hat; Zuordnung gemerkt
+  const train2 = TR.emptyTrainLocal();
+  TR.fillFromShared(raw, train2, "m3", x, { uuid, muscles });
+  assert.equal(TR.rowsOf(raw, train2, "machine_muscle_focus").length, 2);
+  assert.equal(TR.rowsOf(raw, train2, "machine").find((m) => m.id === "m3").own_photo, "data:image/jpeg;base64,QUFB");
+  TR.fillFromShared(raw, train2, "m3", { ...x, focus: [{ muscle: "lats", percent: 100 }] }, { uuid, muscles });
+  assert.equal(TR.rowsOf(raw, train2, "machine_muscle_focus").length, 2, "vorhandener Fokus bleibt");
+  const l3 = G.emptyGymsLocal();
+  G.rememberDecisions(l3, [{ machine: "eigen-x", action: "map", target: "m3" }]);
+  const r3 = G.installPackage(c2, l3, parsed.pkgs[0]);
+  assert.equal(r3.missing.length, 0);
+  assert.ok(G.gymEntries(c2, l3, r3.gymId).some((e) => e.machine_id === "m3"));
+  G.rememberDecisions(l3, [{ machine: "eigen-x", action: "skip" }]);
+  assert.equal(G.installPackage(c2, l3, parsed.pkgs[0]).skipped, 1);
+  assert.throws(() => TR.addSharedMachine(raw, train, { ...x, id: "böse id" }, { uuid, muscles }));
+});
+
+test("Ausstattung (1.189.0, wie PC 1.0.257): speichern, prüfen, beim Zutrittscode behalten, teilen", () => {
+  const c = { machines: catalog().machines };
+  const local = G.emptyGymsLocal();
+  const ok = G.saveGym(c, local, { name: "Sauna-Gym", amenities: ["sauna", "ice_bath", "sauna"], amenities_note: " bis 21 Uhr " }, uuid);
+  assert.equal(ok.row.amenities, '["sauna","ice_bath"]');
+  assert.equal(ok.row.amenities_note, "bis 21 Uhr");
+  assert.deepEqual(G.amenitiesOf(ok.row), ["sauna", "ice_bath"]);
+  const bad = G.saveGym(c, local, { id: ok.row.id, name: "Sauna-Gym", amenities: ["Sauna!"] }, uuid);
+  assert.ok(bad.errors.amenities);
+  // Zutrittscode setzen: Ausstattung bleibt
+  const code = G.setAccessCode(c, local, ok.row.id, "data:image/png;base64,AA", uuid);
+  assert.equal(code.row.amenities, '["sauna","ice_bath"]');
+  assert.equal(code.row.amenities_note, "bis 21 Uhr");
+  // ohne Angabe (alte Aufrufer) bleibt sie ebenfalls
+  const keep = G.saveGym(c, local, { id: ok.row.id, name: "Sauna-Gym 2" }, uuid);
+  assert.equal(keep.row.amenities, '["sauna","ice_bath"]');
+  assert.deepEqual(G.amenitiesOf({ amenities: "kaputt" }), []);
+  assert.equal(G.checkAmenities(Array.from({ length: 81 }, (_, i) => `k${i}`)), null);
 });

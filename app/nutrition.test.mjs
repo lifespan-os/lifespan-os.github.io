@@ -179,6 +179,20 @@ test("Gericht: Rezept mit freiem Namen, Portionen anteilig eintragen", () => {
   assert.throws(() => N.saveDishAsRecipe(cat, local, { ...dish, items: [{ foodId: "f-pc", amount: "", unit: "base" }] }, { uuid, now }), /Menge/);
 });
 
+test("Gericht mit Supplementen (1.125.0): Zeilen recipe_supplement, auch ohne Lebensmittel", () => {
+  const cat = C.parseExport(exportText());
+  const local = N.emptyLocal();
+  const dish = { name: "D3 morgens", servings: "1", items: [], supplements: [{ supplementId: "s-d3", amount: 2 }] };
+  const recipe = N.saveDishAsRecipe(cat, local, dish, { uuid, now });
+  assert.equal(recipe.kind, "meal");
+  const t = N.nutritionTables(cat, local);
+  assert.equal(t.recipe_supplement.length, 1);
+  assert.equal(t.recipe_supplement[0].supplement_id, "s-d3");
+  assert.equal(t.recipe_supplement[0].recipe_id, recipe.id);
+  assert.equal(t.recipe_supplement[0].amount, 2);
+  assert.throws(() => N.saveDishAsRecipe(cat, local, { name: "Leer", servings: "1", items: [], supplements: [] }, { uuid, now }), /keine Zutaten/);
+});
+
 test("Aufräumen: alte übertragene Mahlzeiten und vom PC übernommene Lebensmittel", () => {
   const cat = C.parseExport(exportText());
   const local = N.emptyLocal();
@@ -266,10 +280,12 @@ test("offene Einträge ändern, verschieben und verwerfen", () => {
   assert.equal(target.items.length, 2);
   assert.throws(() => N.updateItem(catalog, local, target.row.id, a.id, { amount: 0 }, { uuid, now }), /Menge/);
   assert.throws(() => N.updateItem(catalog, local, target.row.id, a.id, { date: "12.11.2026" }, { uuid, now }), /Datum/);
-  // gesendete Einträge bleiben gesperrt
+  // seit 1.193.0: gesendete Einträge lassen sich ändern und gehen wieder an den PC
   N.markNutritionSent(local);
-  assert.throws(() => N.updateItem(catalog, local, target.row.id, a.id, { amount: 10 }, { uuid, now }), /schon am PC/);
   assert.equal(N.unsentDays(catalog, local).length, 0);
+  N.updateItem(catalog, local, target.row.id, a.id, { amount: 10 }, { uuid, now });
+  assert.equal(target.items.find((i) => i.id === a.id).amount, 10);
+  assert.equal(N.unsentDays(catalog, local).length, 1);
 });
 
 test("Lebensmittel verwerfen nur, wenn nicht in Gebrauch", () => {
@@ -305,4 +321,212 @@ test("Auswahl einer Mahlzeit: als Gericht speichern und in einen anderen Tag kop
   assert.equal(meal.items[0].amount, 2);
   assert.throws(() => N.copyItemsTo(catalog, local, { date: "20.11.", mealType: "dinner", items: [{ foodId: "f2", amount: 2 }] }, { uuid: id, now }), /Datum/);
   assert.throws(() => N.copyItemsTo(catalog, local, { date: "2026-11-20", mealType: "x", items: [{ foodId: "f2", amount: 2 }] }, { uuid: id, now }), /Mahlzeit/);
+});
+
+// ------------------------------------------------------------------ 1.47.0: Mahlzeitenliste und Uhrzeit
+
+test("Mahlzeitenliste vom PC: eigene Mahlzeiten, abgewählte Standardmahlzeit, Uhrzeit ohne Vorgabe", () => {
+  let n = 0;
+  const uuid = () => `m-${++n}`;
+  const now = new Date("2026-11-16T09:30:00");
+  const food = { id: "f1", name: "Skyr", brand: null, basis_unit: "g", energy_kcal: 60, protein_g: 11, carbs_g: 4, fat_g: 0.2, portion_amount: null };
+  const pcMeal = { id: "pc-1", date: "2026-11-16", meal_type: "other", name: "Pre-Workout", time: "17:00", notes: null, created_at: "x", updated_at: "x" };
+  const catalog = { nutrition: { foods: [food], barcodes: {}, meals: [pcMeal], recipeNames: [] } };
+  const settings = new Map([
+    ["meal_name.breakfast", "Mahlzeit 1"],
+    ["meal_hidden", '["snack"]'],
+    ["meal_extra", '["Pre-Workout","Spät"]'],
+  ]);
+  N.setMealConfig(settings);
+  try {
+    assert.deepEqual(
+      N.mealChoices("breakfast").map((c) => c.label),
+      // Workout-Mahlzeiten stehen seit 1.0.181 / Handy 1.104.0 immer zur Wahl (nach den eigenen)
+      ["Mahlzeit 1", "Mittagessen", "Abendessen", "Spät", "Pre-Workout", "Intra-Workout", "Post-Workout", "Sonstiges"],
+    );
+    assert.ok(N.mealChoices("snack").some((c) => c.value === "snack"), "vorhandene Wahl bleibt");
+    assert.equal(N.suggestMealType(15), "breakfast", "abgewählter Snack → erste Mahlzeit");
+    const local = N.emptyLocal();
+    // Eigene Mahlzeit vom PC wird weiterverwendet (mit ihrer Uhrzeit)
+    const pre = N.addToMeal(catalog, local, { date: "2026-11-16", mealType: N.extraKey("Pre-Workout"), items: [{ foodId: "f1", amount: 100 }], time: null }, { uuid, now });
+    assert.equal(pre.row.id, "pc-1");
+    assert.equal(pre.row.time, "17:00");
+    assert.equal(N.mealKeyOf(pre.row), "x:Pre-Workout");
+    // Neue eigene Mahlzeit ohne Uhrzeit bleibt ohne Uhrzeit; später eingetragene Uhrzeit wird ergänzt
+    const late = N.addToMeal(catalog, local, { date: "2026-11-16", mealType: "x:Spät", items: [{ foodId: "f1", amount: 50 }], time: null }, { uuid, now });
+    assert.deepEqual([late.row.meal_type, late.row.name, late.row.time], ["other", "Spät", null]);
+    assert.equal(N.mealTimeFor(catalog, local, "2026-11-16", "x:Spät"), null);
+    N.addToMeal(catalog, local, { date: "2026-11-16", mealType: "x:Spät", items: [{ foodId: "f1", amount: 50 }], time: "21:15" }, { uuid, now });
+    assert.equal(late.row.time, "21:15");
+    assert.equal(N.mealTimeFor(catalog, local, "2026-11-16", "x:Pre-Workout"), "17:00");
+    assert.throws(() => N.addToMeal(catalog, local, { date: "2026-11-16", mealType: "lunch", items: [{ foodId: "f1", amount: 5 }], time: "25:00" }, { uuid, now }), /Uhrzeit/);
+    assert.equal(N.mealLabel("x:Spät"), "Spät");
+    assert.equal(N.mealLabel("breakfast"), "Mahlzeit 1");
+  } finally {
+    N.setMealConfig(new Map());
+  }
+});
+
+test("Mahlzeit im Tagesverlauf verschieben (1.130.0): Uhrzeit wird gesendet, auch ohne neue Lebensmittel", () => {
+  const pcMeal = { id: "m1", date: "2026-11-24", meal_type: "lunch", name: null, time: "12:00", notes: null, created_at: "2026-11-24T10:00:00.000Z", updated_at: "2026-11-24T10:00:00.000Z" };
+  const cat = { nutrition: { foods: [], meals: [pcMeal] } };
+  const local = N.emptyLocal();
+  assert.equal(N.unsentCount(local), 0);
+  N.setMealTime(cat, local, "m1", "13:15", new Date("2026-11-24T12:30:00Z"));
+  assert.equal(local.meals.m1.row.time, "13:15");
+  assert.equal(N.unsentCount(local), 1);
+  const tables = N.nutritionTables(cat, local);
+  assert.equal(tables.meal.length, 1);
+  assert.equal(tables.meal[0].time, "13:15");
+  assert.equal(tables.meal[0].updated_at, "2026-11-24T12:30:00.000Z");
+  assert.equal(tables.meal_item, undefined);
+  assert.throws(() => N.setMealTime(cat, local, "m1", "25:00"), /gültige Uhrzeit/);
+  assert.throws(() => N.setMealTime(cat, local, "fehlt", "10:00"), /nicht mehr/);
+  // nach dem Senden und neuen PC-Daten gilt wieder die Zeile vom PC
+  N.markNutritionSent(local);
+  assert.equal(N.unsentCount(local), 0);
+  N.pruneLocal({ nutrition: { foods: [], meals: [{ ...pcMeal, time: "13:15", updated_at: "2026-11-24T12:30:00.000Z" }] } }, local, "2026-11-24");
+  assert.equal(local.meals.m1, undefined);
+});
+
+test("Lebensmittel: Fettsäuren, Stärke und Wasser (1.163.0, wie PC 1.0.228)", () => {
+  const f = N.emptyForm();
+  Object.assign(f, { name: "Olivenöl", basis: "ml" });
+  Object.assign(f.values, { energyKcal: "820", proteinG: "0", carbsG: "0", fatG: "91" });
+  Object.assign(f.details, { monoFatG: "67,4", polyFatG: "9,5", waterG: "" });
+  const ok = N.checkForm(f);
+  assert.equal(ok.ok, true);
+  assert.equal(ok.values.mono_fat_g, 67.4);
+  assert.equal(ok.values.poly_fat_g, 9.5);
+  assert.equal(ok.values.water_g, null);
+  assert.equal(ok.values.trans_fat_g, null);
+  const back = N.foodToForm({ ...ok.values, id: "x", basis_unit: "ml" });
+  assert.equal(back.details.monoFatG, "67,4");
+  assert.equal(back.details.waterG, "");
+  f.details.waterG = "120";
+  const bad = N.checkForm(f);
+  assert.equal(bad.ok, false);
+  assert.ok(bad.errors["d.waterG"]);
+});
+
+// ------------------------------------------------------------------ Löschen auch am PC (1.190.0)
+const pcItem = (id, meal_id = "m-pc") => ({ id, meal_id, food_id: "f-pc", amount: 50, position: 0, created_at: T0, updated_at: T0 });
+
+test("PC-Mahlzeit am Handy löschen: Löschvermerk, ausblenden, senden, Rückgängig, aufräumen", () => {
+  const cat = C.parseExport(exportText({ meal_item: [pcItem("i1"), pcItem("i2")] }));
+  assert.equal(cat.pc.meal_item.length, 2);
+  const local = N.emptyLocal();
+  const t = new Date("2026-11-12T11:00:00.000Z");
+
+  // ein Eintrag: nur dieser ist weg, die Mahlzeit bleibt
+  assert.equal(N.deleteMealItems(cat, local, ["i1"], t), 1);
+  assert.deepEqual(N.deletedMealIds(local), ["i1"]);
+  assert.equal(N.unsentCount(local), 1);
+  // der zweite: jetzt ist die Mahlzeit leer und wird mit gelöscht
+  assert.equal(N.deleteMealItems(cat, local, ["i2"], t), 1);
+  assert.deepEqual(N.deletedMealIds(local).sort(), ["i1", "i2", "m-pc"]);
+  // doppelt löschen zählt nicht
+  assert.equal(N.deleteMealItems(cat, local, ["i2"], t), 0);
+
+  const tables = N.nutritionTables(cat, local);
+  assert.deepEqual(
+    tables.deleted_record.map((d) => d.id).sort(),
+    ["meal:m-pc", "meal_item:i1", "meal_item:i2"],
+  );
+  assert.ok(tables.deleted_record.every((d) => d.deleted_at === t.toISOString() && d.record_id && d.table_name));
+  const doc = C.buildReturnFile(cat, [], [], now, tables);
+  assert.equal(doc.tables.deleted_record.length, 3);
+
+  // Rückgängig nimmt die Vermerke zurück
+  N.undoDeleted(local, ["i2", "m-pc"]);
+  assert.deepEqual(N.deletedMealIds(local), ["i1"]);
+
+  // gesendet + der PC hat die Zeile nicht mehr → Vermerk entfällt; solange der PC sie noch hat, bleibt er
+  N.markNutritionSent(local);
+  assert.equal(N.unsentCount(local), 0);
+  N.pruneLocal(cat, local, "2026-11-12");
+  assert.deepEqual(N.deletedMealIds(local), ["i1"], "PC hat i1 noch");
+  const after = C.parseExport(exportText({ meal_item: [pcItem("i2")] }));
+  N.pruneLocal(after, local, "2026-11-12");
+  assert.deepEqual(N.deletedMealIds(local), []);
+});
+
+test("Schon gesendeter Handy-Eintrag lässt sich löschen, der PC bekommt den Vermerk", () => {
+  const cat = C.parseExport(exportText());
+  const local = N.emptyLocal();
+  const meal = N.addToMeal(cat, local, { date: "2026-11-12", mealType: "dinner", items: [{ foodId: "f-pc", amount: 80 }] }, { uuid, now });
+  N.markNutritionSent(local);
+  const itemId = meal.items[0].id;
+  assert.equal(N.deleteMealItems(cat, local, [itemId], now), 1);
+  assert.equal(local.meals[meal.row.id], undefined, "leere Mahlzeit ist weg");
+  const ids = N.nutritionTables(cat, local).deleted_record.map((d) => d.id).sort();
+  assert.deepEqual(ids, [`meal:${meal.row.id}`, `meal_item:${itemId}`]);
+});
+
+test("Noch nicht gesendeter Handy-Eintrag: einfach weg, kein Vermerk für den PC", () => {
+  const cat = C.parseExport(exportText());
+  const local = N.emptyLocal();
+  const meal = N.addToMeal(cat, local, { date: "2026-11-12", mealType: "dinner", items: [{ foodId: "f-pc", amount: 80 }] }, { uuid, now });
+  assert.equal(N.deleteMealItems(cat, local, [meal.items[0].id], now), 1);
+  assert.deepEqual(N.deletedMealIds(local), []);
+  assert.equal(N.nutritionTables(cat, local).deleted_record, undefined);
+});
+
+test("Ganze Mahlzeit über ihre ID löschen – auch ohne Einträge (nur Fasttracking-Werte) und am PC (1.192.1)", async () => {
+  const FT = await import("./fastdata.js");
+  const t = new Date("2026-11-29T20:00:00.000Z");
+  // PC-Mahlzeit ohne Einträge (nur Werte): Löschvermerk, sofort ausgeblendet
+  const cat = C.parseExport(exportText());
+  const local = N.emptyLocal();
+  assert.equal(N.deleteMeal(cat, local, "m-pc", t), true);
+  assert.deepEqual(N.deletedMealIds(local), ["m-pc"]);
+  assert.equal(N.deleteMeal(cat, local, "m-pc", t), false, "doppelt zählt nicht");
+  assert.equal(N.deleteMeal(cat, local, "gibt-es-nicht", t), false);
+  // PC-Mahlzeit mit Einträgen: alle Einträge und die Mahlzeit
+  const cat2 = C.parseExport(exportText({ meal_item: [pcItem("i1"), pcItem("i2")] }));
+  const l2 = N.emptyLocal();
+  assert.equal(N.deleteMeal(cat2, l2, "m-pc", t), true);
+  assert.deepEqual(N.deletedMealIds(l2).sort(), ["i1", "i2", "m-pc"]);
+  // Handy-Mahlzeit ohne Einträge, nie gesendet: einfach weg, kein Löschvermerk
+  const l3 = N.emptyLocal();
+  l3.meals.mx = { row: { id: "mx", date: "2026-11-29", meal_type: "breakfast" }, items: [] };
+  assert.equal(N.deleteMeal(cat, l3, "mx", t), true);
+  assert.equal(l3.meals.mx, undefined);
+  assert.deepEqual(N.deletedMealIds(l3), []);
+  // Fasttracking-Werte der Mahlzeit am Handy verwerfen, andere bleiben
+  const fast = FT.normFast({ values: { v1: { table: "meal_value", row: { id: "v1", meal_id: "mx" } }, v2: { table: "meal_value", row: { id: "v2", meal_id: "my" } }, v3: { table: "nutrition_day_value", row: { id: "v3" } } } });
+  assert.equal(FT.dropMealValues(fast, "mx"), 1);
+  assert.deepEqual(Object.keys(fast.values).sort(), ["v2", "v3"]);
+});
+
+// ------------------------------------------------------------------ 1.209.0: Menge in der Liste ändern
+
+test("Menge in der Liste: Handy-Eintrag direkt, PC-Eintrag als neuerer Stand", () => {
+  let n = 0;
+  const uuid = () => `id-${++n}`;
+  const now = new Date("2026-12-01T15:00:00");
+  const food = { id: "f1", name: "Skyr", brand: null, basis_unit: "g", energy_kcal: 60, protein_g: 11, carbs_g: 4, fat_g: 0.2, portion_amount: null };
+  const pcMeal = { id: "pm", date: "2026-12-01", meal_type: "lunch", time: "12:00", notes: null, name: null, created_at: "x", updated_at: "2026-12-01T11:00:00Z" };
+  const pcItem = { id: "pi", meal_id: "pm", food_id: "f1", amount: 100, position: 0, created_at: "x", updated_at: "2026-12-01T11:00:00Z" };
+  const catalog = { nutrition: { foods: [food], barcodes: {}, meals: [pcMeal], recipeNames: [] }, pc: { meal: [pcMeal], meal_item: [pcItem] } };
+  const local = N.emptyLocal();
+  const own = N.addToMeal(catalog, local, { date: "2026-12-01", mealType: "dinner", items: [{ foodId: "f1", amount: 150 }] }, { uuid, now });
+  N.markNutritionSent(local);
+  N.setItemAmount(catalog, local, own.items[0].id, 175.44, now);
+  assert.equal(own.items[0].amount, 175.4);
+  assert.equal(own.items[0].sent, false);
+  // Eintrag vom PC: Kopie mit gleicher ID und neuerem Stand in der Handy-Mahlzeit
+  const m = N.setItemAmount(catalog, local, "pi", 80, now);
+  assert.equal(m.row.id, "pm");
+  assert.equal(m.fromPc, true);
+  assert.equal(m.items[0].id, "pi");
+  assert.equal(m.items[0].amount, 80);
+  assert.ok(m.items[0].updated_at > pcItem.updated_at);
+  assert.equal(pcItem.amount, 100);
+  // zweite Änderung trifft die Kopie
+  N.setItemAmount(catalog, local, "pi", 90, now);
+  assert.equal(local.meals.pm.items.length, 1);
+  assert.equal(local.meals.pm.items[0].amount, 90);
+  assert.throws(() => N.setItemAmount(catalog, local, "pi", 0, now), /Menge/);
+  assert.throws(() => N.setItemAmount(catalog, local, "weg", 10, now), /nicht mehr/);
 });

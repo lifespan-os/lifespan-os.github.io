@@ -74,3 +74,27 @@ test("Tageshinweise: setzen, ändern, entfernen (höchstens einer je Tag)", () =
   assert.throws(() => CD.setDayStatus(c, l, "2026-11-13", "vacation", { uuid, now }), /Unbekannte/);
   assert.equal(CD.unsentChecklists(l), 2);
 });
+
+test("Automatischer Restday vom PC (Schema 100): Anzeige und eigene Angabe", () => {
+  const c = catalog();
+  c.pc.training_day_status = [
+    { id: "s1", date: "2026-11-10", kind: "rest", notes: null, auto_filled: 1, created_at: "2026-11-11T08:00:00Z", updated_at: "2026-11-11T08:00:00Z" },
+  ];
+  const l = CD.emptyChecklistLocal();
+  assert.deepEqual(
+    CD.dayStatusOf(c, l, "2026-11-09", "2026-11-15").map((x) => [x.date, x.kind, x.autoFilled]),
+    [["2026-11-10", "rest", true]],
+  );
+  // Am Handy auf Krankheit geändert: wird eigene Angabe, auto_filled geht mit 0 an den PC
+  CD.setDayStatus(c, l, "2026-11-10", "sick", { uuid, now });
+  const row = CD.checklistTables(l).training_day_status[0];
+  assert.equal(row.kind, "sick");
+  assert.equal(row.auto_filled, 0);
+  // Ältere PC-Daten ohne das Feld: es wird nicht mitgeschickt (der PC kennt es dann nicht)
+  const old = catalog();
+  const l2 = CD.emptyChecklistLocal();
+  CD.setDayStatus(old, l2, "2026-11-10", "sick", { uuid, now });
+  CD.setDayStatus(old, l2, "2026-11-12", "rest", { uuid, now });
+  for (const r of CD.checklistTables(l2).training_day_status) assert.equal("auto_filled" in r, false);
+  assert.equal(CD.dayStatusOf(old, l2, "2026-11-09", "2026-11-15")[0].autoFilled, false);
+});

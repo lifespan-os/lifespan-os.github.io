@@ -12,14 +12,22 @@ import { S } from "./appbase.js";
 
 const WEIGHT = "00000000-0000-7000-8000-000000000001";
 /** Taillenumfang und Bauchumfang (mitgelieferte Messgrößen 4 und 7) */
-const WAIST = new Set(["00000000-0000-7000-8000-000000000004", "00000000-0000-7000-8000-000000000007"]);
+const WAIST = new Set([
+  "00000000-0000-7000-8000-000000000004",
+  "00000000-0000-7000-8000-000000000007",
+]);
 
 /** Pläne (auch archivierte) und Tage mit Check-in-Fotos; fehlen die Tabellen in den PC-Daten, bleibt es offen */
 function plansAndPhotos() {
   const out = {};
   try {
-    if (TR.hasTable(S.catalogRaw, "training_plan")) out.plans = TR.plansOf(S.catalogRaw, S.train, S.catalog.exercises).map((p) => ({ name: p.name, createdAt: p.createdAt ?? "" }));
-    if (TR.hasTable(S.catalogRaw, "checkin_photo")) out.photoDates = TR.checkinsOf(S.catalogRaw, S.train).map((c) => c.date);
+    if (TR.hasTable(S.catalogRaw, "training_plan"))
+      out.plans = TR.plansOf(S.catalogRaw, S.train, S.catalog.exercises).map((p) => ({
+        name: p.name,
+        createdAt: p.createdAt ?? "",
+      }));
+    if (TR.hasTable(S.catalogRaw, "checkin_photo"))
+      out.photoDates = TR.checkinsOf(S.catalogRaw, S.train).map((c) => c.date);
   } catch {
     /* ohne diese Angaben ruhen TR-PR-002 und der Foto-Teil von TR-FA-007 */
   }
@@ -59,13 +67,18 @@ function allNotes(db, input, t) {
       workout_set: flat(db.setsByWex),
       exercise: input.exercises,
     };
-    return P.noteSourcesFromTables(tables, D.trends.shiftDays(t, -(D.connections.CONN_DAYS - 1)), t);
+    return P.noteSourcesFromTables(
+      tables,
+      D.trends.shiftDays(t, -(D.connections.CONN_DAYS - 1)),
+      t,
+    );
   } catch {
     return P.painSourcesOf(input);
   }
 }
 
-const CALF_ALT = "Wadenmuskulatur von hinten und von der Seite: Musculus gastrocnemius (rot) und Musculus soleus (orange)";
+const CALF_ALT =
+  "Wadenmuskulatur von hinten und von der Seite: Musculus gastrocnemius (rot) und Musculus soleus (orange)";
 
 // Ergebnis je Datenstand merken: das laufende Training zeichnet oft neu, die Auswertung geht über das
 // ganze Satzprotokoll. Schlüssel = geladene Daten (connData, höchstens eine Minute alt) + Profil + Ziele + Gym.
@@ -119,7 +132,9 @@ export function trainingAdviceData(db, t) {
     // Stufe 2: Schlaf, Schritte, Gewicht, Pulszonen und Schmerz-Angaben aus den Notizen
     sleep: D.trainingAdvisorMore.nightMinutes(input.sleep),
     steps: input.neat.flatMap((n) => (n.steps ? [{ date: n.date, steps: n.steps }] : [])),
-    weights: input.measurements.filter((m) => m.metricId === WEIGHT).map((m) => ({ date: m.date, value: m.value })),
+    weights: input.measurements
+      .filter((m) => m.metricId === WEIGHT)
+      .map((m) => ({ date: m.date, value: m.value })),
     heartZones: zonesOn(db, t),
     pain: D.painNotes.painEntries(allNotes(db, input, t)),
     waistDates: input.measurements.filter((m) => WAIST.has(m.metricId)).map((m) => m.date),
@@ -155,7 +170,15 @@ function hitHtml(esc, h, consent) {
   const A = D.trainingAdvisor;
   const C = D.trainingCatalog;
   const r = h.rule;
-  const facts = [`Regel ${r.id}`, r.threshold ? `Grenze: ${r.threshold}` : "", r.period ? `Zeitraum: ${r.period}` : "", r.evidence ? `Evidenz: ${r.evidence}` : "", r.masterclassRef ? `Masterclass: ${r.masterclassRef}` : ""].filter(Boolean).join(" · ");
+  const facts = [
+    `Regel ${r.id}`,
+    r.threshold ? `Grenze: ${r.threshold}` : "",
+    r.period ? `Zeitraum: ${r.period}` : "",
+    r.evidence ? `Evidenz: ${r.evidence}` : "",
+    r.masterclassRef ? `Masterclass Ultima: ${r.masterclassRef}` : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
   return `<div class="advice advice--${consent ? "act" : "info"} conn-item"><strong>${esc(r.condition)}</strong>
     <p>${esc(h.basis)}</p>
     ${h.items.length ? `<ul class="ta-items small muted">${h.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : ""}
@@ -165,7 +188,9 @@ function hitHtml(esc, h, consent) {
       ${consent && A.CALF_IMAGE_RULES.has(r.id) ? `<img class="training-rules__img" src="icons/wade-anatomie.svg" alt="${CALF_ALT}">` : ""}
       ${consent && r.alternative ? `<p class="small">Alternative: ${esc(r.alternative)}</p>` : ""}
       <p class="muted small">${esc(facts)}</p>
-      ${C.ruleSources(r).map((s) => `<p class="muted small ta-source">${esc(C.sourceText(s))}</p>`).join("")}
+      ${C.ruleSources(r)
+        .map((s) => `<p class="muted small ta-source">${esc(C.sourceText(s))}</p>`)
+        .join("")}
     </details></div>`;
 }
 
@@ -177,11 +202,17 @@ function profileLine(esc, data, t) {
   const goals = result.goals.map((g) => label(TP.TRAINING_GOALS, g)).filter(Boolean);
   const phase = profile.phase
     ? `${label(TP.TRAINING_PHASES, profile.phase) ?? ""}${profile.phaseSince ? ` seit ${D.formatDate(profile.phaseSince)}` : ""}`
-    : dietDetected ? "Diät (aus Gewichtsverlauf und Energiebilanz erkannt)" : null;
-  const prios = profile.priorities.map((p) => `${A.muscleGroupLabel(p.group)} (${TP.PRIORITY_LABELS[p.level]})`);
+    : dietDetected
+      ? "Diät (aus Gewichtsverlauf und Energiebilanz erkannt)"
+      : null;
+  const prios = profile.priorities.map(
+    (p) => `${A.muscleGroupLabel(p.group)} (${TP.PRIORITY_LABELS[p.level]})`,
+  );
   const limits = profile.limitations.filter((l) => TP.limitationActive(l, t));
   const parts = [
-    goals.length ? `Ziel: ${goals.join(", ")}${profile.goal ? "" : " (aus den Hauptzielen)"}` : "Ziel: nicht gewählt",
+    goals.length
+      ? `Ziel: ${goals.join(", ")}${profile.goal ? "" : " (aus den Hauptzielen)"}`
+      : "Ziel: nicht gewählt",
     phase ? `Phase: ${phase}` : null,
     profile.experience ? label(TP.TRAINING_EXPERIENCE, profile.experience) : null,
     prios.length ? prios.join(", ") : null,
@@ -209,14 +240,21 @@ export function trainingAdviceHtml(db, t, { esc, note, head }) {
     else groups.push({ name: h.rule.group, hits: [h] });
   }
   const guards = C.guardRules();
-  const row = (label, value, subs) => `<tr><td>${esc(label)}</td><td class="tnum"><strong>${esc(value)}</strong>${subs.map((x) => `<span class="sub">${esc(x)}</span>`).join("")}</td></tr>`;
+  const row = (label, value, subs) =>
+    `<tr><td>${esc(label)}</td><td class="tnum"><strong>${esc(value)}</strong>${subs.map((x) => `<span class="sub">${esc(x)}</span>`).join("")}</td></tr>`;
   return `${head("Trainingsregeln")}${profileLine(esc, data, t)}
     <table class="data-table insights-table"><tbody>
       ${row("Erkannter Split", result.split ? result.split.name : "nicht eindeutig", consent && result.split?.classification ? [result.split.classification] : [])}
       ${row(
         "Erkanntes Trainingsmodell",
         result.models.length ? result.models.map((m) => m.name).join(" · ") : "nicht eindeutig",
-        consent ? result.models.map((m) => `${m.classification ?? ""}${A.MODEL_ADVICE[m.id] ? ` Empfehlung: ${A.MODEL_ADVICE[m.id]}` : ""}`.trim()).filter(Boolean) : [],
+        consent
+          ? result.models
+              .map((m) =>
+                `${m.classification ?? ""}${A.MODEL_ADVICE[m.id] ? ` Empfehlung: ${A.MODEL_ADVICE[m.id]}` : ""}`.trim(),
+              )
+              .filter(Boolean)
+          : [],
       )}
     </tbody></table>
     ${
@@ -228,7 +266,10 @@ export function trainingAdviceHtml(db, t, { esc, note, head }) {
     ${
       consent
         ? `<details class="ov-more"><summary>Was die App bewusst nicht empfiehlt (${guards.length})</summary><ul class="ta-guards">${guards
-            .map((g) => `<li><strong>${esc(g.condition)}</strong><span class="sub">${esc(g.recommendation)}</span>${g.reason ? `<span class="sub">${esc(g.reason)}</span>` : ""}</li>`)
+            .map(
+              (g) =>
+                `<li><strong>${esc(g.condition)}</strong><span class="sub">${esc(g.recommendation)}</span>${g.reason ? `<span class="sub">${esc(g.reason)}</span>` : ""}</li>`,
+            )
             .join("")}</ul></details>`
         : ""
     }

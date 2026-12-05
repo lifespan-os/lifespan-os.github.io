@@ -24,7 +24,7 @@ const BOOK_ICON = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" s
 export function masterclassLinkHtml(name, { withText = false } = {}) {
   const topic = D.masterclassLinks?.masterclassTopic(name) ?? null;
   if (!topic) return "";
-  const label = `Masterclass: Fragen und Antworten zu ${topic}`;
+  const label = `Masterclass Ultima: Fragen und Antworten zu ${topic}`;
   return `<button type="button" class="mc-link" data-act="mc-search" data-arg="${esc(topic)}" title="${esc(label)}" aria-label="${esc(label)}">${BOOK_ICON}${withText ? "<span>Masterclass</span>" : ""}</button>`;
 }
 

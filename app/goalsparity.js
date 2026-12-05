@@ -303,7 +303,7 @@ export function mainGoalsCard(db) {
   const text = G.CONSENT_TEXT.map((p) => p.replace("nur auf diesem PC", "nur auf dem jeweiligen Gerät (PC oder Handy)"));
   return `<section class="card" id="set-main-goals">
     <h3>Hauptziele</h3>
-    <p class="muted small card-info">Wähle, worauf du hinarbeitest. Insights zeigt dazu unter „Empfehlungen zu deinen Hauptzielen“ passende Regeln und Buchstellen aus „iCoach.Me – Die Masterclass“.</p>
+    <p class="muted small card-info">Wähle, worauf du hinarbeitest. Insights zeigt dazu unter „Empfehlungen zu deinen Hauptzielen“ passende Regeln und Buchstellen aus „iCoach.Me – Die Masterclass, Ultima-Edition“.</p>
     <div class="mg-list" role="group" aria-label="Hauptziele">${G.MAIN_GOALS.map(
       (g) => `<label class="mg-item"><input type="checkbox" data-mg="${esc(g.id)}" ${goals.includes(g.id) ? "checked" : ""}><span><strong>${esc(g.label)}</strong><span class="muted small">${esc(g.hint)}</span></span></label>`,
     ).join("")}</div>

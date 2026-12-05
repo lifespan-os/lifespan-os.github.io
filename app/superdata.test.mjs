@@ -164,3 +164,40 @@ test("Protokoll: Prüfungen und Löschen wie protocol.rs", () => {
   assert.equal(SD.unsentSuper(old), 0);
   assert.deepEqual(SD.superTables(old), {});
 });
+
+test("Zyklus (1.213.0): Tag speichern, PC-Eintrag desselben Tages weiterführen, löschen, Rückgabe", () => {
+  const c = catalog();
+  c.pc.cycle_day = [
+    { id: "c-pc", date: "2026-11-10", flow: "medium", intermenstrual: 0, pads: 3, tampons: null, cup_ml: null, clots: null, pain: 4, symptoms: '{"cramps":2}', mood: null, energy: null, libido: null, bbt_c: null, mucus: null, lh_test: null, pregnancy_test: null, notes: null, created_at: "2026-11-10T08:00:00.000Z", updated_at: "2026-11-10T08:00:00.000Z" },
+  ];
+  const l = SD.emptySuperLocal();
+  let days = SD.cycleDaysOf(c, l);
+  assert.equal(days.length, 1);
+  assert.deepEqual(days[0].symptoms, { cramps: 2 });
+  assert.equal(days[0].intermenstrual, false);
+  // Bearbeiten am Handy: gleiche ID wie am PC
+  const draft = { ...D.cycle.cycleToDraft(days[0]), bbtC: "36,62", clots: "yes" };
+  const r = D.cycle.cycleDraftToInput(draft);
+  assert.ok(r.ok);
+  const id = SD.saveCycleDay(c, l, r.input, { uuid, now });
+  assert.equal(id, "c-pc");
+  // Neuer Tag
+  const r2 = D.cycle.cycleDraftToInput({ ...D.cycle.emptyCycleDraft("2026-11-11"), flow: "light" });
+  SD.saveCycleDay(c, l, r2.input, { uuid, now });
+  days = SD.cycleDaysOf(c, l);
+  assert.deepEqual(days.map((d) => [d.date, d.flow, d.bbtC, d.clots]), [
+    ["2026-11-10", "medium", 36.62, true],
+    ["2026-11-11", "light", null, null],
+  ]);
+  assert.equal(SD.unsentSuper(l), 2);
+  const t = SD.superTables(l);
+  assert.equal(t.cycle_day.length, 2);
+  assert.equal(t.cycle_day[0].symptoms, '{"cramps":2}');
+  assert.equal(t.cycle_day[0].clots, 1);
+  // Löschen eines PC-Eintrags: Löschvermerk
+  SD.deleteCycleDay(c, l, "2026-11-10", now);
+  assert.equal(SD.cycleDaysOf(c, l).length, 1);
+  assert.equal(SD.superTables(l).deleted_record[0].id, "cycle_day:c-pc");
+  // Perioden und Vorhersage aus den Handy-Daten
+  assert.equal(D.cycle.cycles(SD.cycleDaysOf(c, l)).length, 1);
+});

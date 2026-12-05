@@ -162,7 +162,7 @@ function periodBars(bars, { color, format, label }) {
   const B = 34;
   const max = Math.max(720, ...bars.map((b) => b.value));
   const step = (W - Lp - 6) / Math.max(1, bars.length);
-  const bw = Math.max(4, step * 0.62);
+  const bw = Math.max(0.4, step * 0.62);
   const y = (v) => T + (1 - v / max) * (H - T - B);
   return `<svg class="pc-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">
     ${[0, 240, 480, 720].map((v) => `<line x1="${Lp}" x2="${W - 6}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="grid"/><text x="${Lp - 4}" y="${(y(v) + 3).toFixed(1)}" text-anchor="end">${v / 60} h</text>`).join("")}

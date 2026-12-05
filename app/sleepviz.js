@@ -16,6 +16,8 @@ const hours = (m) => F(m / 60, m % 60 === 0 ? 0 : 1);
 const nights = (n) => `${n} ${n === 1 ? "Nacht" : "Nächte"}`;
 const shortDate = (iso) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
 const every = (count, max) => Math.max(1, Math.ceil(count / max));
+/** Messpunkte eines Liniendiagramms: ab 90 Werten nur die Linie (1.233.0). */
+const dots = (list) => (list.length > 90 ? [] : list);
 
 const C = {
   ...COLOR,
@@ -109,7 +111,7 @@ function rechargeCard(range) {
   const Wd = 340, H = 130, L = 24, R = 4, T = 6, B = 18;
   const y = (v) => T + ((10 - v) / 20) * (H - T - B);
   const step = (Wd - L - R) / Math.max(1, ans.length);
-  const bw = Math.max(2, Math.min(14, step * 0.7));
+  const bw = Math.min(14, Math.max(0.4, step * 0.7));
   const ev = every(ans.length, 6);
   const chart =
     ans.length > 1
@@ -188,7 +190,8 @@ function sharesCard(range) {
 
 // ------------------------------------------------------------------ Schlafphasen je Nacht
 
-const MAX_BARS = 60;
+// 1.233.0: jede Nacht des gewählten Zeitraums wird gezeichnet (wie am PC ab 1.0.302).
+// Vorher höchstens 60 Balken – bei „12 Monate“ fehlten die älteren Nächte.
 const STACK = [
   { key: "deepMin", label: "Tief", color: C.deep },
   { key: "lightMin", label: "Leicht", color: C.light },
@@ -198,14 +201,13 @@ const STACK = [
 ];
 
 function phaseNightsCard(range, goalMin) {
-  const all = V().phaseNights(range.sleep);
-  if (!all.length) return "";
-  const list = all.slice(-MAX_BARS);
+  const list = V().phaseNights(range.sleep);
+  if (!list.length) return "";
   const top = V().niceRange([0, ...list.map((n) => n.sleepMin + n.wakeMin), goalMin ?? 0], 120).max;
   const Wd = 340, H = 190, L = 30, R = 4, T = 6, B = 18;
   const y = (m) => T + (1 - m / top) * (H - T - B);
   const step = (Wd - L - R) / list.length;
-  const bw = Math.max(2, Math.min(16, step * 0.7));
+  const bw = Math.min(16, Math.max(0.4, step * 0.7));
   const ev = every(list.length, 7);
   const body =
     V().niceRange([0, top], 120).ticks.map((t) => `${hline(L, Wd - R, y(t))}${text(L - 3, y(t) + 3, `${hours(t)} h`, "end")}`).join("") +
@@ -226,7 +228,7 @@ function phaseNightsCard(range, goalMin) {
     (goalMin ? hline(L, Wd - R, y(goalMin), "sleep-viz__goal") : "");
   return card(
     "Schlafphasen je Nacht",
-    `${nights(list.length)}${all.length > list.length ? ` (letzte ${MAX_BARS})` : ""}`,
+    nights(list.length),
     `${svg(Wd, H, "Schlafphasen je Nacht als gestapelte Balken", body)}
     ${legend([...STACK, ...(goalMin ? [{ label: `Schlafziel ${dur(goalMin)}`, color: C.orange, dashed: true }] : [])])}
     ${info(
@@ -240,15 +242,14 @@ function phaseNightsCard(range, goalMin) {
 // ------------------------------------------------------------------ Schlaffenster
 
 function windowCard(range) {
-  const all = V().sleepWindows(range.sleep);
-  if (!all.length) return "";
-  const list = all.slice(-MAX_BARS);
+  const list = V().sleepWindows(range.sleep);
+  if (!list.length) return "";
   const sum = V().windowSummary(list);
   const ax = V().niceRange([...list.map((w) => w.start), ...list.map((w) => w.end)], 60, 240);
   const Wd = 340, H = 200, L = 36, R = 4, T = 6, B = 18;
   const y = (m) => T + ((m - ax.min) / (ax.max - ax.min)) * (H - T - B);
   const step = (Wd - L - R) / list.length;
-  const bw = Math.max(2, Math.min(12, step * 0.6));
+  const bw = Math.min(12, Math.max(0.4, step * 0.6));
   const ev = every(list.length, 7);
   const ck = V().clockText;
   const body =
@@ -313,7 +314,8 @@ function caffeineCard(range, logs, contextFrom) {
   const split = V0.caffeineSleepSplit(logs.map((l) => ({ date: l.date, sleepMin: l.sleepMin })), range.context, contextFrom);
   if (!split.nights.length) return "";
   const ys = V0.niceRange(split.nights.map((n) => n.sleepMin), 60, 120);
-  const Wd = 340, H = 220, L = 30, R = 6, T = 8, B = 30;
+  // 1.233.0: mehr Platz unter der Grafik, sonst stößt „2 h“ an „Letztes Koffein“ (wie am PC).
+  const Wd = 340, H = 244, L = 30, R = 6, T = 8, B = 54;
   const y = (v) => T + (1 - (v - ys.min) / (ys.max - ys.min)) * (H - T - B);
   const colW = (Wd - L - R) / 2;
   const late = V0.LATE_CAFFEINE;
@@ -335,8 +337,8 @@ function caffeineCard(range, logs, contextFrom) {
             })
             .join("") +
           (g.stat.meanMin !== null ? `<line x1="${fx(cx - colW * 0.32)}" x2="${fx(cx + colW * 0.32)}" y1="${fx(y(g.stat.meanMin))}" y2="${fx(y(g.stat.meanMin))}" class="sleep-viz__groupmean"/>` : "") +
-          text(cx, H - 16, "Letztes Koffein") +
-          text(cx, H - 4, `${g.label} (${g.stat.count})`)
+          text(cx, H - 30, "Letztes Koffein") +
+          text(cx, H - 10, `${g.label} (${g.stat.count})`)
         );
       })
       .join("");
@@ -376,8 +378,9 @@ function heartCard(range) {
     list.map((n, i) => (i % ev === 0 ? text(x(i), H - 5, shortDate(n.date)) : "")).join("") +
     (hr.length > 1 ? `<path d="${path(hr, yH)}" fill="none" stroke="${C.sleep}" stroke-width="1.8"/>` : "") +
     (hrv.length > 1 ? `<path d="${path(hrv, yV)}" fill="none" stroke="${C.recovery}" stroke-width="1.8"/>` : "") +
-    hr.map((p) => `<circle cx="${fx(x(p.i))}" cy="${fx(yH(p.v))}" r="2.8" fill="${C.sleep}">${title(`${D.formatDate(p.date)}: niedrigste HF ${F(p.v)} /min`)}</circle>`).join("") +
-    hrv.map((p) => `<circle cx="${fx(x(p.i))}" cy="${fx(yV(p.v))}" r="2.8" fill="${C.recovery}">${title(`${D.formatDate(p.date)}: HRV ${F(p.v)} ms`)}</circle>`).join("");
+    // 1.233.0: ab 90 Nächten nur die Linie – die Punkte lägen sonst aneinander (wie am PC)
+    dots(hr).map((p) => `<circle cx="${fx(x(p.i))}" cy="${fx(yH(p.v))}" r="2.8" fill="${C.sleep}">${title(`${D.formatDate(p.date)}: niedrigste HF ${F(p.v)} /min`)}</circle>`).join("") +
+    dots(hrv).map((p) => `<circle cx="${fx(x(p.i))}" cy="${fx(yV(p.v))}" r="2.8" fill="${C.recovery}">${title(`${D.formatDate(p.date)}: HRV ${F(p.v)} ms`)}</circle>`).join("");
   const a = avg(hr);
   const b = avg(hrv);
   return card(

@@ -465,7 +465,7 @@ export function goalAdviceCard(db, card, t = today()) {
   const consent = G.parseConsent(db.settings.get(G.AI_CONSENT_KEY) ?? null);
   const title = "Empfehlungen zu deinen Hauptzielen";
   const link = (s) =>
-    `<button class="linkbtn small" data-act="icoach-ask" data-arg="${esc(`masterclass|${s.question}`)}">Masterclass: „${esc(s.title)}“ · ${esc(D.describePages ? D.describePages(s.pages) : `S. ${s.pages.join(", ")}`)}</button>`;
+    `<button class="linkbtn small" data-act="icoach-ask" data-arg="${esc(`${s.book}|${s.question}`)}">${esc(D.BOOKS[s.book].collection)}: „${esc(s.title)}“ · ${esc(D.describePages ? D.describePages(s.pages) : `S. ${s.pages.join(", ")}`)}</button>`;
   if (!goals.length) {
     return card("goal-advice", title, "", `<p class="muted">Noch keine Hauptziele gewählt – unter Settings → Hauptziele (z. B. Fettabbau, Muskelaufbau).</p>`, { wide: true });
   }
@@ -475,7 +475,7 @@ export function goalAdviceCard(db, card, t = today()) {
       "goal-advice",
       title,
       labels,
-      `<p class="muted small">Empfehlungen und Bewertungen deiner Werte gibt es erst mit Einwilligung unter Settings → Hauptziele. Bis dahin die passenden Stellen aus der Masterclass:</p>
+      `<p class="muted small">Empfehlungen und Bewertungen deiner Werte gibt es erst mit Einwilligung unter Settings → Hauptziele. Bis dahin die passenden Stellen aus der Masterclass Ultima-Edition:</p>
       ${G.goalReading(goals)
         .map((r) => `<h4 class="logs-sub">${esc(G.MAIN_GOAL_LABELS[r.goal])}</h4><ul class="plain-list">${r.sources.map((s) => `<li>${link(s)}</li>`).join("")}</ul>`)
         .join("")}`,
@@ -506,7 +506,7 @@ export function goalAdviceCard(db, card, t = today()) {
         <p>${esc(a.text)}</p><p class="muted small">Deine Werte: ${esc(a.basis)}</p>${link(a.source)}</div>`,
       )
       .join("")}</div>
-    <p class="card__note">Feste Regeln mit Grenzwerten aus „iCoach.Me – Die Masterclass“, gerechnet aus deinen Werten der letzten ${G.ADVICE_DAYS} Tage (mind. 4 Tage je Regel), wie am PC. Ersetzt keine ärztliche Beratung. Einwilligung vom ${esc(D.formatDate(consent.acceptedAt.slice(0, 10)))}.</p>`,
+    <p class="card__note">Feste Regeln mit Grenzwerten aus der Masterclass Ultima-Edition, gerechnet aus deinen Werten der letzten ${G.ADVICE_DAYS} Tage (mind. 4 Tage je Regel), wie am PC. Ersetzt keine ärztliche Beratung. Einwilligung vom ${esc(D.formatDate(consent.acceptedAt.slice(0, 10)))}.</p>`,
     { wide: true },
   );
 }

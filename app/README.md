@@ -3212,11 +3212,19 @@ Superhuman) gegen Schlafdauer, Einschlafdauer, Wachzeit, Tiefschlaf, HRV und Ruh
 - Geprüft: `node --test *.test.mjs` (247 bestanden, neu `stage.test.mjs`), Layout-Prüfung 159 Ansichten bei
   320/390/430 px ohne Funde.
 
-## Version 1.233.0 (04.12.2026): Quellenhinweis entfernt (wie PC 1.0.302)
+## Version 1.233.0 (04.12.2026): Quellenhinweis entfernt, Diagramme zeigen den ganzen Zeitraum (wie PC 1.0.302)
 
 - Training → Stage: Der Quellenhinweis unter Posing und Peak Week nennt keine fremde Marke und keinen
   fremden Autor mehr. Unter Posing steht nur noch „Kein Ersatz für Regelwerk und Coach.“, unter Peak Week
   der Verweis auf die Fachliteratur mit den Studien.
+- Body → Verlauf: Das Liniendiagramm zeichnet jetzt alle Messungen des gewählten Zeitraums. Vorher waren
+  es höchstens die letzten 60 Werte, daneben stand aber die Zahl aller Messungen – bei „12 Monate“ begann
+  die Kurve also mitten im Zeitraum. Ab 90 Punkten bleiben die einzelnen Punkte weg, damit die Linie
+  lesbar bleibt.
+- Sleep: „Schlafphasen je Nacht“ und „Schlaffenster je Nacht“ zeigen jede Nacht des Zeitraums statt
+  höchstens 60 Balken; der Zusatz „(letzte 60)“ entfällt. Die Balken werden entsprechend schmaler.
+- Sleep → „Koffein und Schlafdauer“: Die Beschriftung unter der Grafik hatte zu wenig Zeilenabstand,
+  „2 h“ und „Letztes Koffein“ lagen übereinander. Das Feld darunter ist jetzt höher.
 
 ## Version 1.232.0 (04.12.2026): Peak Week linksbündig und untereinander (wie PC 1.0.301)
 

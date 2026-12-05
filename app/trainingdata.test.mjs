@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as TR from "./trainingdata.js";
-import { plansFromRows } from "./core.js";
+import { lastSessionsFromRows, plansFromRows, usageFromRows } from "./core.js";
 
 let n = 0;
 const uuid = () => `00000000-0000-7000-8000-${String(++n).padStart(12, "0")}`;
@@ -117,4 +117,154 @@ test("Check-In: Pflichtbild, Pose, Abgleich nach neuem Export", () => {
   const pruned = TR.pruneTrain(r2, l);
   assert.equal(TR.unsentTrain(pruned), 0);
   assert.equal(Object.keys(pruned.rows).length, 0, "der PC hat das Foto – am Handy nichts mehr offen");
+});
+
+test("Körperwerte-Datei nimmt verwiesene Zeilen mit (Maschine, Sportart, Gym, Plan über mehrere Stufen)", () => {
+  const db = {
+    machine: { m1: { id: "m1", name: "Pushdown" }, m2: { id: "m2", name: "Rudern" } },
+    sport: {},
+    gym: { g1: { id: "g1", name: "Studio" } },
+    training_plan: { p1: { id: "p1", gym_id: "g1" } },
+    training_plan_day: { d1: { id: "d1", plan_id: "p1" } },
+    exercise: { e2: { id: "e2", machine_id: "m2" } },
+  };
+  const lookup = (t, id) => db[t]?.[id] ?? null;
+  const tables = {
+    exercise: [{ id: "e1", machine_id: "m1", sport_id: null }],
+    training_plan_exercise: [{ id: "x1", plan_day_id: "d1", exercise_id: "e2" }],
+    sleep_log: [{ id: "s1" }],
+  };
+  const out = TR.withReferences(tables, lookup);
+  assert.deepEqual(out.machine.map((r) => r.id).sort(), ["m1", "m2"]);
+  assert.deepEqual(out.exercise.map((r) => r.id).sort(), ["e1", "e2"]);
+  assert.deepEqual(out.training_plan_day.map((r) => r.id), ["d1"]);
+  assert.deepEqual(out.training_plan.map((r) => r.id), ["p1"]);
+  assert.deepEqual(out.gym.map((r) => r.id), ["g1"]);
+  assert.equal(out.sleep_log.length, 1);
+  assert.equal(tables.machine, undefined, "Eingabe bleibt unverändert");
+  // unbekannte Verweise bleiben, wie sie sind
+  const miss = TR.withReferences({ exercise: [{ id: "e9", machine_id: "fehlt" }] }, lookup);
+  assert.equal(miss.machine, undefined);
+});
+
+test("Maschinen am Handy (1.99.0): eigene anlegen/löschen, importierte nur Nummer, Notiz, Schlagworte", () => {
+  const r = raw();
+  r.machines = [{ id: "m-1", manufacturer: "gym80", folder: "gym80", category: "Plate Loaded", series: "Pure Kraft", name: "Chest Press", display_name: "Pure Kraft | Chest Press", muscle_groups: '["Brust"]', tags: "[]", archived: 0, origin: "import", created_at: "a", updated_at: "a" }];
+  const l = TR.emptyTrainLocal();
+  assert.throws(() => TR.saveMachine(r, l, { name: "", category: "X" }, { uuid, now }), /Namen/);
+  const own = TR.saveMachine(r, l, { name: "Hip Thrust", category: "Plate Loaded", series: "Eigenbau", muscleGroups: "Gesäß, Beinbeuger", tags: "Hip Thrust, OG" }, { uuid, now });
+  assert.equal(own.origin, "app");
+  assert.equal(own.manufacturer, "Eigene");
+  assert.equal(own.display_name, "Eigenbau | Hip Thrust");
+  assert.deepEqual(JSON.parse(own.muscle_groups), ["Gesäß", "Beinbeuger"]);
+  const imp = TR.saveMachine(r, l, { id: "m-1", name: "Anders", category: "Y", ownNumber: "12", tags: "blau", notes: "Sitz 4" }, { uuid, now });
+  assert.equal(imp.name, "Chest Press");
+  assert.equal(imp.own_number, "12");
+  assert.deepEqual(TR.machineTags(imp), ["blau"]);
+  const cat = TR.overlayCatalog(r, l, plansFromRows);
+  assert.equal(cat.machines.length, 2);
+  assert.throws(() => TR.deleteMachine(r, l, "m-1", { now }), /nicht gelöscht/);
+  TR.deleteMachine(r, l, own.id, { now });
+  assert.equal(TR.overlayCatalog(r, l, plansFromRows).machines.length, 1);
+});
+
+test("Einheit als Plan anlegen (1.148.0): ein Trainingstag, Sätze als Richtwerte, freier Name", () => {
+  const r = raw();
+  const local = TR.emptyTrainLocal();
+  const w = {
+    id: "w-1",
+    title: "push",
+    notes: "gut",
+    gymId: null,
+    exercises: [{ exerciseId: "ex-1", restSeconds: 120, notes: null, settings: { seatHeight: "3" }, sets: [{ reps: 10, weightKg: 80, isDone: true, isFailure: true, isWarmup: false, rp: {} }] }],
+  };
+  const input = TR.planInputFromWorkout(r, local, w, { fallbackName: "Training vom 25.11.2026" });
+  assert.equal(input.name, "push (2)");
+  assert.equal(input.days.length, 1);
+  assert.equal(input.days[0].name, "push");
+  assert.deepEqual(input.days[0].exercises[0].sets[0].reps, 10);
+  const id = TR.savePlan(r, local, input, { uuid, now, exercises: r.exercises });
+  const plan = TR.plansOf(r, local, r.exercises).find((p) => p.id === id);
+  assert.equal(plan.name, "push (2)");
+  assert.equal(plan.days[0].exercises[0].sets[0].weightKg, 80);
+  assert.equal(plan.days[0].exercises[0].settings.seatHeight, "3");
+  assert.throws(() => TR.planInputFromWorkout(r, local, { ...w, exercises: [] }, { fallbackName: "x" }), /keine Übungen/);
+  assert.equal(TR.planInputFromWorkout(r, local, { ...w, title: "" }, { fallbackName: "Training vom 25.11.2026" }).name, "Training vom 25.11.2026");
+});
+
+test("Muskelfokus auf dieselbe Übung an einer weiteren Maschine übertragen (1.192.0)", () => {
+  let n = 0;
+  const uuid = () => `u${++n}`;
+  const now = new Date("2026-11-29T10:00:00Z");
+  const raw = { schemaVersion: 88, machines: [], exercises: [{ id: "a", name: "Rear Delt Pull", machine_id: "t1" }], sports: [], pc: {}, focus: { machines: { t1: [["lats", 100]] }, exercises: { a: [["rear_delts", 70], ["traps_middle", 30]] } } };
+  const local = TR.emptyTrainLocal();
+  assert.equal(TR.copyExerciseFocus(raw, local, "a", "b", { uuid, now }), 2);
+  const rows = TR.trainTables(local).exercise_muscle_focus;
+  assert.deepEqual(rows.map((r) => [r.exercise_id, r.muscle, r.percent]), [["b", "rear_delts", 70], ["b", "traps_middle", 30]]);
+  // schon vorhanden: nichts doppelt
+  assert.equal(TR.copyExerciseFocus(raw, local, "a", "b", { uuid, now }), 0);
+  // Katalog: Fokus der neuen Übung sichtbar, der vom PC bleibt
+  const cat = TR.overlayCatalog(raw, local, () => []);
+  assert.deepEqual(cat.focus.exercises.b, [["rear_delts", 70], ["traps_middle", 30]]);
+  assert.deepEqual(cat.focus.exercises.a, [["rear_delts", 70], ["traps_middle", 30]]);
+  assert.deepEqual(cat.focus.machines.t1, [["lats", 100]]);
+  // Verweis auf die Übung geht mit
+  const withRefs = TR.withReferences(TR.trainTables(local), (t, id) => (t === "exercise" && id === "b" ? { id: "b", name: "Rear Delt Pull", machine_id: "t2" } : null));
+  assert.equal(withRefs.exercise[0].id, "b");
+});
+
+test("Übungsname: ab Schema 88 je Maschine eindeutig, vorher überall", () => {
+  const now = new Date("2026-11-29T10:00:00Z");
+  const pcEx = [{ id: "a", name: "Rear Delt Pull", machine_id: "t1", category: "strength" }, { id: "b", name: "Curl", machine_id: "t2", category: "strength" }];
+  const raw = { schemaVersion: 88, machines: [], exercises: pcEx, sports: [], pc: {} };
+  const all = pcEx;
+  // Übung an Turm 2 in „Rear Delt Pull“ umbenennen: erlaubt (andere Maschine)
+  const row = TR.saveExercise(raw, TR.emptyTrainLocal(), { id: "b", name: "Rear Delt Pull", category: "strength" }, { uuid: () => "x", now, all });
+  assert.equal(row.name, "Rear Delt Pull");
+  // freie Übung mit dem Namen einer freien Übung: abgelehnt
+  const free = [...pcEx, { id: "c", name: "Dips", machine_id: null, category: "strength" }];
+  assert.throws(() => TR.saveExercise(raw, TR.emptyTrainLocal(), { name: "dips", category: "strength" }, { uuid: () => "y", now, all: free }), /gibt es bereits/);
+  // Schema 87: überall eindeutig
+  const old = { ...raw, schemaVersion: 87 };
+  assert.throws(() => TR.saveExercise(old, TR.emptyTrainLocal(), { id: "b", name: "Rear Delt Pull", category: "strength" }, { uuid: () => "z", now, all }), /gibt es bereits/);
+});
+
+test("Einheit vom PC löschen (1.193.0): Löschvermerk, in makeDb ausgeblendet", async () => {
+  const { makeDb } = await import("./pcdb.js");
+  const local = TR.emptyTrainLocal();
+  TR.markWorkoutDeleted(local, "w-pc", new Date("2026-11-30T08:00:00Z"));
+  assert.deepEqual(TR.deletedWorkoutIds(local), ["w-pc"]);
+  assert.deepEqual(TR.trainTables(local).deleted_record, [{ id: "workout:w-pc", table_name: "workout", record_id: "w-pc", deleted_at: "2026-11-30T08:00:00.000Z" }]);
+  assert.equal(TR.unsentTrain(local), 1);
+  const w = (id) => ({ id, started_at: "2026-11-29T10:00:00Z", finished_at: "2026-11-29T11:00:00Z", title: id, created_at: "a", updated_at: "a" });
+  const db = makeDb({ pc: { workout: [w("w-pc"), w("w-2")] } }, { deletedWorkouts: TR.deletedWorkoutIds(local) });
+  assert.deepEqual(db.workouts.map((x) => x.id), ["w-2"]);
+});
+
+test("gelöschte Einheit vom PC verschwindet sofort aus „Letztes Mal“ und der Nutzung", () => {
+  const r = raw();
+  const wo = (id, date) => ({ id, date, start_time: "10:00", status: "done", created_at: date });
+  r.pc.workout = [wo("w-alt", "2026-11-20"), wo("w-neu", "2026-11-27")];
+  r.pc.workout_exercise = [
+    { id: "we-alt", workout_id: "w-alt", exercise_id: "ex-1", position: 0 },
+    { id: "we-neu", workout_id: "w-neu", exercise_id: "ex-1", position: 0 },
+  ];
+  r.pc.workout_set = [
+    { id: "s-alt", workout_exercise_id: "we-alt", position: 0, reps: 10, weight_kg: 60 },
+    { id: "s-neu", workout_exercise_id: "we-neu", position: 0, reps: 8, weight_kg: 80 },
+  ];
+  r.last = lastSessionsFromRows(r.pc.workout, r.pc.workout_exercise, r.pc.workout_set);
+  r.usage = usageFromRows(r.pc.workout, r.pc.workout_exercise);
+  assert.equal(r.last["ex-1"].date, "2026-11-27");
+  const l = TR.emptyTrainLocal();
+  TR.markWorkoutDeleted(l, "w-neu", now);
+  const cat = TR.overlayCatalog(r, l, plansFromRows);
+  assert.equal(cat.last["ex-1"].date, "2026-11-20");
+  assert.equal(cat.last["ex-1"].sets[0].weightKg, 60);
+  assert.deepEqual(cat.usage["ex-1"], { workouts: ["w-alt"], last: "2026-11-20" });
+  // die letzte Einheit gelöscht: kein „Letztes Mal“ mehr
+  TR.markWorkoutDeleted(l, "w-alt", now);
+  assert.equal(TR.overlayCatalog(r, l, plansFromRows).last["ex-1"], undefined);
+  // Katalog vom PC bleibt unverändert
+  assert.equal(r.last["ex-1"].date, "2026-11-27");
 });

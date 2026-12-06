@@ -3026,6 +3026,28 @@ body.is-searching #quick-meal .plt-mini { display: flex; }
   min-height: 48px;
 }
 
+/* Lesbar auf der dunklen Karte (1.249.0): Knopf „Normal“ und Gym-Auswahl erben sonst die weiße
+   Schrift der Karte und stehen weiß auf hell. Feste Farben, auch im dunklen Modus. */
+.start-card .start-card__second {
+  background: #fff;
+  border: 1px solid #c3d2e4;
+  color: #0b2a4a;
+  -webkit-text-fill-color: #0b2a4a;
+  font-weight: 700;
+}
+.start-card__row select {
+  min-height: 48px;
+  background-color: #fff;
+  border: 1px solid #c3d2e4;
+  color: #0b2a4a;
+  -webkit-text-fill-color: #0b2a4a;
+  font-weight: 600;
+  opacity: 1;
+}
+.start-card__row select option {
+  color: #0b2a4a;
+}
+
 /* Kacheln: zwei Spalten, Name über einem kurzen Zusatz */
 .start-tiles {
   display: grid;

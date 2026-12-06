@@ -3400,3 +3400,9 @@ Superhuman) gegen Schlafdauer, Einschlafdauer, Wachzeit, Tiefschlaf, HRV und Ruh
   dann getrennt „Offen“, „Automatisch aus der App“ (HRT-Gaben) und aufklappbar „Erledigt · n“.
 - „Heute einzutragen“ steht direkt unter den To-dos und ist zugeklappt, wenn alles eingetragen ist
   („5 von 5 ✓“). Danach folgen die eigenen Listen und die Wochen-/Monatsübersicht.
+
+## Version 1.249.0 (07.12.2026): Startkarte im Training lesbar
+
+- **Training → Startkarte „Als Nächstes“:** Der Knopf „Normal“ und die Gym-Auswahl erbten die weiße
+  Schrift der dunklen Karte und waren auf hellem Grund nicht lesbar. Jetzt dunkle Schrift auf Weiß
+  (`.start-card .start-card__second`, `.start-card__row select`), auch im dunklen Modus.

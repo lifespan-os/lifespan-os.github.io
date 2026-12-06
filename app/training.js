@@ -16,7 +16,7 @@ import * as CD from "./checklistdata.js";
 import { buildDb, today } from "./diary.js";
 import { hasWearable, wearableOf, workoutHeartHtml, workoutHeartOf } from "./heart.js";
 import { energyHtml, focusIndex, machinesOf, stepGoalBar } from "./overview.js";
-import { REVIEW_LAYOUT_KEY, viewCardioTab, viewProgressTab, viewReviewTab } from "./trainingstats.js";
+import { REVIEW_LAYOUT_KEY, cardioSessionsFull, viewCardioTab, viewProgressTab, viewReviewTab } from "./trainingstats.js";
 import { DB_LAYOUT_KEY, viewCheckinsTab, viewDatabaseTab } from "./trainingdb.js";
 import { posingTabHtml } from "./posing.js";
 import { peakWeekTabHtml, posingGuideHtml } from "./stage.js";
@@ -160,6 +160,42 @@ export function restStreak(statuses, date) {
   return n;
 }
 
+/**
+ * „Diese Woche“ (Vorschlag B, wie PC 06.12.2026): Mo–So mit Einheiten und Ruhetagen, Kraft und
+ * Cardio getrennt, Zeitanteil. Rechnung `weekOverview` aus pcdomain.js (= src/domain/weekOverview.ts).
+ */
+export function weekOverviewHtml(summaries, statuses, cardio) {
+  const W = D.weekOverview;
+  const offset = Math.min(0, Number(X.S.trainWeek ?? 0) || 0);
+  const day0 = today();
+  const monday = P.addDays(W.mondayOf(day0), offset * 7);
+  const wk = W.summarizeWeek(monday, summaries, cardio, statuses);
+  const title = offset === 0 ? "Diese Woche" : offset === -1 ? "Letzte Woche" : "Woche";
+  const cell = (d) => {
+    const main = d.entries[0];
+    const tone = main ? main.kind : d.status ?? "empty";
+    const label = main ? `${main.title} (${W.WEEK_KIND_LABELS[main.kind]})` : d.status === "rest" ? "Restday" : d.status === "sick" ? "Krankheit" : "kein Eintrag";
+    const inner = `<span class="wk-day__wd">${d.weekday}</span><b>${d.day}</b><span class="wk-day__dot" aria-hidden="true"></span>`;
+    return main
+      ? `<button type="button" class="wk-day wk-day--${tone}${d.date === day0 ? " is-today" : ""}" data-act="train-open" data-arg="${esc(main.id)}" aria-label="${esc(`${d.weekday} ${d.day}.: ${label} öffnen`)}">${inner}</button>`
+      : `<span class="wk-day wk-day--${tone}${d.date === day0 ? " is-today" : ""}" role="img" aria-label="${esc(`${d.weekday} ${d.day}.: ${label}`)}">${inner}</span>`;
+  };
+  const share = wk.strengthShare;
+  const pct = share === null ? null : Math.round(share * 100);
+  const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+  return `<section class="card card--training wk" aria-label="${title}">
+    <div class="wk__head"><h3>${title}</h3><span class="muted small">${esc(W.weekLabel(monday))}</span></div>
+    <div class="wk__nav"><button class="btn sm" data-act="train-week" data-arg="-1">‹ Vorwoche</button>${offset < 0 ? `<button class="btn sm" data-act="train-week" data-arg="1">Folgewoche ›</button>` : ""}</div>
+    <div class="wk__days">${wk.days.map(cell).join("")}</div>
+    <div class="wk__tiles">
+      <div class="wk__tile wk__tile--strength"><span class="wk__label">Kraft</span><b class="wk__value">${F(wk.strength.minutes)} min</b><span class="small">${n(wk.strength.sessions, "Einheit", "Einheiten")} · ${F(wk.strength.volumeKg)} kg</span></div>
+      <div class="wk__tile wk__tile--cardio"><span class="wk__label">Cardio</span><b class="wk__value">${F(wk.cardio.minutes)} min</b><span class="small">${n(wk.cardio.sessions, "Einheit", "Einheiten")} · ${F(wk.cardio.distanceKm, 2)} km${wk.cardio.avgWatt !== null ? ` · Ø ${wk.cardio.avgWatt} W` : ""}</span></div>
+    </div>
+    ${pct !== null ? `<div class="wk__bar" role="img" aria-label="${pct} Prozent Kraft, ${100 - pct} Prozent Cardio"><span class="wk__bar-s" style="width:${pct}%"></span><span class="wk__bar-c" style="width:${100 - pct}%"></span></div>` : ""}
+    <p class="small muted">Gesamt <b>${F(wk.total.minutes)} min</b> · ${n(wk.total.sessions, "Einheit", "Einheiten")}${wk.restDays ? ` · ${n(wk.restDays, "Ruhetag", "Ruhetage")}` : ""}${wk.sickDays ? ` · ${n(wk.sickDays, "Krankheitstag", "Krankheitstage")}` : ""}${pct !== null ? ` · ${pct} % Kraft / ${100 - pct} % Cardio` : ""}</p>
+  </section>`;
+}
+
 export function workoutsTab() {
   const S = X.S;
   const db = buildDb();
@@ -176,6 +212,20 @@ export function workoutsTab() {
     const gymId = gymOf.get(w.id) ?? null;
     return { ...sum, gymId, gymName: gymId ? (gymNames.get(gymId) ?? null) : null };
   });
+  // Cardio-Blöcke je Einheit (Wochenübersicht und Art je Einheit, 06.12.2026)
+  let cardio = [];
+  try {
+    cardio = cardioSessionsFull(db);
+  } catch {
+    cardio = [];
+  }
+  const cardioBlocks = new Map();
+  for (const c of cardio) cardioBlocks.set(c.workoutId, (cardioBlocks.get(c.workoutId) ?? 0) + c.blocks);
+  const kindOf = (w) => {
+    const b = cardioBlocks.get(w.id);
+    if (b === undefined) return "strength";
+    return w.volumeKg > 0 || w.setCount > b ? "mixed" : "cardio";
+  };
   const sort = S.trainSort ?? D.workoutList.DEFAULT_WORKOUT_SORT;
   const rows = D.workoutList.sortTrainingRows(D.checkin.trainingRows(summaries, statuses), sort.key, sort.direction);
   const plans = S.catalog.plans ?? [];
@@ -298,7 +348,7 @@ export function workoutsTab() {
           }
           const w = row.workout;
           return `<li class="train-row"><span class="train-row__date">${fmtDate(w.date)}${w.startTime ? `<span class="muted small">${esc(w.startTime)} Uhr</span>` : ""}</span>
-            <span class="train-row__main"><strong>${esc(w.title)}</strong>${w.status === "active" ? ' <span class="status-pill status-pill--active">läuft</span>' : ""}${w.competition ? `<span class="small train-row__comp">${esc(HX.describeCompetition(w.competition))}</span>` : ""}
+            <span class="train-row__main"><strong>${esc(w.title)}</strong> <span class="wo-kind wo-kind--${kindOf(w)}">${D.weekOverview.WEEK_KIND_LABELS[kindOf(w)]}</span>${w.status === "active" ? ' <span class="status-pill status-pill--active">läuft</span>' : ""}${w.competition ? `<span class="small train-row__comp">${esc(HX.describeCompetition(w.competition))}</span>` : ""}
               ${w.gymName ? `<span class="small train-row__gym">🏋️ ${esc(w.gymName)}</span>` : ""}
               <span class="muted small">${[
                 `${w.exerciseCount} ${w.exerciseCount === 1 ? "Übung" : "Übungen"}`,
@@ -318,6 +368,7 @@ export function workoutsTab() {
   return `<section class="card card--training" id="workouts-title">
       <div class="card__head"><h3>Trainingseinheiten</h3><div class="segmented" role="group" aria-label="Darstellung der Einheiten"><button type="button" class="${view === "list" ? "is-active" : ""}" data-act="train-view" data-arg="list" aria-pressed="${view === "list"}">Liste</button><button type="button" class="${view === "calendar" ? "is-active" : ""}" data-act="train-view" data-arg="calendar" aria-pressed="${view === "calendar"}">Kalender</button></div></div>
       ${actions}
+      ${weekOverviewHtml(summaries, statuses, cardio)}
       ${banner}
       ${activeBanner}
       ${notice()}

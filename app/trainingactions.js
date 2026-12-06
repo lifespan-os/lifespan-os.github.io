@@ -54,6 +54,11 @@ export const trainingActions = {
   "train-backfill": () => X.startBackfill(today()),
   // Kalender der Einheiten (1.103.0)
   "train-backfill-on": (el) => X.startBackfill(el.dataset.arg || today()),
+  // Wochenübersicht: Vorwoche / Folgewoche (06.12.2026)
+  "train-week": (el) => {
+    X.S.trainWeek = Math.min(0, (Number(X.S.trainWeek ?? 0) || 0) + Number(el.dataset.arg || 0));
+    X.rerender();
+  },
   "train-view": (el) => {
     X.S.trainView = el.dataset.arg === "calendar" ? "calendar" : "list";
     try {

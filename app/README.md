@@ -3365,3 +3365,16 @@ Superhuman) gegen Schlafdauer, Einschlafdauer, Wachzeit, Tiefschlaf, HRV und Ruh
   senden“ an den PC.
 - Logik in `recipeshare.js`, Tests `node --test recipeshare.test.mjs` (5 Tests, auch eine Datei im
   PC-Format und Hin-und-zurück).
+
+## Version 1.245.0 (06.12.2026): Wochenübersicht in Einheiten, Cardio bearbeiten, Stack zurück (wie PC)
+
+- **Training → Einheiten:** neue Karte „Diese Woche“ (Vorschlag B): Montag–Sonntag mit farbigen Tagen
+  (Kraft blau, Cardio orange, Restday grün, Krankheit rot, heute umrandet; Klick öffnet die Einheit),
+  darunter Kraft und Cardio getrennt (Minuten, Einheiten, kg bzw. km und Ø Watt), Zeitanteil als Balken
+  und die Gesamtzeit mit Ruhetagen. „‹ Vorwoche“ / „Folgewoche ›“ blättern (`train-week`). Rechnung
+  `weekOverview` in `pcdomain.js` (= `src/domain/weekOverview.ts`, Tests am PC), Cardio-Blöcke aus
+  `cardioSessionsFull`. In der Liste steht an jeder Einheit ihre Art (Kraft, Cardio, Kraft + Cardio).
+- **Training → Cardio → Cardio-Einheiten:** jede Zeile hat „Bearbeiten“ und öffnet die Einheit im
+  Editor (`edit-workout`).
+- **Nutrition → Datenbanken → Supplementdatenbank:** Wer einen Stack oder ein Supplement bearbeitet,
+  kommt mit einem Tipp auf den Reiter „Supplementdatenbank“ zurück zur Liste (wie „Abbrechen“).

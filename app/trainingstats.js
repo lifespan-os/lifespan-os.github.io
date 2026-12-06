@@ -784,7 +784,7 @@ export function viewCardioTab() {
                 (s) => `<li class="train-row"><span class="train-row__date">${fmtDate(s.date)}</span><span class="train-row__main"><strong>${esc(s.exerciseName)}</strong> <span class="muted small">· ${esc(label(s.kind))}</span>
                   <span class="small">${esc(D.cardio.formatDuration(s.durationSeconds) || "–")} · ${s.distanceM > 0 ? `${F(s.distanceM / 1000, 2)} km` : "–"} · ${esc(D.cardio.cardioPace(s.kind, s.durationSeconds, s.distanceM) ?? "–")}</span>
                   <span class="muted small">Ø Puls ${s.hrAvg !== null ? F(s.hrAvg) : "–"} · Ø Watt ${s.powerAvg !== null ? F(s.powerAvg) : "–"} · ${s.kcal !== null ? `${F(s.kcal)} kcal` : "– kcal"}${s.deviceKcal !== null || s.deviceKcalNet !== null ? ` (Gerät ${[s.deviceKcal !== null ? `${F(s.deviceKcal)} brutto` : "", s.deviceKcalNet !== null ? `${F(s.deviceKcalNet)} netto` : ""].filter(Boolean).join(" / ")})` : ""}</span>
-                  <span class="muted small">${esc(s.methods.map(D.cardio.cardioMethodLabel).join(", ") || "–")}</span></span></li>`,
+                  <span class="muted small">${esc(s.methods.map(D.cardio.cardioMethodLabel).join(", ") || "–")}</span></span><span class="train-row__acts"><button class="linkbtn" data-act="edit-workout" data-arg="${esc(s.workoutId)}" aria-label="${esc(s.exerciseName)} vom ${fmtDate(s.date)} bearbeiten">Bearbeiten</button></span></li>`,
               )
               .join("")}</ul>`
           : `<p class="muted">Keine Einträge im gewählten Zeitraum.</p>`

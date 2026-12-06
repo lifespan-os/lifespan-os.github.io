@@ -3904,3 +3904,36 @@ option.meal-opt--free { color: var(--ok-text); }
 .neat-act__row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .neat-act .check-row { display: flex; gap: 10px; align-items: flex-start; margin: 6px 0 2px; font-size: .9rem; }
 .neat-act .check-row input { margin-top: 3px; flex: none; }
+
+/* Training → Einheiten: Wochenübersicht (Vorschlag B, 06.12.2026, wie PC) */
+:root { --kind-cardio-ink: #8F4A00; }
+html[data-theme="dark"] { --kind-cardio-ink: #F7B65E; }
+.wk { display: flex; flex-direction: column; gap: 10px; }
+.wk__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.wk__head h3 { margin: 0; }
+.wk__nav { display: flex; gap: 6px; flex-wrap: wrap; }
+.wk__days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.wk-day { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; font: inherit; --kind: transparent; }
+button.wk-day { cursor: pointer; }
+.wk-day__wd { font-size: 11px; color: var(--muted); }
+.wk-day b { font-size: 14px; }
+.wk-day__dot { width: 6px; height: 6px; border-radius: 3px; background: var(--kind); }
+.wk-day--strength, .wk-day--mixed { --kind: var(--kind-strength); border-color: var(--kind-strength); background: color-mix(in srgb, var(--kind-strength) 14%, transparent); }
+.wk-day--cardio { --kind: var(--kind-cardio); border-color: var(--kind-cardio); background: color-mix(in srgb, var(--kind-cardio) 18%, transparent); }
+.wk-day--rest { --kind: var(--kind-rest); border-color: var(--kind-rest); background: var(--kind-rest-fill); }
+.wk-day--sick { --kind: var(--kind-sick); border-color: var(--kind-sick); background: var(--kind-sick-fill); }
+.wk-day.is-today { outline: 2px solid var(--blue); outline-offset: 1px; }
+.wk__tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.wk__tile { min-width: 0; display: flex; flex-direction: column; gap: 2px; border-radius: 10px; padding: 10px 12px; }
+.wk__tile--strength { background: color-mix(in srgb, var(--kind-strength) 14%, transparent); }
+.wk__tile--cardio { background: color-mix(in srgb, var(--kind-cardio) 18%, transparent); }
+.wk__label { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.wk__tile--strength .wk__label, .wk__tile--strength .wk__value { color: var(--kind-strength); }
+.wk__tile--cardio .wk__label, .wk__tile--cardio .wk__value { color: var(--kind-cardio-ink); }
+.wk__value { font-size: 1.5rem; font-weight: 800; line-height: 1.1; }
+.wk__bar { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: var(--c-sunken); }
+.wk__bar-s { background: var(--kind-strength); }
+.wk__bar-c { background: var(--kind-cardio); }
+.wk p { margin: 0; }
+.wo-kind { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; white-space: nowrap; color: var(--kind-strength); background: color-mix(in srgb, var(--kind-strength) 14%, transparent); }
+.wo-kind--cardio { color: var(--kind-cardio-ink); background: color-mix(in srgb, var(--kind-cardio) 18%, transparent); }

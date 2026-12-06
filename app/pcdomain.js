@@ -27050,31 +27050,30 @@ function machinePickerOptions(machines, exercises, gym) {
     const exact = [gymNo, m.ownNumber, m.gymNumber].filter(
       (n3) => !!n3 && n3.trim() !== ""
     );
-    const extra = inGym ? 0 : 2;
-    if (linked.length === 0) {
+    const extra = inGym ? 0 : 3;
+    out.push({
+      id: `m:${m.id}`,
+      label: m.displayName,
+      detail: linked.length === 0 ? info : `${info} \xB7 ${linked.length === 1 ? "1 \xDCbung" : `${linked.length} \xDCbungen`}`,
+      priority: extra,
+      machineId: m.id,
+      exerciseId: null,
+      exact,
+      keywords,
+      isMachine: true,
+      exerciseCount: linked.length
+    });
+    for (const e of linked) {
       out.push({
-        id: `m:${m.id}`,
-        label: m.displayName,
-        detail: info,
+        id: `e:${e.id}`,
+        label: e.name,
+        detail: e.name === m.displayName ? info : `${m.displayName} \xB7 ${info}`,
         priority: 1 + extra,
         machineId: m.id,
-        exerciseId: null,
+        exerciseId: e.id,
         exact,
         keywords
       });
-    } else {
-      for (const e of linked) {
-        out.push({
-          id: `e:${e.id}`,
-          label: e.name,
-          detail: e.name === m.displayName ? info : `${m.displayName} \xB7 ${info}`,
-          priority: extra,
-          machineId: m.id,
-          exerciseId: e.id,
-          exact,
-          keywords
-        });
-      }
     }
   }
   return out;
@@ -61452,6 +61451,104 @@ function guessFoodInput(g2, today) {
     archived: false
   };
 }
+
+// src/domain/weekOverview.ts
+var weekOverview_exports = {};
+__export(weekOverview_exports, {
+  WEEK_KIND_LABELS: () => WEEK_KIND_LABELS,
+  mondayOf: () => mondayOf,
+  summarizeWeek: () => summarizeWeek,
+  weekLabel: () => weekLabel
+});
+var WEEKDAYS2 = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+function mondayOf(iso2) {
+  const [y, m, d] = iso2.split("-").map(Number);
+  const date = new Date(y ?? 2e3, (m ?? 1) - 1, d ?? 1);
+  const back = (date.getDay() + 6) % 7;
+  return addDaysIso(iso2, -back);
+}
+function summarizeWeek(monday, workouts, cardio, statuses) {
+  const dates = WEEKDAYS2.map((_, i) => addDaysIso(monday, i));
+  const inWeek2 = new Set(dates);
+  const cardioBy = /* @__PURE__ */ new Map();
+  for (const c of cardio) {
+    if (!inWeek2.has(c.date)) continue;
+    const list3 = cardioBy.get(c.workoutId) ?? [];
+    list3.push(c);
+    cardioBy.set(c.workoutId, list3);
+  }
+  const strength = { sessions: 0, minutes: 0, sets: 0, volumeKg: 0 };
+  const cardioSum = { sessions: 0, minutes: 0, distanceKm: 0, avgWatt: null };
+  let wattSum = 0;
+  let wattTime = 0;
+  const entriesBy = /* @__PURE__ */ new Map();
+  const sorted = [...workouts].filter((w) => inWeek2.has(w.date)).sort((a2, b) => a2.date.localeCompare(b.date));
+  for (const w of sorted) {
+    const blocks = cardioBy.get(w.id) ?? [];
+    const cardioSec = blocks.reduce((s, c) => s + Math.max(0, c.durationSeconds), 0);
+    const cardioBlocks2 = blocks.reduce((s, c) => s + Math.max(0, c.blocks), 0);
+    const strengthSets = Math.max(0, w.setCount - cardioBlocks2);
+    const hasStrength = w.volumeKg > 0 || strengthSets > 0;
+    const hasCardio = blocks.length > 0;
+    const kind = hasCardio ? hasStrength ? "mixed" : "cardio" : "strength";
+    const cardioMin = Math.round(cardioSec / 60);
+    const minutes3 = w.durationMin ?? (hasCardio ? cardioMin : null);
+    const active = w.status === "active";
+    const list3 = entriesBy.get(w.date) ?? [];
+    list3.push({ id: w.id, title: w.title, kind, minutes: minutes3, active });
+    entriesBy.set(w.date, list3);
+    if (active) continue;
+    if (hasStrength) {
+      strength.sessions += 1;
+      strength.sets += strengthSets;
+      strength.volumeKg += Math.max(0, w.volumeKg);
+      strength.minutes += Math.max(0, (minutes3 ?? 0) - (hasCardio ? cardioMin : 0));
+    }
+    if (hasCardio) {
+      cardioSum.sessions += 1;
+      cardioSum.minutes += cardioMin;
+      for (const c of blocks) {
+        cardioSum.distanceKm += Math.max(0, c.distanceM) / 1e3;
+        if (c.powerAvg !== null && c.durationSeconds > 0) {
+          wattSum += c.powerAvg * c.durationSeconds;
+          wattTime += c.durationSeconds;
+        }
+      }
+    }
+  }
+  cardioSum.avgWatt = wattTime > 0 ? Math.round(wattSum / wattTime) : null;
+  const statusBy = new Map(statuses.filter((s) => inWeek2.has(s.date)).map((s) => [s.date, s.kind]));
+  const days3 = dates.map((date, i) => ({
+    date,
+    weekday: WEEKDAYS2[i] ?? "",
+    day: Number(date.slice(8, 10)),
+    entries: entriesBy.get(date) ?? [],
+    status: statusBy.get(date) ?? null
+  }));
+  const totalMinutes = strength.minutes + cardioSum.minutes;
+  const sessions2 = sorted.filter((w) => w.status !== "active").length;
+  return {
+    monday,
+    sunday: dates[6] ?? monday,
+    days: days3,
+    strength,
+    cardio: cardioSum,
+    total: { sessions: sessions2, minutes: totalMinutes },
+    restDays: days3.filter((d) => d.status === "rest").length,
+    sickDays: days3.filter((d) => d.status === "sick").length,
+    strengthShare: totalMinutes > 0 ? strength.minutes / totalMinutes : null
+  };
+}
+function weekLabel(monday) {
+  const end = addDaysIso(monday, 6);
+  const short = (iso2) => `${iso2.slice(8, 10)}.${iso2.slice(5, 7)}.`;
+  return `${short(monday)}\u2013${short(end)}`;
+}
+var WEEK_KIND_LABELS = {
+  strength: "Kraft",
+  cardio: "Cardio",
+  mixed: "Kraft + Cardio"
+};
 export {
   AKH_REFERENCES,
   ANS_INFO,
@@ -61838,6 +61935,7 @@ export {
   waterGlasses,
   waterPercent,
   waterSummary,
+  weekOverview_exports as weekOverview,
   weekReview_exports as weekReview,
   weekdayName,
   weeklyAnalysis,

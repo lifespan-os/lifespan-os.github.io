@@ -152,6 +152,10 @@ function suppRowHtml(s) {
 /** Nutrition → Datenbanken → Supplementdatenbank. */
 export function viewSuppDb() {
   const S = X.S;
+  // Zurück aus dem Stack- bzw. Supplement-Editor über den Reiter „Supplementdatenbank“ (06.12.2026):
+  // ein offener Editor gilt dann als abgebrochen.
+  S.stackEdit = null;
+  S.suppEditDb = null;
   const st = (S.suppDb ??= { query: "", archived: false });
   const { db, list } = suppLookup();
   const shown = SB.filterSupplements(list, st);

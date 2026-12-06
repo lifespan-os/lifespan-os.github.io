@@ -2951,6 +2951,137 @@ body.is-searching #quick-meal .plt-search-extra { display: none; }
 body.is-searching #quick-meal .plt-searchbar { position: sticky; top: var(--head-h, 90px); z-index: 5; margin: -4px -4px 6px; padding: 6px 4px; background: var(--surface); border-bottom: 1px solid var(--line); }
 body.is-searching #quick-meal .plt-searchbar__done { display: inline-flex; }
 body.is-searching #quick-meal .plt-mini { display: flex; }
+/* Kopfkarte der Trainingsseite (Entwurf 06.12.2026): dunkle Karte mit „Als Nächstes“, großem
+   Startknopf und den übrigen Wegen als Kacheln. Dunkel, damit sie sich vom Rest abhebt und man
+   im Gym mit einem Blick sieht, was ansteht. */
+.start-card {
+  gap: 10px;
+  margin: 2px 0 10px;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--ci-recovery);
+  color: #fff;
+  box-shadow: var(--shadow);
+}
+
+.start-card__eyebrow {
+  margin: 0;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #9fb4cc;
+}
+
+.start-card__title {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.15;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+.start-card__sub {
+  margin: 0;
+  font-size: .86rem;
+  color: #c3d2e4;
+}
+
+.start-card__note {
+  margin: 0;
+  font-size: .86rem;
+  color: #ffd9a8;
+}
+
+/* Hinweis aus der HRV-Regel: heller Kasten, damit er auf Dunkel lesbar bleibt */
+.start-card__warn {
+  margin: 2px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fdf3e2;
+  color: #5a3a09;
+  font-size: .86rem;
+}
+
+/* Zeile unter dem Startknopf: „Normal“ und die Gym-Auswahl nebeneinander */
+.start-card__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.start-card__row .field {
+  flex: 1 1 10rem;
+  min-width: 0;
+  margin: 0;
+}
+
+.start-card__row .field label {
+  color: #9fb4cc;
+}
+
+.start-card__second {
+  flex: 0 1 8rem;
+  min-height: 48px;
+}
+
+/* Kacheln: zwei Spalten, Name über einem kurzen Zusatz */
+.start-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.start-tile {
+  display: grid;
+  gap: 2px;
+  min-height: 60px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  text-align: left;
+  color: var(--fg);
+}
+
+.start-tile[disabled] {
+  opacity: .5;
+}
+
+.start-tile__name {
+  font-weight: 700;
+}
+
+.start-tile__hint {
+  font-size: .78rem;
+  color: var(--muted);
+}
+
+.start-tile--rest {
+  background: #e8f6ee;
+  border-color: #bfe3cd;
+}
+
+.start-tile--rest .start-tile__name {
+  color: var(--ok-text);
+}
+
+.start-tile--sick {
+  background: #fdeceb;
+  border-color: #f2c4c1;
+}
+
+.start-tile--sick .start-tile__name {
+  color: var(--danger);
+}
+
+.start-tile.is-on {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
 /* 1.185.0: Training → Einheiten mit einem Hauptknopf „Heute: … starten“ (wie PC 1.0.254) */
 .start-hero { display: grid; gap: 8px; margin: 6px 0 4px; }
 .start-hero__main { min-height: 56px; font-size: 1.05rem; white-space: normal; text-align: center; }

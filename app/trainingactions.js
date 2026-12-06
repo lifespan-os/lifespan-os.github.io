@@ -46,10 +46,20 @@ export const trainingActions = {
   "train-start-plan-day": (el) => X.startPlanDay(el.dataset.arg),
   // „Heute: … starten“ bzw. „Leichter starten (−20 %)“ (1.185.0)
   "train-start-today": (el) => X.startPlanDay(el.dataset.arg, el.dataset.light === "1"),
-  // „Anderes Training, Cardio oder nachtragen“ auf- und zuklappen (bleibt für die Sitzung)
-  "train-more": () => {
-    X.S.trainMore = !X.S.trainMore;
+  // Auswahl „Trainingstag oder Cardio“ auf- und zuklappen (bleibt für die Sitzung).
+  // Mit Argument (Kachel „Trainingstag“ bzw. „Cardio“, 06.12.2026) klappt sie auf und das
+  // passende Feld bekommt den Schreibzeiger – sonst sucht man es unter der Karte.
+  "train-more": (el) => {
+    const ziel = el?.dataset?.arg || "";
+    X.S.trainMore = ziel ? true : !X.S.trainMore;
     X.rerender();
+    if (!ziel) return;
+    setTimeout(() => {
+      const feld = document.getElementById(ziel === "cardio" ? "w-cardio" : "w-from-plan");
+      if (!feld) return;
+      feld.scrollIntoView({ block: "center" });
+      feld.focus();
+    }, 0);
   },
   "train-backfill": () => X.startBackfill(today()),
   // Kalender der Einheiten (1.103.0)

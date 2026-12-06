@@ -274,24 +274,65 @@ export function workoutsTab() {
   const hrvRule = D.hrvRuleToday(O.measurementsBetween(db, O.HRV_METRIC_ID, P.addDays(day0, -8), day0), day0);
   const dayButtons = `<button class="btn ${todayStatus?.kind === "rest" ? "primary" : ""}" data-act="train-day" data-arg="${todayStatus?.kind === "rest" ? "" : "rest"}" aria-pressed="${todayStatus?.kind === "rest"}" title="Heute kein Training – Regeneration">🛏 Restday</button>
         <button class="btn ${todayStatus?.kind === "sick" ? "primary" : ""}" data-act="train-day" data-arg="${todayStatus?.kind === "sick" ? "" : "sick"}" aria-pressed="${todayStatus?.kind === "sick"}" title="Heute kein Training wegen Krankheit">🌡 Krankheit</button>`;
-  const hero = `<div class="start-hero">
-      ${hrvRule && !a ? `<p class="warn small" role="status">${esc(D.hrvRuleText(hrvRule))}</p>` : ""}
+  // Kopfkarte der Trainingsseite (Entwurf vom 06.12.2026): dunkle Karte mit „Als Nächstes“,
+  // einem großen Startknopf und darunter den Wegen als Kacheln. Bei niedriger HRV führt
+  // „Leicht starten“, und „Normal“ steht klein daneben – sonst umgekehrt.
+  const planKachel = dayOptions.length
+    ? `<button class="start-tile" data-act="train-more" data-arg="plan" ${blocked ? "disabled" : ""}>
+         <span class="start-tile__name">Trainingstag</span><span class="start-tile__hint">aus deinem Plan</span></button>`
+    : "";
+  const cardioKachel = cardioOptions.length
+    ? `<button class="start-tile" data-act="train-more" data-arg="cardio" ${blocked ? "disabled" : ""}>
+         <span class="start-tile__name">Cardio</span><span class="start-tile__hint">erfassen</span></button>`
+    : "";
+  const tiles = `<div class="start-tiles">
+      ${planKachel}
+      ${cardioKachel}
+      <button class="start-tile" data-act="start-free" ${blocked ? "disabled" : ""}>
+        <span class="start-tile__name">Frei</span><span class="start-tile__hint">ohne Plan</span></button>
+      <button class="start-tile" data-act="train-backfill" ${blocked ? "disabled" : ""}>
+        <span class="start-tile__name">Nachtragen</span><span class="start-tile__hint">vergangener Tag</span></button>
+      <button class="start-tile start-tile--rest${todayStatus?.kind === "rest" ? " is-on" : ""}" data-act="train-day" data-arg="${todayStatus?.kind === "rest" ? "" : "rest"}" aria-pressed="${todayStatus?.kind === "rest"}">
+        <span class="start-tile__name">Restday</span><span class="start-tile__hint">Regeneration</span></button>
+      <button class="start-tile start-tile--sick${todayStatus?.kind === "sick" ? " is-on" : ""}" data-act="train-day" data-arg="${todayStatus?.kind === "sick" ? "" : "sick"}" aria-pressed="${todayStatus?.kind === "sick"}">
+        <span class="start-tile__name">Krankheit</span><span class="start-tile__hint">heute kein Training</span></button>
+    </div>`;
+  const normalBtn = start
+    ? `<button class="btn start-card__second" data-act="train-start-today" data-arg="${esc(start.dayId)}">Normal</button>`
+    : "";
+  const hero = `<div class="start-hero start-card">
       ${
         a
-          ? `<button class="btn primary block start-hero__main" data-go="workout">▶ ${a.editOf ? "Weiter bearbeiten" : "Training fortsetzen"}: ${esc(a.title)}</button>`
+          ? `<p class="start-card__eyebrow">${a.editOf ? "In Bearbeitung" : "Läuft gerade"}</p>
+             <h3 class="start-card__title">${esc(a.title)}</h3>
+             ${a.startTime && !a.editOf ? `<p class="start-card__sub">seit ${esc(a.startTime)} Uhr · ${a.exercises.length} ${a.exercises.length === 1 ? "Übung" : "Übungen"}</p>` : ""}
+             <button class="btn primary block start-hero__main" data-go="workout">▶ ${a.editOf ? "Weiter bearbeiten" : "Training fortsetzen"}</button>`
           : start
-            ? `<button class="btn primary block start-hero__main" data-act="train-start-today" data-arg="${esc(start.dayId)}">▶ ${esc(start.button)}</button>
-               ${hrvRule ? `<button class="btn block" data-act="train-start-today" data-arg="${esc(start.dayId)}" data-light="1" title="Gewicht der Arbeitssätze −20 %, Wiederholungen wie im Plan">▶ Leichter starten (−20 %)</button>` : ""}
-               <p class="muted small start-hero__reason">${esc(start.reason)}${startInfo ? ` ${esc(startInfo)}` : ""}</p>
-               ${soreInfo ? `<p class="small start-hero__reason start-hero__sore" role="note">${esc(soreInfo)}</p>` : ""}`
-            : `<button class="btn primary block start-hero__main" data-act="start-free">▶ Freies Training starten</button>`
+            ? `<p class="start-card__eyebrow">Als Nächstes</p>
+               <h3 class="start-card__title">${esc(start.dayName)}</h3>
+               <p class="start-card__sub">${esc(start.reason)}${startInfo ? ` ${esc(startInfo)}` : ""}</p>
+               ${soreInfo ? `<p class="start-card__note" role="note">${esc(soreInfo)}</p>` : ""}
+               ${hrvRule ? `<p class="start-card__warn" role="status">${esc(D.hrvRuleText(hrvRule))}</p>` : ""}
+               ${
+                 hrvRule
+                   ? `<button class="btn primary block start-hero__main" data-act="train-start-today" data-arg="${esc(start.dayId)}" data-light="1" title="Gewicht der Arbeitssätze −20 %, Wiederholungen wie im Plan">▶ Leicht starten (−20 %)</button>`
+                   : `<button class="btn primary block start-hero__main" data-act="train-start-today" data-arg="${esc(start.dayId)}">▶ ${esc(start.button)}</button>`
+               }`
+            : `<p class="start-card__eyebrow">Als Nächstes</p>
+               <h3 class="start-card__title">Freies Training</h3>
+               <p class="start-card__sub">Kein Plan hinterlegt – starte frei und wähle die Übungen beim Training.</p>
+               ${hrvRule ? `<p class="start-card__warn" role="status">${esc(D.hrvRuleText(hrvRule))}</p>` : ""}
+               <button class="btn primary block start-hero__main" data-act="start-free">▶ Freies Training starten</button>`
       }
-      ${activeGymSelectHtml(blocked)}
-      <div class="start-grid">${dayButtons}</div>
+      <div class="start-card__row">
+        ${hrvRule && !a ? normalBtn : ""}
+        ${activeGymSelectHtml(blocked)}
+      </div>
+      ${a ? "" : tiles}
     </div>`;
   const more = Boolean(S.trainMore);
   const actions = `${hero}
-    <button class="linkbtn start-more" data-act="train-more" aria-expanded="${more}">${more ? "▾" : "▸"} Anderes Training, Cardio oder nachtragen</button>
+    <button class="linkbtn start-more" data-act="train-more" aria-expanded="${more}">${more ? "▾" : "▸"} Trainingstag oder Cardio wählen</button>
     ${
       more
         ? `<div class="workouts-actions">
@@ -304,10 +345,6 @@ export function workoutsTab() {
           <button class="btn" data-act="train-start-day" ${!planSel || blocked ? "disabled" : ""}>▶ Starten</button></div>`
           : ""
       }
-      <div class="start-grid">
-        ${start ? `<button class="btn" data-act="start-free" ${blocked ? "disabled" : ""}>▶ Freies Training</button>` : ""}
-        <button class="btn" data-act="train-backfill" ${blocked ? "disabled" : ""}>Nachtragen</button>
-      </div>
       ${
         cardioOptions.length
           ? `<div class="pick-row"><div class="field"><label for="w-cardio">Cardio erfassen</label>

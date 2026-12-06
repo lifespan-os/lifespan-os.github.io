@@ -3937,3 +3937,40 @@ button.wk-day { cursor: pointer; }
 .wk p { margin: 0; }
 .wo-kind { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; white-space: nowrap; color: var(--kind-strength); background: color-mix(in srgb, var(--kind-strength) 14%, transparent); }
 .wo-kind--cardio { color: var(--kind-cardio-ink); background: color-mix(in srgb, var(--kind-cardio) 18%, transparent); }
+
+/* Nutrition → Datenbanken (Vorschlag A, 06.12.2026): Details aufklappen, Vergleich */
+.db-open { display: grid; gap: 10px; margin: -2px 0 8px; padding: 12px 14px; border: 1px solid var(--kind-cardio); border-left: 6px solid var(--kind-cardio); border-radius: 12px; background: var(--surface); min-width: 0; }
+.db-open__kcal { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.db-open__kcal b { font-size: 1.8rem; font-weight: 800; color: var(--kind-cardio-ink); }
+.db-macro { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: var(--c-sunken); }
+.db-macro__p { background: var(--c-protein); }
+.db-macro__c { background: var(--c-carbs); }
+.db-macro__f { background: var(--c-fat); }
+.db-open__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.db-open__list { display: grid; gap: 6px; }
+.db-fact { display: flex; justify-content: space-between; gap: 8px; min-width: 0; padding: 7px 9px; border-radius: 8px; background: var(--c-sunken); font-size: .85rem; }
+.db-fact > span { min-width: 0; font-weight: 700; color: var(--muted); overflow-wrap: anywhere; hyphens: auto; }
+.db-fact > b { white-space: nowrap; }
+.db-fact--p > span { color: var(--c-protein); }
+.db-fact--c > span { color: var(--c-carbs); }
+.db-fact--f > span { color: var(--c-fat); }
+.db-open__acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.db-open__acts .btn { flex: 1 1 auto; }
+.item.is-open { border-color: var(--kind-cardio); }
+.sdb-row { display: flex; gap: 6px; align-items: stretch; min-width: 0; }
+.sdb-row .item { flex: 1 1 auto; min-width: 0; }
+.sdb-cmp { flex: none; width: 44px; min-height: 44px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--blue); font: inherit; font-weight: 700; }
+.sdb-cmp.is-on { background: var(--blue); border-color: var(--blue); color: #fff; }
+.cmp-bar { position: sticky; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 -2px 10px rgba(15, 27, 45, .08); }
+.cmp-bar > span { flex: 1 1 auto; font-weight: 600; }
+.cmp-scroll { overflow-x: auto; scrollbar-width: none; }
+.cmp-scroll::-webkit-scrollbar { display: none; }
+.cmp-table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+.cmp-table th, .cmp-table td { padding: 8px 6px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
+.cmp-table thead th { border-top: 0; border-bottom: 3px solid var(--kind-cardio); overflow-wrap: anywhere; hyphens: auto; }
+.cmp-table thead th .muted { display: block; font-weight: 400; }
+.cmp-table tbody th { font-weight: 400; color: var(--muted); }
+.cmp-table .cmp-group th { padding-top: 12px; font-weight: 700; color: inherit; }
+.cmp-table td.num { white-space: nowrap; }
+.cmp-table td.is-high { font-weight: 800; }
+.cmp-table td.is-miss { color: var(--muted); }

@@ -17,6 +17,40 @@ const F = (v, d = 0) => (v === null || v === undefined || Number.isNaN(v) ? "–
 const PAGE = 150;
 const entries = (n) => `${F(n, 0)} ${n === 1 ? "Eintrag" : "Einträge"}`;
 
+// ------------------------------------------------------------------ Vorschlag A (06.12.2026, wie PC)
+// Antippen eines Eintrags klappt die Details direkt darunter auf (statt sofort den Editor zu
+// öffnen); „↑ Suche“ springt ins Suchfeld. Supplemente: Kästchen links nimmt sie in den Vergleich.
+
+/** Balken Protein / KH / Fett nach Gramm. */
+function macroBarHtml(p, c, f) {
+  const a = Math.max(0, p ?? 0);
+  const b = Math.max(0, c ?? 0);
+  const d = Math.max(0, f ?? 0);
+  const sum = a + b + d;
+  if (sum <= 0) return "";
+  const w = (v) => `${((v / sum) * 100).toFixed(1)}%`;
+  return `<span class="db-macro" role="img" aria-label="Verhältnis Protein ${Math.round((a / sum) * 100)} %, Kohlenhydrate ${Math.round((b / sum) * 100)} %, Fett ${Math.round((d / sum) * 100)} %"><span class="db-macro__p" style="width:${w(a)}"></span><span class="db-macro__c" style="width:${w(b)}"></span><span class="db-macro__f" style="width:${w(d)}"></span></span>`;
+}
+
+const upBtn = (target) => `<button class="btn" data-act="db-top" data-arg="${target}">↑ Suche</button>`;
+
+function foodOpenHtml(f) {
+  const g = (v) => (v === null || v === undefined ? "–" : `${F(v, 1)} g`);
+  return `<div class="db-open">
+    <p class="db-open__kcal"><b>${F(f.energy_kcal, 0)} kcal</b> <span class="muted small">je 100 ${esc(f.basis_unit)}</span></p>
+    ${macroBarHtml(f.protein_g, f.carbs_g, f.fat_g)}
+    <div class="db-open__facts">
+      <span class="db-fact db-fact--p"><span>Protein</span><b>${g(f.protein_g)}</b></span>
+      <span class="db-fact db-fact--c"><span>KH</span><b>${g(f.carbs_g)}</b></span>
+      <span class="db-fact db-fact--f"><span>Fett</span><b>${g(f.fat_g)}</b></span>
+      <span class="db-fact"><span>Ballast.</span><b>${g(f.fiber_g)}</b></span>
+      ${f.sugar_g !== null && f.sugar_g !== undefined ? `<span class="db-fact"><span>Zucker</span><b>${g(f.sugar_g)}</b></span>` : ""}
+      ${f.salt_g !== null && f.salt_g !== undefined ? `<span class="db-fact"><span>Salz</span><b>${g(f.salt_g)}</b></span>` : ""}
+    </div>
+    <div class="db-open__acts"><button class="btn primary" data-act="fdb-edit" data-arg="${esc(f.id)}">Bearbeiten</button>${upBtn("fdb-q")}</div>
+  </div>`;
+}
+
 const norm = (s) =>
   String(s ?? "")
     .toLocaleLowerCase("de-DE")
@@ -39,15 +73,16 @@ function usedByFood(db) {
   return out;
 }
 
-function foodRowHtml(r) {
+function foodRowHtml(r, openId = null) {
   const f = r.f;
+  const open = f.id === openId;
   const portion = f.portion_amount ? ` · ${esc(f.portion_name)} ${F(f.portion_amount, 1)} ${esc(f.basis_unit)}` : "";
   return `<div class="fdb-row${f.archived ? " is-archived" : ""}">
-    <button class="item fdb-row__main" data-act="fdb-edit" data-arg="${esc(f.id)}"><span class="main"><b>${esc(f.name)}</b>${f.brand ? ` <span class="muted small">${esc(f.brand)}</span>` : ""}
+    <button class="item fdb-row__main${open ? " is-open" : ""}" data-act="fdb-open" data-arg="${esc(f.id)}" aria-expanded="${open}"><span class="main"><b>${esc(f.name)}</b>${f.brand ? ` <span class="muted small">${esc(f.brand)}</span>` : ""}
       <span class="muted small">${F(f.energy_kcal, 0)} kcal · P ${F(f.protein_g, 1)} g · KH ${F(f.carbs_g, 1)} g · F ${F(f.fat_g, 1)} g je 100 ${esc(f.basis_unit)}${portion}</span>
-      <span class="fdb-tags">${r.used ? `<span class="tag">${r.used}× benutzt</span>` : ""}${f.archived ? `<span class="tag">Archiviert</span>` : ""}${r.unsent ? `<span class="tag tag--phone">noch nicht am PC</span>` : ""}</span></span><span class="chev">›</span></button>
+      <span class="fdb-tags">${r.used ? `<span class="tag">${r.used}× benutzt</span>` : ""}${f.archived ? `<span class="tag">Archiviert</span>` : ""}${r.unsent ? `<span class="tag tag--phone">noch nicht am PC</span>` : ""}</span></span><span class="chev">${open ? "⌄" : "›"}</span></button>
     <button class="btn sm ghost fdb-row__arch" data-act="fdb-archive" data-arg="${esc(f.id)}" aria-label="${f.archived ? "Zurückholen" : "Archivieren"}">${f.archived ? "Zurückholen" : "Archivieren"}</button>
-  </div>`;
+  </div>${open ? foodOpenHtml(f) : ""}`;
 }
 
 /** Nutrition → Datenbanken → Lebensmitteldatenbank. */
@@ -77,7 +112,7 @@ export function viewFoodDb() {
 function foodListHtml(rows, st) {
   if (!rows.length) return `<p class="empty">${st.query.trim() ? "Nichts gefunden." : "Noch keine Lebensmittel."}</p>`;
   const more = rows.length > st.shown ? `<button class="btn block" data-act="fdb-more">Weitere ${F(Math.min(PAGE, rows.length - st.shown), 0)} anzeigen (${F(rows.length - st.shown, 0)} übrig)</button>` : "";
-  return rows.slice(0, st.shown).map(foodRowHtml).join("") + more;
+  return rows.slice(0, st.shown).map((r) => foodRowHtml(r, st.open ?? null)).join("") + more;
 }
 
 function refreshFoodList() {
@@ -143,10 +178,55 @@ function macroLine(s) {
   return [...parts, rest > 0 ? `${rest} weitere ${rest === 1 ? "Wert" : "Werte"}` : ""].filter(Boolean).join(" · ") || "keine Nährwerte";
 }
 
-function suppRowHtml(s) {
-  return `<button class="item" data-act="sdb-edit" data-arg="${esc(s.id)}"><span class="main"><b>${esc(s.name)}</b>${s.manufacturer ? ` <span class="muted small">${esc(s.manufacturer)}</span>` : ""}
+function suppOpenHtml(s, db) {
+  const { nutrients } = nutrientCatalog(db);
+  const vals = nutrients.filter((n) => s.values[n.key] !== undefined);
+  const stacks = SB.stackModels(db, X.S.supp).filter((st) => !st.archived && st.items.some((i) => i.supplementId === s.id || i.supplement_id === s.id));
+  return `<div class="db-open">
+    ${vals.length ? `<div class="db-open__list">${vals.map((n) => `<span class="db-fact"><span>${esc(n.label)}</span><b>${esc(D.formatNutrient(s.values[n.key], n.unit))}</b></span>`).join("")}</div>` : `<p class="muted small">Keine Inhaltsstoffe eingetragen.</p>`}
+    <p class="muted small">Im Stack: <b>${stacks.length ? esc(stacks.map((x) => x.name).join(", ")) : "in keinem"}</b></p>
+    <div class="db-open__acts"><button class="btn primary" data-act="sdb-edit" data-arg="${esc(s.id)}">Bearbeiten</button>${upBtn("sdb-q")}</div>
+  </div>`;
+}
+
+function suppRowHtml(s, db = null) {
+  const st = X.S.suppDb ?? {};
+  const open = s.id === st.open;
+  const cmp = (X.S.suppCmp ?? []).includes(s.id);
+  return `<div class="sdb-row"><button class="sdb-cmp${cmp ? " is-on" : ""}" data-act="sdb-cmp" data-arg="${esc(s.id)}" aria-pressed="${cmp}" aria-label="${esc(s.name)} zum Vergleich anhaken">${cmp ? "✓" : ""}</button><button class="item${open ? " is-open" : ""}" data-act="sdb-open" data-arg="${esc(s.id)}" aria-expanded="${open}"><span class="main"><b>${esc(s.name)}</b>${s.manufacturer ? ` <span class="muted small">${esc(s.manufacturer)}</span>` : ""}
     <span class="muted small">${esc(SB.perServingLabel(s.servingAmount, s.unit))}: ${esc(macroLine(s))}</span>
-    <span class="fdb-tags">${s.used ? `<span class="tag">${s.used}× verwendet</span>` : ""}${s.archived ? `<span class="tag">Archiviert</span>` : ""}${s.onPhone ? `<span class="tag tag--phone">noch nicht am PC</span>` : ""}</span></span><span class="chev">›</span></button>`;
+    <span class="fdb-tags">${s.used ? `<span class="tag">${s.used}× verwendet</span>` : ""}${s.archived ? `<span class="tag">Archiviert</span>` : ""}${s.onPhone ? `<span class="tag tag--phone">noch nicht am PC</span>` : ""}</span></span><span class="chev">${open ? "⌄" : "›"}</span></button></div>${open && db ? suppOpenHtml(s, db) : ""}`;
+}
+
+/** Leiste unten: Zahl der angehakten Supplements und „Vergleichen“. */
+function cmpBarHtml() {
+  const n = (X.S.suppCmp ?? []).length;
+  if (!n) return "";
+  return `<div class="cmp-bar" role="region" aria-label="Vergleich"><span>${n} zum Vergleich</span><button class="btn sm" data-act="sdb-cmp-clear">Leeren</button><button class="btn sm primary" data-go="supp-cmp" ${n < 2 ? "disabled" : ""}>Vergleichen</button></div>`;
+}
+
+/** Supplemente in ihren Inhaltsstoffen vergleichen (wie „Inhaltsstoffe vergleichen“ am PC). */
+export function viewSuppCompare() {
+  const S = X.S;
+  const { db, list } = suppLookup();
+  const C = D.supplementCompare;
+  const chosen = (S.suppCmp ?? []).map((id) => list.find((s) => s.id === id)).filter(Boolean).slice(0, C.MAX_COMPARE);
+  if (chosen.length < 2) {
+    S.view = "supp-db";
+    return viewSuppDb();
+  }
+  const only = Boolean(S.suppCmpShared);
+  const groups = C.compareSupplements(chosen, nutrientCatalog(db), only);
+  const rows = groups.flatMap((g) => g.rows.length ? [`<tr class="cmp-group"><th colspan="${chosen.length + 1}">${esc(g.label)}</th></tr>`, ...g.rows.map((r) => `<tr><th scope="row">${esc(r.def.label)}</th>${r.values.map((v, i) => `<td class="num${r.highest.includes(i) ? " is-high" : ""}${v === null ? " is-miss" : ""}">${v === null ? "–" : esc(D.formatNutrient(v, r.def.unit))}</td>`).join("")}</tr>`)] : []);
+  return `${X.header("Vergleich", { back: "supp-db" })}<main class="wrap">
+    <section class="card">
+      <div class="wo-head"><h3>Inhaltsstoffe vergleichen</h3><span class="tag">${chosen.length} Supplemente</span></div>
+      <label class="goal-check"><input type="checkbox" data-sdb="cmpShared" ${only ? "checked" : ""}> Nur gemeinsame Inhaltsstoffe</label>
+      <div class="cmp-scroll"><table class="cmp-table"><thead><tr><th>Inhaltsstoff</th>${chosen.map((s) => `<th>${esc(s.name)}<span class="muted small">${esc(SB.perServingLabel(s.servingAmount, s.unit))}</span></th>`).join("")}</tr></thead>
+      <tbody>${rows.length ? rows.join("") : `<tr><td colspan="${chosen.length + 1}" class="muted">${only ? "Kein gemeinsamer Inhaltsstoff." : "Keine Inhaltsstoffe eingetragen."}</td></tr>`}</tbody></table></div>
+      <p class="muted small">„–“: dieses Supplement enthält den Inhaltsstoff nicht. Der höchste Wert einer Zeile ist hervorgehoben. Bei mehr Spalten lässt sich die Tabelle seitlich wischen.</p>
+    </section>
+  </main>`;
 }
 
 /** Nutrition → Datenbanken → Supplementdatenbank. */
@@ -169,7 +249,8 @@ export function viewSuppDb() {
       <div class="field"><label for="sdb-q">Suchen</label><input id="sdb-q" type="search" data-sdb="query" value="${esc(st.query)}" placeholder="Name oder Hersteller" autocomplete="off"></div>
       <label class="goal-check"><input type="checkbox" data-sdb="archived" ${st.archived ? "checked" : ""}> Archivierte anzeigen</label>
       <button class="btn primary block" data-act="sdb-new">Neues Supplement</button>
-      <div class="list" id="sdb-list">${shown.length ? shown.map(suppRowHtml).join("") : `<p class="empty">${st.query.trim() ? "Nichts gefunden." : "Noch keine Supplemente."}</p>`}</div>
+      <p class="muted small">Eintrag antippen zeigt alle Inhaltsstoffe; das Kästchen links nimmt ihn in den Vergleich.</p>
+      <div class="list" id="sdb-list">${shown.length ? shown.map((s) => suppRowHtml(s, db)).join("") : `<p class="empty">${st.query.trim() ? "Nichts gefunden." : "Noch keine Supplemente."}</p>`}</div>
       <p class="muted small">Archivierte vom PC kennt das Handy nur, soweit Einnahmen oder Stacks sie verwenden.</p>
     </section>
     <section class="card" id="sdb-stacks">
@@ -187,6 +268,7 @@ export function viewSuppDb() {
       }</div>
       <p class="muted small">Ein Stack fasst Supplements zusammen, die du oft gemeinsam nimmst – im Tagebuch trägst du ihn mit einem Tipp ein.</p>
     </section>
+    ${cmpBarHtml()}
   </main>`;
 }
 
@@ -374,6 +456,38 @@ function openStackEditor(model) {
 }
 
 export const nutriDbActions = {
+  // ---------------- Vorschlag A (06.12.2026): Details aufklappen, Vergleich, zur Suche
+  "fdb-open": (el) => {
+    const st = X.S.foodDb;
+    if (!st) return;
+    st.open = st.open === el.dataset.arg ? null : el.dataset.arg;
+    if (!refreshFoodList()) X.rerender();
+  },
+  "sdb-open": (el) => {
+    const st = (X.S.suppDb ??= { query: "", archived: false });
+    st.open = st.open === el.dataset.arg ? null : el.dataset.arg;
+    X.rerender();
+  },
+  "sdb-cmp": (el) => {
+    const C = D.supplementCompare;
+    const cur = X.S.suppCmp ?? [];
+    if (!cur.includes(el.dataset.arg) && cur.length >= C.MAX_COMPARE) {
+      X.toast(`Höchstens ${C.MAX_COMPARE} Supplemente vergleichen.`, true);
+      return;
+    }
+    X.S.suppCmp = C.toggleCompare(cur, el.dataset.arg);
+    X.rerender();
+  },
+  "sdb-cmp-clear": () => {
+    X.S.suppCmp = [];
+    X.rerender();
+  },
+  "db-top": (el) => {
+    const box = document.getElementById(el.dataset.arg);
+    if (!box) return;
+    box.scrollIntoView({ block: "center", behavior: "smooth" });
+    box.focus({ preventScroll: true });
+  },
   // ---------------- Stacks (1.149.0)
   "stk-new": () => openStackEditor(null),
   "stk-edit": (el) => {
@@ -547,8 +661,9 @@ export function nutriDbInput(el) {
     S.suppDb.query = el.value;
     const box = document.getElementById("sdb-list");
     if (box) {
-      const shown = SB.filterSupplements(suppLookup().list, S.suppDb);
-      box.innerHTML = shown.length ? shown.map(suppRowHtml).join("") : `<p class="empty">Nichts gefunden.</p>`;
+      const { db, list } = suppLookup();
+      const shown = SB.filterSupplements(list, S.suppDb);
+      box.innerHTML = shown.length ? shown.map((x) => suppRowHtml(x, db)).join("") : `<p class="empty">Nichts gefunden.</p>`;
       const tag = document.getElementById("sdb-count");
       if (tag) tag.textContent = entries(shown.length);
     }
@@ -605,6 +720,11 @@ export function nutriDbChange(el) {
     else if (el.dataset.fdb === "sort") S.foodDb.sort = el.value;
     else return el.dataset.fdb === "query";
     S.foodDb.shown = PAGE;
+    X.rerender();
+    return true;
+  }
+  if (el.dataset?.sdb === "cmpShared") {
+    S.suppCmpShared = el.checked;
     X.rerender();
     return true;
   }

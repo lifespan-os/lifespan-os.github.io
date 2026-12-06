@@ -65,7 +65,7 @@ import { gymsState } from "./gymsdata.js";
 import { initExtras, quickFillInput, quickFillUpload, viewQuickFill } from "./extras.js";
 import { viewMealPlan } from "./planparity.js";
 import { recipeChange, recipeInput, viewRecipeEdit, viewRecipes } from "./recipesui.js";
-import { nutriDbChange, nutriDbInput, viewBlsDb, viewFoodDb, viewOffDb, viewSuppDb, viewSuppEdit, viewStackEdit } from "./nutridb.js";
+import { nutriDbChange, nutriDbInput, viewBlsDb, viewFoodDb, viewOffDb, viewSuppCompare, viewSuppDb, viewSuppEdit, viewStackEdit } from "./nutridb.js";
 import { viewSearch, searchInput } from "./searchview.js";
 import { imageSearchChange } from "./imagesearch.js";
 import { reviewChange } from "./reviewparity.js";
@@ -147,6 +147,7 @@ const VIEWS = {
   "supp-db": viewSuppDb,
   "supp-db-edit": viewSuppEdit,
   "stack-edit": viewStackEdit,
+  "supp-cmp": viewSuppCompare,
   search: viewSearch,
 };
 

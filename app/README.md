@@ -3378,3 +3378,16 @@ Superhuman) gegen Schlafdauer, Einschlafdauer, Wachzeit, Tiefschlaf, HRV und Ruh
   Editor (`edit-workout`).
 - **Nutrition → Datenbanken → Supplementdatenbank:** Wer einen Stack oder ein Supplement bearbeitet,
   kommt mit einem Tipp auf den Reiter „Supplementdatenbank“ zurück zur Liste (wie „Abbrechen“).
+
+## Version 1.246.0 (06.12.2026): Datenbanken nach Vorschlag A, Supplemente vergleichen (wie PC)
+
+- **Nutrition → Datenbanken → Lebensmitteldatenbank:** Antippen klappt die Details direkt unter dem
+  Eintrag auf (kcal groß, Balken Protein/KH/Fett, Kacheln mit Protein, KH, Fett, Ballaststoffe, Zucker,
+  Salz) mit „Bearbeiten“ und „↑ Suche“ (springt ins Suchfeld). Vorher öffnete ein Tipp sofort den Editor.
+- **Supplementdatenbank:** Antippen zeigt alle Inhaltsstoffe und „Im Stack: …“ mit „Bearbeiten“ und
+  „↑ Suche“. Das Kästchen links nimmt ein Supplement in den Vergleich (bis zu 5); unten erscheint die
+  Leiste „N zum Vergleich · Vergleichen“. Die Ansicht „Inhaltsstoffe vergleichen“ (`supp-cmp`) stellt
+  die Supplemente nebeneinander, gleiche Inhaltsstoffe in einer Zeile, fehlende mit „–“, höchster Wert
+  fett, wahlweise nur gemeinsame. Rechnung `supplementCompare` aus `pcdomain.js`
+  (= `src/domain/supplementCompare.ts`).
+- BLS und Open Food Facts bleiben am Handy wie bisher (Tippen öffnet die BLS-Karte bzw. das Formular).

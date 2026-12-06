@@ -61549,6 +61549,66 @@ var WEEK_KIND_LABELS = {
   cardio: "Cardio",
   mixed: "Kraft + Cardio"
 };
+
+// src/domain/supplementCompare.ts
+var supplementCompare_exports = {};
+__export(supplementCompare_exports, {
+  MAX_COMPARE: () => MAX_COMPARE,
+  compareSupplements: () => compareSupplements,
+  matchesSupplement: () => matchesSupplement,
+  toggleCompare: () => toggleCompare
+});
+var MAX_COMPARE = 5;
+function matchesSupplement(s, query, catalog) {
+  const words2 = normalizeSearch(query).split(" ").filter(Boolean);
+  if (words2.length === 0) return true;
+  const labels2 = Object.keys(s.values).map((k) => catalog.nutrients.find((n3) => n3.key === k)?.label ?? "").join(" ");
+  const haystack2 = normalizeSearch(`${s.name} ${s.manufacturer ?? ""} ${s.unit} ${labels2}`);
+  return words2.every((w) => haystack2.includes(w));
+}
+function toggleCompare(selected, id6) {
+  if (selected.includes(id6)) return selected.filter((x) => x !== id6);
+  if (selected.length >= MAX_COMPARE) return [...selected];
+  return [...selected, id6];
+}
+function compareSupplements(supplements, catalog, onlyShared = false) {
+  const groups = catalog.groups.map((g2) => ({
+    key: g2.key,
+    label: g2.label,
+    rows: []
+  }));
+  const known = new Set(catalog.nutrients.map((n3) => n3.key));
+  const defs = [...catalog.nutrients];
+  for (const s of supplements) {
+    for (const k of Object.keys(s.values)) {
+      if (!known.has(k)) {
+        known.add(k);
+        defs.push({ key: k, label: k, unit: "", group: "other" });
+      }
+    }
+  }
+  for (const def of defs) {
+    const values = supplements.map((s) => s.values[def.key] ?? null);
+    const present = values.filter((v) => v !== null);
+    if (present.length === 0) continue;
+    const shared = present.length === supplements.length;
+    if (onlyShared && !shared) continue;
+    let highest = [];
+    if (present.length >= 2) {
+      const max = Math.max(...present);
+      if (present.some((v) => v !== max)) {
+        highest = values.flatMap((v, i) => v === max ? [i] : []);
+      }
+    }
+    let group = groups.find((g2) => g2.key === def.group);
+    if (!group) {
+      group = { key: def.group, label: "Weitere", rows: [] };
+      groups.push(group);
+    }
+    group.rows.push({ def, values, highest, shared });
+  }
+  return groups.filter((g2) => g2.rows.length > 0);
+}
 export {
   AKH_REFERENCES,
   ANS_INFO,
@@ -61906,6 +61966,7 @@ export {
   sumNutrients,
   sumOptional,
   superhumanTimeline_exports as superhumanTimeline,
+  supplementCompare_exports as supplementCompare,
   supplementSleep_exports as supplementSleep,
   tabOrder_exports as tabOrder,
   targetFor,

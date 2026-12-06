@@ -44,7 +44,8 @@ function weekStrip(date) {
   const days = Array.from({ length: 7 }, (_, i) => D.trends.shiftDays(monday, i));
   const counts = new Map(T.openCounts(S.catalog, S.todos, days[0], days[6]).map((c) => [c.date, c]));
   const t = today();
-  return `<div class="todo-week">${days
+  // Vorschlag A „Tagesfokus“ (1.248.0): ‹ Woche › mit dem Tag als Leiste oben
+  return `<div class="todo-weekbar"><button class="btn sm" data-act="todo-shift" data-arg="-7" aria-label="Vorwoche">‹</button><div class="todo-week">${days
     .map((d) => {
       const c = counts.get(d);
       const wd = WEEKDAYS[new Date(`${d}T12:00:00`).getDay()];
@@ -52,7 +53,7 @@ function weekStrip(date) {
         <span>${wd}</span><strong>${d.slice(8, 10)}.</strong>
         <small>${c ? (c.open ? `${c.open} offen` : "✓") : "&nbsp;"}</small></button>`;
     })
-    .join("")}</div>`;
+    .join("")}</div><button class="btn sm" data-act="todo-shift" data-arg="7" aria-label="Folgewoche">›</button></div>`;
 }
 
 function dayStatusCard(date) {
@@ -77,8 +78,9 @@ function dayStatusCard(date) {
   const hOpen = hrt.filter((h) => !h.done).length;
   const st = { ...base, done: base.done + planned.length - pOpen + hrt.length - hOpen, open: base.open + pOpen + hOpen };
   const isToday = date === today();
-  return `<section class="card"><div class="wo-head"><h3>${isToday ? "Heute noch einzutragen" : `Einträge am ${esc(D.formatDate(date))}`}</h3>
-      <span class="tag">${st.open === 0 ? "Alles eingetragen" : `${st.done} von ${st.done + st.open} eingetragen`}</span></div>
+  // Aufklappbar (Vorschlag A, 1.248.0): zu, solange alles eingetragen ist
+  return `<details class="card day-status" ${st.open ? "open" : ""}><summary class="wo-head"><h3>${isToday ? "Heute einzutragen" : `Einträge am ${esc(D.formatDate(date))}`}</h3>
+      <span class="tag ${st.open ? "" : "tag--ok"}">${st.open === 0 ? `${st.done} von ${st.done} ✓` : `${st.done} von ${st.done + st.open} eingetragen`}</span></summary>
     <ul class="status-grid">${st.rows
       .map(
         (r) => `<li class="${r.done ? "is-done" : ""}"><span class="status-icon ${r.done ? "" : "status-icon--open"}" aria-label="${r.done ? "eingetragen" : "offen"}">${r.done ? "✓" : ""}</span>
@@ -98,7 +100,7 @@ function dayStatusCard(date) {
         <span class="muted small">${esc(h.detail)}</span></span></li>`,
       )
       .join("")}</ul>
-    ${S.todoDate && !isToday ? "" : ""}</section>`;
+    </details>`;
 }
 
 /**
@@ -160,29 +162,37 @@ function todosCard(date) {
   const total = list.length + hrt.length;
   const open = list.filter((t) => !Number(t.done)).length + hrt.filter((h) => !h.done).length;
   const add = S.todoAdd ?? { text: "", when: "day", end: "" };
-  const rows = todoRows(list);
   const repeating = add.when === "daily" || add.when === "weekly" || add.when === "monthly";
-  return `<section class="card" id="todos-card"><div class="wo-head"><h3>To-dos</h3><span class="tag">${total ? `${open} offen von ${total}` : "keine"}</span></div>
-    <div class="todos-daynav"><button class="btn sm" data-act="todo-shift" data-arg="-1" aria-label="To-dos vom Vortag">‹</button><strong>${esc(D.formatWeekdayDate(date))}</strong><button class="btn sm" data-act="todo-shift" data-arg="1" aria-label="To-dos vom Folgetag">›</button></div>
-    ${total ? `<ul class="todo-list">${hrtTodoRows(hrt)}${rows}</ul>` : `<p class="muted">Für diesen Tag sind keine To-dos eingetragen.</p>`}
+  const doneN = total - open;
+  const pct = total ? Math.round((doneN / total) * 100) : 0;
+  const openList = list.filter((t) => !Number(t.done));
+  const doneList = list.filter((t) => Number(t.done));
+  const whenOpts = [
+    ["day", date === today() ? "Nur heute" : "Nur an diesem Tag"],
+    ["daily", D.REPEAT_LABEL.daily],
+    ["weekly", D.REPEAT_LABEL.weekly],
+    ["monthly", D.REPEAT_LABEL.monthly],
+  ];
+  // Vorschlag A „Tagesfokus“ (1.248.0): Fortschrittsring, Wann als Knöpfe, Offen / Automatisch / Erledigt getrennt
+  return `<section class="card" id="todos-card"><div class="todo-focus__head">
+      <div><h3>${date === today() ? "Heute" : esc(D.weekdayName(date))}</h3><span class="muted small">${esc(D.formatWeekdayDate(date))}</span></div>
+      ${total ? `<span class="todo-ring" style="--pct:${pct}" role="img" aria-label="${doneN} von ${total} erledigt"><span>${pct} %</span></span>` : `<span class="tag">keine</span>`}
+    </div>
+    ${total ? `<p class="muted small">${doneN} von ${total} erledigt</p>` : ""}
     <div class="todo-add">
       <input type="text" data-todo="text" value="${esc(add.text)}" placeholder="Neue Aufgabe" maxlength="${T.TEXT_MAX_CHARS}" aria-label="Neue Aufgabe">
-      <div class="todo-add__row">
-        <select data-todo="when" aria-label="Wann">
-          ${[
-            ["day", "Nur an diesem Tag"],
-            ["daily", `${D.REPEAT_LABEL.daily}`],
-            ["weekly", `${D.REPEAT_LABEL.weekly}`],
-            ["monthly", `${D.REPEAT_LABEL.monthly}`],
-          ]
-            .map(([v, l]) => `<option value="${v}" ${add.when === v ? "selected" : ""}>${esc(l)}</option>`)
-            .join("")}
-        </select>
-        ${repeating ? `<label class="todo-add__end"><span class="muted small">bis</span><input type="date" data-todo="end" value="${esc(add.end || D.defaultRepeatEnd(date, add.when))}" min="${date}"></label>` : ""}
-      </div>
+      <div class="todo-when" role="radiogroup" aria-label="Wann">${whenOpts
+        .map(([v, l]) => `<button class="${add.when === v ? "is-on" : ""}" role="radio" aria-checked="${add.when === v}" data-act="todo-when" data-arg="${v}">${esc(l)}</button>`)
+        .join("")}</div>
+      ${repeating ? `<label class="todo-add__end"><span class="muted small">bis</span><input type="date" data-todo="end" value="${esc(add.end || D.defaultRepeatEnd(date, add.when))}" min="${date}"></label>` : ""}
       <button class="btn primary block" data-act="todo-add">Hinzufügen</button>
     </div>
-    ${list.some((t) => Number(t.done)) ? `<div class="todo-tools"><button class="btn" data-act="todo-clear">Erledigte entfernen</button></div>` : ""}
+    ${openList.length ? `<p class="todo-section">Offen · ${openList.length}</p><ul class="todo-list">${todoRows(openList)}</ul>` : ""}
+    ${hrt.length ? `<p class="todo-section">Automatisch aus der App</p><ul class="todo-list">${hrtTodoRows(hrt)}</ul>` : ""}
+    ${total && !open ? `<p class="todo-all-done">Alles erledigt.</p>` : ""}
+    ${!total ? `<p class="muted">Für diesen Tag sind keine To-dos eingetragen.</p>` : ""}
+    ${doneList.length ? `<details class="todo-done"><summary class="todo-section">Erledigt · ${doneList.length}</summary><ul class="todo-list">${todoRows(doneList)}</ul></details>` : ""}
+    ${doneList.length ? `<div class="todo-tools"><button class="btn" data-act="todo-clear">Erledigte entfernen</button></div>` : ""}
     <p class="card__note">Offene To-dos wandern automatisch auf den nächsten Tag. ✎ oder Antippen ändert den Text.</p></section>`;
 }
 
@@ -296,19 +306,16 @@ export function viewTodos() {
   // Offene To-dos und Listenpunkte der letzten Tage wandern automatisch auf heute (1.156.0)
   if (date === t && T.carryForward(S.catalog, S.todos, t)) persist();
   const pending = T.unsentTodos(S.todos) + CD.unsentChecklists(S.checklists);
-  // To-dos ganz oben (1.145.0, Wunsch des Nutzers), daneben bzw. darunter die eigenen Listen
+  // Vorschlag A „Tagesfokus“ (1.248.0): Woche oben, dann To-dos, „Heute einzutragen“, Listen, Überblick
   return `${X.header("Checklisten")}<main class="wrap">
-    <div class="todos-pair">${todosCard(date)}${listsCard(date)}</div>
-    <section class="card day-nav">
-      <button class="btn sm" data-act="todo-shift" data-arg="-1" aria-label="Vortag">‹</button>
-      <label class="day-nav__date"><span class="muted small">${date === t ? `Heute · ${esc(D.weekdayName(date))}` : esc(D.formatWeekdayDate(date))}</span>
-        <input type="date" data-todo="date" value="${esc(date)}" aria-label="Tag"></label>
-      <button class="btn sm" data-act="todo-shift" data-arg="1" aria-label="Folgetag">›</button>
-    </section>
     ${weekStrip(date)}
+    <label class="todo-datepick"><span class="muted small">${date === t ? `Heute · ${esc(D.weekdayName(date))}` : esc(D.formatWeekdayDate(date))}</span>
+      <input type="date" data-todo="date" value="${esc(date)}" aria-label="Tag wählen"></label>
+    ${todosCard(date)}
+    ${dayStatusCard(date)}
+    ${listsCard(date)}
     ${scheduleCard(date)}
     ${pending ? `<p class="muted small">${pending} ${pending === 1 ? "Änderung" : "Änderungen"} an To-dos und Checklisten noch nicht am PC · <button class="linkbtn" data-go="send">An den PC senden</button></p>` : ""}
-    ${dayStatusCard(date)}
     ${D.weekReview.isWeekReviewDay(date) ? weekReviewCard(date) : ""}
     ${libraryCard(date)}
   </main>`;
@@ -606,6 +613,10 @@ export const todoActions = {
   "todo-shift": (el) => {
     X.S.todoDate = D.trends.shiftDays(dateOf(), Number(el.dataset.arg));
     X.S.todoEdit = null;
+    X.rerender();
+  },
+  "todo-when": (el) => {
+    X.S.todoAdd = { ...(X.S.todoAdd ?? { text: "" }), when: el.dataset.arg, end: "" };
     X.rerender();
   },
   "todo-day": (el) => {

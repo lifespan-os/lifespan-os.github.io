@@ -3391,3 +3391,12 @@ Superhuman) gegen Schlafdauer, Einschlafdauer, Wachzeit, Tiefschlaf, HRV und Ruh
   fett, wahlweise nur gemeinsame. Rechnung `supplementCompare` aus `pcdomain.js`
   (= `src/domain/supplementCompare.ts`).
 - BLS und Open Food Facts bleiben am Handy wie bisher (Tippen öffnet die BLS-Karte bzw. das Formular).
+
+## Version 1.248.0 (07.12.2026): Checklisten nach Vorschlag A „Tagesfokus“ (wie PC)
+
+- **Mehr → Checklisten:** oben die Woche als Leiste (‹ Vorwoche · Mo–So · Folgewoche ›, gewählter Tag
+  dunkel), darunter das Datumsfeld. Die To-do-Karte zeigt den Tag mit einem Fortschrittsring („x %“),
+  „Wann“ als Knöpfe (Nur heute, Täglich, Wöchentlich, Monatlich; Aktion `todo-when`) statt Auswahlliste,
+  dann getrennt „Offen“, „Automatisch aus der App“ (HRT-Gaben) und aufklappbar „Erledigt · n“.
+- „Heute einzutragen“ steht direkt unter den To-dos und ist zugeklappt, wenn alles eingetragen ist
+  („5 von 5 ✓“). Danach folgen die eigenen Listen und die Wochen-/Monatsübersicht.

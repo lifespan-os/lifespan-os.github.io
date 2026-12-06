@@ -1,0 +1,369 @@
+// LIFESPAN OS Mobil – Körperwerte (Body & Longevity → Verlauf), reine Logik ohne Oberfläche (1.3.0).
+//
+// Daten vom PC: Tabellen body_metric (Messgrößen) und body_measurement (Messwerte) aus der
+// Exportdatei. Am Handy erfasste Werte liegen in `local.entries` (id → { row, sent }) und gehen als
+// eigene Datei „LIFESPAN Körperwerte …“ an den PC. Am PC gilt je Messgröße und Tag ein Wert
+// (natürlicher Schlüssel metric_id + date); der neuere (updated_at) gewinnt.
+
+const pad = (n) => String(n).padStart(2, "0");
+const localDate = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+/** Feste ID einer mitgelieferten Messgröße (…001 bis …041), wie am PC. */
+export const builtinMetricId = (n) => `00000000-0000-7000-8000-${String(n).padStart(12, "0")}`;
+export const WEIGHT_METRIC_ID = builtinMetricId(1);
+
+export const CATEGORIES = [
+  { value: "weight", label: "Gewicht" },
+  { value: "composition", label: "Körperzusammensetzung" },
+  { value: "circumference", label: "Umfänge" },
+  { value: "vital", label: "Vitalwerte" },
+  { value: "fitness", label: "Fitness & Longevity" },
+  { value: "other", label: "Gesundheitsmarker & Sonstiges" },
+];
+
+/** Bereiche mit „… – letzte Werte“ (wie am PC, dazu das Gewicht). */
+export const SUMMARY_CATEGORIES = ["weight", "composition", "circumference", "vital", "fitness"];
+
+const ANS_IDS = [18, 19, 20, 21, 22].map(builtinMetricId);
+
+/** Teilüberschriften wie am PC (domain/bodyLayout.ts). */
+export const SUBSECTIONS = {
+  composition: [
+    { label: "Kennzahlen", ids: [23, 37, 42, 43].map(builtinMetricId) },
+    { label: "Fett", ids: [2, 25, 26, 27, 28, 38, 40, 41].map(builtinMetricId) },
+    { label: "Muskulatur & Magermasse", ids: [3, 24, 39, 29, 30, 36].map(builtinMetricId) },
+    { label: "Körperwasser", ids: [32, 33, 34].map(builtinMetricId) },
+    { label: "Knochen & Mineralien", ids: [31, 35].map(builtinMetricId) },
+  ],
+  vital: [
+    { label: "ANS - Autonomes Nervensystem Status", ids: ANS_IDS },
+    { label: "Blutdruck", ids: [14, 15].map(builtinMetricId) },
+  ],
+};
+
+/** Erklärungen für mitgelieferte Messgrößen ohne eigene Beschreibung (wie am PC). */
+export const METRIC_HINTS = {
+  [builtinMetricId(14)]:
+    "Oberer Blutdruckwert: Druck in den Arterien, während sich das Herz zusammenzieht und Blut in den Körper pumpt.",
+  [builtinMetricId(15)]:
+    "Unterer Blutdruckwert: Druck in den Arterien, während sich das Herz entspannt und wieder mit Blut füllt.",
+  [builtinMetricId(16)]:
+    "Maximale Sauerstoffaufnahme: wie viele Milliliter Sauerstoff der Körper je Kilogramm Körpergewicht und Minute bei voller Belastung höchstens aufnehmen und verwerten kann – ein Maß für die Ausdauerleistungsfähigkeit.",
+};
+
+export function metricHint(m) {
+  const own = typeof m.description === "string" ? m.description.trim() : "";
+  return own || METRIC_HINTS[m.id] || null;
+}
+
+const MEASUREMENT_COLUMNS = ["id", "metric_id", "date", "value", "notes", "method", "time", "created_at", "updated_at", "condition"];
+
+/** Messbedingungen (1.171.0, wie PC Schema 83 / `domain/conditions.ts`); Bereiche mit Auswahl */
+export const CONDITION_KEYS = ["waking", "morning", "day", "evening", "post_training", "night"];
+export const WITH_CONDITION = new Set(["weight", "composition", "vital"]);
+export const CONDITION_LABELS = {
+  waking: "Nach dem Aufstehen (nüchtern)",
+  morning: "Morgens (nach Frühstück oder Kaffee)",
+  day: "Tagsüber",
+  evening: "Abends",
+  post_training: "Nach dem Training",
+  night: "In der Nacht (Uhr bzw. Wearable)",
+};
+export const CONDITION_SHORT = { waking: "nach dem Aufstehen", morning: "morgens", day: "tagsüber", evening: "abends", post_training: "nach dem Training", night: "nachts" };
+/** undefined = unverändert (Wert der Vorlage), "" bzw. null = keine Angabe */
+function conditionOf(input, base) {
+  if (input === undefined) return base?.condition ?? null;
+  const c = String(input ?? "").trim();
+  if (c === "") return null;
+  if (!CONDITION_KEYS.includes(c)) throw new Error("Unbekannte Messbedingung.");
+  return c;
+}
+
+/** Aus der Exportdatei: Messgrößen (ohne archivierte) und alle Messwerte. */
+export function bodyFromRows(rows) {
+  const metrics = rows("body_metric")
+    .filter((m) => !m.archived)
+    .sort((a, b) => (a.position ?? 0) - (b.position ?? 0) || String(a.name).localeCompare(String(b.name), "de"));
+  return { metrics, measurements: rows("body_measurement") };
+}
+
+export function emptyBodyLocal() {
+  return { entries: {}, deleted: {} };
+}
+
+/**
+ * Wert löschen merken (1.193.0, „der letzte Stand zählt“): Werte vom PC oder schon gesendete verschwinden
+ * am Handy sofort und gehen als Löschvermerk an den PC (`deleted_record`). `deleted`: id → { at, sent }.
+ */
+function markDeleted(local, id, now) {
+  local.deleted ??= {};
+  local.deleted[id] = { at: now.toISOString(), sent: false };
+}
+const isDeleted = (local, id) => Boolean(local?.deleted?.[id]);
+
+const keyOf = (r) => `${r.metric_id}|${r.date}`;
+
+/**
+ * Alle Messwerte (PC und Handy) je Messgröße, neueste zuerst. Gleiche Messgröße und gleicher Tag:
+ * der neuere Eintrag gewinnt. Rückgabe Map metric_id → [{ row, local, sent }].
+ */
+export function allValues(catalog, local) {
+  const byKey = new Map();
+  for (const row of catalog?.body?.measurements ?? []) if (!isDeleted(local, row.id)) byKey.set(keyOf(row), { row, local: false, sent: true });
+  for (const e of Object.values(local.entries)) {
+    if (isDeleted(local, e.row.id)) continue;
+    const old = byKey.get(keyOf(e.row));
+    if (!old || !e.sent || String(e.row.updated_at) >= String(old.row.updated_at)) {
+      byKey.set(keyOf(e.row), { row: e.row, local: true, sent: e.sent });
+    }
+  }
+  const out = new Map();
+  for (const v of byKey.values()) {
+    if (!out.has(v.row.metric_id)) out.set(v.row.metric_id, []);
+    out.get(v.row.metric_id).push(v);
+  }
+  for (const list of out.values()) {
+    list.sort((a, b) => b.row.date.localeCompare(a.row.date) || String(b.row.time ?? "").localeCompare(String(a.row.time ?? "")));
+  }
+  return out;
+}
+
+/** Messgrößen nach Bereich und Teilüberschrift (nur `withData`: nur solche mit Werten). */
+export function metricSections(metrics, { categories = CATEGORIES.map((c) => c.value) } = {}) {
+  return CATEGORIES.filter((c) => categories.includes(c.value))
+    .map((c) => {
+      const inCat = metrics.filter((m) => m.category === c.value);
+      const subs = SUBSECTIONS[c.value];
+      if (!subs) return { category: c.value, label: c.label, groups: [{ label: null, metrics: inCat }] };
+      const placed = new Set();
+      const groups = subs.map((s) => {
+        const list = s.ids.map((id) => inCat.find((m) => m.id === id)).filter(Boolean);
+        for (const m of list) placed.add(m.id);
+        return { label: s.label, metrics: list };
+      });
+      groups.push({ label: "Weitere", metrics: inCat.filter((m) => !placed.has(m.id)) });
+      return { category: c.value, label: c.label, groups };
+    })
+    .map((s) => ({ ...s, groups: s.groups.filter((g) => g.metrics.length) }))
+    .filter((s) => s.groups.length);
+}
+
+/** Letzter Wert, vorheriger Wert und Veränderung (gerundet auf die Nachkommastellen der Messgröße). */
+export function latestOf(metric, values) {
+  const [last, prev] = values ?? [];
+  if (!last) return null;
+  const f = 10 ** (metric.decimals ?? 1);
+  return {
+    value: last.row.value,
+    date: last.row.date,
+    change: prev ? { delta: Math.round((last.row.value - prev.row.value) * f) / f, since: prev.row.date } : null,
+  };
+}
+
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/**
+ * Wert erfassen oder ändern. Gibt es für Messgröße und Tag schon einen Wert (Handy oder PC), wird
+ * dieser ersetzt (gleiche ID) – wie am PC, wo je Tag ein Wert gilt.
+ */
+export function saveValue(catalog, local, input, { uuid, now = new Date() }) {
+  const metric = (catalog?.body?.metrics ?? []).find((m) => m.id === input.metricId);
+  if (!metric) throw new Error("Bitte eine Messgröße wählen.");
+  const date = input.date;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date || "") || Number.isNaN(new Date(`${date}T12:00:00`).getTime())) {
+    throw new Error("Bitte ein gültiges Datum wählen.");
+  }
+  if (date > localDate(now)) throw new Error("Das Datum liegt in der Zukunft.");
+  const value = input.value;
+  if (value === null || !Number.isFinite(value)) throw new Error(`Bitte einen Wert für ${metric.name} eingeben.`);
+  const min = metric.min_value ?? -Infinity;
+  const max = metric.max_value ?? Infinity;
+  if (value < min || value > max) {
+    throw new Error(`${metric.name}: erlaubt sind ${fmt(min)} bis ${fmt(max)} ${metric.unit}.`);
+  }
+  const time = (input.time || "").trim() || null;
+  if (time && !TIME.test(time)) throw new Error("Uhrzeit bitte als HH:MM.");
+  const notes = (input.notes || "").trim() || null;
+  if (notes && notes.length > 500) throw new Error("Die Notiz ist zu lang (höchstens 500 Zeichen).");
+  const method = (input.method || "").trim() || null;
+  if (method && method.length > 100) throw new Error("Die Messmethode ist zu lang (höchstens 100 Zeichen).");
+
+  const iso = now.toISOString();
+  const f = 10 ** (metric.decimals ?? 1);
+  const key = `${metric.id}|${date}`;
+  const own = input.editId ? local.entries[input.editId] : Object.values(local.entries).find((e) => keyOf(e.row) === key);
+  const pc = (catalog.body.measurements ?? []).find((r) => keyOf(r) === key);
+  // PC-Wert auf einen anderen Tag bzw. eine andere Messgröße geändert (1.193.0): alter Wert gilt als gelöscht
+  const editedPc = input.editId && !own ? (catalog.body.measurements ?? []).find((r) => r.id === input.editId) : null;
+  if (editedPc && keyOf(editedPc) !== key) markDeleted(local, editedPc.id, now);
+  // beim Ändern auf einen anderen Tag/eine andere Messgröße: alten Handy-Eintrag ersetzen
+  if (own && keyOf(own.row) !== key) {
+    // schon am PC: dort als gelöscht vermerken, am neuen Tag entsteht ein neuer Wert (1.193.0)
+    if (own.sent || (catalog.body.measurements ?? []).some((r) => r.id === own.row.id)) markDeleted(local, own.row.id, now);
+    delete local.entries[own.row.id];
+  }
+  const pcLive = pc && !isDeleted(local, pc.id) ? pc : null;
+  const base = own && keyOf(own.row) === key ? own.row : pcLive;
+  // ein gelöschter PC-Wert am selben Tag wird durch den neuen ersetzt (neue ID, Löschvermerk bleibt)
+  const condition = conditionOf(input.condition, base);
+  const row = {
+    id: base?.id ?? uuid(),
+    metric_id: metric.id,
+    date,
+    value: Math.round(value * f) / f,
+    notes,
+    method,
+    time,
+    condition,
+    created_at: base?.created_at ?? iso,
+    updated_at: iso,
+  };
+  local.entries[row.id] = { row, sent: false };
+  return { row, replaced: Boolean(base) };
+}
+
+/**
+ * Wert löschen (seit 1.193.0 auch Werte vom PC und schon gesendete: Löschvermerk für den PC). Ein nur am
+ * Handy erfasster, nie gesendeter Wert verschwindet einfach; ein Handy-Wert, der einen PC-Wert ersetzt,
+ * löscht beide (gleiche ID).
+ */
+export function removeValue(local, id, now = new Date(), catalog = null) {
+  const e = local.entries[id];
+  const onPc = (catalog?.body?.measurements ?? []).some((r) => r.id === id);
+  if (!e && !onPc) return;
+  if (e?.sent || onPc) markDeleted(local, id, now);
+  delete local.entries[id];
+}
+
+export const unsentBody = (local) =>
+  Object.values(local?.entries ?? {}).filter((e) => !e.sent).length + Object.values(local?.deleted ?? {}).filter((d) => !d.sent).length;
+
+/** Tabellen der Rückgabedatei „LIFESPAN Körperwerte …“ (nur bekannte Spalten). */
+export function bodyTables(catalog, local, { all = false } = {}) {
+  const entries = Object.values(local.entries).filter((e) => all || !e.sent);
+  const del = Object.entries(local.deleted ?? {})
+    .filter(([, d]) => all || !d.sent)
+    .map(([id, d]) => ({ id: `body_measurement:${id}`, table_name: "body_measurement", record_id: id, deleted_at: d.at }));
+  if (!entries.length && !del.length) return {};
+  const cols = catalog.columns?.body_measurement ?? MEASUREMENT_COLUMNS;
+  const pick = (row) => Object.fromEntries(cols.filter((c) => c in row).map((c) => [c, row[c]]));
+  const metricIds = new Set(entries.map((e) => e.row.metric_id));
+  return {
+    body_metric: (catalog.body?.metrics ?? []).filter((m) => metricIds.has(m.id)),
+    body_measurement: entries.map((e) => pick(e.row)),
+    ...(del.length ? { deleted_record: del } : {}),
+  };
+}
+
+export function markBodySent(local) {
+  for (const e of Object.values(local.entries)) e.sent = true;
+  for (const d of Object.values(local.deleted ?? {})) d.sent = true;
+}
+
+/** Nach dem Laden neuer PC-Daten: gesendete Werte, die der PC schon (gleich oder neuer) hat, entfallen. */
+export function pruneBody(catalog, local) {
+  const pc = new Map((catalog?.body?.measurements ?? []).map((r) => [keyOf(r), r]));
+  for (const [id, e] of Object.entries(local.entries)) {
+    const r = pc.get(keyOf(e.row));
+    if (e.sent && r && String(r.updated_at) >= String(e.row.updated_at)) delete local.entries[id];
+  }
+  // gesendete Löschungen, die der PC übernommen hat (Wert fehlt in den PC-Daten)
+  const ids = new Set((catalog?.body?.measurements ?? []).map((r) => r.id));
+  for (const [id, d] of Object.entries(local.deleted ?? {})) if (d.sent && !ids.has(id)) delete local.deleted[id];
+}
+
+/** Zuletzt verwendete Messmethoden einer Messgröße (für die Auswahl). */
+export function methodsFor(values) {
+  return [...new Set((values ?? []).map((v) => v.row.method).filter(Boolean))].slice(0, 8);
+}
+
+function fmt(v) {
+  return Number.isFinite(v) ? String(v).replace(".", ",") : String(v);
+}
+
+/**
+ * Tageserfassung (1.3.1, wie „Erfassen“ am PC): alle Werte eines Tages auf einmal speichern.
+ * `values`: metricId → Text (leer = kein Wert), `methods`/`times`: je Bereich (category).
+ * Erst wird alles geprüft (Fehler je Feld), dann gespeichert. Ein geleertes Feld entfernt einen
+ * Wert dieses Tages (seit 1.193.0 auch einen vom PC: Löschvermerk).
+ * Rückgabe { errors, saved, removed, kept }.
+ */
+export function saveDay(catalog, local, { date, values, methods = {}, times = {}, conditions = {} }, { uuid, now = new Date() }) {
+  const errors = {};
+  const metricsById = new Map((catalog?.body?.metrics ?? []).map((m) => [m.id, m]));
+  const existing = allValues(catalog, local);
+  const plan = [];
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date || "")) return { errors: { date: "Bitte ein gültiges Datum wählen." }, saved: 0, removed: 0, kept: 0 };
+  if (date > localDate(now)) return { errors: { date: "Das Datum liegt in der Zukunft." }, saved: 0, removed: 0, kept: 0 };
+  for (const [cat, t] of Object.entries(times)) {
+    if (t && !TIME.test(t)) errors[`time-${cat}`] = "Uhrzeit bitte als HH:MM.";
+  }
+  for (const [id, text] of Object.entries(values)) {
+    const m = metricsById.get(id);
+    if (!m) continue;
+    const today = (existing.get(id) ?? []).find((v) => v.row.date === date);
+    const raw = String(text ?? "").trim().replace(/\s/g, "").replace(",", ".");
+    if (raw === "") {
+      if (today) plan.push({ kind: "clear", m, today });
+      continue;
+    }
+    const value = Number(raw);
+    if (!Number.isFinite(value)) {
+      errors[id] = "Bitte eine Zahl eingeben.";
+      continue;
+    }
+    if ((m.min_value != null && value < m.min_value) || (m.max_value != null && value > m.max_value)) {
+      errors[id] = `Erlaubt: ${fmt(m.min_value)} bis ${fmt(m.max_value)} ${m.unit}`;
+      continue;
+    }
+    const f = 10 ** (m.decimals ?? 1);
+    const rounded = Math.round(value * f) / f;
+    const method = (methods[m.category] || "").trim() || null;
+    const time = (times[m.category] || "").trim() || null;
+    // Messbedingung nur in Bereichen mit Auswahl (sonst bleibt die gespeicherte)
+    const condition = WITH_CONDITION.has(m.category) ? (conditions[m.category] ?? "") : undefined;
+    const sameCondition = condition === undefined || (today?.row.condition ?? null) === (condition || null);
+    if (today && today.row.value === rounded && (today.row.method ?? null) === method && (today.row.time ?? null) === time && sameCondition) continue;
+    plan.push({ kind: "save", m, value: rounded, method, time, condition, notes: today?.row.notes ?? null });
+  }
+  if (Object.keys(errors).length) return { errors, saved: 0, removed: 0, kept: 0 };
+  let saved = 0;
+  let removed = 0;
+  let kept = 0;
+  for (const p of plan) {
+    if (p.kind === "save") {
+      saveValue(catalog, local, { metricId: p.m.id, date, value: p.value, method: p.method, time: p.time, condition: p.condition, notes: p.notes }, { uuid, now });
+      saved++;
+    } else {
+      removeValue(local, p.today.row.id, now, catalog);
+      removed++;
+    }
+  }
+  return { errors, saved, removed, kept };
+}
+
+/** Vorbelegung der Tageserfassung: Werte, Messmethode und Uhrzeit (häufigste je Bereich) des Tages. */
+export function dayForm(catalog, local, date) {
+  const all = allValues(catalog, local);
+  const values = {};
+  const methodCount = {};
+  const timeCount = {};
+  const condCount = {};
+  for (const m of catalog?.body?.metrics ?? []) {
+    const v = (all.get(m.id) ?? []).find((x) => x.row.date === date);
+    values[m.id] = v ? String(v.row.value).replace(".", ",") : "";
+    if (v?.row.method) (methodCount[m.category] ??= {})[v.row.method] = ((methodCount[m.category] ?? {})[v.row.method] ?? 0) + 1;
+    if (v?.row.time) (timeCount[m.category] ??= {})[v.row.time] = ((timeCount[m.category] ?? {})[v.row.time] ?? 0) + 1;
+    if (v?.row.condition) (condCount[m.category] ??= {})[v.row.condition] = ((condCount[m.category] ?? {})[v.row.condition] ?? 0) + 1;
+  }
+  const top = (c) => Object.fromEntries(Object.entries(c).map(([k, o]) => [k, Object.entries(o).sort((a, b) => b[1] - a[1])[0][0]]));
+  return { date, values, methods: top(methodCount), times: top(timeCount), conditions: top(condCount), errors: {} };
+}
+
+/** Messmethoden, die in einem Bereich schon verwendet wurden (für die Auswahl). */
+export function methodsInCategory(catalog, local, category) {
+  const ids = new Set((catalog?.body?.metrics ?? []).filter((m) => m.category === category).map((m) => m.id));
+  const out = new Set();
+  for (const [id, list] of allValues(catalog, local)) if (ids.has(id)) for (const v of list) if (v.row.method) out.add(v.row.method);
+  return [...out].slice(0, 10);
+}

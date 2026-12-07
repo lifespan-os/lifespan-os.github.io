@@ -67,6 +67,10 @@ function parseInteger(input) {
 function formatForInput(value2) {
   return Number.isInteger(value2) ? String(value2) : formatNumber(value2, 1);
 }
+function formatDateShort(iso2) {
+  const m = ISO_DATE.exec(iso2);
+  return m ? `${m[3]}.${m[2]}.` : iso2;
+}
 function addDaysIso(iso2, days3) {
   const date = parseIsoDate(iso2);
   date.setDate(date.getDate() + days3);
@@ -62012,6 +62016,211 @@ function startBefore(now, minutes3) {
   );
   return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 }
+
+// src/domain/mealPick.ts
+var mealPick_exports = {};
+__export(mealPick_exports, {
+  clockShort: () => clockShort,
+  mealPickAria: () => mealPickAria,
+  mealPickClass: () => mealPickClass,
+  mealPickLabel: () => mealPickLabel
+});
+function mealPickClass(used) {
+  if (used === null) return void 0;
+  return used ? "meal-opt--filled" : "meal-opt--free";
+}
+function clockShort(time2) {
+  const m = /^(\d{1,2}):(\d{2})/.exec(time2 ?? "");
+  if (!m) return null;
+  const h = Number(m[1]);
+  const min2 = Number(m[2]);
+  if (h > 23 || min2 > 59) return null;
+  return `${String(h).padStart(2, "0")}:${m[2]}`;
+}
+function mealPickLabel(title, state, options = {}) {
+  if (!state) return title;
+  const time2 = state.used ? clockShort(state.time) : null;
+  const parts2 = [title];
+  if (options.withState !== false) parts2.push(state.used ? "\u2013 belegt" : "\u2013 frei");
+  if (time2) parts2.push(`(${time2})`);
+  return parts2.join(" ");
+}
+function mealPickAria(title, state) {
+  const time2 = state.used ? clockShort(state.time) : null;
+  const inner = [state.used ? "belegt" : "frei", ...time2 ? [time2] : []].join(", ");
+  return `${title} (${inner})`;
+}
+
+// src/domain/neatChart.ts
+var neatChart_exports = {};
+__export(neatChart_exports, {
+  CARDIO_MEASURES: () => CARDIO_MEASURES,
+  DEFAULT_NEAT_PERIOD: () => DEFAULT_NEAT_PERIOD,
+  NEAT_PERIODS: () => NEAT_PERIODS,
+  averagePer: () => averagePer,
+  bucketStart: () => bucketStart,
+  bucketStarts: () => bucketStarts,
+  cardioMeasureLabel: () => cardioMeasureLabel,
+  cardioSeries: () => cardioSeries,
+  monthStart: () => monthStart,
+  neatPeriod: () => neatPeriod,
+  periodFrom: () => periodFrom,
+  stepSeries: () => stepSeries2,
+  weekCardioMinutes: () => weekCardioMinutes,
+  weekdayPattern: () => weekdayPattern,
+  weeksPeriod: () => weeksPeriod
+});
+var NEAT_PERIODS = [
+  { key: "7d", label: "7 Tage", days: 7, bucket: "day", cardioBucket: "day" },
+  { key: "14d", label: "14 Tage", days: 14, bucket: "day", cardioBucket: "day" },
+  { key: "1m", label: "1 Monat", days: 30, bucket: "day", cardioBucket: "week" },
+  { key: "6m", label: "6 Monate", days: 182, bucket: "week", cardioBucket: "week" },
+  { key: "1y", label: "1 Jahr", days: 365, bucket: "month", cardioBucket: "month" }
+];
+var DEFAULT_NEAT_PERIOD = "14d";
+function neatPeriod(key) {
+  return NEAT_PERIODS.find((p) => p.key === key) ?? NEAT_PERIODS[1];
+}
+function periodFrom(today, period) {
+  return addDaysIso(today, -(period.days - 1));
+}
+function monthStart(iso2) {
+  return `${iso2.slice(0, 7)}-01`;
+}
+function bucketStart(iso2, bucket) {
+  if (bucket === "week") return weekStart2(iso2);
+  if (bucket === "month") return monthStart(iso2);
+  return iso2;
+}
+function bucketStarts(today, period, bucket) {
+  const from = periodFrom(today, period);
+  const out = [];
+  let cursor = bucketStart(from, bucket);
+  const last = bucketStart(today, bucket);
+  for (let i = 0; i <= period.days && cursor <= last; i++) {
+    out.push(cursor);
+    cursor = bucket === "day" ? addDaysIso(cursor, 1) : bucket === "week" ? addDaysIso(cursor, 7) : monthStart(addDaysIso(`${cursor.slice(0, 7)}-28`, 7));
+  }
+  return out;
+}
+function stepSeries2(days3, today, period) {
+  const from = periodFrom(today, period);
+  const starts = bucketStarts(today, period, period.bucket);
+  const sums = new Map(starts.map((d) => [d, { sum: 0, days: 0 }]));
+  let total = 0;
+  let counted = 0;
+  let withGoal = 0;
+  let goalReached = 0;
+  const goalCount = /* @__PURE__ */ new Map();
+  for (const d of days3) {
+    if (d.steps === null || d.date < from || d.date > today) continue;
+    const key = bucketStart(d.date, period.bucket);
+    const slot = sums.get(key);
+    if (!slot) continue;
+    slot.sum += d.steps;
+    slot.days += 1;
+    total += d.steps;
+    counted += 1;
+    if (d.goal !== null && d.goal !== void 0 && d.goal > 0) {
+      withGoal += 1;
+      if (d.steps >= d.goal) goalReached += 1;
+      goalCount.set(d.goal, (goalCount.get(d.goal) ?? 0) + 1);
+    }
+  }
+  const goal = [...goalCount.entries()].sort((a2, b) => b[1] - a2[1] || b[0] - a2[0])[0]?.[0] ?? null;
+  const points2 = starts.map((date) => {
+    const slot = sums.get(date) ?? { sum: 0, days: 0 };
+    const value2 = period.bucket === "day" ? slot.sum : slot.days > 0 ? Math.round(slot.sum / slot.days) : 0;
+    return { date, value: value2, entries: slot.days };
+  });
+  return {
+    points: points2,
+    bucket: period.bucket,
+    average: counted > 0 ? Math.round(total / counted) : null,
+    total,
+    withData: points2.filter((p) => p.entries > 0).length,
+    withGoal,
+    goalReached,
+    goal,
+    from,
+    to: today
+  };
+}
+var CARDIO_MEASURES = [
+  { key: "minutes", label: "Minuten", unit: "min" },
+  { key: "sessions", label: "Einheiten", unit: "Einheiten" },
+  { key: "intense", label: "Zone 3\u20135", unit: "min" }
+];
+function cardioMeasureLabel(measure) {
+  return CARDIO_MEASURES.find((m) => m.key === measure)?.label ?? "Minuten";
+}
+function cardioSeries(entries, today, period, measure = "minutes") {
+  const from = periodFrom(today, period);
+  const bucket = period.cardioBucket;
+  const starts = bucketStarts(today, period, bucket);
+  const sums = new Map(starts.map((d) => [d, { seconds: 0, workouts: /* @__PURE__ */ new Set() }]));
+  for (const e of entries) {
+    if (e.date < from || e.date > today) continue;
+    const slot = sums.get(bucketStart(e.date, bucket));
+    if (!slot) continue;
+    slot.workouts.add(e.workoutId);
+    slot.seconds += measure === "intense" ? (e.zoneSeconds ?? []).slice(2, 5).reduce((a2, s) => a2 + s, 0) : e.durationSeconds;
+  }
+  const points2 = starts.map((date) => {
+    const slot = sums.get(date) ?? { seconds: 0, workouts: /* @__PURE__ */ new Set() };
+    const value2 = measure === "sessions" ? slot.workouts.size : Math.round(slot.seconds / 60);
+    return { date, value: value2, entries: slot.workouts.size };
+  });
+  const total = points2.reduce((a2, p) => a2 + p.value, 0);
+  return {
+    points: points2,
+    bucket,
+    average: points2.length > 0 ? Math.round(total / points2.length) : null,
+    total,
+    withData: points2.filter((p) => p.value > 0).length,
+    withGoal: 0,
+    goalReached: 0,
+    goal: null,
+    from,
+    to: today
+  };
+}
+function weeksPeriod(weeks, label = `Letzte ${weeks} Wochen`) {
+  return { key: "6m", label, days: weeks * 7, bucket: "week", cardioBucket: "week" };
+}
+var WEEKDAYS3 = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+function weekdayPattern(days3, today, period) {
+  const from = periodFrom(today, period);
+  const sums = WEEKDAYS3.map(() => ({ sum: 0, days: 0 }));
+  for (const d of days3) {
+    if (d.steps === null || d.date < from || d.date > today) continue;
+    const [y, m, day2] = d.date.split("-").map(Number);
+    const wd = (new Date(y ?? 1970, (m ?? 1) - 1, day2 ?? 1).getDay() + 6) % 7;
+    const slot = sums[wd];
+    if (!slot) continue;
+    slot.sum += d.steps;
+    slot.days += 1;
+  }
+  return WEEKDAYS3.map((label, i) => {
+    const slot = sums[i] ?? { sum: 0, days: 0 };
+    return {
+      weekday: i,
+      label,
+      average: slot.days > 0 ? Math.round(slot.sum / slot.days) : 0,
+      days: slot.days
+    };
+  });
+}
+function weekCardioMinutes(entries, date) {
+  const from = weekStart2(date);
+  const to = addDaysIso(from, 6);
+  const seconds = entries.filter((e) => e.date >= from && e.date <= to).reduce((a2, e) => a2 + e.durationSeconds, 0);
+  return Math.round(seconds / 60);
+}
+function averagePer(bucket, forSteps) {
+  if (forSteps) return "je erfasstem Tag";
+  return bucket === "day" ? "je Tag" : bucket === "week" ? "je Woche" : "je Monat";
+}
 export {
   AKH_REFERENCES,
   ANS_INFO,
@@ -62172,6 +62381,7 @@ export {
   foodWater,
   formatAmount,
   formatDate,
+  formatDateShort,
   formatDuration,
   formatGrams,
   formatKcal,
@@ -62260,6 +62470,7 @@ export {
   mealBuilder_exports as mealBuilder,
   mealDisplayName,
   mealHasContent,
+  mealPick_exports as mealPick,
   mealPlan_exports as mealPlan,
   mealQuick_exports as mealQuick,
   mealTypeLabel,
@@ -62274,6 +62485,7 @@ export {
   nameWithHint,
   neat_exports as neat,
   neatActivities_exports as neatActivities,
+  neatChart_exports as neatChart,
   neatTime_exports as neatTime,
   nextHrtDoses,
   normalRange_exports as normalRange,

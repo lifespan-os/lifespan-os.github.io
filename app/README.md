@@ -3475,3 +3475,14 @@ Regel des Nutzers: Die APP bietet die gleichen Funktionen wie die PC-Version.
   Körperkarte (`cardiomap.cardioContext` → `discipline`), in der Cardio-Auswertung (Zeit je Zone,
   `trainingstats.js`) und bei der Pulszone am Block („Rad-Z1 unten“). Settings → Herzfrequenz je
   Disziplin (`parity.heartDisciplineCard`), Einstellung `ui.heart_discipline` geht an den PC.
+
+## Version 1.254.1 (07.12.2026): Supplement bearbeiten und „Jetzt eintragen“ reagieren wieder
+
+- Fehler (Meldung des Nutzers 07.12.2026 17:57): Im Tagesverlauf reagierten nach „Bearbeiten“ eines
+  Supplements die Knöpfe unten nicht mehr, die Seite ließ sich nur noch scrollen. Ursache: Die Programmteile
+  für die Mahlzeit-Auswahl mit Punkten (`D.mealPick`) fehlten in `pcdomain.js`; das Anzeigen des
+  Supplement-Formulars und des Felds „Jetzt eintragen“ brach deshalb ab. Ebenso fehlte `D.neatChart`
+  (Wochensäulen der Cardio-Auswertung).
+- Behoben in `scripts/tools/handy/pcdomain-entry.ts` (mealPick, neatChart, formatDateShort).
+- Neuer Test `pcdomain-exports.test.mjs`: Jeder Zugriff `D.<Name>` der Handy-Module muss in `pcdomain.js`
+  vorhanden sein.

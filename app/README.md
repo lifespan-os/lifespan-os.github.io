@@ -3486,3 +3486,10 @@ Regel des Nutzers: Die APP bietet die gleichen Funktionen wie die PC-Version.
 - Behoben in `scripts/tools/handy/pcdomain-entry.ts` (mealPick, neatChart, formatDateShort).
 - Neuer Test `pcdomain-exports.test.mjs`: Jeder Zugriff `D.<Name>` der Handy-Module muss in `pcdomain.js`
   vorhanden sein.
+
+## Version 1.254.2 (07.12.2026): „Jetzt eintragen“ springt sofort zur aktuellen Uhrzeit
+
+- Wunsch des Nutzers (07.12.2026 18:23, mit Bildschirmfoto): Antippen von „Jetzt eintragen“ springt ohne
+  Animation zur aktuellen Uhrzeit; der orange Knopf steht knapp unter dem Kopf, das Feld „Mahlzeit …
+  gegessen“ darunter ist ganz zu sehen (`mealtimeline.jumpToHandle`). PC gleich ab 1.0.317.
+- Im Testbrowser (iPhone-Größe) geprüft: von ganz oben auf 18:24 gesprungen, Knopf 102 px unter dem Kopf.

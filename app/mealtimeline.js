@@ -763,6 +763,15 @@ export function timelineHtml(db, date, slots, glucoseOf = () => "") {
   </div>`;
 }
 
+/** Seite ohne Animation so scrollen, dass der Knopf an der Achse knapp unter dem Kopf steht. */
+export function jumpToHandle() {
+  const el = document.querySelector(".mtl .mtl-handle") ?? document.querySelector(".mtl .mtl-now");
+  if (!el) return;
+  const head = document.querySelector(".top")?.offsetHeight ?? 0;
+  const top = el.getBoundingClientRect().top + window.scrollY - head - Math.round(window.innerHeight * 0.12);
+  window.scrollTo({ top: Math.max(0, top), behavior: "auto" });
+}
+
 // ------------------------------------------------------------------ Ziehen mit dem Finger (oder der Maus)
 
 /**
@@ -1558,8 +1567,9 @@ export const timelineActions = {
     S.mtl = { date, pinned: null, panel: true, key: null };
     S.mtlMenu = null;
     X.rerender();
-    // „Jetzt eintragen“ (1.129.0, wie PC 1.0.203): Tagesverlauf auf die aktuelle Uhrzeit (sonst den Griff) zentrieren
-    requestAnimationFrame(() => (document.querySelector(".mtl .mtl-now") ?? document.querySelector(".mtl .mtl-handle"))?.scrollIntoView({ block: "center", behavior: "smooth" }));
+    // „Jetzt eintragen“: sofort zur aktuellen Uhrzeit springen (1.254.2, Wunsch des Nutzers 07.12.2026, wie
+    // PC 1.0.317) – der Knopf an der Achse steht im oberen Viertel unter dem Kopf, das Feld darunter ist ganz zu sehen
+    requestAnimationFrame(() => jumpToHandle());
   },
   "mtl-menu": (el) => {
     const S = X.S;

@@ -646,9 +646,17 @@ function editVitalsView(f) {
   const ansNum = ansText.trim() === "" ? null : Number(ansText.replace(",", "."));
   const prev = D.previousMean(vitalsHistory(db), d.date);
   const hasMetric = (id) => (S.catalog?.body?.metrics ?? []).some((m) => m.id === id);
+  // Ersatzwerte des Messdatums (1.252.0, wie PC 1.0.313)
+  const estimated = new Set(O.measurementsBetween(db, null, d.date, d.date).filter((m) => BD.isEstimate(m.method)).map((m) => m.metricId));
+  const estHint = D.vitalsEstimate.estimateHint(estimated.has(VITALS[0].id), estimated.has(VITALS[1].id), { editable: true });
   const vf = (v) =>
     hasMetric(v.id)
-      ? field(`v-${v.id}`, v.label, d.values[v.id] ?? "", { unit: v.unit, mode: v.decimals === 0 ? "numeric" : "decimal", hint: v.hint, error: e[v.id] })
+      ? field(`v-${v.id}`, v.label, d.values[v.id] ?? "", {
+          unit: v.unit,
+          mode: v.decimals === 0 ? "numeric" : "decimal",
+          hint: estimated.has(v.id) ? [D.vitalsEstimate.ESTIMATE_TAG, v.hint].filter(Boolean).join(" · ") : v.hint,
+          error: e[v.id],
+        })
       : "";
   return `${X.header("ANS-Werte erfassen", { back: "recovery", sub: D.ANS_TITLE })}<main class="wrap">
     <section class="card card--recovery ov-card logs-form" ${autoAttrs("log")}>
@@ -658,6 +666,7 @@ function editVitalsView(f) {
       ${selectField("method", "Messmethode", d.method, [["", "Keine Angabe"], ...methods.map((m) => [m, m])], {
         hint: methods.length ? "Gilt für alle Werte dieses Messdatums." : "Messmethoden legst du unter Settings → Messmethoden (Vitalwerte) an.",
       })}
+      ${estHint ? `<p class="muted small">${esc(estHint)}</p>` : ""}
       <div class="logs-grid">${VITALS.filter((v) => v.id !== ANS_STATUS).map(vf).join("")}</div>
       <div class="ans-status"><h4 class="logs-sub">ANS-Status</h4><div id="lf-ans">${ansBar(ansNum !== null && Number.isFinite(ansNum) ? ansNum : null, prev)}</div>${vf(VITALS[4])}</div>
       <details class="ov-more"><summary>Was bedeuten die Werte?</summary><p class="muted small logs-help">${esc(D.ANS_INFO).replace(/\n/g, "<br>")}</p></details>
@@ -811,7 +820,7 @@ function recoveryListCard(logs, data) {
         const st = isLocal("recovery", l.id);
         return `<button class="item" data-act="rec-edit" data-arg="${esc(l.id)}"><span class="main"><b>${esc(D.formatDate(l.date))}</b>
           <span class="muted small">${D.recovery.RECOVERY_SCALES.map((x) => `${x.label} ${esc(D.recovery.formatScale(x.key, l[x.key]))}`).join(" · ")}</span>
-          ${hr || hrv || ans ? `<span class="muted small">${[hr ? `Ruhepuls ${F(hr.value)} bpm` : "", hrv ? `HRV ${F(hrv.value, 1)} ms` : "", ans ? `ANS ${signed(ans.value)}` : ""].filter(Boolean).join(" · ")}</span>` : ""}
+          ${hr || hrv || ans ? `<span class="muted small">${[hr ? `Ruhepuls ${F(hr.value)} bpm${BD.isEstimate(hr.method) ? " (Ersatzwert)" : ""}` : "", hrv ? `HRV ${F(hrv.value, 1)} ms${BD.isEstimate(hrv.method) ? " (Ersatzwert)" : ""}` : "", ans ? `ANS ${signed(ans.value)}` : ""].filter(Boolean).join(" · ")}</span>` : ""}
           ${l.notes ? `<span class="muted small">${esc(l.notes)}</span>` : ""}</span>
           <span class="tag">${st || "Bearbeiten"}</span></button>`;
       })

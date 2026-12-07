@@ -12,6 +12,17 @@ const localDate = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1
 export const builtinMetricId = (n) => `00000000-0000-7000-8000-${String(n).padStart(12, "0")}`;
 export const WEIGHT_METRIC_ID = builtinMetricId(1);
 
+/**
+ * Ersatzwerte für Ruhepuls und HRV (Handy 1.252.0 / PC 1.0.313): Liefert Polar für eine Nacht kein
+ * Nightly Recharge, berechnet der PC beide Werte aus den Herzdaten der Nacht und speichert sie mit
+ * dieser Messmethode (wie `ESTIMATE_METHOD` in body.rs). Eine eigene Eingabe ersetzt den Ersatzwert;
+ * ein unveränderter Wert bleibt Ersatzwert, damit Polar ihn später noch ersetzen kann.
+ */
+export const ESTIMATE_METHOD = "Ersatzwert (Polar)";
+export const isEstimate = (method) => method === ESTIMATE_METHOD;
+/** Messmethode einer Gurt-Messung (wie STRAP_METHOD in chestStrap.ts) */
+const STRAP_METHOD = "Brustgurt";
+
 export const CATEGORIES = [
   { value: "weight", label: "Gewicht" },
   { value: "composition", label: "Körperzusammensetzung" },
@@ -185,8 +196,9 @@ export function saveValue(catalog, local, input, { uuid, now = new Date() }) {
   if (time && !TIME.test(time)) throw new Error("Uhrzeit bitte als HH:MM.");
   const notes = (input.notes || "").trim() || null;
   if (notes && notes.length > 500) throw new Error("Die Notiz ist zu lang (höchstens 500 Zeichen).");
-  const method = (input.method || "").trim() || null;
+  let method = (input.method || "").trim() || null;
   if (method && method.length > 100) throw new Error("Die Messmethode ist zu lang (höchstens 100 Zeichen).");
+  let notes2 = notes;
 
   const iso = now.toISOString();
   const f = 10 ** (metric.decimals ?? 1);
@@ -206,12 +218,17 @@ export function saveValue(catalog, local, input, { uuid, now = new Date() }) {
   const base = own && keyOf(own.row) === key ? own.row : pcLive;
   // ein gelöschter PC-Wert am selben Tag wird durch den neuen ersetzt (neue ID, Löschvermerk bleibt)
   const condition = conditionOf(input.condition, base);
+  // Ersatzwert (1.252.0): Merker nur für einen unveränderten Ersatzwert; eine eigene Eingabe ersetzt ihn
+  // (ohne die Notiz, die den Ersatzwert erklärt hat)
+  const rounded = Math.round(value * f) / f;
+  if (isEstimate(method) && !(base && isEstimate(base.method) && base.value === rounded)) method = null;
+  if (base && isEstimate(base.method) && !(isEstimate(method) && base.value === rounded) && notes2 === (base.notes ?? null)) notes2 = null;
   const row = {
     id: base?.id ?? uuid(),
     metric_id: metric.id,
     date,
-    value: Math.round(value * f) / f,
-    notes,
+    value: rounded,
+    notes: notes2,
     method,
     time,
     condition,
@@ -274,7 +291,7 @@ export function pruneBody(catalog, local) {
 
 /** Zuletzt verwendete Messmethoden einer Messgröße (für die Auswahl). */
 export function methodsFor(values) {
-  return [...new Set((values ?? []).map((v) => v.row.method).filter(Boolean))].slice(0, 8);
+  return [...new Set((values ?? []).map((v) => v.row.method).filter((x) => x && !isEstimate(x)))].slice(0, 8);
 }
 
 function fmt(v) {
@@ -324,6 +341,8 @@ export function saveDay(catalog, local, { date, values, methods = {}, times = {}
     const condition = WITH_CONDITION.has(m.category) ? (conditions[m.category] ?? "") : undefined;
     const sameCondition = condition === undefined || (today?.row.condition ?? null) === (condition || null);
     if (today && today.row.value === rounded && (today.row.method ?? null) === method && (today.row.time ?? null) === time && sameCondition) continue;
+    // Ein unveränderter Ersatzwert bleibt Ersatzwert – außer bei einer Gurt-Messung mit gleichem Ergebnis
+    if (today && isEstimate(today.row.method) && today.row.value === rounded && method !== STRAP_METHOD) continue;
     plan.push({ kind: "save", m, value: rounded, method, time, condition, notes: today?.row.notes ?? null });
   }
   if (Object.keys(errors).length) return { errors, saved: 0, removed: 0, kept: 0 };
@@ -352,7 +371,8 @@ export function dayForm(catalog, local, date) {
   for (const m of catalog?.body?.metrics ?? []) {
     const v = (all.get(m.id) ?? []).find((x) => x.row.date === date);
     values[m.id] = v ? String(v.row.value).replace(".", ",") : "";
-    if (v?.row.method) (methodCount[m.category] ??= {})[v.row.method] = ((methodCount[m.category] ?? {})[v.row.method] ?? 0) + 1;
+    // Ersatzwerte geben keine Messmethode vor (1.252.0)
+    if (v?.row.method && !isEstimate(v.row.method)) (methodCount[m.category] ??= {})[v.row.method] = ((methodCount[m.category] ?? {})[v.row.method] ?? 0) + 1;
     if (v?.row.time) (timeCount[m.category] ??= {})[v.row.time] = ((timeCount[m.category] ?? {})[v.row.time] ?? 0) + 1;
     if (v?.row.condition) (condCount[m.category] ??= {})[v.row.condition] = ((condCount[m.category] ?? {})[v.row.condition] ?? 0) + 1;
   }
@@ -364,6 +384,6 @@ export function dayForm(catalog, local, date) {
 export function methodsInCategory(catalog, local, category) {
   const ids = new Set((catalog?.body?.metrics ?? []).filter((m) => m.category === category).map((m) => m.id));
   const out = new Set();
-  for (const [id, list] of allValues(catalog, local)) if (ids.has(id)) for (const v of list) if (v.row.method) out.add(v.row.method);
+  for (const [id, list] of allValues(catalog, local)) if (ids.has(id)) for (const v of list) if (v.row.method && !isEstimate(v.row.method)) out.add(v.row.method);
   return [...out].slice(0, 10);
 }

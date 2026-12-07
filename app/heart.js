@@ -641,7 +641,7 @@ function nightDetailHtml(n, w, caffeine = null, infoOpen = null) {
             .join("")}</ul>`
         : "";
     })()}
-    <p class="muted small">Der Ø Puls stammt aus den ersten Stunden des Schlafs. Am PC wird er als Ruhepuls (nachts, Methode Polar) in Body &amp; Longevity eingetragen, wenn für den Tag noch keiner erfasst ist.</p>`
+    <p class="muted small">Der Ø Puls stammt aus den ersten Stunden des Schlafs. Am PC wird er als Ruhepuls (nachts, Methode Polar) in Body &amp; Longevity eingetragen, wenn für den Tag noch keiner erfasst ist. Fehlt Nightly Recharge, trägt der PC Ruhepuls und HRV als Ersatzwert aus den Herzdaten der Nacht ein; eine Messung von Polar, dem Brustgurt oder eine eigene Eingabe ersetzt ihn.</p>`
     : "";
   const swLines = sw
     ? [

@@ -836,6 +836,12 @@ function liveCards(data, week, widgets, isToday) {
   const hr = latestVital(O.RESTING_HR_METRIC_ID);
   const hrv = latestVital(O.HRV_METRIC_ID);
   const vitalLabel = (name, date) => (date === data.date ? `${name}, ${isToday ? "heute" : "an diesem Tag"}` : `${name}, ${D.formatDate(date)}`);
+  // Ersatzwerte (1.252.0, wie PC 1.0.313): Polar hat für die Nacht kein Nightly Recharge geliefert
+  const VE = D.vitalsEstimate;
+  const hrEst = VE.isEstimate(hr?.method);
+  const hrvEst = VE.isEstimate(hrv?.method);
+  const estTag = (on) => (on ? ` · ${VE.ESTIMATE_TAG}` : "");
+  const vitalsHint = VE.estimateHint(hrEst, hrvEst);
   const recoveryCard = card(
     "recovery",
     "Regeneration",
@@ -849,8 +855,9 @@ function liveCards(data, week, widgets, isToday) {
         : missing(`${onDay} noch nicht erfasst.`, "recovery", "Jetzt erfassen")
     }
     ${recovery.length >= 2 ? trendSvg(recovery, { color: COLOR.recovery, decimals: 0, height: 150, label: "Selbsteinschätzung der letzten 7 Tage", domain: [1, 10] }) : ""}
-    ${hr || hrv ? row(hr ? metric(vitalLabel("Ruhepuls", hr.date), F(hr.value), "bpm") : "", hrv ? metric(vitalLabel("HRV (RMSSD)", hrv.date), F(hrv.value, 1), "ms") : "") : ""}
-    ${note(`Eigene Einschätzung, kein berechneter Wert.${hr || hrv ? " Ruhepuls und HRV: zuletzt erfasste Messung, ohne Bewertung." : ""}`)}`,
+    ${hr || hrv ? row(hr ? metric(vitalLabel("Ruhepuls", hr.date) + estTag(hrEst), F(hr.value), "bpm") : "", hrv ? metric(vitalLabel("HRV (RMSSD)", hrv.date) + estTag(hrvEst), F(hrv.value, 1), "ms") : "") : ""}
+    ${note(`Eigene Einschätzung, kein berechneter Wert.${hr || hrv ? " Ruhepuls und HRV: zuletzt erfasste Messung, ohne Bewertung." : ""}`)}
+    ${vitalsHint ? note(vitalsHint) : ""}`,
     { area: "recovery" },
   );
 

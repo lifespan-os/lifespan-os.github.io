@@ -169,3 +169,37 @@ test("Der letzte Stand zählt (1.193.0): Werte vom PC und gesendete löschen und
   B.pruneBody(c2, l2);
   assert.deepEqual(l2.deleted, {});
 });
+
+test("Ersatzwerte für Ruhepuls und HRV (1.252.0, wie PC 1.0.313)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const rs = readFileSync(new URL("../src-tauri/core/src/repo/body.rs", import.meta.url), "utf8");
+  assert.ok(rs.includes(`pub const ESTIMATE_METHOD: &str = "${B.ESTIMATE_METHOD}";`));
+  const c = catalog();
+  c.body.metrics.push(metric(18, "Ruhepuls", "bpm", "vital", 25, 220, 0), metric(19, "HRV (RMSSD)", "ms", "vital", 1, 400));
+  const est = (pid, n2, value) => ({
+    id: pid, metric_id: id(n2), date: "2026-11-12", value, notes: "Ersatzwert: kein Nightly Recharge", method: B.ESTIMATE_METHOD,
+    time: null, condition: "night", created_at: "2026-11-12T07:00:00.000Z", updated_at: "2026-11-12T07:00:00.000Z",
+  });
+  c.body.measurements.push(est("pc-hr", 18, 53), est("pc-hrv", 19, 61.3));
+  const local = B.emptyBodyLocal();
+  // Vorbelegung: kein Ersatzwert als Messmethode, nicht in der Auswahl
+  const form = B.dayForm(c, local, "2026-11-12");
+  assert.equal(form.methods.vital, undefined);
+  assert.deepEqual(B.methodsInCategory(c, local, "vital"), []);
+  // unveränderte Ersatzwerte bleiben Ersatzwerte, auch mit gewählter Messmethode
+  const vals = { [id(18)]: "53", [id(19)]: "61,3" };
+  assert.equal(B.saveDay(c, local, { date: "2026-11-12", values: vals, methods: { vital: "Polar" } }, { uuid, now }).saved, 0);
+  // eigene Eingabe ersetzt den Ersatzwert (gleiche ID, ohne Merker und ohne die erklärende Notiz)
+  const r = B.saveDay(c, local, { date: "2026-11-12", values: { ...vals, [id(19)]: "64" }, methods: { vital: "" } }, { uuid, now });
+  assert.equal(r.saved, 1);
+  const own = local.entries["pc-hrv"].row;
+  assert.deepEqual([own.value, own.method, own.notes], [64, null, null]);
+  // Gurt-Messung mit gleichem Ergebnis ist eine echte Messung
+  assert.equal(B.saveDay(c, local, { date: "2026-11-12", values: vals, methods: { vital: "Brustgurt" } }, { uuid, now }).saved, 2);
+  assert.equal(local.entries["pc-hr"].row.method, "Brustgurt");
+  // Merker lässt sich nicht für einen neuen oder geänderten Wert setzen
+  const x = B.saveValue(c, B.emptyBodyLocal(), { metricId: id(18), date: "2026-11-13", value: 50, method: B.ESTIMATE_METHOD }, { uuid, now });
+  assert.equal(x.row.method, null);
+  const kept = B.saveValue(c, B.emptyBodyLocal(), { metricId: id(18), date: "2026-11-12", value: 53, method: B.ESTIMATE_METHOD, notes: "Ersatzwert: kein Nightly Recharge" }, { uuid, now });
+  assert.deepEqual([kept.row.method, kept.row.notes], [B.ESTIMATE_METHOD, "Ersatzwert: kein Nightly Recharge"]);
+});

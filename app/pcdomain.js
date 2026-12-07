@@ -61609,6 +61609,34 @@ function compareSupplements(supplements, catalog, onlyShared = false) {
   }
   return groups.filter((g2) => g2.rows.length > 0);
 }
+
+// src/domain/vitalsEstimate.ts
+var vitalsEstimate_exports = {};
+__export(vitalsEstimate_exports, {
+  ESTIMATE_METHOD: () => ESTIMATE_METHOD,
+  ESTIMATE_TAG: () => ESTIMATE_TAG,
+  estimateHint: () => estimateHint,
+  isEstimate: () => isEstimate
+});
+var ESTIMATE_METHOD = "Ersatzwert (Polar)";
+function isEstimate(method) {
+  return method === ESTIMATE_METHOD;
+}
+var ESTIMATE_TAG = "Ersatzwert";
+function estimateHint(restingHr, hrv2, { editable = false } = {}) {
+  if (!restingHr && !hrv2) return null;
+  const [subject, pronoun, how] = restingHr && hrv2 ? [
+    "Ruhepuls und HRV sind Ersatzwerte",
+    "sie",
+    "aus den Herzdaten der Nacht berechnet (Ruhepuls als \xD8 Herzfrequenz, HRV aus den Herzschlag-Intervallen)"
+  ] : restingHr ? ["Der Ruhepuls ist ein Ersatzwert", "ihn", "als \xD8 Herzfrequenz der Nacht berechnet"] : [
+    "Die HRV ist ein Ersatzwert",
+    "sie",
+    "aus den Herzschlag-Intervallen der Nacht berechnet"
+  ];
+  const replace = editable ? `Mit dem Brustgurt messen oder einen eigenen Wert eintragen ersetzt ${pronoun}.` : `Eine Messung von Polar, dem Brustgurt oder eine eigene Eingabe ersetzt ${pronoun}.`;
+  return `${subject}: Polar hat f\xFCr diese Nacht kein Nightly Recharge geliefert, die App hat ${pronoun} ${how}. ${replace}`;
+}
 export {
   AKH_REFERENCES,
   ANS_INFO,
@@ -61991,6 +62019,7 @@ export {
   unpackZipEntry,
   validTime,
   validateProfile,
+  vitalsEstimate_exports as vitalsEstimate,
   watchUnitSpaces,
   waterForGoal,
   waterGlasses,

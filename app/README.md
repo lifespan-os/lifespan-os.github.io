@@ -3432,3 +3432,15 @@ Superhuman) gegen Schlafdauer, Einschlafdauer, Wachzeit, Tiefschlaf, HRV und Ruh
   „Automatisch aus der App“, sie zählen beim Fortschritt mit.
 - Die Handy-Tests (`mobile/*.test.mjs`, `node --test`) laufen jetzt in `20-tests.cmd` (Schritt 3b) und
   `21-schnelltest.cmd` (Schritt 4b) mit; vorher prüfte dort nur vitest den Ordner `src/`.
+
+## Version 1.252.0 (07.12.2026): Ersatzwert für Ruhepuls und HRV (wie PC 1.0.313)
+
+- Liefert Polar für eine Nacht kein Nightly Recharge, trägt der PC Ruhepuls (Ø Herzfrequenz der Nacht)
+  und HRV (RMSSD aus den Herzschlag-Intervallen) mit der Messmethode „Ersatzwert (Polar)“ ein.
+- **Anzeige:** Overview (Regeneration) mit „· Ersatzwert“ am Wert und Hinweis (`D.vitalsEstimate`,
+  gleicher Text wie am PC), Recovery → Einschätzungen „(Ersatzwert)“, ANS-Werte erfassen mit Hinweis
+  und Kennzeichen am Feld, Herz → Nachtwerte mit Erklärung.
+- **bodydata.js:** `ESTIMATE_METHOD`/`isEstimate`. Ein unverändert gespeicherter Ersatzwert bleibt
+  Ersatzwert (außer bei einer Gurt-Messung), eine eigene Eingabe ersetzt ihn – ohne Merker und ohne die
+  erklärende Notiz. Ersatzwerte geben keine Messmethode vor und stehen nicht in der Auswahl. Test in
+  `body.test.mjs` (prüft auch die Konstante gegen `body.rs`).

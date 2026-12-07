@@ -61,10 +61,12 @@ test("Kontodatei kennt alle Tabellen des PC-Imports (1.229.0: u. a. Blutzucker, 
         wearable_sleep: [{ id: "w1", date: "2026-11-15", source: "Polar" }],
         planned_meal: [{ id: "p1" }],
         planned_meal_item: [{ id: "pi1", planned_meal_id: "p1" }, { id: "pi2", planned_meal_id: "weg" }],
+        // 07.12.2026: Tätigkeiten der Alltagsbewegung (Migration 101) fehlten in der Kontodatei
+        neat_activity: [{ id: "n1", date: "2026-11-15", position: 0, label: "Gartenarbeit", met: 3.5, met_estimated: 0, in_steps: 0, minutes: 30, created_at: T, updated_at: T }],
       },
     ],
     { now: new Date(T) },
   );
-  for (const t of ["glucose_reading", "goal", "heart_rate_day", "wearable_sleep", "planned_meal"]) assert.equal(doc.tables[t]?.length, 1, t);
+  for (const t of ["glucose_reading", "goal", "heart_rate_day", "wearable_sleep", "planned_meal", "neat_activity"]) assert.equal(doc.tables[t]?.length, 1, t);
   assert.deepEqual(doc.tables.planned_meal_item.map((r) => r.id), ["pi1"], "ohne Eltern entfällt");
 });

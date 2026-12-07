@@ -3420,3 +3420,15 @@ Superhuman) gegen Schlafdauer, Einschlafdauer, Wachzeit, Tiefschlaf, HRV und Ruh
   Ist die Änderung am Handy neuer, bleibt sie wie bisher und geht an den PC.
 - Neue Löschvermerke der Pläne merken sich ihren Plan (`plan`), damit auch ersetzte Sätze, die es am PC
   nicht mehr gibt, mit verworfen werden. Tests in `trainingdata.test.mjs`.
+
+## Version 1.251.0 (07.12.2026): Alltagsbewegung sicher an den PC, Handy-Tests laufen mit
+
+- **Senden an den PC:** `neat_activity` (Tätigkeiten der Alltagsbewegung, Migration 101) fehlte in
+  `TABLE_SINCE` (core.js). Mit PC-Daten älter als Schemastand 101 lehnte der PC sonst den ganzen Import
+  ab; jetzt meldet das Handy vorher, dass neue PC-Daten geladen werden müssen.
+- **Ganzes Konto an den PC:** `neat_activity` fehlte in `DATA_TABLES` (accountexport.js) – die Tätigkeiten
+  gingen dabei verloren. Steht jetzt wie in `import.rs` hinter `neat_day`; Test ergänzt.
+- `hrttodo.test.mjs` an die To-do-Karte „Tagesfokus“ (1.248.0) angepasst: HRT-Gaben im Abschnitt
+  „Automatisch aus der App“, sie zählen beim Fortschritt mit.
+- Die Handy-Tests (`mobile/*.test.mjs`, `node --test`) laufen jetzt in `20-tests.cmd` (Schritt 3b) und
+  `21-schnelltest.cmd` (Schritt 4b) mit; vorher prüfte dort nur vitest den Ordner `src/`.

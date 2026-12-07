@@ -552,7 +552,7 @@ function scanMenuHtml() {
       <button type="button" class="btn" data-act="food-barcode-live">Strichcode scannen</button>
       <label class="btn" for="scan-ai">Mahlzeit-Foto mit KI</label><input id="scan-ai" type="file" accept="image/*" capture="environment" hidden>
       <label class="btn" for="scan-label">Etikett scannen</label><input id="scan-label" type="file" accept="image/*" capture="environment" hidden>
-      <label class="btn" for="scan-values">Nährwerte aus Bild oder Video</label><input id="scan-values" type="file" accept="image/*,video/*" multiple hidden>
+      <label class="btn" for="scan-values">Nährwerte aus Bild oder Video (Y-Tracking)</label><input id="scan-values" type="file" accept="image/*,video/*" multiple hidden>
       <p class="muted small card__note">Gefunden oder neu angelegt → Menge wählen → eintragen. Das Mahlzeit-Foto geht erst nach „Mit KI erkennen“ an Google (eigener Gemini-Schlüssel).</p>
     </div>`;
 }

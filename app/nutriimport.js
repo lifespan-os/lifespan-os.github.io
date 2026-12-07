@@ -122,6 +122,11 @@ export async function startValuesImport(fileList) {
   }
   s.busy = null;
   H.X.rerender();
+  // Ergebnis steht im Teller oben – dorthin springen (Scanner-Seite: Kachel Y-Tracking)
+  setTimeout(() => {
+    const el = document.getElementById("vimp");
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 110, behavior: "auto" });
+  }, 60);
 }
 
 function chosen() {
@@ -171,7 +176,7 @@ export function valuesImportHtml(mealTitle) {
     }
     body = `${dayNote}<div class="vimp__scroll"><table class="vimp__table"><tbody>${rows}</tbody></table></div>${unknown}${actions}`;
   }
-  return `<div class="vimp" id="vimp"><h4>Nährwerte aus Bild oder Video</h4>${msg}${undo}${body}</div>`;
+  return `<div class="vimp" id="vimp"><h4>Nährwerte aus Bild oder Video (Y-Tracking)</h4>${msg}${undo}${body}</div>`;
 }
 
 /** Eingaben in der Tabelle; true = erledigt. */
@@ -213,7 +218,7 @@ function loadPlan() {
     importMeal,
     meals: meals
       .filter((m) => m !== importMeal && (m.items.length > 0 || Object.keys(m.values ?? {}).length > 0))
-      .map((m) => ({ ...m, title: D.mealDisplayName ? D.mealDisplayName(m) : (m.name ?? N.mealLabel(m.mealType)) })),
+      .map((m) => ({ ...m, title: m.name ?? N.mealLabel(m.mealType) })),
   };
 }
 

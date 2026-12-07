@@ -62229,6 +62229,7 @@ var nutritionImport_exports = {};
 __export(nutritionImport_exports, {
   DAY_IMPORT_NAME: () => DAY_IMPORT_NAME,
   balanceDay: () => balanceDay,
+  checkPlausible: () => checkPlausible,
   cleanRow: () => cleanRow,
   convertUnit: () => convertUnit,
   existingDayValues: () => existingDayValues,
@@ -62337,7 +62338,7 @@ function parseAmount(text3) {
 }
 var UNIT_RE = "(kcal|kcai|kca1|kj|mg|rng|\xB5g|\u03BCg|ug|mcg|pg|yg|ml|g)";
 function cleanRow(row2) {
-  return row2.replace(/ı/g, "i").replace(/\s+/g, " ").trim().replace(/[|·•¦]+$/, "").trim().replace(/^[yv]i[tl]a(?:m|rn)[il1]n\b/i, "Vitamin").replace(/<\s*[il|!]\s*(mg|g|µg|μg|ug)$/i, "<1 $1").replace(/(^|\s)[iIl|!]\s*(mg|µg|μg|ug)$/, "$11 $2").replace(/(\d)\s*my$/, "$1 mg").replace(/(\d)\s*(?:[Hhpµμ]9|[Hhpu]g|u9)$/, "$1 \xB5g").replace(/(^|\s)[Oo](?=\s*(?:mg|g|µg|μg|ug|kcal)$)/, "$10").replace(/(\d[.,]\d+)\s+9$/, "$1 g").replace(/(\d[.,]\d+)\s+[14]9$/, "$1 \xB5g").replace(/\s=$/, " -");
+  return row2.replace(/ı/g, "i").replace(/\s+/g, " ").trim().replace(/[|·•¦]+$/, "").trim().replace(/^[yv]i[tl]a(?:m|rn)[il1]n\b/i, "Vitamin").replace(/^Vitamin\s+8(\d{1,2})\b/i, "Vitamin B$1").replace(/^Vitamin\s+B\s*([1-9])\s+([1-9])(?=\s*\()/i, "Vitamin B$1$2").replace(/^Vitamin\s+B\s+(1[12]|[1-9])(?![\d.,])/i, "Vitamin B$1").replace(/<\s*(mg|g|µg|μg|ug)$/i, "<1 $1").replace(/(\s)[Zz](?=\d)/, "$12").replace(/<\s*[il|!]\s*(mg|g|µg|μg|ug)$/i, "<1 $1").replace(/(^|\s)[iIl|!]\s*(mg|µg|μg|ug)$/, "$11 $2").replace(/(\d)\s*my$/, "$1 mg").replace(/(\d)\s*(?:[Hhpµμ]9|[Hhpu]g|u9)$/, "$1 \xB5g").replace(/(^|\s)[Oo](?=\s*(?:mg|g|µg|μg|ug|kcal)$)/, "$10").replace(/(\d[.,]\d+)\s+9$/, "$1 g").replace(/(\d[.,]\d+)\s+[14]9$/, "$1 \xB5g").replace(/\s=$/, " -");
 }
 function fixGramAmount(amount) {
   let a2 = amount;
@@ -62355,6 +62356,9 @@ function splitRow(row2) {
   if (!m) return { name: text3, amount: null, less: false, unit: null, dash: false };
   let name = (m[1] ?? "").trim();
   let amount = m[3] ?? "";
+  if (/vitamin\s*[a-z]$/i.test(name) && /^\d{1,2}$/.test(amount) && !m[4] && !m[2]) {
+    return { name: `${name}${amount}`, amount: null, less: false, unit: null, dash: false };
+  }
   const group = /(^|\s)(\d{1,3})$/.exec(name);
   if (group && /^\d{3}([.,]\d+)?$/.test(amount) && !m[2]) {
     name = name.slice(0, name.length - (group[2] ?? "").length).trim();
@@ -62387,6 +62391,7 @@ function nutrientOf(name, list3) {
     if (hit2) return hit2.def;
   }
   if (/\d/.test(raw) || raw.length < 5) return null;
+  if (raw.startsWith("vitamin")) return null;
   let best = null;
   let bestD = Infinity;
   for (const m of list3) {
@@ -62476,6 +62481,70 @@ function readNutritionRows(rows3, catalog) {
     unknown
   };
 }
+var PARTS2 = {
+  saturated_fat: "fat",
+  mono_fat: "fat",
+  poly_fat: "fat",
+  trans_fat: "fat",
+  sugar: "carbs",
+  added_sugar: "carbs"
+};
+function macroEnergy(v) {
+  const p = v.get("protein");
+  const c = v.get("carbs");
+  const f = v.get("fat");
+  if (p === void 0 || c === void 0 || f === void 0) return null;
+  return 4 * p + 4 * c + 9 * f + 2 * (v.get("fiber") ?? 0) + 7 * (v.get("alcohol") ?? 0);
+}
+function checkPlausible(lines) {
+  const out = lines.map((l) => ({ ...l }));
+  const byKey = new Map(out.map((l) => [l.key, l]));
+  const values = () => new Map(out.filter((l) => l.value !== null).map((l) => [l.key, l.value]));
+  const energy = byKey.get("energy")?.value ?? null;
+  const fits = (v, tol) => {
+    const e = macroEnergy(v);
+    return e !== null && energy !== null && energy > 0 && Math.abs(e - energy) <= tol * energy;
+  };
+  if (energy !== null && energy > 0) {
+    for (const key of ["fat", "carbs", "protein"]) {
+      const line = byKey.get(key);
+      if (!line?.alts || line.alts.length < 2) continue;
+      const ok = line.alts.filter((a2) => fits(new Map([...values(), [key, a2]]), 0.15));
+      if (ok.length === 1) {
+        line.value = ok[0];
+        line.ok = true;
+        line.note = `unterschiedlich gelesen (${line.alts.map(fmt3).join(" / ")}), passend zur Energie gew\xE4hlt`;
+      }
+    }
+    if (!fits(values(), 0.3)) {
+      const fixes = ["fat", "carbs", "protein"].filter((key) => {
+        const v = byKey.get(key)?.value;
+        return v !== null && v !== void 0 && v >= 10 && Number.isInteger(v) && fits(new Map([...values(), [key, v / 10]]), 0.15);
+      });
+      if (fixes.length === 1) {
+        const line = byKey.get(fixes[0]);
+        const was = line.value;
+        line.value = round32(was / 10);
+        line.ok = false;
+        line.note = `als \u201E${fmt3(was)}\u201C gelesen \u2013 Komma erg\xE4nzt, damit die Energie passt; bitte pr\xFCfen`;
+      }
+    }
+  }
+  for (const [part, parentKey] of Object.entries(PARTS2)) {
+    const line = byKey.get(part);
+    const parent = byKey.get(parentKey)?.value;
+    if (!line || line.value === null || parent === null || parent === void 0) continue;
+    if (line.value <= parent + 1e-3) continue;
+    const was = line.value;
+    line.ok = false;
+    if (Number.isInteger(was) && was / 10 <= parent + 1e-3) {
+      line.value = round32(was / 10);
+      line.note = `als \u201E${fmt3(was)}\u201C gelesen \u2013 Komma erg\xE4nzt (sonst mehr als ${byKey.get(parentKey)?.label ?? parentKey}); bitte pr\xFCfen`;
+    } else line.note = `mehr als ${byKey.get(parentKey)?.label ?? parentKey} \u2013 bitte pr\xFCfen`;
+  }
+  for (const l of out) delete l.alts;
+  return out;
+}
 function mergeReadings(readings, catalog) {
   const all = /* @__PURE__ */ new Map();
   for (const r2 of readings) for (const l of r2.lines) all.set(l.key, [...all.get(l.key) ?? [], l]);
@@ -62495,14 +62564,15 @@ function mergeReadings(readings, catalog) {
       lines.push({
         ...base,
         ok: false,
-        note: `unterschiedlich gelesen (${counts.map((c) => fmt3(c.v ?? 0)).join(" / ")}) \u2013 bitte pr\xFCfen`
+        note: `unterschiedlich gelesen (${counts.map((c) => fmt3(c.v ?? 0)).join(" / ")}) \u2013 bitte pr\xFCfen`,
+        alts: counts.map((c) => c.v ?? 0)
       });
     } else lines.push(base);
   }
   const order = new Map(catalog.map((n3, i) => [n3.key, i]));
   const known = new Set(lines.map((l) => l.key));
   return {
-    lines: lines.sort((a2, b) => (order.get(a2.key) ?? 0) - (order.get(b.key) ?? 0)),
+    lines: checkPlausible(lines).sort((a2, b) => (order.get(a2.key) ?? 0) - (order.get(b.key) ?? 0)),
     day: readings.some((r2) => r2.day),
     unknown: [...new Set(readings.flatMap((r2) => r2.unknown))].filter(
       (u) => !known.has(nutrientOf(splitRow(u).name, matchers(catalog))?.key ?? "")

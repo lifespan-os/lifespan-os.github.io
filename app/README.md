@@ -3508,3 +3508,22 @@ Regel des Nutzers: Die APP bietet die gleichen Funktionen wie die PC-Version.
 - Im Testbrowser (iPhone-Größe) geprüft: Screenshot und Video der Nutzer-App gelesen (Video 34 Werte),
   Übernehmen in die Mahlzeit, ganzer Tag ohne/mit Mahlzeiten (Ausgleich, Ersetzen, Rückgängig),
   Tätigkeit anlegen und aufklappen.
+
+## Version 1.255.1 (07.12.2026): Nährwerte aus Bild – Plausibilität
+
+- Test am PC mit dem Screenshot des Nutzers: Die Texterkennung verliert Kommas („Fett 12,0 g“ → „120“, „2,9 g“ →
+  „Z9g“) und verwechselte „Vitamin B12“ ohne Wert mit Vitamin A. Neu in `pcdomain.nutritionImport`
+  (`checkPlausible`): Passt die Energie nicht zu Eiweiß, Kohlenhydraten und Fett, wird ein ganzzahliger Wert durch 10
+  geteilt, wenn die Energie dann passt; Teilwerte über ihrem Oberwert (Fettsäuren > Fett, Zucker > Kohlenhydrate)
+  ebenso; widersprüchlich gelesene Werte werden nach der Energie gewählt. Geänderte Werte bleiben zur Prüfung
+  abgewählt. Kein unscharfes Zuordnen bei Vitaminen; „Vitamin 812“ = B12, „Vitamin B1 1“ = B11, „< mg“ = „< 1 mg“.
+- „Schon eingetragen“ beim ganzen Tag zeigt die Namen der Mahlzeiten wie im Tagebuch (nicht „breakfast“).
+- Name jetzt „Nährwerte aus Bild oder Video (Y-Tracking)“ (Wunsch des Nutzers 07.12.2026 21:39). Am PC gibt es den
+  Bereich auch auf der Seite Nutrition → Scanner: Mahlzeit von heute wählen, „Als Mahlzeit speichern“ legt die Werte
+  ganz normal im Tagebuch ab (bzw. addiert sie zu einer vorhandenen Mahlzeit); „Als kompletten Tag übernehmen“ wie im
+  Editor. Am Handy steht der Bereich im Teller (Scan-Menü) und als Kachel auf der Scanner-Seite.
+- Scanner-Seite nach Vorschlag A des Nutzers (07.12.2026 21:47), PC und Handy: oben vier Kacheln (Y-Tracking,
+  Strichcode, Etikett, Foto mit KI), darunter nur das gewählte Werkzeug; Gericht zusammenstellen bleibt darunter.
+  Handy: `food.js scanTilesHtml`, `F().tool`; nach dem Lesen springt die Seite zur Prüftabelle im Teller.
+- PC (1.0.318) liest jedes Bild zusätzlich im Original. Videos ließen sich am PC nicht öffnen (Inhaltsrichtlinie
+  ohne `blob:` bei `media-src`) – ergänzt, mit Test. „Vitamin B12“ ohne Wert gilt nicht mehr als „Vitamin B“ = 12.

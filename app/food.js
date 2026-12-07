@@ -481,8 +481,33 @@ function liveTextBlock(open) {
       </details>`;
 }
 
+/** Werkzeuge der Scanner-Seite als Kacheln (1.255.1, wie PC 1.0.318 – Vorschlag A des Nutzers 07.12.2026). */
+const SCAN_TOOLS = [
+  ["ytrack", "Y-Tracking", "Bild oder Video", "📊"],
+  ["code", "Strichcode", "Kamera oder Foto", "📷"],
+  ["label", "Etikett", "Nährwerttabelle", "🏷️"],
+  ["ai", "Foto mit KI", "Gemini, auf Klick", "✨"],
+];
+
+function scanTilesHtml(tool) {
+  return `<div class="scan-tiles" role="group" aria-label="Werkzeug wählen">${SCAN_TOOLS.map(
+    ([key, title, sub, icon]) =>
+      `<button type="button" class="scan-tile${tool === key ? " is-active" : ""}" data-act="food-tool" data-arg="${key}" aria-pressed="${tool === key}"><span class="scan-tile__icon" aria-hidden="true">${icon}</span><b>${title}</b><span>${sub}</span></button>`,
+  ).join("")}</div>`;
+}
+
+function ytrackCardHtml() {
+  return `<section class="card" id="food-ytrack">
+      <h3>Nährwerte aus Bild oder Video (Y-Tracking)</h3>
+      <p class="card__note">Screenshot oder Bildschirmaufnahme der Nährwerte einer anderen App. Die Werte erscheinen oben unter „Mahlzeit erfassen“ zum Prüfen; übernommen und eingetragen steht die Mahlzeit ganz normal im Tagebuch – oder du übernimmst den ganzen Tag.</p>
+      <label class="btn primary block" for="scan-values-page">Bild oder Video wählen</label>
+      <input id="scan-values-page" type="file" accept="image/*,video/*" multiple hidden>
+    </section>`;
+}
+
 export function viewFood() {
   const s = F();
+  const tool = s.tool ?? "ytrack";
   const dish = s.local.dish;
   const oldExport = !X.S.catalog.nutrition;
   return `${X.header("Nutrition")}<main class="wrap">
@@ -493,7 +518,9 @@ export function viewFood() {
     ${s.selected && !s.form ? trackCard() : ""}
     ${plateCardHtml()}
     ${freeTextCard()}
-    <section class="card" id="food-barcode">
+    ${scanTilesHtml(tool)}
+    ${tool === "ytrack" ? ytrackCardHtml() : ""}
+    ${tool === "code" ? `<section class="card" id="food-barcode">
       <h3>Strichcode scannen</h3>
       <p class="card__note">Kamera auf den Strichcode – gesucht wird sofort bei deinen Lebensmitteln und in Open Food Facts (offline). Nicht gefunden: Etikett fotografieren, das Lebensmittel wird mit dem Code gespeichert.</p>
       <button class="btn primary block" data-act="food-barcode-live">Strichcode scannen</button>
@@ -501,8 +528,8 @@ export function viewFood() {
       <input id="bc-pick" type="file" accept="image/*" hidden>
       <div class="bc-typed"><div class="field"><label for="bc-typed">Strichcode eintippen</label><input id="bc-typed" type="text" inputmode="numeric" autocomplete="off" placeholder="z. B. 4006381333931" value="${esc(s.bcTyped ?? "")}"></div><button class="btn" data-act="food-barcode-typed">Suchen</button></div>
       ${s.pendingBarcode ? `<p class="warn small">Strichcode ${esc(s.pendingBarcode)}: weder bei deinen Lebensmitteln noch in Open Food Facts. Fotografiere unten die Nährwerttabelle – das Lebensmittel wird mit diesem Strichcode gespeichert.</p>` : ""}
-    </section>
-    <section class="card" id="food-ai">
+    </section>` : ""}
+    ${tool === "ai" || s.aiImage || s.aiSummary ? `<section class="card" id="food-ai">
       <h3>Mahlzeit-Foto mit KI</h3>
       <p class="card__note">${esc(D.geminiMeal.MEAL_PRIVACY)} Die Vorschläge erscheinen unter „Freitext“ zum Prüfen.</p>
       ${hasGeminiKey() ? "" : `<p class="small">Dafür fehlt noch dein Gemini-Schlüssel – in Settings → Bildersuche eintragen.</p>`}
@@ -510,8 +537,8 @@ export function viewFood() {
       <input id="ai-pick" type="file" accept="image/*" capture="environment" hidden>
       ${s.aiImage ? `<div class="is-preview"><img src="${s.aiImage}" alt="Foto der Mahlzeit"><div class="is-send"><button class="btn primary" data-act="food-ai-send" ${s.aiBusy || !hasGeminiKey() ? "disabled" : ""}>${s.aiBusy ? "Gemini schaut …" : "Mit KI erkennen"}</button><span class="muted small">${esc(D.geminiSearch.GEMINI_COST)}</span></div></div>` : ""}
       ${s.aiSummary ? `<p class="small">${esc(s.aiSummary)}</p>` : ""}
-    </section>
-    <section class="card">
+    </section>` : ""}
+    ${tool === "label" || s.pendingBarcode ? `<section class="card">
       <h3>Etikett scannen</h3>
       <p class="card__note">Erkannt werden die Werte je 100 g/ml, die Packungsgröße und der Strichcode – offline auf dem Handy. Am besten gerade, scharf und ohne Spiegelung.</p>
       ${IOS ? liveTextBlock(true) + `<p class="muted small">Oder ein Foto in der App erkennen lassen:</p>` : ""}
@@ -521,7 +548,7 @@ export function viewFood() {
       <input id="ocr-pick" type="file" accept="image/*" hidden>
       <p class="small" id="ocr-status" ${s.status ? "" : "hidden"}>${esc(s.status)}</p>
       ${IOS ? "" : liveTextBlock(false)}
-    </section>
+    </section>` : ""}
     ${s.photo ? cropCard() : ""}
     ${s.form ? formCard() : ""}
 
@@ -1093,6 +1120,10 @@ export const foodActions = {
       (text) => X.toast(text, true),
     );
   },
+  "food-tool": (el) => {
+    F().tool = el.dataset.arg;
+    X.rerender();
+  },
   "food-barcode-typed": () => {
     const s = F();
     const code = D.parseBarcodeInput(document.getElementById("bc-typed")?.value ?? "");
@@ -1444,7 +1475,7 @@ export function foodChange(el) {
     return true;
   }
   // Nährwerte aus Bild oder Video (1.255.0)
-  if (el.id === "scan-values" && el.files?.length) {
+  if ((el.id === "scan-values" || el.id === "scan-values-page") && el.files?.length) {
     const files = [...el.files];
     el.value = "";
     F().scanMenu = false;

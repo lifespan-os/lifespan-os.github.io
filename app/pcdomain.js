@@ -25485,17 +25485,18 @@ function zonePartFactor(zone, part, s) {
   if (part === "oben") return mid + (f(z + 1) - mid) / 3;
   return mid;
 }
+var PART_RANK = { unten: 0, Mitte: 1, oben: 2 };
+var intensityRank = (x) => x.zone * 3 + PART_RANK[x.part];
 function blockIntensity(block, zones) {
   const hasZones = zones.some((z) => z !== null);
-  if (hasZones && block.hrAvg != null && block.hrAvg > 0) {
+  const pulse = hasZones && block.hrAvg != null && block.hrAvg > 0 ? (() => {
     const zone = zoneOfPulse(block.hrAvg, zones);
     const part = zone >= 1 ? partOfPulse(block.hrAvg, zones[zone - 1]) : "Mitte";
     return { zone, source: "pulse", part };
-  }
-  if (block.rpe != null && block.rpe > 0) {
-    return { zone: zoneOfRpe(block.rpe), source: "rpe", part: partOfRpe(block.rpe) };
-  }
-  return { zone: ASSUMED_ZONE, source: "assumed", part: "Mitte" };
+  })() : null;
+  const rpe = block.rpe != null && block.rpe > 0 ? { zone: zoneOfRpe(block.rpe), source: "rpe", part: partOfRpe(block.rpe) } : null;
+  if (pulse && rpe) return intensityRank(rpe) > intensityRank(pulse) ? rpe : pulse;
+  return pulse ?? rpe ?? { zone: ASSUMED_ZONE, source: "assumed", part: "Mitte" };
 }
 function setEquivalents(minutes3, zone, s, part = "Mitte") {
   if (zone < 1 || !(minutes3 > 0) || !(s.minutesPerSet > 0)) return 0;
@@ -26042,6 +26043,7 @@ function cardioMachineHint(machine) {
 var planDraft_exports = {};
 __export(planDraft_exports, {
   MAX_SLOTS: () => MAX_SLOTS,
+  NO_SAVED_IDS: () => NO_SAVED_IDS,
   applyDateSelection: () => applyDateSelection,
   applyWorkoutDraft: () => applyWorkoutDraft,
   checkPlanDay: () => checkPlanDay,
@@ -26054,7 +26056,9 @@ __export(planDraft_exports, {
   planDayToWorkoutDraft: () => planDayToWorkoutDraft,
   planDraftToInput: () => planDraftToInput,
   planToDraft: () => planToDraft,
+  rememberSavedIds: () => rememberSavedIds,
   slotDates: () => slotDates,
+  withSavedIds: () => withSavedIds,
   workoutToPlanDraft: () => workoutToPlanDraft
 });
 var MAX_SLOTS = 100;
@@ -26259,6 +26263,31 @@ function planDraftToInput(d, defaults = () => []) {
   };
   const all = { ...p.errors, ...errors };
   return Object.keys(all).length === 0 ? { ok: true, input } : { ok: false, errors: all };
+}
+var NO_SAVED_IDS = { plan: null, byKey: {} };
+function rememberSavedIds(sent, saved, ids) {
+  const byKey = { ...ids.byKey };
+  sent.days.forEach((d, i) => {
+    const day2 = saved.days[i];
+    if (!day2) return;
+    byKey[d.key] = day2.id;
+    d.exercises.forEach((e, j) => {
+      const ex = day2.exercises[j];
+      if (ex) byKey[e.key] = ex.id;
+    });
+  });
+  return { plan: saved.id, byKey };
+}
+function withSavedIds(d, ids) {
+  return {
+    ...d,
+    id: d.id ?? ids.plan,
+    days: d.days.map((day2) => ({
+      ...day2,
+      id: day2.id ?? ids.byKey[day2.key] ?? null,
+      exercises: day2.exercises.map((e) => ({ ...e, id: e.id ?? ids.byKey[e.key] ?? null }))
+    }))
+  };
 }
 function move(list3, index, direction) {
   const target = index + direction;

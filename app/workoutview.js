@@ -13,6 +13,7 @@ import { esc, exById, fmtDate, fmtSec, go, header, machineById, S, saveNow, save
 import { wakeLock } from "./resttimer.js";
 import { rpeInfoHtml, rpeZoneText } from "./rpeinfo.js";
 import { effectiveKind } from "./pcdb.js";
+import { cardioExtraFields } from "./cardiofields.js";
 import { viewHome } from "./homeview.js";
 
 export function exLabel(ex, machines) {
@@ -336,7 +337,7 @@ export function exerciseCard(we, i, exs, machines) {
     <div class="set-head${cardio ? " cardio" : ""}${weighted ? " kg" : ""}"><span>#</span>${cardio ? `<span>Minuten</span><span>km</span>${weighted ? "<span>kg</span>" : ""}` : "<span>kg</span><span>Wdh.</span><span>RPE</span>"}<span>✓</span></div>
     ${cardio ? rpeInfoHtml() : ""}
     <div class="sets">
-      ${we.sets.map((s, si) => setRow(we, s, si, cardio, cardio ? [] : C.visibleProfiles(we, ex), weighted)).join("")}
+      ${we.sets.map((s, si) => setRow(we, s, si, cardio, cardio ? [] : C.visibleProfiles(we, ex), weighted, cardio ? cardioKindOf(ex) : null)).join("")}
     </div>
     <div class="ex-foot">
       <button class="btn sm" data-act="add-set" data-we="${we.id}">+ Satz</button>
@@ -390,11 +391,16 @@ function recentCardioMachines(CMA) {
  * Gerät einer Cardio-Übung (1.96.0, wie PC 1.0.174 `CardioMachineField.tsx`): passende Geräte zur
  * Cardio-Art oben, je Hersteller gruppiert; die Muskelgruppen des Geräts gelten in der Körperkarte.
  */
+/** Cardio-Art einer Übung (wie PC `cardioKindEffective`) */
+function cardioKindOf(ex) {
+  const sport = ex?.sport_id ? (S.catalog?.sports ?? []).find((x) => x.id === ex.sport_id) : null;
+  return effectiveKind("cardio", ex?.cardio_kind ?? null, ex?.name ?? "", ex?.equipment ?? null, sport?.category ?? null) ?? "other";
+}
+
 export function cardioMachinePicker(we, ex) {
   const CMA = PDOM.cardioMachines;
   if (!CMA?.cardioMachineOptions) return "";
-  const sport = ex?.sport_id ? (S.catalog?.sports ?? []).find((x) => x.id === ex.sport_id) : null;
-  const kind = effectiveKind("cardio", ex?.cardio_kind ?? null, ex?.name ?? "", ex?.equipment ?? null, sport?.category ?? null) ?? "other";
+  const kind = cardioKindOf(ex);
   const infos = cardioMachineInfos();
   const options = CMA.cardioMachineOptions(infos, kind ?? "other", we.machineId ?? null, recentCardioMachines(CMA));
   const groups = [];
@@ -432,7 +438,23 @@ export function profilePicker(we, ex) {
   </details>`;
 }
 
-export function setRow(we, s, si, cardio, profiles = [], weighted = false) {
+/**
+ * Weitere Felder eines Cardio-Blocks wie am PC (1.253.0): Felder der Cardio-Art, Ø/Max. Puls,
+ * kcal brutto/netto. Gespeichert in den Spalten von `workout_set` (Satz → `extra`).
+ */
+function cardioMoreHtml(we, s, kind) {
+  const fields = cardioExtraFields(PDOM.cardio, kind);
+  if (!fields.length) return "";
+  const id = `${we.id}-${s.id}`;
+  return `<div class="rp-grid cardio-more">${fields
+    .map((f) => {
+      const v = s.extra?.[f.col];
+      return `<label class="rp"><span title="${esc(f.info)}">${esc(f.label)}</span><input id="c-${id}-${f.col}" type="text" inputmode="${f.mode}" value="${v === null || v === undefined || Number.isNaN(v) ? "" : C.fmtNum(v, 1)}" data-we="${we.id}" data-set="${s.id}" data-f="c:${f.col}" aria-label="${esc(f.label)}"></label>`;
+    })
+    .join("")}</div>`;
+}
+
+export function setRow(we, s, si, cardio, profiles = [], weighted = false, kind = null) {
   const id = `${we.id}-${s.id}`;
   const warmIdx = we.sets.slice(0, si + 1).filter((x) => !x.isWarmup).length;
   const idx = s.isWarmup ? `<span class="idx w">W</span>` : `<span class="idx">${warmIdx}</span>`;
@@ -465,7 +487,7 @@ export function setRow(we, s, si, cardio, profiles = [], weighted = false) {
       ${cardio ? "" : `<button class="chip${s.isFailure ? " on" : ""}" data-act="flag" data-flag="isFailure" data-we="${we.id}" data-set="${s.id}">Fail</button>
       <button class="chip${s.isUnilateral ? " on" : ""}" data-act="flag" data-flag="isUnilateral" data-we="${we.id}" data-set="${s.id}">Einseitig</button>`}
       <button class="chip del" data-act="del-set" data-we="${we.id}" data-set="${s.id}" aria-label="Satz löschen">✕</button>
-    </div>${cardio ? effortRow(we, s) : ""}`;
+    </div>${cardio ? `${cardioMoreHtml(we, s, kind)}${effortRow(we, s)}` : ""}`;
 }
 
 /**

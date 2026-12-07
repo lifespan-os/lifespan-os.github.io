@@ -236,6 +236,12 @@ app.addEventListener("input", (ev) => {
     el.setAttribute("aria-invalid", ok ? "false" : "true");
     el.style.borderColor = ok ? "" : "var(--danger)";
     const f = el.dataset.f;
+    if (f.startsWith("c:")) {
+      // Cardio-Felder wie am PC (1.253.0): Spalte von workout_set im Satz unter `extra`
+      s.extra = { ...(s.extra ?? {}), [f.slice(2)]: v === null || Number.isNaN(v) ? null : v };
+      saveSoon();
+      return;
+    }
     if (f.startsWith("rp:")) {
       if (!s.rp) s.rp = C.emptyProfiles();
       s.rp[f.slice(3)] = v;

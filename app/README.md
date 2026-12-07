@@ -3444,3 +3444,13 @@ Superhuman) gegen Schlafdauer, Einschlafdauer, Wachzeit, Tiefschlaf, HRV und Ruh
   Ersatzwert (außer bei einer Gurt-Messung), eine eigene Eingabe ersetzt ihn – ohne Merker und ohne die
   erklärende Notiz. Ersatzwerte geben keine Messmethode vor und stehen nicht in der Auswahl. Test in
   `body.test.mjs` (prüft auch die Konstante gegen `body.rs`).
+
+## Version 1.253.0 (07.12.2026): Cardio-Blöcke mit allen Feldern wie am PC (PC 1.0.315)
+
+- **Cardio erfassen:** Je Block stehen jetzt dieselben Felder wie am PC – die Felder der Cardio-Art
+  (z. B. Ø/max. Watt, Frequenz, Stufe beim Rad; Steigung und Höhenmeter beim Laufen), Ø Puls, Max. Puls,
+  kcal brutto und kcal netto (`cardiofields.js`, Reihenfolge und Beschriftung aus `pcdomain.cardio`).
+  Gespeichert in den Spalten von `workout_set` (im Satz unter `extra`), so kommen sie unverändert am PC
+  an. Test `cardiofields.test.mjs`.
+- **Körperkarte:** Stehen Puls und RPE im selben Block, zählt die höhere Intensität (wie PC 1.0.315,
+  `cardioMuscles.ts` über `pcdomain.js`).

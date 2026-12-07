@@ -122,6 +122,10 @@ export async function saveNow() {
 
 /** Katalog vom PC plus Änderungen im Training am Handy (Pläne, Übungen, Sportarten, NEAT, Check-Ins). */
 export function refreshCatalog() {
+  // 07.12.2026: Pläne, die am PC neuer sind, gelten wieder ganz vom PC (alte Handy-Kopie verwerfen)
+  if (S.catalogRaw && S.train && TR.pruneStalePlans(S.catalogRaw, S.train)) {
+    store.set("train", S.train).catch(() => {});
+  }
   // 1.90.0: dazu Lebensstil, Messgrößen, Ziele und Wochenplan vom Handy (paritydata.js)
   S.catalog = S.catalogRaw ? PR.overlayCatalog(TR.overlayCatalog(S.catalogRaw, S.train, C.plansFromRows), S.parity) : null;
 }

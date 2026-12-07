@@ -3406,3 +3406,17 @@ Superhuman) gegen Schlafdauer, Einschlafdauer, Wachzeit, Tiefschlaf, HRV und Ruh
 - **Training → Startkarte „Als Nächstes“:** Der Knopf „Normal“ und die Gym-Auswahl erbten die weiße
   Schrift der dunklen Karte und waren auf hellem Grund nicht lesbar. Jetzt dunkle Schrift auf Weiß
   (`.start-card .start-card__second`, `.start-card__row select`), auch im dunklen Modus.
+
+## Version 1.250.0 (07.12.2026): Trainingsplan vom PC kommt vollständig an
+
+- **Fehler behoben:** Wurde ein Plan am Handy einmal gespeichert (Termin im Kalender gesetzt, Einheit
+  in den Plan übernommen, Plan bearbeitet), lag der ganze Plan als Kopie am Handy und überdeckte jeden
+  späteren Stand vom PC. Am PC ersetzte oder entfernte Übungen standen am Handy weiter im Plan, die
+  Reihenfolge mischte sich (Beispiel: OK 1 · Teil 1 mit sieben statt fünf Übungen).
+- Jetzt zählt wie beim Abgleich am PC der neuere `updated_at` des Plans (`plan::save` setzt ihn bei jeder
+  Änderung): Ist der Plan am PC neuer, gilt er dort ganz vom PC, die Kopie am Handy (Zeilen und
+  Löschvermerke) wird verworfen – beim Start, nach dem Laden einer Exportdatei und vor jedem Speichern
+  (`pruneStalePlans` in `trainingdata.js`, aufgerufen in `refreshCatalog`, `savePlan`, `deletePlan`).
+  Ist die Änderung am Handy neuer, bleibt sie wie bisher und geht an den PC.
+- Neue Löschvermerke der Pläne merken sich ihren Plan (`plan`), damit auch ersetzte Sätze, die es am PC
+  nicht mehr gibt, mit verworfen werden. Tests in `trainingdata.test.mjs`.

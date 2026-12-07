@@ -80,6 +80,95 @@ export function rowsOf(raw, local, table) {
   return [...m.values()];
 }
 
+// ------------------------------------------------------------------ Pläne: neuerer Stand vom PC
+
+const PLAN_TABLES = ["training_plan", "training_plan_day", "training_plan_exercise", "training_plan_set", "training_plan_slot"];
+
+const ms = (s) => {
+  const t = Date.parse(s ?? "");
+  return Number.isFinite(t) ? t : null;
+};
+
+/**
+ * Pläne, deren Fassung vom PC neuer ist als die am Handy gespeicherte (07.12.2026). Das Handy legt
+ * beim Speichern immer den ganzen Plan ab (`savePlan` – auch beim Termin im Kalender oder wenn eine
+ * Einheit in den Plan übernommen wird). Ohne diese Prüfung blieb diese Kopie für immer über dem
+ * Stand vom PC: am PC entfernte Übungen standen am Handy weiter im Plan, die Reihenfolge mischte sich.
+ * Wie beim Abgleich am PC zählt der neuere `updated_at` – `plan::save` setzt ihn bei jeder Änderung
+ * am Plan, auch an Tagen, Übungen und Sätzen. Gilt auch für Pläne, die am Handy gelöscht wurden.
+ */
+export function stalePlanIds(raw, local) {
+  const l = trainState(local);
+  const pcPlans = new Map(rawRows(raw, "training_plan").map((p) => [p.id, p]));
+  const out = new Set();
+  const check = (id, localAt) => {
+    const pc = pcPlans.get(id);
+    if (!pc) return;
+    const a = ms(pc.updated_at);
+    const b = ms(localAt);
+    if (a !== null && b !== null && a > b) out.add(id);
+  };
+  for (const e of Object.values(l.rows.training_plan ?? {})) check(e.row.id, e.row.updated_at);
+  for (const [key, d] of Object.entries(l.deleted)) {
+    if (key.startsWith("training_plan:")) check(key.slice("training_plan:".length), d.at);
+  }
+  return out;
+}
+
+/**
+ * Am Handy gespeicherte Zeilen und Löschvermerke der Pläne aus `stalePlanIds` entfernen – dann gilt
+ * dort wieder genau der Stand vom PC. Ändert `local`; Rückgabe: Anzahl entfernter Einträge (0 = nichts zu tun).
+ */
+export function pruneStalePlans(raw, local) {
+  const stale = stalePlanIds(raw, local);
+  if (!stale.size) return 0;
+  const l = local;
+  // Zuordnung Zeile → Plan über den Stand vom PC und vom Handy
+  const rowsBoth = (table) => [...rawRows(raw, table), ...Object.values(l.rows?.[table] ?? {}).map((e) => e.row)];
+  const dayPlan = new Map(rowsBoth("training_plan_day").map((d) => [d.id, d.plan_id]));
+  const pexDay = new Map(rowsBoth("training_plan_exercise").map((e) => [e.id, e.plan_day_id]));
+  const slotDay = new Map(rowsBoth("training_plan_slot").map((s) => [s.id, s.plan_day_id]));
+  const setPex = new Map(rowsBoth("training_plan_set").map((s) => [s.id, s.plan_exercise_id]));
+  const planOf = (table, id) => {
+    if (table === "training_plan") return id;
+    if (table === "training_plan_day") return dayPlan.get(id);
+    if (table === "training_plan_exercise") return dayPlan.get(pexDay.get(id));
+    if (table === "training_plan_slot") return dayPlan.get(slotDay.get(id));
+    if (table === "training_plan_set") return dayPlan.get(pexDay.get(setPex.get(id)));
+    return undefined;
+  };
+  let n = 0;
+  for (const table of PLAN_TABLES) {
+    const rows = l.rows?.[table];
+    if (!rows) continue;
+    for (const id of Object.keys(rows)) {
+      if (stale.has(planOf(table, id))) {
+        delete rows[id];
+        n++;
+      }
+    }
+    if (!Object.keys(rows).length) delete l.rows[table];
+  }
+  for (const [key, d] of Object.entries(l.deleted ?? {})) {
+    const i = key.indexOf(":");
+    const table = key.slice(0, i);
+    // Zeilen, die es nirgends mehr gibt (z. B. beim Speichern ersetzte Sätze), über den vermerkten Plan
+    if (PLAN_TABLES.includes(table) && stale.has(planOf(table, key.slice(i + 1)) ?? d?.plan)) {
+      delete l.deleted[key];
+      n++;
+    }
+  }
+  return n;
+}
+
+/** Löschvermerke der Pläne, die seit `before` entstanden sind, mit ihrem Plan versehen (für `pruneStalePlans`). */
+function tagPlanMarks(local, before, planId) {
+  for (const [key, d] of Object.entries(local.deleted ?? {})) {
+    if (before.has(key) || d.plan) continue;
+    if (PLAN_TABLES.includes(key.slice(0, key.indexOf(":")))) d.plan = planId;
+  }
+}
+
 function put(local, table, row) {
   if (!local.rows[table]) local.rows[table] = {};
   local.rows[table][row.id] = { row, sent: false };
@@ -290,6 +379,9 @@ function optText(field, value, max) {
 
 /** Plan speichern wie `plan::save` (Eingabe = `planDraftToInput` der Desktop-App). */
 export function savePlan(raw, local, input, { uuid, now = new Date(), exercises }) {
+  // erst den neueren Stand vom PC gelten lassen, sonst kämen dessen alte Zeilen nach dem Speichern zurück
+  pruneStalePlans(raw, local);
+  const marksBefore = new Set(Object.keys(local.deleted ?? {}));
   const name = reqText("name", "einen Namen", input.name, 80);
   const description = optText("description", input.description, 2000);
   const known = new Set(exercises.map((e) => e.id));
@@ -393,6 +485,7 @@ export function savePlan(raw, local, input, { uuid, now = new Date(), exercises 
   // Nicht mehr mitgeschickte Tage und Übungen entfernen
   for (const d of oldDays) if (!keepDays.has(d.id)) removeDay(raw, local, d.id, now);
   for (const e of oldPex) if (oldDays.some((d) => d.id === e.plan_day_id) && keepDays.has(e.plan_day_id) && !keepPex.has(e.id)) removePlanExercise(raw, local, e.id, now);
+  tagPlanMarks(local, marksBefore, planId);
   return planId;
 }
 
@@ -409,8 +502,11 @@ function removeDay(raw, local, id, now) {
 
 /** Plan löschen (mit Tagen, Übungen, Sätzen, Terminen); Einheiten bleiben. */
 export function deletePlan(raw, local, id, now = new Date()) {
+  pruneStalePlans(raw, local);
+  const marksBefore = new Set(Object.keys(local.deleted ?? {}));
   for (const d of rowsOf(raw, local, "training_plan_day").filter((x) => x.plan_id === id)) removeDay(raw, local, d.id, now);
   remove(raw, local, "training_plan", id, now);
+  tagPlanMarks(local, marksBefore, id);
 }
 
 /**

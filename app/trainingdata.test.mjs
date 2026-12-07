@@ -338,3 +338,63 @@ test("gelöschte Einheit vom PC verschwindet sofort aus „Letztes Mal“ und de
   // Katalog vom PC bleibt unverändert
   assert.equal(r.last["ex-1"].date, "2026-11-27");
 });
+
+// 07.12.2026: Plan am Handy gespeichert, danach am PC geändert – der neuere Stand vom PC muss gelten
+function planRaw(planAt, exercises) {
+  const r = raw();
+  r.exercises.push({ id: "ex-3", name: "Seitheben", category: "strength", muscle_group: "Schulter", archived: 0, machine_id: null, sport_id: null, created_at: "a", updated_at: "2026-01-01" });
+  r.pc.training_plan = [{ id: "p-1", name: "Push", description: null, archived: 0, created_at: "2026-11-01T00:00:00.000Z", updated_at: planAt }];
+  r.pc.training_plan_day = [{ id: "d-1", plan_id: "p-1", name: "Tag A", position: 0, notes: null, created_at: "2026-11-01T00:00:00.000Z", updated_at: planAt }];
+  r.pc.training_plan_exercise = exercises.map(([id, exId], i) => ({ id, plan_day_id: "d-1", exercise_id: exId, position: i, target_sets: 1, rest_seconds: 90, created_at: "2026-11-01T00:00:00.000Z", updated_at: planAt }));
+  r.pc.training_plan_set = exercises.map(([id], i) => ({ id: `s-${id}`, plan_exercise_id: id, position: 0, reps: 10 + i, weight_kg: 50, is_warmup: 0, created_at: "2026-11-01T00:00:00.000Z", updated_at: planAt }));
+  return r;
+}
+const dayExercises = (r, l) => TR.plansOf(r, l, r.exercises)[0].days[0].exercises.map((e) => e.exerciseId);
+
+test("Plan: neuerer Stand vom PC ersetzt die am Handy gespeicherte Kopie ganz", () => {
+  // Stand vom PC um 08:00: Bankdrücken, Laufband
+  const vorher = planRaw("2026-11-14T08:00:00.000Z", [["pe-1", "ex-1"], ["pe-2", "ex-2"]]);
+  const l = TR.emptyTrainLocal();
+  // Am Handy um 10:00 gespeichert (z. B. Termin gesetzt): ganzer Plan liegt jetzt am Handy
+  const [plan] = TR.plansOf(vorher, l, vorher.exercises);
+  TR.savePlan(vorher, l, { ...plan, archived: false, days: plan.days.map((d) => ({ ...d, slots: [{ weekday: 2, date: null, time: null }] })) }, { uuid, now, exercises: vorher.exercises });
+  assert.deepEqual(dayExercises(vorher, l), ["ex-1", "ex-2"]);
+
+  // Um 11:00 am PC Laufband durch Seitheben ersetzt, neue Exportdatei
+  const nachher = planRaw("2026-11-14T11:00:00.000Z", [["pe-1", "ex-1"], ["pe-3", "ex-3"]]);
+  assert.deepEqual([...TR.stalePlanIds(nachher, l)], ["p-1"]);
+  assert.ok(TR.pruneStalePlans(nachher, l) > 0, "alte Handy-Kopie wird verworfen");
+  assert.deepEqual(dayExercises(nachher, l), ["ex-1", "ex-3"], "genau der Stand vom PC, ohne die entfernte Übung");
+  assert.equal(TR.unsentTrain(l), 0, "nichts Veraltetes mehr zum Senden");
+  assert.equal(TR.pruneStalePlans(nachher, l), 0, "zweiter Aufruf ändert nichts");
+
+  // Danach am Handy erneut gespeichert: die alte Übung darf nicht zurückkommen
+  const [p2] = TR.plansOf(nachher, l, nachher.exercises);
+  TR.savePlan(nachher, l, { ...p2, name: "Push neu", archived: false, days: p2.days.map((d) => ({ ...d, slots: [] })) }, { uuid, now: new Date("2026-11-14T12:00:00Z"), exercises: nachher.exercises });
+  assert.deepEqual(dayExercises(nachher, l), ["ex-1", "ex-3"]);
+  assert.equal(TR.plansOf(nachher, l, nachher.exercises)[0].name, "Push neu");
+  const cat = TR.overlayCatalog(nachher, l, plansFromRows);
+  assert.deepEqual(cat.plans[0].days[0].exercises.map((e) => e.exerciseId), ["ex-1", "ex-3"]);
+});
+
+test("Plan: neuere Änderung am Handy bleibt, auch wenn der PC eine ältere Datei schickt", () => {
+  const r = planRaw("2026-11-14T08:00:00.000Z", [["pe-1", "ex-1"], ["pe-2", "ex-2"]]);
+  const l = TR.emptyTrainLocal();
+  const [plan] = TR.plansOf(r, l, r.exercises);
+  // Am Handy um 10:00 Laufband entfernt
+  TR.savePlan(r, l, { ...plan, archived: false, days: plan.days.map((d) => ({ ...d, slots: [], exercises: d.exercises.slice(0, 1) })) }, { uuid, now, exercises: r.exercises });
+  assert.equal(TR.stalePlanIds(r, l).size, 0);
+  assert.equal(TR.pruneStalePlans(r, l), 0);
+  assert.deepEqual(dayExercises(r, l), ["ex-1"]);
+});
+
+test("Plan: am Handy gelöscht, danach am PC geändert – der Plan kommt vom PC zurück", () => {
+  const r = planRaw("2026-11-14T08:00:00.000Z", [["pe-1", "ex-1"]]);
+  const l = TR.emptyTrainLocal();
+  TR.deletePlan(r, l, "p-1", now);
+  assert.equal(TR.plansOf(r, l, r.exercises).length, 0);
+  const spaeter = planRaw("2026-11-14T11:00:00.000Z", [["pe-1", "ex-1"]]);
+  assert.ok(TR.pruneStalePlans(spaeter, l) > 0);
+  assert.equal(TR.plansOf(spaeter, l, spaeter.exercises).length, 1);
+  assert.deepEqual(dayExercises(spaeter, l), ["ex-1"]);
+});

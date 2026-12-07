@@ -4151,3 +4151,30 @@ details.day-status > summary { cursor: pointer; list-style: none; }
 details.day-status > summary::-webkit-details-marker { display: none; }
 details.day-status:not([open]) > summary { margin-bottom: 0; }
 .tag.tag--ok { background: #e5f4ec; color: var(--ok-strong); }
+
+/* Settings → Herzfrequenz je Disziplin (1.254.0, wie PC 1.0.316) */
+.hd-table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+.hd-table th, .hd-table td { padding: 6px 6px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+.hd-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hd-pair { display: inline-flex; align-items: center; gap: 4px; }
+.hd-pair input { width: 5.5ch; min-width: 0; }
+
+/* Training → Pläne → Kalender: Kacheln, geplante Restdays, Schema übernehmen (1.254.0, wie PC 1.0.314) */
+.pcal-tiles { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.pcal-tiles > p { flex: 1 1 100%; margin: 0; }
+.pcal-tiles__group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pcal-tiles__plan { font-size: .74rem; font-weight: 700; color: var(--muted); }
+.pcal--rest { --kind: var(--kind-rest); }
+.pcal-tile { min-height: 36px; padding: 6px 10px; border: 1px solid var(--kind, var(--line)); border-left-width: 4px; border-radius: 8px; background: var(--surface); color: var(--fg); font: inherit; font-size: .86rem; font-weight: 600; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pcal-tile.is-picked { box-shadow: inset 0 0 0 2px var(--blue); background: var(--surface-2); }
+.pcal-ghost { position: fixed; z-index: 80; pointer-events: none; opacity: .9; box-shadow: var(--shadow); }
+.tcal__day.is-drop-target { box-shadow: inset 0 0 0 2px var(--blue); background: var(--surface-2); }
+.tcal__day.is-rest-planned { border-style: dashed; border-color: var(--kind-rest); color: var(--kind-rest); }
+.pcal-rest-planned { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pcal-rest-planned .pcal-off { flex: 1 1 auto; }
+.pcal-off.is-planned { border: 1px dashed var(--kind-rest); }
+.pcal-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pcal-scheme { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.pcal-scheme__list { display: grid; grid-template-columns: 2.2em minmax(0, 1fr) auto; gap: 4px 10px; max-height: 50vh; margin: 0; padding: 0; overflow-y: auto; list-style: none; font-size: .86rem; }
+.pcal-scheme__list li { display: contents; }
+.pcal-scheme__list li.is-rest span:nth-child(2) { color: var(--kind-rest); }

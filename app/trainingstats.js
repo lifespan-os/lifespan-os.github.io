@@ -616,16 +616,20 @@ export function cardioSessionsFull(db) {
     .filter((w) => (w.status ?? "done") === "done")
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : String(a.start_time ?? "").localeCompare(String(b.start_time ?? "")) || String(a.created_at).localeCompare(String(b.created_at))));
   const profile = db.profile ?? null;
+  const discipline = D.heartDiscipline?.parseHeartDiscipline(db.settings.get("ui.heart_discipline") ?? null);
   for (const w of done) {
     const o = P.workoutOf(db, w);
     if (!o.exercises.some((e) => e.exerciseCategory === "cardio")) continue;
     const weight = P.stepEnergy(db, w.date).weightKg;
     const person = weight !== null && weight !== undefined ? { weightKg: weight, sex: profile?.sex ?? null, age: profile ? P.ageOn(profile, w.date) : null } : null;
     const h = heartOn(db, w.date);
-    const zones = h.zones.every((z) => z.effective) ? h.zones.map((z) => z.effective) : null;
+    const runZones = h.zones.map((z) => z.effective ?? null);
     const sessionRpe = w.perceived_exertion ?? null;
     for (const ex of o.exercises) {
       if (!ex.cardioKind) continue;
+      // Zonen der Disziplin (1.254.0, wie PC 1.0.316): Rad und Schwimmen tiefer als Laufen
+      const own = D.heartDiscipline ? D.heartDiscipline.zonesForKind(ex.cardioKind, runZones, discipline) : runZones;
+      const zones = own.every((z) => z) ? own : null;
       const s = { workoutId: w.id, date: w.date, title: w.title, exerciseId: ex.exerciseId, exerciseName: ex.exerciseName, kind: ex.cardioKind, blocks: ex.sets.length, durationSeconds: 0, distanceM: 0, hrAvg: null, hrMax: null, powerAvg: null, powerMax: null, kcal: null, methods: [], deviceKcal: null, deviceKcalNet: null, zoneSeconds: [0, 0, 0, 0, 0], belowZoneSeconds: 0, withoutZoneSeconds: 0 };
       let hrSum = 0;
       let hrTime = 0;

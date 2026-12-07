@@ -6,7 +6,7 @@ import * as PDOM from "./pcdomain.js";
 import { buildDb, today as todayIso } from "./diary.js";
 import { trainingHintsHtml } from "./trainingadvice.js";
 import * as MI from "./machineimages.js";
-import { workoutBodyMapHtml } from "./trainingstats.js";
+import { heartOn, workoutBodyMapHtml } from "./trainingstats.js";
 import * as HX from "./hyrox.js";
 import * as GY from "./gymsui.js";
 import { esc, exById, fmtDate, fmtSec, go, header, machineById, S, saveNow, saveSoon, toast } from "./appbase.js";
@@ -442,6 +442,26 @@ export function profilePicker(we, ex) {
  * Weitere Felder eines Cardio-Blocks wie am PC (1.253.0): Felder der Cardio-Art, Ø/Max. Puls,
  * kcal brutto/netto. Gespeichert in den Spalten von `workout_set` (Satz → `extra`).
  */
+/** Pulszone eines Blocks in der Zone seiner Disziplin (1.254.0, wie PC 1.0.316), z. B. „Rad-Z1 unten“ */
+function pulseZoneText(kind, hr) {
+  const HD = PDOM.heartDiscipline;
+  const CMs = PDOM.cardioMuscles;
+  if (!HD || !CMs || hr === null || hr === undefined || Number.isNaN(hr) || hr <= 0) return "";
+  let run = [];
+  try {
+    const db = buildDb();
+    run = heartOn(db, S.active?.date ?? todayIso()).zones.map((z) => z.effective ?? null);
+    const zones = HD.zonesForKind(kind, run, HD.parseHeartDiscipline(db.settings.get(HD.HEART_DISCIPLINE_KEY) ?? null));
+    if (!zones.some((z) => z)) return "";
+    const z = CMs.zoneOfPulse(hr, zones);
+    const d = HD.disciplineOf(kind);
+    const prefix = d === "run" ? "" : `${HD.DISCIPLINE_LABELS[d]}-`;
+    return z === 0 ? `unter ${prefix}Z1` : `${prefix}Z${z} ${CMs.partOfPulse(hr, zones[z - 1])}`;
+  } catch {
+    return "";
+  }
+}
+
 function cardioMoreHtml(we, s, kind) {
   const fields = cardioExtraFields(PDOM.cardio, kind);
   if (!fields.length) return "";
@@ -449,7 +469,8 @@ function cardioMoreHtml(we, s, kind) {
   return `<div class="rp-grid cardio-more">${fields
     .map((f) => {
       const v = s.extra?.[f.col];
-      return `<label class="rp"><span title="${esc(f.info)}">${esc(f.label)}</span><input id="c-${id}-${f.col}" type="text" inputmode="${f.mode}" value="${v === null || v === undefined || Number.isNaN(v) ? "" : C.fmtNum(v, 1)}" data-we="${we.id}" data-set="${s.id}" data-f="c:${f.col}" aria-label="${esc(f.label)}"></label>`;
+      const zone = f.col === "hr_avg" ? pulseZoneText(kind, v) : "";
+      return `<label class="rp"><span title="${esc(f.info)}">${esc(f.label)}${zone ? ` · <b>${esc(zone)}</b>` : ""}</span><input id="c-${id}-${f.col}" type="text" inputmode="${f.mode}" value="${v === null || v === undefined || Number.isNaN(v) ? "" : C.fmtNum(v, 1)}" data-we="${we.id}" data-set="${s.id}" data-f="c:${f.col}" aria-label="${esc(f.label)}"></label>`;
     })
     .join("")}</div>`;
 }

@@ -3454,3 +3454,24 @@ Superhuman) gegen Schlafdauer, Einschlafdauer, Wachzeit, Tiefschlaf, HRV und Ruh
   an. Test `cardiofields.test.mjs`.
 - **Körperkarte:** Stehen Puls und RPE im selben Block, zählt die höhere Intensität (wie PC 1.0.315,
   `cardioMuscles.ts` über `pcdomain.js`).
+
+## Version 1.254.0 (07.12.2026): Kalender wie am PC, Herzfrequenz je Disziplin (PC 1.0.316)
+
+Regel des Nutzers: Die APP bietet die gleichen Funktionen wie die PC-Version.
+
+- **Training → Pläne → Kalender (`plancalendar.js`, wie PC 1.0.314):** Kacheln mit den Trainingstagen
+  der Pläne und „Restday“ über dem Kalender. Kachel antippen und dann den Tag – oder auf den Tag ziehen
+  (Zeigerereignisse, `touch-action: none`). Ein Trainingstag öffnet das Formular mit Fokus auf der
+  Uhrzeit, Enter oder „Planen“ speichert; mehrere Einheiten je Tag. Geplante Restdays in
+  `ui.training_planned_rest` (gestrichelt, im Tag „Entfernen“), geht mit „An den PC senden“ an den PC.
+- **Schema übernehmen:** `pcdomain.trainingScheme` wie am PC; Vorgeschichte aus den Einheiten
+  (`planDayMatch` bzw. Titel) und Tageshinweisen, Vorschau der 30 Tage, erst „… Tage einplanen“ speichert
+  (Termine über `TR.savePlan`, Restdays in der Einstellung).
+- **Dauer und Beginn automatisch** beim Nachtragen/Bearbeiten einer Cardio-Einheit
+  (`cardiofields.applyAutoTimes`, wie PC 1.0.315): Dauer = Summe der Blöcke, Beginn = jetzt − Dauer; von
+  Hand geänderte Felder werden nicht mehr nachgerechnet.
+- **Herzfrequenz je Disziplin (wie PC 1.0.316):** Rad (auch Ergometer, Spinning) und Schwimmen mit um
+  12,5 Schläge tieferen Zonen (Abstand einstellbar), eigene Rad-Zonen gehen vor. Gilt in der
+  Körperkarte (`cardiomap.cardioContext` → `discipline`), in der Cardio-Auswertung (Zeit je Zone,
+  `trainingstats.js`) und bei der Pulszone am Block („Rad-Z1 unten“). Settings → Herzfrequenz je
+  Disziplin (`parity.heartDisciplineCard`), Einstellung `ui.heart_discipline` geht an den PC.

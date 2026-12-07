@@ -13545,9 +13545,9 @@ function weeklySummary(data, weekFrom) {
     }
   }
   if (nights.diff !== null && readiness2.diff !== null && Math.abs(nights.diff) >= 20 && Math.abs(readiness2.diff) >= 1) {
-    const same2 = Math.sign(nights.diff) === Math.sign(readiness2.diff);
+    const same3 = Math.sign(nights.diff) === Math.sign(readiness2.diff);
     observations.push(
-      same2 ? "Schlafdauer und Erholungs-Einsch\xE4tzung haben sich gegen\xFCber der Vorwoche in dieselbe Richtung ver\xE4ndert. Eine einzelne Woche reicht nicht, um daraus einen Zusammenhang abzuleiten." : "Schlafdauer und Erholungs-Einsch\xE4tzung haben sich gegen\xFCber der Vorwoche in entgegengesetzte Richtungen ver\xE4ndert."
+      same3 ? "Schlafdauer und Erholungs-Einsch\xE4tzung haben sich gegen\xFCber der Vorwoche in dieselbe Richtung ver\xE4ndert. Eine einzelne Woche reicht nicht, um daraus einen Zusammenhang abzuleiten." : "Schlafdauer und Erholungs-Einsch\xE4tzung haben sich gegen\xFCber der Vorwoche in entgegengesetzte Richtungen ver\xE4ndert."
     );
   }
   if (hr.count === 1 || hrv2.count === 1) {
@@ -18351,10 +18351,10 @@ function commonRange(points2) {
   const withRange = points2.filter((p) => p.range.low !== null || p.range.high !== null);
   const first = withRange[0];
   if (!first) return null;
-  const same2 = withRange.every(
+  const same3 = withRange.every(
     (p) => p.range.low === first.range.low && p.range.high === first.range.high
   );
-  return same2 ? first.range : null;
+  return same3 ? first.range : null;
 }
 function mainUnit(points2) {
   const counts = /* @__PURE__ */ new Map();
@@ -25394,6 +25394,72 @@ __export(cardioMuscles_exports, {
   zoneOfRpe: () => zoneOfRpe,
   zonePartFactor: () => zonePartFactor
 });
+
+// src/domain/heartDiscipline.ts
+var heartDiscipline_exports = {};
+__export(heartDiscipline_exports, {
+  DEFAULT_DISCIPLINE_OFFSET: () => DEFAULT_DISCIPLINE_OFFSET,
+  DEFAULT_HEART_DISCIPLINE: () => DEFAULT_HEART_DISCIPLINE,
+  DISCIPLINE_LABELS: () => DISCIPLINE_LABELS,
+  DISCIPLINE_OFFSET_LIMIT: () => DISCIPLINE_OFFSET_LIMIT,
+  HEART_DISCIPLINE_KEY: () => HEART_DISCIPLINE_KEY,
+  disciplineOf: () => disciplineOf,
+  parseHeartDiscipline: () => parseHeartDiscipline,
+  serializeHeartDiscipline: () => serializeHeartDiscipline,
+  zoneText: () => zoneText,
+  zonesForKind: () => zonesForKind
+});
+var HEART_DISCIPLINE_KEY = "ui.heart_discipline";
+var DEFAULT_DISCIPLINE_OFFSET = 12.5;
+var DISCIPLINE_OFFSET_LIMIT = { min: 0, max: 40 };
+var DISCIPLINE_LABELS = {
+  run: "Laufen",
+  bike: "Rad",
+  swim: "Schwimmen"
+};
+var DEFAULT_HEART_DISCIPLINE = {
+  offset: DEFAULT_DISCIPLINE_OFFSET,
+  bikeZones: [null, null, null, null, null]
+};
+function disciplineOf(kind) {
+  return kind === "cycle" ? "bike" : kind === "swim" ? "swim" : "run";
+}
+var validZone = (z) => typeof z === "object" && z !== null && typeof z.from === "number" && typeof z.to === "number" && z.from > 0 && z.to > z.from && z.to <= 250;
+function parseHeartDiscipline(json2) {
+  if (!json2) return DEFAULT_HEART_DISCIPLINE;
+  try {
+    const v = JSON.parse(json2);
+    const offset = typeof v.offset === "number" && Number.isFinite(v.offset) && v.offset >= DISCIPLINE_OFFSET_LIMIT.min && v.offset <= DISCIPLINE_OFFSET_LIMIT.max ? v.offset : DEFAULT_DISCIPLINE_OFFSET;
+    const raw = Array.isArray(v.bikeZones) ? v.bikeZones : [];
+    const bikeZones = [0, 1, 2, 3, 4].map((i) => {
+      const z = raw[i];
+      return validZone(z) ? { from: z.from, to: z.to } : null;
+    });
+    return { offset, bikeZones };
+  } catch {
+    return DEFAULT_HEART_DISCIPLINE;
+  }
+}
+function serializeHeartDiscipline(s) {
+  return JSON.stringify({ offset: s.offset, bikeZones: s.bikeZones });
+}
+function zonesForKind(kind, runZones, s = DEFAULT_HEART_DISCIPLINE) {
+  const d = disciplineOf(kind);
+  if (d === "run") return [...runZones];
+  return [0, 1, 2, 3, 4].map((i) => {
+    const own = d === "bike" ? s.bikeZones[i] ?? null : null;
+    if (own) return own;
+    const z = runZones[i];
+    return z ? { from: z.from - s.offset, to: z.to - s.offset } : null;
+  });
+}
+function zoneText(z) {
+  if (!z) return "\u2013";
+  const f = (n3) => String(Math.round(n3 * 10) / 10).replace(".", ",");
+  return `${f(z.from)}\u2013${f(z.to)}`;
+}
+
+// src/domain/cardioMuscles.ts
 var CARDIO_MUSCLE_SETTINGS_KEY = "ui.cardio_muscles";
 var DEFAULT_CARDIO_MUSCLE_SETTINGS = {
   show: true,
@@ -25942,6 +26008,16 @@ function cardioMuscleLoad(log, ctx, include) {
     sharesByExercise.set(s.exerciseId, shares);
     return shares;
   };
+  const zonesByKind = /* @__PURE__ */ new Map();
+  const zonesOf = (kind) => {
+    const key = kind ?? "";
+    let z = zonesByKind.get(key);
+    if (!z) {
+      z = zonesForKind(kind, ctx.zones, ctx.discipline);
+      zonesByKind.set(key, z);
+    }
+    return z;
+  };
   const perWorkout = /* @__PURE__ */ new Map();
   const skipped = /* @__PURE__ */ new Map();
   for (const s of log) {
@@ -25954,7 +26030,8 @@ function cardioMuscleLoad(log, ctx, include) {
       skipped.set(name, (skipped.get(name) ?? 0) + 1);
       continue;
     }
-    const { zone, source, part } = blockIntensity(s, ctx.zones);
+    const kind = s.cardioKind ?? exerciseById.get(s.exerciseId)?.cardioKindEffective ?? exerciseById.get(s.exerciseId)?.cardioKind;
+    const { zone, source, part } = blockIntensity(s, zonesOf(kind));
     const eq = setEquivalents(minutes3, zone, ctx.settings, part);
     out.blocks += 1;
     out.minutes += minutes3;
@@ -26492,8 +26569,8 @@ function defaultPair(list3) {
   if (list3.length < 2) return null;
   const sorted = chronological(list3);
   const after = sorted[sorted.length - 1];
-  const same2 = sorted.filter((c) => c.pose === after.pose && c.id !== after.id);
-  const before = same2[0] ?? sorted.find((c) => c.id !== after.id);
+  const same3 = sorted.filter((c) => c.pose === after.pose && c.id !== after.id);
+  const before = same3[0] ?? sorted.find((c) => c.id !== after.id);
   return { before, after };
 }
 function daysApart(a2, b) {
@@ -30782,8 +30859,8 @@ var PLAN_DEFAULT = {
 };
 function planSlotKey(slot, choices) {
   const n3 = normText(slot.trim());
-  const same2 = choices.find((c) => normText(c.label.trim()) === n3);
-  if (same2) return same2.key;
+  const same3 = choices.find((c) => normText(c.label.trim()) === n3);
+  if (same3) return same3.key;
   return PLAN_DEFAULT[n3] ?? "snack";
 }
 function planEaten(recipeFoodIds, dayMeals) {
@@ -34727,8 +34804,8 @@ function bestFor(m, mu) {
   let setting = v.source === "own" ? "dein eigener Muskelfokus" : v.source === "text" ? "aus der Muskelgruppe" : v.grip ? `Griff/Stellung ${v.grip}` : "Standardeinstellung";
   if (v.source === "pattern" && v.pattern) {
     const def = gripFocusFor(m.id, null, null, null, [m.name]);
-    const same2 = vs.filter((x) => x.pattern === v.pattern);
-    if (def && def.pattern === v.pattern && Math.abs(shareOf(def.focus, mu) - share2) < EPS || same2.every((x) => Math.abs(shareOf(x.profile, mu) - share2) < EPS))
+    const same3 = vs.filter((x) => x.pattern === v.pattern);
+    if (def && def.pattern === v.pattern && Math.abs(shareOf(def.focus, mu) - share2) < EPS || same3.every((x) => Math.abs(shareOf(x.profile, mu) - share2) < EPS))
       setting = "Standardeinstellung";
   }
   return {
@@ -45408,25 +45485,25 @@ function normalRange(points2, today, days3 = NORMAL_DAYS) {
   const latest = window2[window2.length - 1];
   if (!latest) return null;
   const condition = usualCondition(window2);
-  const same2 = sameCondition(window2, condition);
-  if (same2.length < NORMAL_MIN_N) return null;
-  const values = same2.map((p) => p.value);
+  const same3 = sameCondition(window2, condition);
+  if (same3.length < NORMAL_MIN_N) return null;
+  const values = same3.map((p) => p.value);
   const med2 = median(values);
   const sd3 = sampleSd2(values);
   const low3 = med2 - sd3;
   const high = med2 + sd3;
   let run = 0;
   let runSide = null;
-  for (let i = same2.length - 1; i >= 0; i -= 1) {
-    const pos = positionOf(same2[i].value, low3, high);
+  for (let i = same3.length - 1; i >= 0; i -= 1) {
+    const pos = positionOf(same3[i].value, low3, high);
     if (pos === "within" || runSide !== null && pos !== runSide) break;
     runSide = pos;
     run += 1;
   }
   return {
-    n: same2.length,
-    from: same2[0].date,
-    to: same2[same2.length - 1].date,
+    n: same3.length,
+    from: same3[0].date,
+    to: same3[same3.length - 1].date,
     median: med2,
     sd: sd3,
     low: low3,
@@ -61666,6 +61743,275 @@ function estimateHint(restingHr, hrv2, { editable = false } = {}) {
   const replace = editable ? `Mit dem Brustgurt messen oder einen eigenen Wert eintragen ersetzt ${pronoun}.` : `Eine Messung von Polar, dem Brustgurt oder eine eigene Eingabe ersetzt ${pronoun}.`;
   return `${subject}: Polar hat f\xFCr diese Nacht kein Nightly Recharge geliefert, die App hat ${pronoun} ${how}. ${replace}`;
 }
+
+// src/domain/trainingScheme.ts
+var trainingScheme_exports = {};
+__export(trainingScheme_exports, {
+  HISTORY_DAYS: () => HISTORY_DAYS,
+  KEEP_PAST_DAYS: () => KEEP_PAST_DAYS,
+  PLANNED_REST_SETTING: () => PLANNED_REST_SETTING,
+  SCHEME_DAYS: () => SCHEME_DAYS,
+  addDays: () => addDays6,
+  addPlannedRest: () => addPlannedRest,
+  describeEntry: () => describeEntry,
+  describeRhythm: () => describeRhythm,
+  detectScheme: () => detectScheme,
+  parsePlannedRest: () => parsePlannedRest,
+  planWithAddedSlots: () => planWithAddedSlots,
+  removePlannedRest: () => removePlannedRest,
+  typicalTimes: () => typicalTimes
+});
+var PLANNED_REST_SETTING = "ui.training_planned_rest";
+var KEEP_PAST_DAYS = 60;
+var SCHEME_DAYS = 30;
+var HISTORY_DAYS = 56;
+var ISO6 = /^\d{4}-\d{2}-\d{2}$/;
+function addDays6(iso2, n3) {
+  const [y, m, d] = iso2.split("-").map(Number);
+  const t = new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, (d ?? 1) + n3));
+  return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, "0")}-${String(t.getUTCDate()).padStart(2, "0")}`;
+}
+function parsePlannedRest(json2) {
+  if (!json2) return [];
+  try {
+    const v = JSON.parse(json2);
+    if (!Array.isArray(v)) return [];
+    return [...new Set(v.filter((x) => typeof x === "string" && ISO6.test(x)))].sort();
+  } catch {
+    return [];
+  }
+}
+function addPlannedRest(list3, dates, keepFrom) {
+  return [.../* @__PURE__ */ new Set([...list3, ...dates])].filter((d) => d >= keepFrom).sort();
+}
+function removePlannedRest(list3, date) {
+  return list3.filter((d) => d !== date);
+}
+function planWithAddedSlots(plan, added, keepFrom) {
+  const base = planWithSlots(plan, "", []);
+  return {
+    ...base,
+    days: base.days.map((d, i) => {
+      const own = (plan.days[i]?.slots ?? []).filter((s) => s.date === null || s.date >= keepFrom);
+      const extra = d.id ? added.get(d.id) ?? [] : [];
+      return { ...d, slots: [...own, ...extra].map((s) => ({ ...s })) };
+    })
+  };
+}
+function tokenOf(d) {
+  if (d.keys.length) return { t: "train", keys: [...d.keys] };
+  if (d.other > 0) return { t: "unknown" };
+  return { t: "rest" };
+}
+var same2 = (a2, b) => a2.t === b.t && (a2.t !== "train" || b.t === "train" && a2.keys.join("|") === b.keys.join("|"));
+function bestPeriod(seq, eq, skip, maxP, minShare) {
+  let best = null;
+  for (let p = 2; p <= maxP && p * 2 <= seq.length; p++) {
+    let compared = 0;
+    let hits = 0;
+    for (let i = p; i < seq.length; i++) {
+      const a2 = seq[i];
+      const b = seq[i - p];
+      if (skip(a2) || skip(b)) continue;
+      compared += 1;
+      if (eq(a2, b)) hits += 1;
+    }
+    if (compared < p) continue;
+    const share2 = hits / compared;
+    if (share2 >= minShare && (!best || share2 > best.share + 1e-9)) best = { p, share: share2 };
+  }
+  return best?.p ?? null;
+}
+var fmtShort = (iso2) => `${iso2.slice(8, 10)}.${iso2.slice(5, 7)}.`;
+function describeRhythm(pattern) {
+  const parts2 = [];
+  for (const m of pattern.match(/T+|R+/g) ?? []) {
+    const n3 = m.length;
+    parts2.push(`${n3} ${n3 === 1 ? "Tag" : "Tage"} ${m[0] === "T" ? "Training" : "Pause"}`);
+  }
+  return parts2.join(", ");
+}
+function rhythmFromFrequency(share2) {
+  if (share2 >= 0.85) return "T";
+  if (share2 >= 0.6) return "TTR";
+  if (share2 >= 0.42) return "TR";
+  if (share2 >= 0.28) return "TRR";
+  return "TRRR";
+}
+function detectScheme(history, planDays, start, {
+  days: days3 = SCHEME_DAYS,
+  occupied = /* @__PURE__ */ new Map()
+} = {}) {
+  if (!planDays.length) return null;
+  const label = new Map(planDays.map((d) => [d.key, d.label]));
+  const known = (k) => label.has(k);
+  const hist = history.map((d) => ({ ...d, keys: d.keys.filter(known) }));
+  const first = hist.findIndex((d) => d.keys.length > 0);
+  const seq = (first < 0 ? [] : hist.slice(first)).map(tokenOf);
+  const dates = Array.from({ length: days3 }, (_, i) => addDays6(start, i));
+  const free = dates.filter((d) => !occupied.has(d));
+  const p = bestPeriod(seq, same2, (a2) => a2.t === "unknown", 28, 0.8);
+  if (p !== null && seq.some((x) => x.t === "train")) {
+    const entries2 = [];
+    const n3 = seq.length;
+    for (const date of free) {
+      const t = n3 + dates.indexOf(date);
+      let tok = null;
+      for (let j = t - p; j >= 0; j -= p) {
+        const x = seq[j];
+        if (x && x.t !== "unknown") {
+          tok = x;
+          break;
+        }
+      }
+      if (!tok) continue;
+      entries2.push(
+        tok.t === "train" ? { date, keys: [...tok.keys], rest: false } : { date, keys: [], rest: true }
+      );
+    }
+    const cycle = seq.slice(n3 - p).map(
+      (x) => x.t === "train" ? x.keys.map((k) => label.get(k) ?? k).join(" + ") : x.t === "rest" ? "Restday" : "frei"
+    );
+    return {
+      kind: "period",
+      summary: `Wiederkehrende Folge \xFCber ${p} Tage: ${cycle.join(" \u2192 ")}.`,
+      entries: entries2
+    };
+  }
+  const count2 = /* @__PURE__ */ new Map();
+  for (const d of hist)
+    for (const k of d.keys) {
+      const plan = k.split(":")[0] ?? "";
+      count2.set(plan, (count2.get(plan) ?? 0) + 1);
+    }
+  const planIds = [...new Set(planDays.map((d) => d.planId))];
+  const main = [...planIds].sort((a2, b) => (count2.get(b) ?? 0) - (count2.get(a2) ?? 0))[0] ?? planIds[0] ?? "";
+  const order = planDays.filter((d) => d.planId === main).map((d) => d.key);
+  if (!order.length) return null;
+  const trainDays = hist.filter((d) => d.keys.length > 0);
+  const perDay = Math.max(
+    1,
+    Math.min(
+      order.length,
+      Math.round(
+        trainDays.length ? [...trainDays.map((d) => d.keys.length)].sort((a2, b) => a2 - b)[Math.floor(trainDays.length / 2)] ?? 1 : 1
+      )
+    )
+  );
+  let next = 0;
+  for (let i = hist.length - 1; i >= 0; i--) {
+    const keys = hist[i].keys.filter((k) => order.includes(k));
+    if (keys.length) {
+      next = (order.indexOf(keys[keys.length - 1]) + 1) % order.length;
+      break;
+    }
+  }
+  const bin = (first < 0 ? [] : hist.slice(first)).map(
+    (d) => d.keys.length || d.other ? "T" : "R"
+  );
+  const rp = bestPeriod(
+    bin,
+    (a2, b) => a2 === b,
+    () => false,
+    7,
+    0.75
+  );
+  let pattern;
+  let phase;
+  if (rp !== null && bin.includes("T")) {
+    pattern = bin.slice(bin.length - rp).join("");
+    phase = 0;
+  } else {
+    const recent = bin.slice(-14);
+    const share2 = recent.length ? recent.filter((x) => x === "T").length / recent.length : 0.5;
+    pattern = rhythmFromFrequency(recent.length ? share2 : 0.5);
+    phase = 0;
+    let bestFit = -1;
+    for (let s = 0; s < pattern.length; s++) {
+      let fit4 = 0;
+      for (let i = 0; i < Math.min(pattern.length, recent.length); i++) {
+        const want = pattern[(s + recent.length - 1 - i + pattern.length * 20) % pattern.length];
+        if (recent[recent.length - 1 - i] === want) fit4 += 1;
+      }
+      if (fit4 > bestFit) {
+        bestFit = fit4;
+        phase = (s + recent.length) % pattern.length;
+      }
+    }
+    if (!recent.length) phase = 0;
+  }
+  const entries = [];
+  let pos = next;
+  dates.forEach((date, i) => {
+    const step2 = pattern[(phase + i) % pattern.length] ?? "T";
+    const own = occupied.get(date);
+    if (own) {
+      const inOrder = own.keys.filter((k) => order.includes(k));
+      if (inOrder.length)
+        pos = (order.indexOf(inOrder[inOrder.length - 1]) + 1) % order.length;
+      return;
+    }
+    if (step2 === "R") {
+      entries.push({ date, keys: [], rest: true });
+      return;
+    }
+    const keys = [];
+    for (let k = 0; k < perDay; k++) {
+      keys.push(order[pos]);
+      pos = (pos + 1) % order.length;
+    }
+    entries.push({ date, keys, rest: false });
+  });
+  const names = order.map((k) => label.get(k) ?? k);
+  return {
+    kind: "rotation",
+    summary: `Reihenfolge ${names.join(" \u2192 ")}${perDay > 1 ? ` (${perDay} Trainingstage je Tag)` : ""}, weiter mit \u201E${names[next] ?? names[0]}\u201C; Rhythmus: ${describeRhythm(pattern)}.`,
+    entries
+  };
+}
+function typicalTimes(matched) {
+  const by = /* @__PURE__ */ new Map();
+  for (const m of matched) {
+    if (!m.time || !/^([01]\d|2[0-3]):[0-5]\d$/.test(m.time)) continue;
+    const c = by.get(m.key) ?? /* @__PURE__ */ new Map();
+    c.set(m.time, (c.get(m.time) ?? 0) + 1);
+    by.set(m.key, c);
+  }
+  const out = /* @__PURE__ */ new Map();
+  for (const [k, c] of by) {
+    const top = [...c].sort((a2, b) => b[1] - a2[1] || a2[0].localeCompare(b[0]))[0];
+    if (top) out.set(k, top[0]);
+  }
+  return out;
+}
+function describeEntry(e, labelOf3) {
+  return `${fmtShort(e.date)} ${e.rest ? "Restday" : e.keys.map(labelOf3).join(" + ")}`;
+}
+
+// src/domain/workoutAutoTime.ts
+var workoutAutoTime_exports = {};
+__export(workoutAutoTime_exports, {
+  cardioMinutes: () => cardioMinutes,
+  startBefore: () => startBefore
+});
+function cardioMinutes(draft, isCardio) {
+  const used = draft.exercises.filter((e) => e.sets.length > 0);
+  if (!used.length || !used.every((e) => isCardio(e.exerciseId))) return null;
+  let seconds = 0;
+  for (const e of used)
+    for (const s of e.sets) {
+      const v = parseDuration(s.duration);
+      if (v !== null && Number.isFinite(v) && v > 0) seconds += v;
+    }
+  return seconds > 0 ? Math.max(1, Math.round(seconds / 60)) : null;
+}
+function startBefore(now, minutes3) {
+  const total = Math.max(
+    0,
+    now.getHours() * 60 + now.getMinutes() - Math.max(0, Math.round(minutes3))
+  );
+  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}
 export {
   AKH_REFERENCES,
   ANS_INFO,
@@ -61862,6 +62208,7 @@ export {
   gymPreselect_exports as gymPreselect,
   gymShare_exports as gymShare,
   heart_exports as heart,
+  heartDiscipline_exports as heartDiscipline,
   highlight,
   historyRange_exports as historyRange,
   hormoneLevel_exports as hormoneLevel,
@@ -62043,6 +62390,7 @@ export {
   trainingRecovery_exports as trainingRecovery,
   trainingReview_exports as trainingReview,
   trainingRules_exports as trainingRules,
+  trainingScheme_exports as trainingScheme,
   trainingVolume_exports as trainingVolume,
   trends_exports as trends,
   unpackZipEntry,
@@ -62069,6 +62417,7 @@ export {
   withDayMacros,
   withDefaultRanges,
   withProteinFromWeight,
+  workoutAutoTime_exports as workoutAutoTime,
   workoutDraft_exports as workoutDraft,
   workoutList_exports as workoutList,
   workoutTimeline_exports as workoutTimeline,

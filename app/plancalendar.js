@@ -3,6 +3,12 @@
 // ein Termin lässt sich auf einen anderen Tag, eine andere Uhrzeit oder Dauer legen, löschen bzw.
 // heute starten – bei Wochenterminen nur dieser Termin oder jede Woche. „+ Training planen“ legt
 // einen Kalendertermin an. Regeln aus `pcdomain.js` (`workoutTimeline`, wie am PC).
+//
+// Seit 1.254.0 (wie PC 1.0.314, Regel des Nutzers: gleiche Funktionen wie am PC): Über dem Kalender
+// stehen die Trainingstage der Pläne und „Restday“ als Kacheln. Kachel antippen und dann den Tag –
+// oder auf den Tag ziehen. Ein Trainingstag öffnet das Formular mit der Uhrzeit (Enter oder „Planen“),
+// ein Restday ist sofort geplant (`ui.training_planned_rest`, wie am PC kein Eintrag im Protokoll).
+// „Schema übernehmen“ erkennt das Schema der letzten acht Wochen und plant 30 Tage – mit Vorschau.
 
 import * as D from "./pcdomain.js";
 import * as P from "./pcdb.js";
@@ -14,6 +20,7 @@ import { esc, fmtDate, monthGrid, persistTrain, X } from "./training.js";
 
 const WT = () => D.workoutTimeline;
 const KIND = () => D.trainingKind;
+const TS = () => D.trainingScheme;
 
 /** Rubrik einer erfassten Einheit (1.110.0 → 1.111.0, wie PC 1.0.187): aus ihren Übungen */
 export function workoutKind(db, w) {
@@ -49,6 +56,7 @@ function isoMinus(iso, days) {
   d.setDate(d.getDate() - days);
   return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 }
+const isoPlus = (iso, days) => isoMinus(iso, -days);
 function weekdayOf(iso) {
   const d = new Date(`${iso}T12:00:00`).getDay();
   return d === 0 ? 7 : d;
@@ -68,6 +76,246 @@ function settingsOf(db) {
     skips: WT().parseSkips(db.settings?.get?.(WT().TRAINING_SKIPS_SETTING) ?? null),
     durations: WT().parseDurations(db.settings?.get?.(WT().TRAINING_DURATIONS_SETTING) ?? null),
   };
+}
+
+/** Geplante Restdays (wie PC `ui.training_planned_rest`) */
+function plannedRestOf(db) {
+  try {
+    return TS().parsePlannedRest(db.settings?.get?.(TS().PLANNED_REST_SETTING) ?? null);
+  } catch {
+    return [];
+  }
+}
+
+/** Rubrik eines Trainingstags aus seinen Übungen */
+function dayKind(db, day) {
+  try {
+    const ex = (day?.exercises ?? []).map((x) => ({ exerciseCategory: x.exerciseCategory ?? x.category ?? "strength", sportId: db.exercises?.get(x.exerciseId)?.sport_id ?? null }));
+    return KIND().trainingKind(ex, day?.name ?? "");
+  } catch {
+    return "other";
+  }
+}
+
+/** Zuletzt verwendete Uhrzeit eines Trainingstags (Vorbelegung) */
+function lastTime(list, key) {
+  const [planId, dayId] = String(key).split(":");
+  const slots = list.find((p) => p.id === planId)?.days.find((d) => d.id === dayId)?.slots ?? [];
+  const withTime = slots.filter((s) => s.time);
+  return withTime[withTime.length - 1]?.time ?? "";
+}
+
+/** Kacheln über dem Kalender: Trainingstage je Plan und „Restday“ */
+function tilesHtml(db, list) {
+  const active = list.filter((p) => !p.archived && p.days.length);
+  if (!active.length) return "";
+  const picked = X.S.pcalPick ?? null;
+  const tile = (key, label, kind, title) =>
+    `<button type="button" class="pcal-tile pcal--${kind}${picked === key ? " is-picked" : ""}" data-act="pcal-pick" data-arg="${esc(key)}" data-tile="${esc(key)}" aria-pressed="${picked === key}" title="${esc(title)}">${esc(label)}</button>`;
+  const label = (key) => (key === "rest" ? "Restday" : list.flatMap((p) => p.days.map((d) => [`${p.id}:${d.id}`, d.name])).find(([k]) => k === key)?.[1] ?? "");
+  return `<div class="pcal-tiles" aria-label="Trainingstage und Restday zum Einplanen">
+    <p class="muted small">${picked ? `„${esc(label(picked))}“ gewählt – jetzt einen Tag antippen (nochmal auf die Kachel = abbrechen).` : "Kachel antippen, dann den Tag – oder auf den Tag ziehen. Mehrere Einheiten an einem Tag sind möglich."}</p>
+    ${active
+      .map((p) => `<div class="pcal-tiles__group">${active.length > 1 ? `<span class="pcal-tiles__plan">${esc(p.name)}</span>` : ""}${p.days.map((d) => tile(`${p.id}:${d.id}`, d.name, dayKind(db, d), `${p.name} · ${d.name}`)).join("")}</div>`)
+      .join("")}
+    <div class="pcal-tiles__group">${tile("rest", "Restday", "rest", "Restday planen")}</div>
+  </div>`;
+}
+
+/** Kachel auf einem Tag abgelegt (Antippen oder Ziehen) */
+async function drop(key, date) {
+  const S = X.S;
+  S.pcalPick = null;
+  const db = buildDb();
+  if (key === "rest") {
+    const list = plannedRestOf(db);
+    const off = CD.dayStatusOf(S.catalog, S.checklists, date, date)[0];
+    if (off || list.includes(date)) {
+      X.toast(`Am ${fmtDate(date)} steht schon ein Restday.`);
+      return X.rerender();
+    }
+    await putSetting(TS().PLANNED_REST_SETTING, JSON.stringify(TS().addPlannedRest(list, [date], isoMinus(today(), TS().KEEP_PAST_DAYS))));
+    S.planCalDay = date;
+    X.toast(`Restday am ${fmtDate(date)} geplant.`);
+    return X.rerender();
+  }
+  if (date < today()) {
+    X.toast("Trainings lassen sich ab heute einplanen.", true);
+    return X.rerender();
+  }
+  S.planCalDay = date;
+  S.planCalEdit = { kind: "new", date, dayKey: key, time: lastTime(plans(), key), dur: String(WT().DEFAULT_PLANNED_MIN), error: null };
+  X.rerender();
+  // Uhrzeit sofort eintippen
+  setTimeout(() => document.getElementById("pcal-time")?.focus(), 30);
+}
+
+// ------------------------------------------------------------------ Ziehen (Zeigerereignisse wie am PC)
+
+let dragReady = false;
+function ensureDrag() {
+  if (dragReady || typeof document === "undefined") return;
+  dragReady = true;
+  document.addEventListener("pointerdown", (ev) => {
+    const tileEl = ev.target instanceof Element ? ev.target.closest(".pcal-tile[data-tile]") : null;
+    if (!tileEl || ev.button > 0) return;
+    const key = tileEl.dataset.tile;
+    const sx = ev.clientX;
+    const sy = ev.clientY;
+    let ghost = null;
+    let over = null;
+    const dayAt = (x, y) => {
+      const el = document.elementFromPoint(x, y);
+      return el instanceof Element ? el.closest(".tcal__day[data-date]") : null;
+    };
+    const move = (e) => {
+      if (!ghost && Math.hypot(e.clientX - sx, e.clientY - sy) < 8) return;
+      if (!ghost) {
+        ghost = tileEl.cloneNode(true);
+        ghost.classList.add("pcal-ghost");
+        ghost.removeAttribute("data-act");
+        document.body.appendChild(ghost);
+      }
+      e.preventDefault();
+      ghost.style.left = `${e.clientX + 10}px`;
+      ghost.style.top = `${e.clientY + 10}px`;
+      const cell = dayAt(e.clientX, e.clientY);
+      if (over && over !== cell) over.classList.remove("is-drop-target");
+      over = cell;
+      over?.classList.add("is-drop-target");
+    };
+    const stop = (e, cancelled) => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", cancel);
+      over?.classList.remove("is-drop-target");
+      if (!ghost) return;
+      ghost.remove();
+      // Ziehen beendet: den folgenden Klick auf die Kachel nicht als Antippen werten
+      tileEl.dataset.dragged = "1";
+      setTimeout(() => delete tileEl.dataset.dragged, 300);
+      const cell = cancelled ? null : dayAt(e.clientX, e.clientY);
+      if (cell?.dataset.date) void drop(key, cell.dataset.date);
+    };
+    const up = (e) => stop(e, false);
+    const cancel = (e) => stop(e, true);
+    window.addEventListener("pointermove", move, { passive: false });
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", cancel);
+  });
+  // Enter in der Uhrzeit bzw. Dauer speichert den Termin
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key !== "Enter") return;
+    const el = ev.target instanceof Element ? ev.target.closest(".pcal-form input") : null;
+    if (!el) return;
+    ev.preventDefault();
+    void save();
+  });
+}
+
+// ------------------------------------------------------------------ Schema übernehmen
+
+function schemeDaysOf(list) {
+  const active = list.filter((p) => !p.archived);
+  return active.flatMap((p) =>
+    p.days.filter((d) => d.exercises.length > 0).map((d) => ({ key: `${p.id}:${d.id}`, planId: p.id, dayId: d.id, label: active.length > 1 ? `${p.name} · ${d.name}` : d.name })),
+  );
+}
+
+function buildScheme() {
+  const S = X.S;
+  const db = buildDb();
+  const list = plans();
+  const days = schemeDaysOf(list);
+  if (!days.length) return { kind: "none" };
+  const t = today();
+  const doneToday = P.workoutsBetween(db, t, t).length > 0;
+  const start = doneToday ? isoPlus(t, 1) : t;
+  const from = isoMinus(start, TS().HISTORY_DAYS);
+  const until = isoMinus(start, 1);
+  const end = isoPlus(start, TS().SCHEME_DAYS - 1);
+  const candidates = list
+    .filter((p) => !p.archived)
+    .flatMap((p) => p.days.map((d) => ({ id: `${p.id}:${d.id}`, label: `${p.name} – ${d.name}`, name: d.name, exerciseIds: d.exercises.map((e) => e.exerciseId) })));
+  const norm = (s) => String(s ?? "").trim().toLocaleLowerCase("de-DE");
+  const matched = P.workoutsBetween(db, from, until).map((w) => {
+    const ids = (db.wexByWorkout?.get(w.id) ?? []).map((we) => we.exercise_id);
+    const byEx = D.planDayMatch.matchPlanDay(ids, candidates)?.id ?? null;
+    const byTitle = candidates.find((c) => norm(c.name) === norm(w.title) || norm(c.label) === norm(w.title))?.id ?? null;
+    return { date: w.date, key: byEx ?? byTitle, time: w.start_time ?? null };
+  });
+  const rest = new Set(CD.dayStatusOf(S.catalog, S.checklists, from, until).map((x) => x.date));
+  const history = [];
+  for (let d = from; d <= until; d = isoPlus(d, 1)) {
+    const own = matched.filter((m) => m.date === d).sort((a, b) => String(a.time ?? "").localeCompare(String(b.time ?? "")));
+    history.push({ date: d, keys: own.flatMap((m) => (m.key ? [m.key] : [])), other: own.filter((m) => !m.key).length, rest: rest.has(d) });
+  }
+  const occupied = new Map();
+  for (const e of WT().plannedEntries(list, start, end, settingsOf(db))) {
+    const o = occupied.get(e.date) ?? { keys: [], rest: false };
+    o.keys.push(`${e.planId}:${e.dayId}`);
+    occupied.set(e.date, o);
+  }
+  for (const d of [...plannedRestOf(db), ...CD.dayStatusOf(S.catalog, S.checklists, start, end).map((x) => x.date)]) if (d >= start && d <= end) occupied.set(d, { keys: [], rest: true });
+  const scheme = TS().detectScheme(history, days, start, { occupied });
+  if (!scheme) return { kind: "none" };
+  const labels = new Map(days.map((d) => [d.key, d.label]));
+  const times = TS().typicalTimes(matched.flatMap((m) => (m.key ? [{ key: m.key, time: m.time }] : [])));
+  return { kind: "ok", scheme, times: Object.fromEntries(times), labels: Object.fromEntries(labels) };
+}
+
+function schemeHtml() {
+  const v = X.S.planScheme;
+  if (!v) return "";
+  const W = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+  if (v.kind !== "ok") {
+    return `<section class="pcal-scheme"><h4 class="logs-sub">Schema übernehmen</h4><p class="muted small">${v.kind === "error" ? esc(v.text) : "Kein Schema gefunden – lege zuerst einen Plan mit Trainingstagen und Übungen an."}</p><div class="row-actions"><button class="btn sm ghost" data-act="pcal-scheme-close">Schließen</button></div></section>`;
+  }
+  const labelOf = (k) => v.labels[k] ?? k;
+  const list = v.scheme.entries;
+  return `<section class="pcal-scheme"><h4 class="logs-sub">Schema übernehmen</h4>
+    <p class="small">${esc(v.scheme.summary)}</p>
+    ${
+      list.length
+        ? `<ul class="pcal-scheme__list">${list
+            .map((e) => `<li class="${e.rest ? "is-rest" : ""}"><b>${W[weekdayOf(e.date) - 1]}</b><span>${esc(TS().describeEntry(e, labelOf))}</span><span class="muted">${esc(e.keys.map((k) => v.times[k]).filter(Boolean).map((x) => `${x} Uhr`).join(", "))}</span></li>`)
+            .join("")}</ul>`
+        : `<p class="muted small">In den nächsten ${TS().SCHEME_DAYS} Tagen ist schon alles geplant.</p>`
+    }
+    <p class="muted small">Tage, an denen schon etwas geplant ist, bleiben unverändert. Uhrzeit: die übliche Uhrzeit des Trainingstags aus deinen Einheiten, sonst ohne.</p>
+    <div class="row-actions">${list.length ? `<button class="btn sm primary" data-act="pcal-scheme-apply">✓ ${list.length} Tage einplanen</button>` : ""}<button class="btn sm ghost" data-act="pcal-scheme-close">Abbrechen</button></div>
+  </section>`;
+}
+
+async function applyScheme() {
+  const S = X.S;
+  const v = S.planScheme;
+  if (v?.kind !== "ok") return;
+  const db = buildDb();
+  const keep = isoMinus(today(), TS().KEEP_PAST_DAYS);
+  const added = new Map();
+  for (const e of v.scheme.entries)
+    for (const key of e.keys) {
+      const [planId, dayId] = key.split(":");
+      const perPlan = added.get(planId) ?? new Map();
+      perPlan.set(dayId, [...(perPlan.get(dayId) ?? []), { weekday: null, date: e.date, time: v.times[key] ?? null }]);
+      added.set(planId, perPlan);
+    }
+  const restDates = v.scheme.entries.filter((e) => e.rest).map((e) => e.date);
+  const trainings = v.scheme.entries.reduce((n, e) => n + e.keys.length, 0);
+  try {
+    for (const [planId, perPlan] of added) {
+      const plan = plans().find((p) => p.id === planId);
+      if (plan) TR.savePlan(S.catalogRaw, S.train, TS().planWithAddedSlots(plan, perPlan, keep), { uuid: X.uuid, now: new Date(), exercises: allExercises() });
+    }
+    if (added.size) await persistTrain();
+    if (restDates.length) await putSetting(TS().PLANNED_REST_SETTING, JSON.stringify(TS().addPlannedRest(plannedRestOf(db), restDates, keep)));
+    S.planScheme = null;
+    X.toast(`Schema übernommen: ${trainings} ${trainings === 1 ? "Training" : "Trainings"} und ${restDates.length} ${restDates.length === 1 ? "Restday" : "Restdays"} für die nächsten ${TS().SCHEME_DAYS} Tage geplant.`);
+  } catch (e) {
+    S.planScheme = { kind: "error", text: e.message };
+  }
+  X.rerender();
 }
 
 async function putSetting(key, value) {
@@ -103,6 +351,8 @@ export function planCalendarHtml() {
   } catch {
     // ohne Tageshinweise
   }
+  const restPlanned = new Set(plannedRestOf(db));
+  ensureDrag();
   const prefix = `${ym.year}-${pad2(ym.month)}`;
   const count = entries.filter((e) => e.date.startsWith(prefix)).length;
   const sel = S.planCalDay && S.planCalDay >= first && S.planCalDay <= last ? S.planCalDay : null;
@@ -114,7 +364,8 @@ export function planCalendarHtml() {
       // Punkte in der Farbe der Rubrik: Ring = geplant, gefüllt = erfasst
       const marks = p.length || w.length ? `<span class="tcal__dots">${p.map((e) => `<i class="pcal-dot pcal--${entryKind(db, list, e)}"></i>`).join("")}${w.map((x) => `<i class="pcal-dot is-done pcal--${workoutKind(db, x)}"></i>`).join("")}</span>` : "";
       const o = off.get(c.date);
-      return `<button type="button" class="tcal__day ${c.inMonth ? "" : "is-outside"} ${c.date === t ? "is-today" : ""} ${c.date === sel ? "is-selected" : ""} ${o ? `is-${o}` : ""}" data-act="pcal-day" data-arg="${c.date}" aria-label="${fmtDate(c.date)}${o === "rest" ? ", Restday" : o === "sick" ? ", Krankheit" : ""}${p.length ? `: ${p.length} ${p.length === 1 ? "Termin" : "Termine"}` : ""}"><span>${c.day}</span>${marks}</button>`;
+      const rp = !o && restPlanned.has(c.date);
+      return `<button type="button" class="tcal__day ${c.inMonth ? "" : "is-outside"} ${c.date === t ? "is-today" : ""} ${c.date === sel ? "is-selected" : ""} ${o ? `is-${o}` : ""} ${rp ? "is-rest-planned" : ""}" data-act="pcal-day" data-arg="${c.date}" data-date="${c.date}" aria-label="${fmtDate(c.date)}${o === "rest" ? ", Restday" : o === "sick" ? ", Krankheit" : rp ? ", Restday geplant" : ""}${p.length ? `: ${p.length} ${p.length === 1 ? "Termin" : "Termine"}` : ""}"><span>${c.day}</span>${marks}</button>`;
     })
     .join("");
   const edit = S.planCalEdit;
@@ -123,7 +374,8 @@ export function planCalendarHtml() {
     const p = byDate.get(sel) ?? [];
     const w = done.get(sel) ?? [];
     const o = off.get(sel);
-    detail = `<div class="tcal__detail"><b>${fmtDate(sel)}</b>${o ? `<span class="pcal-off pcal--${o}">${o === "rest" ? "Restday" : "Krankheit"}</span>` : ""}${p
+    const rp = !o && restPlanned.has(sel);
+    detail = `<div class="tcal__detail"><b>${fmtDate(sel)}</b>${o ? `<span class="pcal-off pcal--${o}">${o === "rest" ? "Restday" : "Krankheit"}</span>` : ""}${rp ? `<div class="pcal-rest-planned"><span class="pcal-off pcal--rest is-planned">Restday (geplant)</span><button class="btn sm ghost" data-act="pcal-rest-del" data-arg="${sel}">Entfernen</button></div>` : ""}${p
       .map((e) => {
         const open = edit && edit.kind === "edit" && edit.key === e.key;
         return `<button class="train-row tcal__entry pcal--${entryKind(db, list, e)} ${open ? "is-open" : ""}" data-act="pcal-open" data-arg="${esc(e.key)}"><span class="train-row__main"><strong>${esc(e.dayName)}</strong><span class="muted small">${esc(e.planName)} · ${e.time ? `${esc(e.time)} Uhr · ` : ""}${e.durationMin} min${e.slot.weekday !== null ? ` · jeden ${WEEKDAYS[e.slot.weekday]}` : ""}</span></span><span aria-hidden="true">✎</span></button>${open ? editForm(edit, e, t) : ""}`;
@@ -132,9 +384,10 @@ export function planCalendarHtml() {
       !p.length && !w.length ? `<span class="muted small">Kein Termin an diesem Tag.</span>` : ""
     }${sel >= t ? (edit && edit.kind === "new" && edit.date === sel ? newForm(edit, list) : `<button class="btn sm" data-act="pcal-new" data-arg="${sel}">+ Training planen</button>`) : ""}</div>`;
   }
-  return `<div class="tcal pcal"><div class="tcal__head"><button class="btn sm ghost" data-act="pcal-month" data-arg="-1" aria-label="Vorheriger Monat">‹</button><b>${MONTHS[ym.month - 1]} ${ym.year}</b><button class="btn sm ghost" data-act="pcal-month" data-arg="1" aria-label="Nächster Monat">›</button><span class="muted small">${count} ${count === 1 ? "Termin" : "Termine"}</span></div>
+  return `<div class="tcal pcal">${tilesHtml(db, list)}<div class="tcal__head"><button class="btn sm ghost" data-act="pcal-month" data-arg="-1" aria-label="Vorheriger Monat">‹</button><b>${MONTHS[ym.month - 1]} ${ym.year}</b><button class="btn sm ghost" data-act="pcal-month" data-arg="1" aria-label="Nächster Monat">›</button><span class="muted small">${count} ${count === 1 ? "Termin" : "Termine"}</span></div>
     <div class="tcal__grid">${["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map((d) => `<span class="tcal__wd">${d}</span>`).join("")}${cells}</div>
-    <p class="muted small pcal-legend"><span><i class="pcal-dot"></i> geplant</span><span><i class="pcal-dot is-done"></i> erfasst</span>${["strength", "cardio", "sport", "mobility"].map((k) => `<span><i class="pcal-dot is-done pcal--${k}"></i> ${esc(KIND().TRAINING_KIND_LABELS[k])}</span>`).join("")}<span><i class="pcal-rest"></i> Restday</span></p>${detail}</div>`;
+    <p class="muted small pcal-legend"><span><i class="pcal-dot"></i> geplant</span><span><i class="pcal-dot is-done"></i> erfasst</span>${["strength", "cardio", "sport", "mobility"].map((k) => `<span><i class="pcal-dot is-done pcal--${k}"></i> ${esc(KIND().TRAINING_KIND_LABELS[k])}</span>`).join("")}<span><i class="pcal-rest"></i> Restday</span></p>${detail}
+    ${schemeDaysOf(list).length ? `<div class="pcal-foot"><button class="btn sm" data-act="pcal-scheme">✨ Schema übernehmen</button><span class="muted small">Erkennt dein Trainingsschema der letzten Wochen und plant die nächsten ${TS().SCHEME_DAYS} Tage – mit Vorschau, bevor etwas gespeichert wird.</span></div>` : ""}${schemeHtml()}</div>`;
 }
 
 function editForm(edit, e, t) {
@@ -159,7 +412,8 @@ function newForm(edit, list) {
   if (!opts.length) return `<span class="muted small">Noch kein Plan mit Trainingstagen.</span>`;
   return `<div class="pcal-form">
     <label class="field"><span>Trainingstag</span><select id="pcal-daykey">${opts.map((o) => `<option value="${esc(o.key)}" ${o.key === edit.dayKey ? "selected" : ""}>${esc(o.label)}</option>`).join("")}</select></label>
-    <div class="row"><label class="field"><span>Uhrzeit</span><input type="time" id="pcal-time" value="${esc(edit.time)}"></label><label class="field"><span>Dauer (Min.)</span><input type="number" id="pcal-dur" min="5" max="600" step="5" inputmode="numeric" value="${esc(edit.dur)}"></label></div>
+    <div class="row"><label class="field"><span>Geplante Uhrzeit</span><input type="time" id="pcal-time" value="${esc(edit.time)}" enterkeyhint="done"></label><label class="field"><span>Dauer (Min.)</span><input type="number" id="pcal-dur" min="5" max="600" step="5" inputmode="numeric" value="${esc(edit.dur)}" enterkeyhint="done"></label></div>
+    <p class="muted small">Enter oder „Planen“ legt den Termin an; ohne Uhrzeit gilt er für den ganzen Tag.</p>
     ${edit.error ? `<p class="field-error">${esc(edit.error)}</p>` : ""}
     <div class="row"><button class="btn sm primary" data-act="pcal-save">✓ Planen</button><button class="btn sm ghost" data-act="pcal-cancel">Abbrechen</button></div></div>`;
 }
@@ -287,7 +541,32 @@ export const planCalActions = {
     X.S.planCalEdit = null;
     X.rerender();
   },
+  "pcal-pick": (el) => {
+    if (el.dataset.dragged) return;
+    X.S.pcalPick = X.S.pcalPick === el.dataset.arg ? null : el.dataset.arg;
+    X.rerender();
+  },
+  "pcal-rest-del": async (el) => {
+    const date = el.dataset.arg;
+    await putSetting(TS().PLANNED_REST_SETTING, JSON.stringify(TS().removePlannedRest(plannedRestOf(buildDb()), date)));
+    X.toast(`Geplanter Restday am ${fmtDate(date)} entfernt.`);
+    X.rerender();
+  },
+  "pcal-scheme": () => {
+    try {
+      X.S.planScheme = buildScheme();
+    } catch (e) {
+      X.S.planScheme = { kind: "error", text: e.message };
+    }
+    X.rerender();
+  },
+  "pcal-scheme-apply": () => applyScheme(),
+  "pcal-scheme-close": () => {
+    X.S.planScheme = null;
+    X.rerender();
+  },
   "pcal-day": (el) => {
+    if (X.S.pcalPick) return void drop(X.S.pcalPick, el.dataset.arg);
     X.S.planCalDay = X.S.planCalDay === el.dataset.arg ? null : el.dataset.arg;
     X.S.planCalEdit = null;
     X.rerender();

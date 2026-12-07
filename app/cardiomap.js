@@ -39,6 +39,12 @@ export function setCardioShow(show) {
   }
 }
 
+/** Zonen je Disziplin (Settings → Cardio in der Körperkarte, PC 1.0.316) */
+export function disciplineSettings(db) {
+  const HD = D.heartDiscipline;
+  return HD ? HD.parseHeartDiscipline(db.settings.get(HD.HEART_DISCIPLINE_KEY) ?? null) : undefined;
+}
+
 /** Rechen-Grundlage wie `useCardioMuscles().context(exercises)` am PC. */
 export function cardioContext(db, date) {
   let zones = [];
@@ -58,6 +64,8 @@ export function cardioContext(db, date) {
     sports: [...(db.sports?.values?.() ?? [])].map((s) => ({ id: s.id, name: s.name, category: s.category })),
     zones,
     settings: cardioSettings(db),
+    // Zonen je Disziplin (1.254.0, wie PC 1.0.316): Rad und Schwimmen tiefer als Laufen
+    discipline: disciplineSettings(db),
     // Gerät der Übung (1.96.0): Anteile nach dessen Muskelgruppen und eigenem Fokus
     machines: machinesOf({ machines: db.catalogMachines ?? [] }),
     focus: focusIndex({ focus: db.catalogFocus ?? { machines: {}, exercises: {} } }),

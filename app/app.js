@@ -86,6 +86,7 @@ import { applyDivisionWeights, findSet, findWe, pickerResults, startBackfill, st
 import { viewPending, viewSend, viewTransfer } from "./transferview.js";
 import { actions, confirmTwice } from "./appactions.js";
 import "./mapzoom.js";
+import { applyAutoTimes } from "./cardiofields.js";
 
 // Maschinenbilder (1.67.0): Platzhalter <img data-mimg> nach jedem Zeichnen füllen
 new MutationObserver(() => MI.hydrate(app)).observe(app, { childList: true, subtree: true });
@@ -259,7 +260,12 @@ app.addEventListener("input", (ev) => {
     if (f === "reps") s.reps = v === null ? null : Number.isNaN(v) ? NaN : Math.round(v);
     else if (f === "weightKg") s.weightKg = v;
     else if (f === "rpe") s.rpe = v;
-    else if (f === "durationMin") s.durationSeconds = v === null ? null : Number.isNaN(v) ? NaN : Math.round(v * 60);
+    else if (f === "durationMin") {
+      s.durationSeconds = v === null ? null : Number.isNaN(v) ? NaN : Math.round(v * 60);
+      // Nachtragen/Bearbeiten einer Cardio-Einheit: Dauer und Beginn mitrechnen (1.254.0, wie PC 1.0.315)
+      const exs = C.allExercises(S.catalog, S.localExercises);
+      applyAutoTimes(S.active, (id) => exs.find((e) => e.id === id)?.category === "cardio", { today: todayIso(), startBefore: D.workoutAutoTime?.startBefore });
+    }
     else if (f === "distanceKm") s.distanceM = v === null ? null : Number.isNaN(v) ? NaN : Math.round(v * 1000);
     saveSoon();
     return;
@@ -309,6 +315,9 @@ app.addEventListener("input", (ev) => {
   }
   if (el.dataset.wfield) {
     const f = el.dataset.wfield;
+    // von Hand geändert: nicht mehr aus den Blöcken nachrechnen
+    if (f === "durationMin") S.active.autoDur = false;
+    if (f === "startTime") S.active.autoStart = false;
     S.active[f] = f === "title" ? el.value : f === "durationMin" ? C.parseNum(el.value) : el.value.trim() || null;
     saveSoon();
   }

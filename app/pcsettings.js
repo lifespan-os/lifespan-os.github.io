@@ -21,6 +21,8 @@ export const SYNC_KEYS = [
   // Trainings im Tagesverlauf: ausgelassene Termine und Dauer geplanter Einheiten (1.107.0)
   "ui.training_skips",
   "ui.training_durations",
+  // Training → Pläne → Kalender: geplante Restdays (1.254.0, wie PC 1.0.314)
+  "ui.training_planned_rest",
   // Settings → Mahlzeiten → Workout-Richtwerte (1.110.0)
   "ui.workout_targets",
   // Hinweise je Training ausgeblendet (1.110.0)
@@ -46,6 +48,8 @@ export const SYNC_KEYS = [
   "ui.protocols",
   // Settings → Cardio in der Körperkarte (1.89.0)
   "ui.cardio_muscles",
+  // … Herzfrequenz je Disziplin: Abstand Rad/Schwimmen und eigene Rad-Zonen (1.254.0, PC 1.0.316)
+  "ui.heart_discipline",
   // Körperkarte „Individuell“: Zielwerte je Muskel (1.99.0)
   "ui.muscle_map",
   // Settings → Wochenziele, Hauptziele und Einwilligung (1.91.0)
@@ -179,6 +183,7 @@ const LAYOUT_NAMES = {
 export function settingLabel(key) {
   if (key.startsWith(MEAL_NAME_PREFIX) || ["meal_hidden", "meal_extra", "meal_extra_hidden", "meal_workout"].includes(key)) return "Mahlzeiten";
   if (key === "ui.training_skips" || key === "ui.training_durations") return "Trainings im Tagesverlauf";
+  if (key === "ui.training_planned_rest") return "Geplante Restdays";
   if (key === "ui.workout_targets") return "Workout-Richtwerte";
   if (key === "ui.hrt_intervals") return "Injektionsintervall";
   if (key === "ui.training_hints_off") return "Hinweise zum Training (ausgeblendet)";
@@ -187,6 +192,7 @@ export function settingLabel(key) {
   if (key === "ui.day_start" || key === "ui.day_start_history") return "Tageswechsel";
   if (key === "ui.protocols") return "Protocols (Fortschritt)";
   if (key === "ui.cardio_muscles") return "Cardio in der Körperkarte";
+  if (key === "ui.heart_discipline") return "Herzfrequenz je Disziplin";
   if (key === "ui.week_goals") return "Wochenziele";
   if (key === "ui.main_goals") return "Hauptziele";
   if (key === "ui.ai_consent") return "Einwilligung (Empfehlungen)";

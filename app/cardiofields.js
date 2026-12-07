@@ -46,3 +46,31 @@ export function cardioExtraFields(cardio, kind) {
       mode: WHOLE.has(key) ? "numeric" : "decimal",
     }));
 }
+
+/**
+ * Dauer und Beginn beim Nachtragen bzw. Bearbeiten einer Cardio-Einheit (1.254.0, wie PC 1.0.315
+ * `workoutAutoTime.ts`): Dauer = Summe der Blöcke, Beginn = jetzt − Dauer (nur heute). Gilt, solange
+ * die Felder nicht von Hand geändert wurden (`autoDur`/`autoStart` im Training) und nur, wenn alle
+ * Übungen mit Blöcken Cardio sind. Laufende Trainings bleiben unberührt (Start = echter Beginn).
+ * Ändert `w` und gibt true zurück, wenn sich etwas geändert hat.
+ */
+export function applyAutoTimes(w, isCardio, { now = new Date(), today, startBefore }) {
+  if (!w || !(w.backfill || w.editOf)) return false;
+  if (w.autoDur === undefined) w.autoDur = w.durationMin === null || w.durationMin === undefined;
+  if (w.autoStart === undefined) w.autoStart = w.autoDur;
+  if (!w.autoDur) return false;
+  const used = (w.exercises ?? []).filter((e) => (e.sets ?? []).length > 0);
+  if (!used.length || !used.every((e) => isCardio(e.exerciseId))) return false;
+  let seconds = 0;
+  for (const e of used) for (const s of e.sets) if (Number.isFinite(s.durationSeconds) && s.durationSeconds > 0) seconds += s.durationSeconds;
+  if (seconds <= 0) return false;
+  const minutes = Math.max(1, Math.round(seconds / 60));
+  let changed = w.durationMin !== minutes;
+  w.durationMin = minutes;
+  if (w.autoStart && w.date === today && typeof startBefore === "function") {
+    const start = startBefore(now, minutes);
+    changed = changed || w.startTime !== start;
+    w.startTime = start;
+  }
+  return changed;
+}

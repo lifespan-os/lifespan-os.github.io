@@ -12,6 +12,7 @@ import * as B from "./bodydata.js";
 import { X, today } from "./diary.js";
 import { wearableOf } from "./heart.js";
 import { autoAttrs, autoSaveHtml } from "./autosave.js";
+import { heartOn } from "./trainingstats.js";
 
 const esc = (v) => X.esc(v);
 const F = (v, d = 0) => D.formatNumber(v, d);
@@ -406,6 +407,46 @@ export function cardioSettingsCard(db) {
   </section>`;
 }
 
+// ------------------------------------------------------------------ Herzfrequenz je Disziplin (1.254.0)
+
+const HD_KEY = "ui.heart_discipline";
+
+/**
+ * Settings → Cardio in der Körperkarte → Herzfrequenz je Disziplin (wie PC 1.0.316
+ * `HeartDisciplineEditor.tsx`): Abstand Laufen → Rad/Schwimmen und eigene Rad-Zonen.
+ */
+export function heartDisciplineCard(db) {
+  const HD = D.heartDiscipline;
+  if (!HD) return "";
+  const s = HD.parseHeartDiscipline(db.settings.get(HD_KEY) ?? null);
+  let run = [];
+  try {
+    run = heartOn(db, today()).zones.map((z) => z.effective ?? null);
+  } catch {
+    run = [];
+  }
+  const dr = X.S.hdDraft ?? null;
+  const err = X.S.hdErrors ?? {};
+  const fmt = (n) => (n === null || n === undefined ? "" : String(Math.round(n * 10) / 10).replace(".", ","));
+  const bike = HD.zonesForKind("cycle", run, s);
+  const auto = HD.zonesForKind("cycle", run, { ...s, bikeZones: [null, null, null, null, null] });
+  const swim = HD.zonesForKind("swim", run, s);
+  const val = (k, v) => esc(dr && dr[k] !== undefined ? dr[k] : fmt(v));
+  const rows = [0, 1, 2, 3, 4]
+    .map(
+      (i) => `<tr><td>Z${i + 1}</td><td class="hd-num">${esc(HD.zoneText(run[i] ?? null))}</td><td><span class="hd-pair"><input id="hd-f${i}" inputmode="decimal" data-hd="from${i}" placeholder="${esc(fmt(auto[i]?.from) || "von")}" value="${val(`from${i}`, s.bikeZones[i]?.from)}" aria-label="Rad Zone ${i + 1} von"><span aria-hidden="true">–</span><input id="hd-t${i}" inputmode="decimal" data-hd="to${i}" placeholder="${esc(fmt(auto[i]?.to) || "bis")}" value="${val(`to${i}`, s.bikeZones[i]?.to)}" aria-label="Rad Zone ${i + 1} bis"></span><span class="muted small">${s.bikeZones[i] ? "eigene Werte" : `gilt: ${esc(HD.zoneText(bike[i] ?? null))}`}</span>${err[`bike${i}`] ? `<p class="field-error">${esc(err[`bike${i}`])}</p>` : ""}</td><td class="hd-num">${esc(HD.zoneText(swim[i] ?? null))}</td></tr>`,
+    )
+    .join("");
+  return `<section class="card" id="set-heart-discipline" ${autoAttrs("hd")}><h3>Herzfrequenz je Disziplin</h3>
+    <p class="muted small">Deine Zonen unter Body &amp; Longevity sind Laufzonen. Beim Radfahren (auch Ergometer und Spinning) und beim Schwimmen liegt der Puls bei gleicher Belastung tiefer – Faustformel 10–15 Schläge. Dort zählen deshalb um den Abstand tiefere Zonen: in der Körperkarte, bei „Minuten je Zone“ und in der Cardio-Auswertung. Eigene Rad-Zonen aus einer Leistungsdiagnostik gehen vor.</p>
+    <div class="field"><label for="hd-offset">Abstand Laufen → Rad und Schwimmen</label><div class="input-unit"><input id="hd-offset" inputmode="decimal" data-hd="offset" value="${val("offset", s.offset)}"><span class="unit">Schläge/min</span></div>${err.offset ? `<p class="field-error">${esc(err.offset)}</p>` : `<p class="muted small">Voreinstellung ${fmt(HD.DEFAULT_DISCIPLINE_OFFSET)}.</p>`}</div>
+    <div class="table-scroll"><table class="hd-table"><thead><tr><th>Zone</th><th>Laufen</th><th>Rad (eigene Werte)</th><th>Schwimmen</th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${run.some((z) => z) ? "" : `<p class="muted small">Noch keine Laufzonen hinterlegt – Rad und Schwimmen rechnen erst mit Zonen unter Body &amp; Longevity → Vitalwerte (oder mit allen fünf eigenen Rad-Zonen).</p>`}
+    <p class="muted small">Leere Rad-Felder = Umrechnung aus den Laufzonen. Änderungen gehen mit „An den PC senden“ an den PC.</p>
+    ${autoSaveHtml("hd-save")}
+  </section>`;
+}
+
 async function putCardioSettings(next) {
   const S = X.S;
   const { normSync, setSetting } = await import("./pcsettings.js");
@@ -422,6 +463,40 @@ const num = (t) => {
 };
 
 Object.assign(parityActions, {
+  "hd-save": async () => {
+    const S = X.S;
+    const HD = D.heartDiscipline;
+    const read = (k) => document.querySelector(`[data-hd="${k}"]`)?.value ?? "";
+    const errs = {};
+    const offset = num(read("offset"));
+    if (offset === null || offset < HD.DISCIPLINE_OFFSET_LIMIT.min || offset > HD.DISCIPLINE_OFFSET_LIMIT.max) errs.offset = `Bitte ${HD.DISCIPLINE_OFFSET_LIMIT.min} bis ${HD.DISCIPLINE_OFFSET_LIMIT.max} eingeben.`;
+    const bikeZones = [0, 1, 2, 3, 4].map((i) => {
+      const ft = read(`from${i}`).trim();
+      const tt = read(`to${i}`).trim();
+      if (ft === "" && tt === "") return null;
+      const from = num(ft);
+      const to = num(tt);
+      if (from === null || to === null || from <= 0 || to <= from || to > 250) {
+        errs[`bike${i}`] = "Von und bis angeben (bis größer als von, höchstens 250).";
+        return null;
+      }
+      return { from, to };
+    });
+    if (Object.keys(errs).length) {
+      S.hdErrors = errs;
+      S.hdDraft = { offset: read("offset"), ...Object.fromEntries([0, 1, 2, 3, 4].flatMap((i) => [[`from${i}`, read(`from${i}`)], [`to${i}`, read(`to${i}`)]])) };
+      return X.rerender();
+    }
+    S.hdErrors = null;
+    S.hdDraft = null;
+    const { normSync, setSetting } = await import("./pcsettings.js");
+    S.pcsettings = normSync(S.pcsettings);
+    const db = (await import("./diary.js")).buildDb();
+    const changed = setSetting(S.pcsettings, HD_KEY, HD.serializeHeartDiscipline({ offset, bikeZones }), db.settings.get(HD_KEY) ?? null);
+    if (changed) await X.store.set("pcsettings", S.pcsettings);
+    X.toast(changed ? "Herzfrequenz je Disziplin gespeichert" : "Keine Änderung");
+    X.rerender();
+  },
   "cm-save": async () => {
     const S = X.S;
     const { buildDb } = await import("./diary.js");

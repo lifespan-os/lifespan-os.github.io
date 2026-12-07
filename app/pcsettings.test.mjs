@@ -124,3 +124,8 @@ test("Protocols-Fortschritt (1.79.0) geht an den PC", () => {
   assert.equal(PS.setSetting(local, "ui.protocols", '{"active":"greger"}', null), true);
   assert.equal(PS.syncTables(local).settings?.[0]?.key, "ui.protocols");
 });
+
+test("Geplante Restdays und Herzfrequenz je Disziplin gehen an den PC (1.254.0)", () => {
+  assert.equal(PS.syncable("ui.training_planned_rest"), true);
+  assert.equal(PS.syncable("ui.heart_discipline"), true);
+});

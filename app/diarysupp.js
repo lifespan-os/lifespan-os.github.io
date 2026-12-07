@@ -85,7 +85,7 @@ export function viewSuppIntake() {
         <div class="field"><label for="supp-time">Uhrzeit (optional)</label>
           <input id="supp-time" type="time" data-diary="supp-time" value="${esc(d.time)}"></div>
       </div>
-      <p class="muted small">Zu einer Mahlzeit dieses Tages, nüchtern oder unabhängig von Mahlzeiten.</p>
+      <p class="muted small card__note">Zu einer Mahlzeit dieses Tages, nüchtern oder unabhängig von Mahlzeiten.</p>
       ${
         stacks.length
           ? `<div class="field"><label for="supp-stack">Stack übernehmen</label>

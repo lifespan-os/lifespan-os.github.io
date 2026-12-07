@@ -475,7 +475,7 @@ export function goalAdviceCard(db, card, t = today()) {
       "goal-advice",
       title,
       labels,
-      `<p class="muted small">Empfehlungen und Bewertungen deiner Werte gibt es erst mit Einwilligung unter Settings → Hauptziele. Bis dahin die passenden Stellen aus der Masterclass Ultima-Edition:</p>
+      `<p class="muted small card__note">Empfehlungen und Bewertungen deiner Werte gibt es erst mit Einwilligung unter Settings → Hauptziele. Bis dahin die passenden Stellen aus der Masterclass Ultima-Edition:</p>
       ${G.goalReading(goals)
         .map((r) => `<h4 class="logs-sub">${esc(G.MAIN_GOAL_LABELS[r.goal])}</h4><ul class="plain-list">${r.sources.map((s) => `<li>${link(s)}</li>`).join("")}</ul>`)
         .join("")}`,

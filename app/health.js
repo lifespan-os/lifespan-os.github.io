@@ -296,7 +296,7 @@ function trendTab({ analytes, draws }) {
         .join("")}
     </tbody></table></div>
     ${otherUnits ? `<p class="muted small">${otherUnits} ${otherUnits === 1 ? "Wert hat" : "Werte haben"} eine andere Einheit und ${otherUnits === 1 ? "steht" : "stehen"} nur in der Tabelle – die App rechnet Einheiten nicht um.</p>` : ""}
-    <p class="muted small">Grünes Band = Referenzbereich, rote Punkte = Werte außerhalb. Beobachtung ohne Bewertung.</p>
+    <p class="muted small card__note">Grünes Band = Referenzbereich, rote Punkte = Werte außerhalb. Beobachtung ohne Bewertung.</p>
   </section>
   ${labIntakeHtml(draws)}`;
 }
@@ -308,11 +308,11 @@ function labIntakeHtml(draws) {
   if (!LN) return "";
   const dates = LN.intakeDatesFor(draws);
   let body;
-  if (!dates.length) body = `<p class="muted">Für Vitamin D, B12, Folsäure, Ferritin, Eisen, Zink, Magnesium, Natrium, Kalium, Calcium und Omega-3-Index ist noch kein Blutwert gespeichert.</p>`;
+  if (!dates.length) body = `<p class="muted card__note">Für Vitamin D, B12, Folsäure, Ferritin, Eisen, Zink, Magnesium, Natrium, Kalium, Calcium und Omega-3-Index ist noch kein Blutwert gespeichert.</p>`;
   else if (!X.S.labIntake) body = `<button class="btn" data-act="lab-intake">Zufuhr der ${LN.LAB_INTAKE_DAYS} Tage vor den Abnahmen berechnen</button>`;
   else body = `<div class="lab-course-list">${LN.labIntakeCourse(X.S.labIntake).map((c) => labCourseHtml(c, LN.LAB_INTAKE_DAYS)).join("")}</div>`;
   return `<section class="card"><h3>Blutwerte und Zufuhr</h3>${body}
-    <p class="muted small">Zufuhr aus Lebensmitteln mit BLS-Bezug, Supplements und Fasttracking; gezählt werden nur Tage mit erfasster Ernährung. Lebensmittel ohne Angabe fehlen – die tatsächliche Zufuhr kann höher sein. Verlauf über bis zu 10 Abnahmen; die Sonne (Vitamin D) ist nicht erfasst. Werte nebeneinander, keine Deutung – ein Zusammenhang ist damit nicht belegt.</p></section>`;
+    <p class="muted small card__note">Zufuhr aus Lebensmitteln mit BLS-Bezug, Supplements und Fasttracking; gezählt werden nur Tage mit erfasster Ernährung. Lebensmittel ohne Angabe fehlen – die tatsächliche Zufuhr kann höher sein. Verlauf über bis zu 10 Abnahmen; die Sonne (Vitamin D) ist nicht erfasst. Werte nebeneinander, keine Deutung – ein Zusammenhang ist damit nicht belegt.</p></section>`;
 }
 
 function labCourseHtml(c, days) {
@@ -405,7 +405,7 @@ function lifetimeTab({ draws }) {
       <p class="muted small">${esc(LTm.KELL_HINT)}</p>
     </section>
     ${groups}
-    <p class="muted small">Angaben, die man meist nur einmal im Leben bestimmt. Die App bewertet nichts.</p>`;
+    <p class="muted small card__note">Angaben, die man meist nur einmal im Leben bestimmt. Die App bewertet nichts.</p>`;
 }
 
 // ------------------------------------------------------------------ Blutabnahme erfassen
@@ -450,7 +450,7 @@ export function viewLabEdit() {
     </section>
     <section class="card">
       <h3>Werte</h3>
-      <p class="muted small">Den Referenzbereich so eintragen, wie er im Befund steht (leer = eigener bzw. Vorgabebereich des Parameters). Werte unter bzw. über der Messgrenze mit „&lt;“ bzw. „&gt;“ (z. B. „&lt; 0,5“).</p>
+      <p class="muted small card__note">Den Referenzbereich so eintragen, wie er im Befund steht (leer = eigener bzw. Vorgabebereich des Parameters). Werte unter bzw. über der Messgrenze mit „&lt;“ bzw. „&gt;“ (z. B. „&lt; 0,5“).</p>
       ${rows}
       <div class="row-actions lab-add-actions">
         <button class="btn" data-act="lab-row-add" data-autosave-click>+ Wert hinzufügen</button>
@@ -752,7 +752,7 @@ function analyteEditor(f) {
     <div class="field"><label for="an-measurand">Wirkstoffspiegel (Superhuman)</label><select id="an-measurand" data-an="measurand"><option value="">nicht verknüpft</option>${HL.MEASURAND_ORDER.map(
       (m) => `<option value="${m}" ${m === d.measurand ? "selected" : ""}>${esc(HL.MEASURAND_LABELS[m])}</option>`,
     ).join("")}</select></div>
-    <p class="muted small">Der eigene Bereich gilt nur für Werte, deren Befund keinen Bereich nennt; ohne eigenen Bereich gilt der Vorgabebereich (AKH Wien, für einzelne Parameter eine genannte andere Quelle; nach Geschlecht und Alter laut Profil). Mit dem Wirkstoffspiegel verknüpfte Werte stellen den geschätzten Verlauf in echten Einheiten dar.</p>
+    <p class="muted small card__note">Der eigene Bereich gilt nur für Werte, deren Befund keinen Bereich nennt; ohne eigenen Bereich gilt der Vorgabebereich (AKH Wien, für einzelne Parameter eine genannte andere Quelle; nach Geschlecht und Alter laut Profil). Mit dem Wirkstoffspiegel verknüpfte Werte stellen den geschätzten Verlauf in echten Einheiten dar.</p>
     ${d.id ? `<label class="hrt-check__item"><input type="checkbox" data-an="archived" ${d.archived ? "checked" : ""}><span>Archiviert (bei neuen Werten nicht mehr zur Auswahl)</span></label>` : ""}
     ${f.message ? `<p class="field-error">${esc(f.message)}</p>` : ""}
     ${autoSaveHtml("an-save", { mode: d.id ? "edit" : "new" })}

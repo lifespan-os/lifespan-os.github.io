@@ -953,8 +953,8 @@ var WATER_FOOD_KEY = "ui.water_food_in_goal";
 function parseWaterFoodInGoal(raw) {
   return raw === "1";
 }
-function foodWater(items, foods, bls) {
-  let ml = 0;
+function foodWater(items, foods, bls, directG = 0) {
+  let ml = Number.isFinite(directG) && directG > 0 ? directG : 0;
   const withData = /* @__PURE__ */ new Set();
   const missing = /* @__PURE__ */ new Set();
   for (const i of items) {
@@ -1475,16 +1475,16 @@ function goalProgress(goal, actual, decimals) {
   return { kind: "over", value: -diff };
 }
 function describeGoalProgress(p, unit) {
-  const fmt3 = (v) => unit === "kcal" ? formatKcal(v) : formatGrams(v);
+  const fmt4 = (v) => unit === "kcal" ? formatKcal(v) : formatGrams(v);
   switch (p.kind) {
     case "none":
       return "";
     case "remaining":
-      return `noch ${fmt3(p.value)}`;
+      return `noch ${fmt4(p.value)}`;
     case "reached":
       return "Ziel erreicht";
     case "over":
-      return `${fmt3(p.value)} \xFCber dem Ziel`;
+      return `${fmt4(p.value)} \xFCber dem Ziel`;
   }
 }
 
@@ -1499,7 +1499,9 @@ var MACRO_KEYS = {
 var OPTIONAL_KEYS = {
   fiberG: "fiber",
   sugarG: "sugar",
-  saturatedFatG: "saturated_fat"
+  saturatedFatG: "saturated_fat",
+  // seit 1.0.317 eingebaut (vorher nur aus Lebensmitteln)
+  saltG: "salt"
 };
 function emptyFastDraft(date) {
   return { date, exists: false, notes: "", values: {} };
@@ -13070,13 +13072,13 @@ function measurementIssues(measurements, categoryOf, week) {
       if (prev.value < MIN_JUMP_BASE) continue;
       const change2 = relativeChange(cur.value, prev.value);
       if (change2 === null || Math.abs(change2) <= MEASUREMENT_JUMP) continue;
-      const fmt3 = (v) => `${formatNumber(v, cur.decimals)} ${cur.unit}`;
+      const fmt4 = (v) => `${formatNumber(v, cur.decimals)} ${cur.unit}`;
       issues.push({
         key: `m.${cur.id}`,
         date: cur.date,
         area: "K\xF6rper",
         ref: { kind: "measurement", id: cur.id, date: cur.date },
-        text: `${cur.metricName}: ${fmt3(cur.value)} am ${formatDate(cur.date)} nach ${fmt3(prev.value)} am ${formatDate(prev.date)} (${formatSigned(change2 * 100, 0)} %) \u2013 Tippfehler oder andere Messgr\xF6\xDFe?`
+        text: `${cur.metricName}: ${fmt4(cur.value)} am ${formatDate(cur.date)} nach ${fmt4(prev.value)} am ${formatDate(prev.date)} (${formatSigned(change2 * 100, 0)} %) \u2013 Tippfehler oder andere Messgr\xF6\xDFe?`
       });
     }
   }
@@ -14200,11 +14202,11 @@ function afterDoseComparison(days3, values, meta) {
     otherMean: mean2(other)
   };
 }
-function describeDoseComparison(c, fmt3) {
+function describeDoseComparison(c, fmt4) {
   if (c.afterCount < MIN_GROUP_DAYS || c.otherCount < MIN_GROUP_DAYS || c.afterMean === null || c.otherMean === null) {
     return `Noch zu wenige Tage f\xFCr den Vergleich (je mindestens ${MIN_GROUP_DAYS}, vorhanden: ${c.afterCount} nach einer Gabe, ${c.otherCount} andere).`;
   }
-  const f = fmt3 ?? ((v) => `${formatNumber(v, c.decimals)}${c.unit ? ` ${c.unit}` : ""}`);
+  const f = fmt4 ?? ((v) => `${formatNumber(v, c.decimals)}${c.unit ? ` ${c.unit}` : ""}`);
   return `Im Mittel ${f(c.afterMean)} am Tag nach einer Gabe, ${f(c.otherMean)} an anderen Tagen (${c.afterCount} bzw. ${c.otherCount} Tage).`;
 }
 
@@ -29961,14 +29963,14 @@ function bodyIssues(measurements, from, to) {
       const days3 = Math.max(1, dayDiff(prev.date, cur.date));
       const delta = cur.value - prev.value;
       if (Math.abs(delta) / days3 <= limit.perDay) continue;
-      const fmt3 = (v) => `${formatNumber(v, cur.decimals)} ${cur.unit}`;
+      const fmt4 = (v) => `${formatNumber(v, cur.decimals)} ${cur.unit}`;
       out.push({
         key: `m.day.${cur.id}`,
         date: cur.date,
         area: "K\xF6rper",
         kind: "outlier",
         ref: { kind: "measurement", id: cur.id, date: cur.date },
-        text: `${cur.metricName}: ${fmt3(cur.value)} am ${formatDate(cur.date)} nach ${fmt3(prev.value)} am ${formatDate(prev.date)} (${formatSigned(delta, cur.decimals)} in ${days3} ${days3 === 1 ? "Tag" : "Tagen"}, Grenze ${formatNumber(limit.perDay, 0)} ${limit.unit} je Tag) \u2013 Tippfehler?`
+        text: `${cur.metricName}: ${fmt4(cur.value)} am ${formatDate(cur.date)} nach ${fmt4(prev.value)} am ${formatDate(prev.date)} (${formatSigned(delta, cur.decimals)} in ${days3} ${days3 === 1 ? "Tag" : "Tagen"}, Grenze ${formatNumber(limit.perDay, 0)} ${limit.unit} je Tag) \u2013 Tippfehler?`
       });
     }
   }
@@ -30769,11 +30771,11 @@ function splitQuantity(part) {
   const spaced = part.replace(/(\d)([a-zA-ZäöüÄÖÜß])/g, "$1 $2").replace(/\s+/g, " ").trim();
   const tokens2 = spaced.split(" ");
   const isUnit2 = (t) => t !== void 0 && normText(t).replace(/\.$/, "") in UNITS2;
-  const unitOf = (t) => normText(t).replace(/\.$/, "");
+  const unitOf2 = (t) => normText(t).replace(/\.$/, "");
   const lead = parseQuantity(tokens2[0] ?? "");
   if (lead !== null) {
     if (isUnit2(tokens2[1])) {
-      return { value: lead, unit: unitOf(tokens2[1]), name: tokens2.slice(2).join(" ") };
+      return { value: lead, unit: unitOf2(tokens2[1]), name: tokens2.slice(2).join(" ") };
     }
     return { value: lead, unit: null, name: tokens2.slice(1).join(" ") };
   }
@@ -30781,7 +30783,7 @@ function splitQuantity(part) {
   if (n3 >= 3 && isUnit2(tokens2[n3 - 1]) && parseQuantity(tokens2[n3 - 2]) !== null) {
     return {
       value: parseQuantity(tokens2[n3 - 2]),
-      unit: unitOf(tokens2[n3 - 1]),
+      unit: unitOf2(tokens2[n3 - 1]),
       name: tokens2.slice(0, n3 - 2).join(" ")
     };
   }
@@ -40376,12 +40378,12 @@ function periodReview(i) {
     const start = valueAt(i.measurements, metricId, r2.from, "after");
     const end = valueAt(i.measurements, metricId, r2.to, "before");
     if (!start || !end || end.date < r2.from) continue;
-    const fmt3 = (m) => `${formatNumber(m.value, m.decimals)} ${m.unit}`;
+    const fmt4 = (m) => `${formatNumber(m.value, m.decimals)} ${m.unit}`;
     add(
       label,
-      fmt3(end),
+      fmt4(end),
       `${formatSigned(end.value - start.value, end.decimals)} ${end.unit} im Zeitraum`,
-      `${fmt3(start)} am ${start.date.slice(8, 10)}.${start.date.slice(5, 7)}. bis ${end.date.slice(8, 10)}.${end.date.slice(5, 7)}.`
+      `${fmt4(start)} am ${start.date.slice(8, 10)}.${start.date.slice(5, 7)}. bis ${end.date.slice(8, 10)}.${end.date.slice(5, 7)}.`
     );
   }
   const rows3 = sections(r2).map((s) => {
@@ -62221,6 +62223,342 @@ function averagePer(bucket, forSteps) {
   if (forSteps) return "je erfasstem Tag";
   return bucket === "day" ? "je Tag" : bucket === "week" ? "je Woche" : "je Monat";
 }
+
+// src/domain/nutritionImport.ts
+var nutritionImport_exports = {};
+__export(nutritionImport_exports, {
+  DAY_IMPORT_NAME: () => DAY_IMPORT_NAME,
+  balanceDay: () => balanceDay,
+  cleanRow: () => cleanRow,
+  convertUnit: () => convertUnit,
+  existingDayValues: () => existingDayValues,
+  fixGramAmount: () => fixGramAmount,
+  importValues: () => importValues,
+  mergeReadings: () => mergeReadings,
+  normName: () => normName,
+  nutrientOf: () => nutrientOf,
+  parseAmount: () => parseAmount,
+  readNutritionRows: () => readNutritionRows,
+  splitRow: () => splitRow
+});
+var DAY_IMPORT_NAME = "Tagesimport";
+function normName(text3) {
+  return text3.toLowerCase().replace(/ı/g, "i").replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
+}
+var ALIASES3 = {
+  energy: ["kalorien", "energie", "brennwert", "energy", "calories", "kcal"],
+  protein: ["eiweiss", "eiweis", "protein", "proteine"],
+  carbs: ["kohlenhydrate", "carbs", "carbohydrates", "kohlenhydrat"],
+  fiber: ["ballaststoffe", "fiber", "fibre", "dietaryfiber"],
+  sugar: ["zucker", "davonzucker", "sugar", "sugars"],
+  added_sugar: ["zuckerzusatz", "zugesetzterzucker", "addedsugar", "addedsugars"],
+  fat: ["fett", "gesamtfett", "gesamtfettgehalt", "fat", "totalfat"],
+  saturated_fat: [
+    "gesattigtefettsauren",
+    "davongesattigtefettsauren",
+    "gesattigtefette",
+    "saturatedfat"
+  ],
+  mono_fat: [
+    "einfachungesfettsauren",
+    "einfachungesattigtefettsauren",
+    "einfachungesattigte",
+    "monounsaturatedfat"
+  ],
+  poly_fat: [
+    "mehrfachungesfettsauren",
+    "mehrfachungesattigtefettsauren",
+    "mehrfachungesattigte",
+    "polyunsaturatedfat"
+  ],
+  trans_fat: ["transfettsauren", "transfett", "transfat", "transfette"],
+  alcohol: ["alkohol", "alcohol"],
+  cholesterol: ["cholesterin", "cholesterol"],
+  sodium: ["natrium", "sodium"],
+  salt: ["salz", "salt", "kochsalz"],
+  water: ["wasser", "water"],
+  vit_a: ["vitamina", "retinol"],
+  vit_b1: ["vitaminb1", "thiamin"],
+  vit_b2: ["vitaminb2", "riboflavin"],
+  vit_b3: ["vitaminb3", "niacin"],
+  vit_b5: ["vitaminb5", "pantothensaure"],
+  vit_b6: ["vitaminb6", "pyridoxin"],
+  vit_b7: ["vitaminb7", "biotin"],
+  vit_b9: ["vitaminb9", "vitaminb11", "folsaure", "folat", "folate"],
+  vit_b12: ["vitaminb12", "cobalamin"],
+  vit_c: ["vitaminc"],
+  vit_d: ["vitamind"],
+  vit_e: ["vitamine"],
+  vit_k: ["vitamink"],
+  calcium: ["calcium", "kalzium"],
+  magnesium: ["magnesium"],
+  potassium: ["kalium", "potassium"],
+  phosphorus: ["phosphor", "phosphorus"],
+  chloride: ["chlorid", "chloride"],
+  sulfur: ["schwefel", "sulfur"],
+  iron: ["eisen", "iron"],
+  zinc: ["zink", "zinc"],
+  copper: ["kupfer", "copper"],
+  manganese: ["mangan", "manganese"],
+  iodine: ["jod", "iod", "iodine"],
+  selenium: ["selen", "selenium"],
+  molybdenum: ["molybdan", "molybdenum"],
+  chromium: ["chrom", "chromium"],
+  fluoride: ["fluor", "fluorid", "fluoride"]
+};
+var DAY_WORDS = /* @__PURE__ */ new Set(["heute", "today", "tagessumme", "tagesubersicht", "gesamtheute"]);
+function unitOf(raw) {
+  if (!raw) return null;
+  const u = raw.toLowerCase().replace(/\s/g, "");
+  if (u === "kcal" || u === "kcai" || u === "kca1") return "kcal";
+  if (u === "kj") return "kJ";
+  if (u === "g") return "g";
+  if (u === "mg" || u === "rng") return "mg";
+  if (["\xB5g", "\u03BCg", "ug", "mcg", "pg", "yg"].includes(u)) return "\xB5g";
+  if (u === "ml") return "ml";
+  return null;
+}
+var FACTOR = { g: 1, mg: 1e-3, \u00B5g: 1e-6, ml: 1 };
+function convertUnit(value2, from, to) {
+  if (from === to) return value2;
+  if (from === "kJ" && to === "kcal") return value2 / 4.184;
+  if (from === "kcal" && to === "kJ") return value2 * 4.184;
+  const a2 = FACTOR[from];
+  const b = FACTOR[to];
+  if (a2 === void 0 || b === void 0) return null;
+  return value2 * a2 / b;
+}
+function parseAmount(text3) {
+  let t = text3.replace(/\s/g, "");
+  if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
+  else if (/^\d{1,3}(\.\d{3})+$/.test(t) && !t.startsWith("0")) t = t.replace(/\./g, "");
+  const v = Number(t);
+  return Number.isFinite(v) ? v : null;
+}
+var UNIT_RE = "(kcal|kcai|kca1|kj|mg|rng|\xB5g|\u03BCg|ug|mcg|pg|yg|ml|g)";
+function cleanRow(row2) {
+  return row2.replace(/ı/g, "i").replace(/\s+/g, " ").trim().replace(/[|·•¦]+$/, "").trim().replace(/^[yv]i[tl]a(?:m|rn)[il1]n\b/i, "Vitamin").replace(/<\s*[il|!]\s*(mg|g|µg|μg|ug)$/i, "<1 $1").replace(/(^|\s)[iIl|!]\s*(mg|µg|μg|ug)$/, "$11 $2").replace(/(\d)\s*my$/, "$1 mg").replace(/(\d)\s*(?:[Hhpµμ]9|[Hhpu]g|u9)$/, "$1 \xB5g").replace(/(^|\s)[Oo](?=\s*(?:mg|g|µg|μg|ug|kcal)$)/, "$10").replace(/(\d[.,]\d+)\s+9$/, "$1 g").replace(/(\d[.,]\d+)\s+[14]9$/, "$1 \xB5g").replace(/\s=$/, " -");
+}
+function fixGramAmount(amount) {
+  let a2 = amount;
+  if (/^0\d+$/.test(a2)) a2 = `0,${a2.slice(1)}`;
+  if (/^\d+[.,]\d{2,}$/.test(a2) && a2.endsWith("9")) a2 = a2.slice(0, -1);
+  return a2;
+}
+function splitRow(row2) {
+  const text3 = cleanRow(row2);
+  const dash = new RegExp(`^(.*?)[\\s:]*[-\u2013\u2014]\\s*${UNIT_RE}?$`, "i").exec(text3);
+  if (dash && /[a-zäöüß]/i.test(dash[1] ?? "") && !/\d\s*[-–—]/.test(text3)) {
+    return { name: (dash[1] ?? "").trim(), amount: null, less: false, unit: null, dash: true };
+  }
+  const m = new RegExp(`^(.*?)(<|\u2039|\u2264)?\\s*([\\d.,]+)\\s*${UNIT_RE}?\\s*$`, "i").exec(text3);
+  if (!m) return { name: text3, amount: null, less: false, unit: null, dash: false };
+  let name = (m[1] ?? "").trim();
+  let amount = m[3] ?? "";
+  const group = /(^|\s)(\d{1,3})$/.exec(name);
+  if (group && /^\d{3}([.,]\d+)?$/.test(amount) && !m[2]) {
+    name = name.slice(0, name.length - (group[2] ?? "").length).trim();
+    amount = `${group[2]}${amount}`;
+  }
+  return { name, amount, less: Boolean(m[2]), unit: m[4] ?? null, dash: false };
+}
+function matchers(catalog) {
+  const byKey = new Map(catalog.map((n3) => [n3.key, n3]));
+  const out = [];
+  for (const [key, names] of Object.entries(ALIASES3)) {
+    const def = byKey.get(key);
+    if (def) for (const norm8 of names) out.push({ key, norm: norm8, def });
+  }
+  for (const def of catalog) {
+    out.push({ key: def.key, norm: normName(def.label), def });
+    const short = def.label.split("(")[0] ?? "";
+    if (short.trim() !== def.label) out.push({ key: def.key, norm: normName(short), def });
+  }
+  return out.filter((m) => m.norm.length >= 2);
+}
+function nutrientOf(name, list3) {
+  const raw = normName(name);
+  if (raw.length < 2) return null;
+  const tries = [raw, normName(name.split("(")[0] ?? "")];
+  const inner = /\(([^)]*)\)/.exec(name)?.[1];
+  if (inner) tries.push(normName(inner));
+  for (const t of tries) {
+    const hit2 = list3.find((m) => m.norm === t);
+    if (hit2) return hit2.def;
+  }
+  if (/\d/.test(raw) || raw.length < 5) return null;
+  let best = null;
+  let bestD = Infinity;
+  for (const m of list3) {
+    if (/\d/.test(m.norm) || Math.abs(m.norm.length - raw.length) > 2) continue;
+    const d = editDistance(raw, m.norm);
+    if (d < bestD) {
+      bestD = d;
+      best = m;
+    }
+  }
+  const allowed2 = raw.length >= 10 ? 2 : 1;
+  return best && bestD <= allowed2 ? best.def : null;
+}
+var round32 = (v) => Math.round(v * 1e3) / 1e3;
+function fmt3(v) {
+  return String(round32(v)).replace(".", ",");
+}
+function readNutritionRows(rows3, catalog) {
+  const list3 = matchers(catalog);
+  const lines = /* @__PURE__ */ new Map();
+  const unknown = [];
+  let day2 = false;
+  let pending = null;
+  for (const row2 of rows3) {
+    const text3 = row2.trim();
+    if (!text3) continue;
+    if (DAY_WORDS.has(normName(text3))) {
+      day2 = true;
+      continue;
+    }
+    const parts2 = splitRow(text3);
+    let def = parts2.name ? nutrientOf(parts2.name, list3) : null;
+    let seen = parts2.name;
+    if (!def && !parts2.name && pending && (parts2.amount !== null || parts2.dash)) {
+      def = pending.def;
+      seen = pending.seen;
+    }
+    pending = null;
+    if (!def) {
+      if (parts2.amount !== null && /[a-zäöü]{3}/i.test(parts2.name)) unknown.push(text3);
+      continue;
+    }
+    if (parts2.amount === null && !parts2.dash) {
+      pending = { def, seen };
+      continue;
+    }
+    if (lines.has(def.key)) continue;
+    if (parts2.dash || parts2.amount === null) {
+      lines.set(def.key, {
+        key: def.key,
+        label: def.label,
+        unit: def.unit,
+        seen,
+        value: null,
+        ok: true
+      });
+      continue;
+    }
+    const amountText = !parts2.unit && def.unit === "g" && !parts2.less ? fixGramAmount(parts2.amount) : parts2.amount;
+    const amount = parseAmount(amountText);
+    if (amount === null) continue;
+    let unit = unitOf(parts2.unit ?? void 0) ?? def.unit;
+    const unsure = unit === "g" && def.unit === "\xB5g";
+    if (unsure) unit = "\xB5g";
+    let value2 = parts2.less ? amount / 2 : amount;
+    const converted = convertUnit(value2, unit, def.unit);
+    if (converted === null) {
+      unknown.push(text3);
+      continue;
+    }
+    value2 = round32(converted);
+    const note = unsure ? `als \u201E${parts2.amount} g\u201C gelesen \u2013 vermutlich \xB5g, bitte pr\xFCfen` : parts2.less ? `\u201E< ${parts2.amount} ${parts2.unit ?? def.unit}\u201C \u2192 ${fmt3(value2)} ${def.unit}` : unit !== def.unit ? `${parts2.amount} ${unit} umgerechnet` : void 0;
+    lines.set(def.key, {
+      key: def.key,
+      label: def.label,
+      unit: def.unit,
+      seen,
+      value: value2,
+      ok: !unsure,
+      ...note ? { note } : {}
+    });
+  }
+  const order = new Map(catalog.map((n3, i) => [n3.key, i]));
+  return {
+    lines: [...lines.values()].sort((a2, b) => (order.get(a2.key) ?? 0) - (order.get(b.key) ?? 0)),
+    day: day2,
+    unknown
+  };
+}
+function mergeReadings(readings, catalog) {
+  const all = /* @__PURE__ */ new Map();
+  for (const r2 of readings) for (const l of r2.lines) all.set(l.key, [...all.get(l.key) ?? [], l]);
+  const lines = [];
+  for (const list3 of all.values()) {
+    const withValue2 = list3.filter((l) => l.value !== null);
+    if (withValue2.length === 0) {
+      lines.push(list3[0]);
+      continue;
+    }
+    const counts = [...new Set(withValue2.map((l) => l.value))].map((v) => ({ v, list: withValue2.filter((l) => l.value === v) })).sort((a2, b) => b.list.length - a2.list.length);
+    const top = counts[0];
+    const second = counts[1];
+    if (!top) continue;
+    const base = top.list[0];
+    if (second && second.list.length === top.list.length) {
+      lines.push({
+        ...base,
+        ok: false,
+        note: `unterschiedlich gelesen (${counts.map((c) => fmt3(c.v ?? 0)).join(" / ")}) \u2013 bitte pr\xFCfen`
+      });
+    } else lines.push(base);
+  }
+  const order = new Map(catalog.map((n3, i) => [n3.key, i]));
+  const known = new Set(lines.map((l) => l.key));
+  return {
+    lines: lines.sort((a2, b) => (order.get(a2.key) ?? 0) - (order.get(b.key) ?? 0)),
+    day: readings.some((r2) => r2.day),
+    unknown: [...new Set(readings.flatMap((r2) => r2.unknown))].filter(
+      (u) => !known.has(nutrientOf(splitRow(u).name, matchers(catalog))?.key ?? "")
+    )
+  };
+}
+function importValues(lines) {
+  const out = {};
+  for (const l of lines) if (l.ok && l.value !== null && l.value >= 0) out[l.key] = l.value;
+  return out;
+}
+function balanceDay(imported, existing) {
+  const values = {};
+  const over = [];
+  for (const [key, v] of Object.entries(imported)) {
+    const have = existing[key] ?? 0;
+    const diff = round32(v - have);
+    if (diff > 0) values[key] = diff;
+    else if (diff < -1e-3) over.push(key);
+  }
+  return { values, over };
+}
+var MACRO_IMPORT_KEYS = ["energy", "protein", "carbs", "fat"];
+function existingDayValues(meals, foods, bls) {
+  const out = {};
+  const add = (key, v) => {
+    if (v !== null && v !== void 0 && Number.isFinite(v)) out[key] = (out[key] ?? 0) + v;
+  };
+  const items = meals.flatMap((m) => m.items);
+  for (const m of meals) {
+    add("energy", m.energyKcal);
+    add("protein", m.proteinG);
+    add("carbs", m.carbsG);
+    add("fat", m.fatG);
+    for (const [k, v] of Object.entries(m.values ?? {}))
+      if (!MACRO_IMPORT_KEYS.includes(k)) add(k, v);
+  }
+  for (const i of items) {
+    add("fiber", i.fiberG);
+    add("sugar", i.sugarG);
+    add("saturated_fat", i.saturatedFatG);
+    add("salt", i.saltG);
+    add("mono_fat", i.monoFatG);
+    add("poly_fat", i.polyFatG);
+    add("trans_fat", i.transFatG);
+  }
+  add("water", foodWater(items, foods, bls).ml);
+  const micro = foodMicro(
+    items.map((i) => ({ foodId: i.foodId, amount: i.amount })),
+    foods,
+    bls
+  );
+  for (const [k, v] of Object.entries(micro.values)) add(k, v);
+  for (const k of Object.keys(out)) out[k] = round32(out[k] ?? 0);
+  return out;
+}
 export {
   AKH_REFERENCES,
   ANS_INFO,
@@ -62495,6 +62833,7 @@ export {
   nutrientsFor,
   nutritionExport_exports as nutritionExport,
   nutritionExportPdf_exports as nutritionExportPdf,
+  nutritionImport_exports as nutritionImport,
   onboarding_exports as onboarding,
   oneInput_exports as oneInput,
   openItems_exports as openItems,

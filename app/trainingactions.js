@@ -7,7 +7,7 @@ import { today } from "./diary.js";
 import { statsActions, statsChange } from "./trainingstats.js";
 import { dbActions, dbChange, dbInput } from "./trainingdb.js";
 import { planCalActions } from "./plancalendar.js";
-import { adoptWorkout, applyDay, failed, fmtDate, groupOfTab, neatActDrafts, neatDraftNow, persistTrain, setNotice, TRAINING_GROUPS, updateNeatLive, X } from "./training.js";
+import { adoptWorkout, applyDay, failed, fmtDate, groupOfTab, neatActDrafts, neatActListed, neatDraftNow, persistTrain, setNotice, TRAINING_GROUPS, updateNeatLive, X } from "./training.js";
 import { addPlanExercise, isCardioCheck, planPickerResults, syncPlanInputs } from "./trainingplans.js";
 import { autosaveNow } from "./autosave.js";
 
@@ -169,19 +169,35 @@ export const trainingActions = {
     X.rerender();
   },
   // Tätigkeiten der Alltagsbewegung (05.12.2026)
+  // Seit 1.255.0: „Hinzufügen“ legt die neue Tätigkeit oben an und speichert sofort
   "train-act-add": () => {
     const S = X.S;
     const date = S.trainNeatDate ?? today();
+    const listed = neatActListed(date);
+    const items = neatActDrafts(date);
     S.trainNeatDraft = neatDraftNow();
-    S.trainNeatActs = { date, items: [...neatActDrafts(date), D.neatActivities.emptyActivityDraft()] };
+    S.trainNeatActs = { date, items: [...items.slice(0, listed + 1), D.neatActivities.emptyActivityDraft()], listed: listed + 1 };
+    S.trainNeatOpen = [];
+    return trainingActions["train-neat-save"]();
+  },
+  "train-act-open": (el) => {
+    const S = X.S;
+    const i = Number(el.dataset.arg);
+    const open = new Set(S.trainNeatOpen ?? []);
+    if (open.has(i)) open.delete(i);
+    else open.add(i);
+    S.trainNeatDraft = neatDraftNow();
+    S.trainNeatOpen = [...open];
     X.rerender();
   },
   "train-act-del": (el) => {
     const S = X.S;
     const date = S.trainNeatDate ?? today();
     const i = Number(el.dataset.arg);
+    const listed = neatActListed(date);
     S.trainNeatDraft = neatDraftNow();
-    S.trainNeatActs = { date, items: neatActDrafts(date).filter((_, j) => j !== i) };
+    S.trainNeatActs = { date, items: neatActDrafts(date).filter((_, j) => j !== i), listed: Math.max(0, listed - (i < listed ? 1 : 0)) };
+    S.trainNeatOpen = [];
     S.trainErrors = {};
     X.rerender();
   },
@@ -462,10 +478,16 @@ function neatActInput(el, finished) {
     if (field === "inSteps") return { ...a, inSteps: el.checked };
     return { ...a, minutes: el.value };
   });
-  S.trainNeatActs = { date, items };
+  S.trainNeatActs = { date, items, listed: neatActListed(date) };
   S.trainNeatDraft = neatDraftNow();
   if (finished && (field === "label" || field === "inSteps")) X.rerender();
-  else updateNeatLive();
+  else {
+    updateNeatLive();
+    // „Hinzufügen“ erst mit Tätigkeit und Minuten (ohne Neuaufbau, sonst ginge der Fokus verloren)
+    const fresh = items[neatActListed(date)];
+    const btn = document.querySelector('[data-act="train-act-add"]');
+    if (btn && fresh) btn.disabled = !(fresh.label.trim() && fresh.minutes.trim());
+  }
 }
 
 export function trainingInput(el) {

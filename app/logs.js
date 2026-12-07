@@ -449,7 +449,7 @@ function phasePreview(d) {
   const sh = D.sleep.phaseShares({ lightMin: v(d.lightMin), deepMin: v(d.deepMin), remMin: v(d.remMin) });
   return sh
     ? phaseSummary(sh)
-    : `<p class="muted small">Dauer je Phase in Minuten oder Stunden:Minuten, z. B. von deiner Uhr. Sind alle drei ausgefüllt, siehst du hier ihren Anteil am Gesamtschlaf.</p>`;
+    : `<p class="muted small card__note">Dauer je Phase in Minuten oder Stunden:Minuten, z. B. von deiner Uhr. Sind alle drei ausgefüllt, siehst du hier ihren Anteil am Gesamtschlaf.</p>`;
 }
 
 function formButtons(isEdit, deleteLabel) {
@@ -532,7 +532,7 @@ function editRecoveryView(f) {
   const e = f.errors;
   return `${X.header(d.id ? "Einschätzung bearbeiten" : "Tag einschätzen", { back: "recovery" })}<main class="wrap">
     <section class="card card--recovery ov-card logs-form" ${autoAttrs("log", d.id ? "edit" : "new")}>
-      <p class="muted small">Alle Angaben sind deine eigene Einschätzung. Wähle nur aus, was du heute einschätzen möchtest – leere Felder bleiben leer und werden nicht geschätzt.</p>
+      <p class="muted small card__note">Alle Angaben sind deine eigene Einschätzung. Wähle nur aus, was du heute einschätzen möchtest – leere Felder bleiben leer und werden nicht geschätzt.</p>
       ${field("date", "Datum", d.date, { type: "date", error: e.date, req: true })}
       ${D.recovery.RECOVERY_SCALES.map((s) => selectField(s.key, s.question, d[s.key], scaleOptions(s), { error: e[s.key], hint: D.recovery.scaleHint(s.key) })).join("")}
       <div class="field"><label for="lf-notes">Notizen</label><textarea id="lf-notes" data-lf="notes" rows="2">${esc(d.notes)}</textarea>${e.notes ? `<p class="field-error">${esc(e.notes)}</p>` : ""}</div>
@@ -660,7 +660,7 @@ function editVitalsView(f) {
       : "";
   return `${X.header("ANS-Werte erfassen", { back: "recovery", sub: D.ANS_TITLE })}<main class="wrap">
     <section class="card card--recovery ov-card logs-form" ${autoAttrs("log")}>
-      <p class="muted small">Manuell übertragene Messwerte, z. B. von Uhr, Brustgurt oder App. Sie werden unter Body &amp; Longevity gespeichert. Alle Werte sind freiwillig. Ein geleertes Feld entfernt den Wert dieses Tages (auch einen vom PC).</p>
+      <p class="muted small card__note">Manuell übertragene Messwerte, z. B. von Uhr, Brustgurt oder App. Sie werden unter Body &amp; Longevity gespeichert. Alle Werte sind freiwillig. Ein geleertes Feld entfernt den Wert dieses Tages (auch einen vom PC).</p>
       ${strapPanelHtml()}
       ${field("date", "Messdatum", d.date, { type: "date", error: e.date })}
       ${selectField("method", "Messmethode", d.method, [["", "Keine Angabe"], ...methods.map((m) => [m, m])], {
@@ -725,7 +725,7 @@ export function viewRecovery() {
   cards.push({ id: "rc-load", node: loadRecoveryCard(card, db, t) });
   cards.push(...rc.slice(at + 1));
   if (!logs.length) {
-    out += card("Keine Einschätzungen in diesem Zeitraum", "", `<p class="muted">Schätze täglich ein, wie erholt, müde, verkatert oder gestresst du dich fühlst. Es wird nichts berechnet oder bewertet.</p>`, "recovery");
+    out += card("Keine Einschätzungen in diesem Zeitraum", "", `<p class="muted card__note">Schätze täglich ein, wie erholt, müde, verkatert oder gestresst du dich fühlst. Es wird nichts berechnet oder bewertet.</p>`, "recovery");
   } else {
     cards.push({ id: "selfrating", node: card(
       "Selbsteinschätzung",

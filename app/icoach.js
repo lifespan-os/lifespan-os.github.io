@@ -353,7 +353,7 @@ function evolveTab() {
       <div class="wo-head"><h3>${esc(open.title)}</h3><button class="btn sm" data-act="ic-module" data-arg="">Schließen</button></div>
       <p class="muted small">${esc(open.description)}</p>
       ${evolveGraphics(open)}
-      ${open.videos === false ? "" : `<p class="muted small">Die Videos zu den Modulen liegen in einem Ordner auf dem PC und werden dort abgespielt (iCoach.me → Evolve).</p>`}
+      ${open.videos === false ? "" : `<p class="muted small card__note">Die Videos zu den Modulen liegen in einem Ordner auf dem PC und werden dort abgespielt (iCoach.me → Evolve).</p>`}
       ${open.ask ? `<button class="btn block" data-act="ic-ask-module" data-arg="${esc(open.id)}">Fragen &amp; Antworten zu „${esc(open.title)}“ in Ask iCoach.me</button>` : ""}
     </section>`
       : ""
@@ -848,7 +848,7 @@ function openTarget(target) {
 function downloadsTab() {
   return `<section class="card">
       <h3>Downloads</h3>
-      <p class="muted small">Die Bücher als PDF. Sie sind mit einem Passwort geschützt – beim Öffnen fragt das PDF-Programm danach. Das Buch öffnet sich in einem eigenen Fenster; mit „Fertig“ bzw. ✕ oben kommst du zurück in die App.</p>
+      <p class="muted small card__note">Die Bücher als PDF. Sie sind mit einem Passwort geschützt – beim Öffnen fragt das PDF-Programm danach. Das Buch öffnet sich in einem eigenen Fenster; mit „Fertig“ bzw. ✕ oben kommst du zurück in die App.</p>
     </section>
     ${D.BOOK_ORDER.map((id) => {
       const b = D.BOOKS[id];
@@ -870,7 +870,7 @@ function magazineTab() {
   const list = M().magazinesIn(filter);
   const chips = [["alle", "Alle"], ...M().MAGAZINE_CATEGORY_ORDER.map((c) => [c, M().MAGAZINE_CATEGORY_LABELS[c]])];
   return `<section class="card"><h3>Magazin</h3>
-      <p class="muted small">Magazine und Reports von iCoach.Me und LIFESPAN OS als PDF – zu jedem Heft, worum es geht und was du daraus lernst.</p>
+      <p class="muted small card__note">Magazine und Reports von iCoach.Me und LIFESPAN OS als PDF – zu jedem Heft, worum es geht und was du daraus lernst.</p>
       <div class="chip-row" data-sheet="Kategorie">${chips.map(([v, l]) => `<button class="chip ${v === filter ? "on" : ""}" data-act="ic-mag-filter" data-arg="${v}">${esc(l)}</button>`).join("")}</div>
     </section>
     ${list
@@ -1078,7 +1078,7 @@ function widgetsTab() {
   const hint = e.amount ? `<p class="field-error">${esc(e.amount)}</p>` : !free && preview.ok ? `<p class="cf-hint">entspricht <strong>${esc(fmg(preview.intake.mg))} mg</strong> Koffein</p>` : "";
   return `<section class="card cf-card">
     <div class="wo-head"><h3>Koffein</h3><span class="tag">Modellrechnung</span></div>
-    <p class="muted small">Zeitstrahl über 24 Stunden: wie viel Koffein zur Einschlafzeit noch im Körper ist.</p>
+    <p class="muted small card__note">Zeitstrahl über 24 Stunden: wie viel Koffein zur Einschlafzeit noch im Körper ist.</p>
     <div class="cf-block">
       <h4 class="cf-block__title">Dein Abbau</h4>
       <div class="cf-pair">
@@ -1112,7 +1112,7 @@ function widgetsTab() {
         ${C().isEditableIntake(i) ? `<button class="btn sm danger" data-act="cf-delete" data-arg="${esc(i.id)}" aria-label="Entfernen">✕</button>` : ""}</li>`,
       )
       .join("")}</ul>
-    <p class="muted small">Vereinfachte Modellrechnung (vollständige Aufnahme, Abbau mit fester Halbwertszeit) – keine Messung. Koffein aus Nutrition (Supplemente mit dem Nährstoff Koffein, direkt eingetragene Nährwerte einer Mahlzeit, Fasttracking) zählt mit und wird dort bearbeitet; ohne Uhrzeit gilt eine angenommene.</p>
+    <p class="muted small card__note">Vereinfachte Modellrechnung (vollständige Aufnahme, Abbau mit fester Halbwertszeit) – keine Messung. Koffein aus Nutrition (Supplemente mit dem Nährstoff Koffein, direkt eingetragene Nährwerte einer Mahlzeit, Fasttracking) zählt mit und wird dort bearbeitet; ohne Uhrzeit gilt eine angenommene.</p>
   </section>`
       : `<section class="card"><p class="muted">Noch keine Einnahme heute. Wähle Getränk, Uhrzeit und Menge und tippe auf „Eintragen“.</p></section>`
   }`;

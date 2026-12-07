@@ -167,7 +167,7 @@ export function contextHtml(catalog, readings) {
 export function glucoseTabHtml(catalog, state = {}, local = null) {
   const all = readingsOf(catalog, local);
   if (!all.length) {
-    return `<section class="card"><div class="empty-state"><p><strong>Noch keine Blutzuckerwerte</strong></p><p class="muted small">Lies hier eine Datei aus LibreView (FreeStyle Libre), Dexcom Clarity oder eine eigene Tabelle ein oder trage eine Messung ein. Am PC geht das unter Health → Blutzucker, auch mit dem Apple-Health-Export.</p></div></section>${ownHtml(catalog, local, state)}`;
+    return `<section class="card"><div class="empty-state"><p><strong>Noch keine Blutzuckerwerte</strong></p><p class="muted small card__note">Lies hier eine Datei aus LibreView (FreeStyle Libre), Dexcom Clarity oder eine eigene Tabelle ein oder trage eine Messung ein. Am PC geht das unter Health → Blutzucker, auch mit dem Apple-Health-Export.</p></div></section>${ownHtml(catalog, local, state)}`;
   }
   const t = today();
   const days = state.days ?? 14;
@@ -218,7 +218,7 @@ export function glucoseTabHtml(catalog, state = {}, local = null) {
           ? `<h4 class="logs-sub">Nach den Mahlzeiten</h4><ul class="list">${responses
               .map((r) => `<li class="meal-item"><span><b>${esc(r.time)} Uhr · ${esc(r.label)}</b><br><span class="muted small">vorher ${num(r.before)} · höchster ${num(r.peak)}${r.peakAfterMin !== null ? ` nach ${num(r.peakAfterMin)} min` : ""} · nach 2 Std. ${num(r.after2h)} mg/dl</span></span><strong class="glucose-rise">${r.rise !== null ? `${W.signedText(r.rise, 0)} mg/dl` : "–"}</strong></li>`)
               .join("")}</ul>${note("Vorher = letzter Wert bis 20 Minuten vor der Mahlzeit, höchster Wert in den 3 Stunden danach, „nach 2 Std.“ = Wert 110–130 Minuten danach. Rechts der Anstieg.")}`
-          : `<p class="muted small">Für den Verlauf nach dem Essen Mahlzeiten mit Uhrzeit im Tagebuch eintragen.</p>`
+          : `<p class="muted small card__note">Für den Verlauf nach dem Essen Mahlzeiten mit Uhrzeit im Tagebuch eintragen.</p>`
       }
     </section>
     ${

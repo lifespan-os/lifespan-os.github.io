@@ -3493,3 +3493,18 @@ Regel des Nutzers: Die APP bietet die gleichen Funktionen wie die PC-Version.
   Animation zur aktuellen Uhrzeit; der orange Knopf steht knapp unter dem Kopf, das Feld „Mahlzeit …
   gegessen“ darunter ist ganz zu sehen (`mealtimeline.jumpToHandle`). PC gleich ab 1.0.317.
 - Im Testbrowser (iPhone-Größe) geprüft: von ganz oben auf 18:24 gesprungen, Knopf 102 px unter dem Kopf.
+
+## Version 1.255.0 (07.12.2026): Nährwerte aus Bild oder Video, Tätigkeiten kompakter, Hilfetexte hinter ⓘ
+
+- Nährwerte aus Bild oder Video (`nutriimport.js`, Regeln in `pcdomain.nutritionImport`, wie PC 1.0.317):
+  Scannen-Menü im Teller → Screenshots oder Video wählen → Tesseract offline (Graustufen, hochskaliert,
+  Video höchstens 15 Standbilder) → Tabelle zum Prüfen → „In <Mahlzeit> übernehmen“ (Werte wie ein
+  Schnelleintrag „Aus Bild“) oder „Als kompletten Tag“ (Mahlzeit „Tagesimport“ ohne Uhrzeit; Ausgleich =
+  Differenz zu `existingDayValues`, Ersetzen = Mahlzeiten löschen nach Bestätigung; „Rückgängig“).
+- „Heute am Handy eingetragen“ zählt direkt eingetragene Werte der Mahlzeiten mit.
+- Tätigkeiten der Alltagsbewegung: neue oben, angelegte zugeklappt darunter (`neatActsHtml`,
+  `S.trainNeatActs.listed`, `S.trainNeatOpen`); „Tätigkeit hinzufügen“ speichert sofort.
+- Hilfetexte (`muted small`) in 41 Dateien als `card__note` hinter dem ⓘ der Karte.
+- Im Testbrowser (iPhone-Größe) geprüft: Screenshot und Video der Nutzer-App gelesen (Video 34 Werte),
+  Übernehmen in die Mahlzeit, ganzer Tag ohne/mit Mahlzeiten (Ausgleich, Ersetzen, Rückgängig),
+  Tätigkeit anlegen und aufklappen.

@@ -121,7 +121,7 @@ export function machineDupHtml(machines) {
   if (!groups.length) return "";
   const M = D.machinesDomain;
   return `<details class="dup-list"><summary class="small">Vermutlich doppelt: ${esc(Dp.describeGroups(groups))}</summary>
-    <p class="muted small">Gleicher Hersteller, gleiche Serie und gleicher Name (ohne Groß-/Kleinschreibung, Leer- und Satzzeichen; archivierte zählen nicht) und keine unterscheidende Nummer. Prüfen und am PC eine davon archivieren bzw. im Master-Editor bereinigen – automatisch geändert wird nichts.</p>
+    <p class="muted small card__note">Gleicher Hersteller, gleiche Serie und gleicher Name (ohne Groß-/Kleinschreibung, Leer- und Satzzeichen; archivierte zählen nicht) und keine unterscheidende Nummer. Prüfen und am PC eine davon archivieren bzw. im Master-Editor bereinigen – automatisch geändert wird nichts.</p>
     <ul class="plain-list">${groups
       .slice(0, 50)
       .map(

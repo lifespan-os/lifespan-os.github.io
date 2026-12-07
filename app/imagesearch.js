@@ -106,14 +106,14 @@ export function imageSearchHtml(ctx = "search") {
       ${terms.length ? `<p class="small">${g?.label ? "Begriffe zum Suchen:" : `Google vermutet: <b>${esc(res.bestGuess[0] ?? terms[0])}</b>`}</p><div class="is-terms">${terms.map((t) => `<button class="chip" data-act="is-term" ${c} data-arg="${esc(t)}">${esc(t)}</button>`).join("")}</div>` : `<p class="muted small">Google hat zu diesem Foto keine Begriffe gefunden.</p>`}
       ${
         ctx !== "search"
-          ? `<p class="muted small">Passende Maschinen stehen unten mit Bild – „Zum Gym“ nimmt sie sofort auf.</p>`
+          ? `<p class="muted small card__note">Passende Maschinen stehen unten mit Bild – „Zum Gym“ nimmt sie sofort auf.</p>`
           : hits.length
           ? `<b class="small">Passende Maschinen in deiner Datenbank</b><ul class="plain-list is-machines">${hits.map((h) => `<li><button class="is-machine" data-act="gs-go" data-arg="${esc(`mach|${h.machine.id}`)}"><b>${esc(I.machineLabel(h.machine))}</b><span class="muted small">${esc([h.machine.series, h.terms[0] ? `passt zu „${h.terms[0]}“` : ""].filter(Boolean).join(" · "))}</span></button></li>`).join("")}</ul>`
           : `<b class="small">Passende Maschinen in deiner Datenbank</b><p class="muted small">Keine Maschine passt sicher. Tippe einen der Begriffe an, um danach zu suchen.</p>`
       }
 
       ${res.pages.length ? `<details class="is-pages"><summary class="small">Quellen und Seiten mit diesem Bild (${res.pages.length})</summary><ul class="plain-list">${res.pages.slice(0, 10).map((p) => `<li><a class="small" href="${esc(p.url)}" target="_blank" rel="noreferrer noopener">↗ ${esc(p.title || p.url)}</a></li>`).join("")}</ul></details>` : ""}
-      <p class="muted small">Vorschläge von Google (Gemini bzw. Cloud Vision), keine sichere Erkennung.</p>
+      <p class="muted small card__note">Vorschläge von Google (Gemini bzw. Cloud Vision), keine sichere Erkennung.</p>
     </div>`;
   }
   return `${toggle}<div class="is-panel">

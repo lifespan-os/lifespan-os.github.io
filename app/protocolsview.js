@@ -74,7 +74,7 @@ function detailHtml(p, state) {
     </section>
     <details class="card ov-card prot-more" open><summary class="wo-head ov-card__head"><h3>Tagesablauf</h3></summary>
       <table class="data-table prot-day"><tbody>${p.day.map((d) => `<tr><th scope="row">${esc(d.time)}</th><td>${esc(d.text)}</td></tr>`).join("")}</tbody></table>
-      <p class="muted small">Beispiel für Aufstehen um 7 und Schlafen um 23 Uhr – bei anderem Rhythmus verschieben.</p>
+      <p class="muted small card__note">Beispiel für Aufstehen um 7 und Schlafen um 23 Uhr – bei anderem Rhythmus verschieben.</p>
     </details>
     <details class="card ov-card prot-more" open><summary class="wo-head ov-card__head"><h3>Leitwerte</h3></summary>
       <ul class="prot-rules">${p.rules.map((r) => `<li><b class="prot-rules__v">${esc(r.value)}</b><span><b>${esc(r.label)}</b> – ${esc(r.text)}</span></li>`).join("")}</ul>
@@ -126,7 +126,7 @@ export function protocolsTabHtml() {
     <details class="card ov-card prot-more"><summary class="wo-head ov-card__head"><h3>Gemeinsamer Nenner</h3></summary>${list(L.COMMON_GROUND)}</details>
     <details class="card ov-card prot-more"><summary class="wo-head ov-card__head"><h3>Wo sich die Protokolle widersprechen</h3></summary>
       ${L.DISAGREEMENTS.map((d) => `<p class="prot-tier">${esc(d.topic)}</p><dl class="prot-dl">${L.PROTOCOLS.map((p) => `<div><dt>${esc(p.name)}</dt><dd>${esc(d.views[p.id] ?? "–")}</dd></div>`).join("")}</dl>`).join("")}
-      <p class="muted small">Einordnung beim Protein: ohne Trainingsziel reichen 0,8 g/kg; wer Muskeln aufbaut oder über 65 ist, liegt mit 1,2–1,6 g/kg auf der sicheren Seite.</p>
+      <p class="muted small card__note">Einordnung beim Protein: ohne Trainingsziel reichen 0,8 g/kg; wer Muskeln aufbaut oder über 65 ist, liegt mit 1,2–1,6 g/kg auf der sicheren Seite.</p>
     </details>
     <details class="card ov-card prot-more"><summary class="wo-head ov-card__head"><h3>${esc(L.GENETICS_BASICS.title)}</h3></summary>${dl(L.GENETICS_BASICS.items)}<p class="muted small">Quelle: ${esc(L.GENETICS_BASICS.source)}.</p></details>`;
 }

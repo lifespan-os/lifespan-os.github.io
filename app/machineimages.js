@@ -449,7 +449,7 @@ export function viewMachineImages() {
   return `${X.header("Maschinenbilder", { back: "transfer" })}<main class="wrap">
     <section class="card">
       <h3>Bilder der Maschinen</h3>
-      <p class="muted small">Alle Bilder der Maschinen, so wie sie am PC hinterlegt sind – auch deine eigenen Fotos –, fürs Handy verkleinert. Das Hauptbild erscheint in der Maschinensuche, im Training, im Verlauf und in der Datenbank; Antippen in Verlauf und Datenbank zeigt alle Bilder der Maschine zum Durchblättern. Die Bilder bleiben auf diesem Gerät und gelten für alle Konten.</p>
+      <p class="muted small card__note">Alle Bilder der Maschinen, so wie sie am PC hinterlegt sind – auch deine eigenen Fotos –, fürs Handy verkleinert. Das Hauptbild erscheint in der Maschinensuche, im Training, im Verlauf und in der Datenbank; Antippen in Verlauf und Datenbank zeigt alle Bilder der Maschine zum Durchblättern. Die Bilder bleiben auf diesem Gerät und gelten für alle Konten.</p>
       ${busy ? `<p class="notice" role="status">${esc(busy)}</p>` : ""}
       <p class="small">${imageCount() ? `${n(totalImages())} Bilder von ${n(imageCount())} Maschinen auf diesem Gerät` : "Noch keine Bilder auf diesem Gerät"}${st?.usage ? ` · belegter Speicher der App: ${mb(st.usage)}` : ""}</p>
       ${
@@ -482,7 +482,7 @@ export function viewMachineImages() {
     }
     <section class="card">
       <h3>Paketdatei wählen</h3>
-      <p class="muted small">Ein Teil des Bilderpakets, das du von der Website (Bilderpakete) geladen hast – jeden Teil einmal wählen. Abgebrochenes Laden setzt „Alle Maschinenbilder laden“ beim nächsten Mal fort.</p>
+      <p class="muted small card__note">Ein Teil des Bilderpakets, das du von der Website (Bilderpakete) geladen hast – jeden Teil einmal wählen. Abgebrochenes Laden setzt „Alle Maschinenbilder laden“ beim nächsten Mal fort.</p>
       <label class="btn block" for="mimg-file">Paketdatei wählen …</label>
       <input id="mimg-file" type="file" accept=".json,application/json" hidden>
     </section>

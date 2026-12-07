@@ -123,10 +123,10 @@ export function viewGoals() {
       ${
         dynamic
           ? `<label class="goal-check"><input type="checkbox" data-goal="calibrate" ${d.calibrate ? "checked" : ""}> Gesamtverbrauch über den Gewichtsverlauf kalibrieren</label>
-            <p class="muted small">Nach mindestens 14 erfassten Ernährungstagen und Wiegungen über 14 Tage vergleicht die App deine Aufnahme mit deinem Gewichtstrend und passt die Berechnung an dich an.</p>`
+            <p class="muted small card__note">Nach mindestens 14 erfassten Ernährungstagen und Wiegungen über 14 Tage vergleicht die App deine Aufnahme mit deinem Gewichtstrend und passt die Berechnung an dich an.</p>`
           : ""
       }
-      <p class="muted small">Alle Ziele sind optional. Sie werden nur als Vergleichswert neben deinen Einträgen angezeigt.</p>
+      <p class="muted small card__note">Alle Ziele sind optional. Sie werden nur als Vergleichswert neben deinen Einträgen angezeigt.</p>
       ${error && !errField ? `<p class="field-error">${esc(error)}</p>` : ""}
       ${autoSaveHtml("goal-save")}
       ${d.id ? `<button class="btn block ghost" data-act="goal-new">Fertig</button>` : ""}

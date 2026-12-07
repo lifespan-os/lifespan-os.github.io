@@ -101,7 +101,7 @@ export function viewSuper() {
   const tab = S.superTab ?? "log";
   const pending = SD.unsentSuper(S.super);
   const cycleOn = cycleVisible();
-  const views = { log: logTab, analysis: analysisTab, timeline: () => timelineTab(entries()), substances: substancesTab, levels: levelsTab, calculator: calculatorTab, checklist: checklistTab, cycle: () => (cycleOn ? cycleTab() : `<section class="card"><p class="muted">Der Reiter „Zyklus“ erscheint bei „weiblich“ im Profil (Settings → Profil).</p></section>`) };
+  const views = { log: logTab, analysis: analysisTab, timeline: () => timelineTab(entries()), substances: substancesTab, levels: levelsTab, calculator: calculatorTab, checklist: checklistTab, cycle: () => (cycleOn ? cycleTab() : `<section class="card"><p class="muted card__note">Der Reiter „Zyklus“ erscheint bei „weiblich“ im Profil (Settings → Profil).</p></section>`) };
   const body = (views[tab] ?? hrtTab)();
   // Punkt am Reiter HRT, wenn eine Gabe fällig ist (1.113.0)
   const marks = openTabsOf("superhuman");
@@ -193,7 +193,7 @@ export function analysisTab() {
               .join("")}</ul>`
           : `<p class="muted">In diesem Zeitraum gibt es keine Einträge.</p>`
       }
-      <p class="muted small">Summen und Zählungen deiner Einträge – ohne Bewertung und ohne Empfehlung.</p>
+      <p class="muted small card__note">Summen und Zählungen deiner Einträge – ohne Bewertung und ohne Empfehlung.</p>
     </section>
     ${
       row

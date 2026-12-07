@@ -537,7 +537,7 @@ export function viewProgressTab() {
       <div class="progress-pick"><div class="field"><label for="progress-exercise">Übung</label><select id="progress-exercise" data-schange="progEx">${used.map((e) => `<option value="${esc(e.id)}" ${e.id === selected.id ? "selected" : ""}>${esc(D.nameWithHint(e, hints))}</option>`).join("")}</select></div>${exerciseThumbHtml(db, selected)}</div>
       ${available.length > 1 ? `<div class="field"><label for="progress-metric">Anzeige</label><select id="progress-metric" data-schange="progMetric">${available.map((m) => `<option value="${m}" ${m === metric ? "selected" : ""}>${esc(METRIC_LABEL[m])}</option>`).join("")}</select></div>` : ""}
       ${chartData.length ? trendSvg(chartData, { color: COLOR.training, decimals, label: `Verlauf ${selected.name}: ${METRIC_LABEL[metric]}` }) : ""}
-      <p class="muted small">Nur Arbeitssätze abgeschlossener Einheiten. Volumen = Wiederholungen × kg; Sätze ohne Zusatzgewicht zählen 0 kg. Einzige Schätzung ist das 1RM (Epley: Gewicht × (1 + Wdh. ÷ 30), nur aus Sätzen mit 1–12 Wiederholungen).</p>
+      <p class="muted small card__note">Nur Arbeitssätze abgeschlossener Einheiten. Volumen = Wiederholungen × kg; Sätze ohne Zusatzgewicht zählen 0 kg. Einzige Schätzung ist das 1RM (Epley: Gewicht × (1 + Wdh. ÷ 30), nur aus Sätzen mit 1–12 Wiederholungen).</p>
       <h4>🏆 Bestleistungen</h4>
       ${records.length ? `<dl class="record-list">${records.map((r) => `<div class="record-list__item"><dt>${esc(r.label)}</dt><dd><strong>${esc(r.display)}</strong><span class="muted small"> am ${fmtDate(r.date)}</span></dd></div>`).join("")}</dl>` : `<p class="muted small">Noch keine Messwerte.</p>`}
       ${best1RM ? `<p class="small">Geschätztes 1RM (Epley): <strong>${esc(C().formatKg(best1RM.value))}</strong><span class="muted"> aus ${esc(C().formatKg(best1RM.weightKg))} × ${best1RM.reps} am ${fmtDate(best1RM.date)}</span></p>` : ""}
@@ -559,7 +559,7 @@ export function viewProgressTab() {
         ? `<section class="card card--training"><div class="wo-head"><h3>Arbeitssätze je Muskelgruppe</h3><span class="tag">letzte 4 Wochen</span></div>
           <div class="table-scroll"><table class="data-table"><thead><tr><th>Muskelgruppe</th>${muscleWeeks.weeks.map((w, i) => `<th class="num" title="${esc(`${fmtDate(w.start)} – ${fmtDate(w.end)}`)}">${esc(i === muscleWeeks.weeks.length - 1 ? `${w.label} (laufend)` : w.label)}</th>`).join("")}</tr></thead>
           <tbody>${muscleWeeks.rows.map((r) => `<tr><td>${esc(r.group)}</td>${r.sets.map((n, i) => `<td class="num">${n > 0 ? `${n}${(r.volumeKg[i] ?? 0) > 0 ? `<span class="sub">${esc(C().formatVolume(r.volumeKg[i] ?? 0))}</span>` : ""}` : "–"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
-          <p class="muted small">Arbeitssätze von Kraftübungen je Kalenderwoche (Montag–Sonntag), darunter das Volumen. Die Muskelgruppe kommt aus der Übungsdatenbank (Reiter „Datenbank“).</p></section>`
+          <p class="muted small card__note">Arbeitssätze von Kraftübungen je Kalenderwoche (Montag–Sonntag), darunter das Volumen. Die Muskelgruppe kommt aus der Übungsdatenbank (Reiter „Datenbank“).</p></section>`
         : ""
     }
     <section class="card"><div class="wo-head"><h3>Bestleistungen aller Übungen</h3><span class="tag">gemessen, nicht geschätzt</span></div>

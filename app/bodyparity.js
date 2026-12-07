@@ -99,7 +99,7 @@ export function historyTab() {
             .reverse()
             .map((p) => `<tr><td>${esc(p.label)}</td><td class="tnum">${esc(F(p.mean, d))} ${esc(unit)}</td><td class="tnum">${p.count}</td></tr>`)
             .join("")}</tbody></table></div>
-          <p class="muted small">Jeder Punkt ist das Mittel der Messungen eines Monats; Monate ohne Messung fehlen.</p>`
+          <p class="muted small card__note">Jeder Punkt ist das Mittel der Messungen eines Monats; Monate ohne Messung fehlen.</p>`
         : `<p class="muted">Für Monatsmittel werden Werte aus mindestens zwei Monaten benötigt.</p>`;
     } else if (values.length > 1) {
       const isWeight = metric.id === WEIGHT_METRIC_ID;

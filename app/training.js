@@ -646,9 +646,8 @@ export function neatTab() {
         <p class="sum-line" id="neat-sum">${minutesNow > 0 ? `Zusammen: ${esc(D.formatDuration(minutesNow))}` : ""}</p>
       </fieldset>
       <fieldset class="fast-group"><legend>Tätigkeiten</legend>
-        <p class="muted small">Alles, was oben nicht vorkommt – so viele Einträge am Tag wie nötig. Aus der Liste wählen oder frei eintippen; LIFESPAN sucht den MET-Wert dazu.</p>
-        ${neatActsHtml(acts, errors)}
-        <div class="row-actions"><button class="btn sm" data-act="train-act-add">Tätigkeit hinzufügen</button></div>
+        <p class="muted small card__note">Alles, was oben nicht vorkommt – so viele Einträge am Tag wie nötig. Aus der Liste wählen oder frei eintippen; LIFESPAN sucht den MET-Wert dazu.</p>
+        ${neatActsHtml(acts, errors, neatActListed(date))}
       </fieldset>
       <div class="field"><label for="neat-notes">Notizen (optional)</label><textarea id="neat-notes" rows="2" maxlength="1000" data-neat="notes">${esc(val("notes", "notes"))}</textarea>${fieldError(errors, "notes")}</div>
       ${autoSaveHtml("train-neat-save")}
@@ -678,36 +677,67 @@ export function neatTab() {
     </section>`;
 }
 
-/** Entwürfe der Tätigkeiten des Tages: im Zustand bearbeitet, sonst aus den gespeicherten Zeilen. */
+/**
+ * Entwürfe der Tätigkeiten des Tages: im Zustand bearbeitet, sonst aus den gespeicherten Zeilen.
+ * Seit 1.255.0 (wie PC 1.0.317) steht nach den angelegten immer eine leere Zeile – das Feld
+ * „neue Tätigkeit“ oben; leere Zeilen übergeht das Speichern.
+ */
 export function neatActDrafts(date) {
   const S = X.S;
   if (S.trainNeatActs?.date === date) return S.trainNeatActs.items;
-  return D.neatActivities.activitiesToDrafts(TR.neatActivitiesOf(S.catalogRaw, S.train, date));
+  return [...D.neatActivities.activitiesToDrafts(TR.neatActivitiesOf(S.catalogRaw, S.train, date)), D.neatActivities.emptyActivityDraft()];
 }
 
-/** Liste der Tätigkeiten als Eingabezeilen (Art mit Vorschlägen, Minuten, MET, Häkchen). */
-export function neatActsHtml(acts, errors) {
+/** Anzahl der angelegten Tätigkeiten (zugeklappte Liste); die Zeile danach ist „neu“. */
+export function neatActListed(date) {
+  const S = X.S;
+  if (S.trainNeatActs?.date === date && Number.isInteger(S.trainNeatActs.listed)) return S.trainNeatActs.listed;
+  return TR.neatActivitiesOf(S.catalogRaw, S.train, date).length;
+}
+
+const STEPS_HINT = "Zählt die Minuten für die Zeit zum Verteilen. Beim Verbrauch zählt nur, was über Gehen (MET 3,4) hinausgeht – den Rest decken die Schritte ab.";
+
+function neatActFields(a, i, errors) {
+  return `<div class="field"><label for="neat-act-${i}-label">Tätigkeit</label>
+      <input id="neat-act-${i}-label" type="text" maxlength="80" list="neat-act-arten" placeholder="z. B. Staubsaugen, Spaziergang" data-nact="${i}" data-nfield="label" value="${esc(a.label)}">${fieldError(errors, `activity${i}`)}</div>
+    <div class="neat-act__row">
+      <div class="field"><label for="neat-act-${i}-min">Minuten</label><div class="input-unit"><input id="neat-act-${i}-min" type="text" inputmode="numeric" data-nact="${i}" data-nfield="minutes" value="${esc(a.minutes)}"><span class="unit">min</span></div></div>
+      <div class="field"><label for="neat-act-${i}-met">MET${a.metEstimated ? " (geschätzt)" : ""}</label><input id="neat-act-${i}-met" type="text" inputmode="decimal" data-nact="${i}" data-nfield="met" value="${esc(a.met)}"></div>
+    </div>
+    <label class="check-row" title="${STEPS_HINT}"><input type="checkbox" data-nact="${i}" data-nfield="inSteps" ${a.inSteps ? "checked" : ""}> schon in den Schritten enthalten</label>`;
+}
+
+/** Kurzfassung einer angelegten Tätigkeit (zugeklappte Zeile). */
+export function neatActSummary(a) {
+  const parts = [a.minutes.trim() ? `${a.minutes.trim()} min` : "– min"];
+  if (a.met.trim()) parts.push(`MET ${a.met.trim()}${a.metEstimated ? " (geschätzt)" : ""}`);
+  if (a.inSteps) parts.push("in den Schritten");
+  return parts.join(" · ");
+}
+
+/** Oben die neue Tätigkeit, darunter die angelegten zugeklappt (Tippen klappt auf). */
+export function neatActsHtml(acts, errors, listed = acts.length) {
   const options = D.metActivities.MET_ACTIVITIES.map((a) => `<option value="${esc(a.label)}"></option>`).join("");
-  if (!acts.length) {
-    return `<datalist id="neat-act-arten">${options}</datalist><p class="muted small">Noch keine Tätigkeit eingetragen.</p>`;
-  }
+  const fresh = acts[listed] ?? D.neatActivities.emptyActivityDraft();
+  const canAdd = fresh.label.trim() !== "" && fresh.minutes.trim() !== "";
+  const open = new Set(X.S.trainNeatOpen ?? []);
+  const list = acts.slice(0, listed);
   return (
     `<datalist id="neat-act-arten">${options}</datalist>` +
-    `<ul class="neat-acts">${acts
-      .map((a, i) => {
-        const err = fieldError(errors, `activity${i}`);
-        return `<li class="neat-act">
-          <div class="field"><label for="neat-act-${i}-label">Tätigkeit</label>
-            <input id="neat-act-${i}-label" type="text" maxlength="80" list="neat-act-arten" placeholder="z. B. Staubsaugen, Spaziergang" data-nact="${i}" data-nfield="label" value="${esc(a.label)}">${err}</div>
-          <div class="neat-act__row">
-            <div class="field"><label for="neat-act-${i}-min">Minuten</label><div class="input-unit"><input id="neat-act-${i}-min" type="text" inputmode="numeric" data-nact="${i}" data-nfield="minutes" value="${esc(a.minutes)}"><span class="unit">min</span></div></div>
-            <div class="field"><label for="neat-act-${i}-met">MET${a.metEstimated ? " (geschätzt)" : ""}</label><input id="neat-act-${i}-met" type="text" inputmode="decimal" data-nact="${i}" data-nfield="met" value="${esc(a.met)}"></div>
-          </div>
-          <label class="check-row"><input type="checkbox" data-nact="${i}" data-nfield="inSteps" ${a.inSteps ? "checked" : ""}> schon in den Schritten enthalten</label>
-          <div class="row-actions"><button class="btn sm" data-act="train-act-del" data-arg="${i}">Eintrag entfernen</button></div>
+    `<div class="neat-act neat-act--new">${neatActFields(fresh, listed, errors)}
+      <div class="row-actions"><button class="btn sm primary" data-act="train-act-add" ${canAdd ? "" : "disabled"}>＋ Tätigkeit hinzufügen</button></div></div>` +
+    (list.length
+      ? `<ul class="neat-acts">${list
+          .map((a, i) => {
+            const expanded = open.has(i) || Boolean(errors?.[`activity${i}`]);
+            return `<li class="neat-act neat-act--row${expanded ? " is-open" : ""}">
+          <div class="neat-act__head"><button type="button" class="neat-act__toggle" data-act="train-act-open" data-arg="${i}" aria-expanded="${expanded}"><b>${esc(a.label.trim() || "Ohne Namen")}</b><span class="muted small">${esc(neatActSummary(a))}</span><span class="neat-act__chev" aria-hidden="true">${expanded ? "▴" : "▾"}</span></button>
+          <button type="button" class="btn sm ghost" data-act="train-act-del" data-arg="${i}" aria-label="${esc(a.label.trim() || "Tätigkeit")} entfernen">✕</button></div>
+          ${expanded ? neatActFields(a, i, errors) : ""}
         </li>`;
-      })
-      .join("")}</ul>`
+          })
+          .join("")}</ul>`
+      : "")
   );
 }
 

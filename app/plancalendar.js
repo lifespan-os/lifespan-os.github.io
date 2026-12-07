@@ -282,7 +282,7 @@ function schemeHtml() {
             .join("")}</ul>`
         : `<p class="muted small">In den nächsten ${TS().SCHEME_DAYS} Tagen ist schon alles geplant.</p>`
     }
-    <p class="muted small">Tage, an denen schon etwas geplant ist, bleiben unverändert. Uhrzeit: die übliche Uhrzeit des Trainingstags aus deinen Einheiten, sonst ohne.</p>
+    <p class="muted small card__note">Tage, an denen schon etwas geplant ist, bleiben unverändert. Uhrzeit: die übliche Uhrzeit des Trainingstags aus deinen Einheiten, sonst ohne.</p>
     <div class="row-actions">${list.length ? `<button class="btn sm primary" data-act="pcal-scheme-apply">✓ ${list.length} Tage einplanen</button>` : ""}<button class="btn sm ghost" data-act="pcal-scheme-close">Abbrechen</button></div>
   </section>`;
 }
@@ -413,7 +413,7 @@ function newForm(edit, list) {
   return `<div class="pcal-form">
     <label class="field"><span>Trainingstag</span><select id="pcal-daykey">${opts.map((o) => `<option value="${esc(o.key)}" ${o.key === edit.dayKey ? "selected" : ""}>${esc(o.label)}</option>`).join("")}</select></label>
     <div class="row"><label class="field"><span>Geplante Uhrzeit</span><input type="time" id="pcal-time" value="${esc(edit.time)}" enterkeyhint="done"></label><label class="field"><span>Dauer (Min.)</span><input type="number" id="pcal-dur" min="5" max="600" step="5" inputmode="numeric" value="${esc(edit.dur)}" enterkeyhint="done"></label></div>
-    <p class="muted small">Enter oder „Planen“ legt den Termin an; ohne Uhrzeit gilt er für den ganzen Tag.</p>
+    <p class="muted small card__note">Enter oder „Planen“ legt den Termin an; ohne Uhrzeit gilt er für den ganzen Tag.</p>
     ${edit.error ? `<p class="field-error">${esc(edit.error)}</p>` : ""}
     <div class="row"><button class="btn sm primary" data-act="pcal-save">✓ Planen</button><button class="btn sm ghost" data-act="pcal-cancel">Abbrechen</button></div></div>`;
 }

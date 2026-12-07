@@ -157,7 +157,7 @@ function formCard({ fixed = false } = {}) {
     <datalist id="body-methods">${methods.map((x) => `<option value="${esc(x)}">`).join("")}</datalist>
     ${conditionSelect('data-bf="condition"', f.condition ?? "", "Messbedingung (optional)")}
     <label class="field"><span>Notiz (optional)</span><input type="text" data-bf="notes" value="${esc(f.notes)}"></label>
-    <p class="muted small">Je Messgröße und Tag gilt ein Wert – ein vorhandener Wert dieses Tages wird ersetzt.</p>
+    <p class="muted small card__note">Je Messgröße und Tag gilt ein Wert – ein vorhandener Wert dieses Tages wird ersetzt.</p>
     ${autoSaveHtml("body-save", { mode: f.editId ? "edit" : "new" })}
     ${f.editId ? `<button class="btn ghost block" data-act="body-cancel">${f.auto ? "Neuer Wert" : "Fertig"}</button>` : ""}
   </section>`;
@@ -399,7 +399,7 @@ function scaleCard() {
   const sc = S().scale ?? null;
   const rows = sc?.rows ?? null;
   return `<section class="card scale-scan"><h3>Aus Bild übernehmen</h3>
-    <p class="muted small">PDF der Waagen-Auswertung (Hume, „ganze Seite“) oder einen Screenshot wählen. Übernommen wird je Kachel der aktuelle (rechte) Wert für den oben gewählten Tag; Gesundheitspunktzahl, BMR und Herzfrequenz bleiben außen vor. Magermasse in Prozent, Unterhautfettanteil und BMI rechnet die App selbst. Die übernommenen Werte werden sofort gespeichert.</p>
+    <p class="muted small card__note">PDF der Waagen-Auswertung (Hume, „ganze Seite“) oder einen Screenshot wählen. Übernommen wird je Kachel der aktuelle (rechte) Wert für den oben gewählten Tag; Gesundheitspunktzahl, BMR und Herzfrequenz bleiben außen vor. Magermasse in Prozent, Unterhautfettanteil und BMI rechnet die App selbst. Die übernommenen Werte werden sofort gespeichert.</p>
     <label class="btn block ${sc?.busy ? "is-busy" : ""}">${sc?.busy ? "Wird gelesen …" : "PDF einfügen"}<input type="file" accept="image/*,application/pdf,.pdf" data-scale="file" hidden ${sc?.busy ? "disabled" : ""}></label>
     <p class="muted small" id="scale-status" role="status">${esc(sc?.status ?? "")}</p>
     ${
@@ -655,7 +655,7 @@ export function viewBodyEntry() {
       .join("")}
     ${sections.some((sec) => sec.category === "fitness") ? "" : `<section class="card" id="be-fitness"><h3${d.date === today() ? ' data-open="grip"' : ""}>Fitness &amp; Longevity</h3>${gripPanelHtml(d.date)}</section>`}
     <div class="entry-save">${autoSaveHtml("body-day-save", { note: "Jeder Wert wird beim Verlassen des Feldes automatisch gespeichert." })}</div>
-    <p class="muted small">Messmethode und Uhrzeit gelten für alle Werte ihres Bereichs. Ein geleertes Feld entfernt den Wert dieses Tages (auch einen vom PC – er wird dort beim nächsten Abgleich gelöscht).</p>
+    <p class="muted small card__note">Messmethode und Uhrzeit gelten für alle Werte ihres Bereichs. Ein geleertes Feld entfernt den Wert dieses Tages (auch einen vom PC – er wird dort beim nächsten Abgleich gelöscht).</p>
   </main>`;
 }
 

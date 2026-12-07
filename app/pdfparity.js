@@ -143,7 +143,7 @@ export function reportCard(db, card) {
             : `<p class="muted">Keine Einträge im gewählten Zeitraum.</p>`
         }</details>
         <details class="pr-more"><summary class="small">Veränderungen im Zeitraum (${r.changes.length})</summary>
-          <p class="muted small">Messwerte: letzter gegenüber erstem Wert. Tagessummen (z. B. kcal, Volumen): Mittel der zweiten gegenüber der ersten Hälfte der Tage mit Wert.</p>
+          <p class="muted small card__note">Messwerte: letzter gegenüber erstem Wert. Tagessummen (z. B. kcal, Volumen): Mittel der zweiten gegenüber der ersten Hälfte der Tage mit Wert.</p>
           ${r.areas
             .map((a) => {
               const list = r.changes.filter((c) => c.series.area === a);

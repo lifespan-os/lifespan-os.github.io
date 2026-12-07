@@ -64,7 +64,7 @@ function layoutEditorHtml(key, cards, layout) {
     .join("");
   return `<section class="card hl" id="layout-editor">
     <div class="wo-head"><h3>${esc(page)} anpassen</h3><span class="tag">${ids.length} Karten</span></div>
-    <p class="muted small">Haken = Karte wird angezeigt. Mit ↑ ↓ die Reihenfolge ändern. Gilt auch am PC (geht mit „An den PC senden“ zurück). Karten, die es nur am PC gibt, behalten dort ihren Platz.</p>
+    <p class="muted small card__note">Haken = Karte wird angezeigt. Mit ↑ ↓ die Reihenfolge ändern. Gilt auch am PC (geht mit „An den PC senden“ zurück). Karten, die es nur am PC gibt, behalten dort ihren Platz.</p>
     <ul class="set-list">${rows}</ul>
     <div class="row-actions">
       <button class="btn primary" data-act="layout-done">Fertig</button>

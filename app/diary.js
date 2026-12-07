@@ -272,10 +272,9 @@ export function viewDiary() {
     (goal.energyMode === "dynamic" || goal.proteinGPerKg !== null || [goal.energyKcal, goal.proteinG, goal.carbsG, goal.fatG].some((v) => v !== null));
   const energyWithoutGoal = goal !== null && (goal.energyMode === "dynamic" ? energy.totalKcal === null : goal.energyKcal === null);
   const allItems = meals.flatMap((m) => m.items);
+  // Salz seit 1.255.0 auch aus direkt eingetragenen Werten (wie PC 1.0.317)
   const optional = (key) =>
-    key === "saltG"
-      ? D.sumOptional(allItems, key)
-      : withFast(withFast(withFast(D.sumOptional(allItems, key), fast?.values[D.OPTIONAL_KEYS[key]]), D.optionalOf(supps, key)), mealValues[D.OPTIONAL_KEYS[key]]);
+    withFast(withFast(withFast(D.sumOptional(allItems, key), fast?.values[D.OPTIONAL_KEYS[key]]), D.optionalOf(supps, key)), mealValues[D.OPTIONAL_KEYS[key]]);
 
   // ---------------- Karten
   const macroOpen = Boolean(S.macroOpen);
@@ -318,7 +317,7 @@ export function viewDiary() {
 
   const cards = [
     { id: "totals", node: totalsCard },
-    { id: "water", node: waterCard(db, date, goal, foodWaterOf(db, allItems)) },
+    { id: "water", node: waterCard(db, date, goal, foodWaterOf(db, allItems, (mealValues.water ?? 0) + (fast?.values.water ?? 0))) },
     { id: "extras", node: extrasCard(db, date, Boolean(S.extrasOpen)) },
     { id: "micro", node: microCard(catalog, microGroups, micro, refGroup, fast || hasMealValues, fromFoods, db) },
     { id: "fasttrack", empty: !fast, node: fast ? fastCard(catalog, fast, date) : "" },
@@ -383,7 +382,7 @@ export function waterCard(db, date, goal, food = null) {
         ? `<div class="water-card__food"><p class="small">Aus Lebensmitteln: <strong>${esc(D.formatLiters(food.ml))}</strong> · Getränke ${esc(D.formatLiters(day.totalMl))} + Lebensmittel ${esc(D.formatLiters(food.ml))} = <strong>${esc(D.formatLiters(day.totalMl + food.ml))}</strong>${foodInGoal && goalL !== null ? " (zählt zum Trinkziel)" : ""}</p>
           ${food.missing.length ? `<p class="muted small">Ohne Wasserangabe (zählt nicht mit): ${esc(food.missing.slice(0, 4).join(", "))}${food.missing.length > 4 ? ` und ${food.missing.length - 4} weitere` : ""}</p>` : ""}
           <label class="check-row"><input type="checkbox" data-act="water-food-goal" ${foodInGoal ? "checked" : ""}> Wasser aus Lebensmitteln zum Trinkziel zählen</label>
-          <p class="muted small">Die DGE-Empfehlung von etwa 1,5 l gilt für Getränke; rund 0,9 l kommen zusätzlich über das Essen. Deshalb ist der Schalter anfangs aus (gilt für dieses Handy).</p></div>`
+          <p class="muted small card__note">Die DGE-Empfehlung von etwa 1,5 l gilt für Getränke; rund 0,9 l kommen zusätzlich über das Essen. Deshalb ist der Schalter anfangs aus (gilt für dieses Handy).</p></div>`
         : ""
     }
     <p class="card__note card__note--keep">Tippen auf ein leeres Glas trägt es als getrunken ein, Tippen auf ein volles Glas nimmt es wieder heraus.</p>
@@ -437,7 +436,7 @@ export function actFormHtml(a, count) {
     ${
       a.kind === "dish"
         ? `<div class="field"><label for="meal-act-name">Name des Gerichts</label><input id="meal-act-name" type="text" data-diary="act-name" value="${esc(a.name)}" maxlength="80" placeholder="z. B. Skyr-Bowl" autocomplete="off"></div>
-           <p class="muted small">Wird als Vorlage gespeichert (Mengen wie eingetragen) und geht mit „Lebensmittel senden“ an den PC – dort unter „Aus Vorlage einfügen“.</p>`
+           <p class="muted small card__note">Wird als Vorlage gespeichert (Mengen wie eingetragen) und geht mit „Lebensmittel senden“ an den PC – dort unter „Aus Vorlage einfügen“.</p>`
         : `<div class="meal-act__row"><div class="field"><label for="meal-act-date">Tag</label><input id="meal-act-date" type="date" data-diary="act-date" value="${esc(a.date)}"></div>
            <div class="field"><label for="meal-act-meal">Mahlzeit</label><select id="meal-act-meal" data-diary="act-meal">${N.MEAL_TYPES.map(
              (t) => `<option value="${t.value}" ${t.value === a.mealType ? "selected" : ""}>${esc(D.mealTypeLabel(t.value))}</option>`,
@@ -619,7 +618,7 @@ export async function quickAdd(key, items, label) {
 }
 
 /** BLS-Einträge der Lebensmittel als `BlsFood` (wie am PC `bls_food`); `b` = geladener BLS oder null */
-function blsEntries(db, items, b = ensureBls()) {
+export function blsEntries(db, items, b = ensureBls()) {
   const foods = new Map([...db.foods.values()].map((f) => [f.id, { name: f.name, brand: f.brand, notes: f.notes }]));
   const bls = new Map();
   if (b) {
@@ -729,9 +728,9 @@ function blsFoodMicro(db, meals) {
 }
 
 /** Wasser aus den Lebensmitteln eines Tages (1.164.0): eigenes Feld, sonst BLS (wenn er auf dem Handy liegt) */
-function foodWaterOf(db, items) {
+function foodWaterOf(db, items, directG = 0) {
   const { foods, bls } = blsEntries(db, items);
-  return D.foodWater(items, foods, bls);
+  return D.foodWater(items, foods, bls, directG);
 }
 
 /** Eingabe für die Details der Tagessumme (1.164.0, wie DiaryTab am PC 1.0.229) */

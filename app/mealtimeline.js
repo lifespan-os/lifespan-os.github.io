@@ -759,7 +759,7 @@ export function timelineHtml(db, date, slots, glucoseOf = () => "") {
       ${editHtml}
     </div>
     ${sheet}
-    <p class="muted small">Den orangen Knopf an der Achse antippen oder an die passende Uhrzeit ziehen: davor = gegessen, danach = geplant. Mahlzeit nach rechts wischen = bearbeiten, nach links = löschen; Symbol antippen = bearbeiten oder löschen. Grauer Balken = Training; zweimal auf ein geplantes tippen = verschieben, Dauer ändern, löschen. Mit zwei Fingern zoomen.</p>
+    <p class="muted small card__note">Den orangen Knopf an der Achse antippen oder an die passende Uhrzeit ziehen: davor = gegessen, danach = geplant. Mahlzeit nach rechts wischen = bearbeiten, nach links = löschen; Symbol antippen = bearbeiten oder löschen. Grauer Balken = Training; zweimal auf ein geplantes tippen = verschieben, Dauer ändern, löschen. Mit zwei Fingern zoomen.</p>
   </div>`;
 }
 
@@ -1567,7 +1567,7 @@ export const timelineActions = {
     S.mtl = { date, pinned: null, panel: true, key: null };
     S.mtlMenu = null;
     X.rerender();
-    // „Jetzt eintragen“: sofort zur aktuellen Uhrzeit springen (1.254.2, Wunsch des Nutzers 07.12.2026, wie
+    // „Jetzt eintragen“: sofort zur aktuellen Uhrzeit springen (1.255.0, Wunsch des Nutzers 07.12.2026, wie
     // PC 1.0.317) – der Knopf an der Achse steht im oberen Viertel unter dem Kopf, das Feld darunter ist ganz zu sehen
     requestAnimationFrame(() => jumpToHandle());
   },

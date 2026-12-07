@@ -233,7 +233,7 @@ export function areasHtml(areas, consent) {
   return `<section class="card lng-areas-card">
     <h3>Gesamtbild nach Bereichen</h3>
     <p class="muted small card-info">${esc(A.AREA_METHOD)} Grenzen und Quellen stehen bei jedem Wert unter „Grenze und Quelle“.</p>
-    ${consent ? "" : `<p class="muted small">Werte und Grenzen ohne Bewertung. Ampel und Einordnung gibt es mit Einwilligung unter Settings → Hauptziele.</p>`}
+    ${consent ? "" : `<p class="muted small card__note">Werte und Grenzen ohne Bewertung. Ampel und Einordnung gibt es mit Einwilligung unter Settings → Hauptziele.</p>`}
     <div class="lng-areas">${areas
       .map(
         (a) => `<section class="lng-area ${consent && a.status ? AREA_CLASS[a.status] : "is-none"}" aria-label="${esc(a.label)}">

@@ -418,7 +418,7 @@ function machineDetail() {
     <div class="row-actions"><button class="btn sm primary" data-act="train-machine-edit" data-arg="${esc(m.id)}">${m.origin === "app" ? "Bearbeiten" : "Nummer, Notiz, Schlagworte"}</button>${
       m.origin === "app" && !exs.length ? `<button class="btn sm danger" data-act="train-machine-delete" data-arg="${esc(m.id)}">Löschen</button>` : ""
     }</div>
-    ${m.origin === "app" ? "" : `<p class="muted small">Stammdaten und Bilder dieser Maschine kommen aus der Maschinendatenbank (Master-Editor am PC).</p>`}
+    ${m.origin === "app" ? "" : `<p class="muted small card__note">Stammdaten und Bilder dieser Maschine kommen aus der Maschinendatenbank (Master-Editor am PC).</p>`}
   </section>`;
 }
 
@@ -451,7 +451,7 @@ function bioHtml(m) {
     ${missing.length ? `<p class="muted small">Noch nicht hinterlegt: ${esc(missing.join(", "))} – bis dahin gilt der Regler im Modul.</p>` : ""}
     ${body.weightKg !== null && body.weightDate ? `<p class="muted small">Körperdaten aus deinen Angaben${body.heightCm !== null ? `: ${F(body.heightCm, 0)} cm` : ""}, Gewicht ${F(body.weightKg, 1)} kg vom ${fmtDate(body.weightDate)}.</p>` : ""}
     <iframe class="biomech-frame" src="${esc(url)}" title="Biomechanik-Analyse: ${esc(m.displayName)}"></iframe>
-    <p class="muted small">Vereinfachtes 2D-Modell. Maximalkraft nach Anderson et al. 2007 (Hüfte, Knie, Sprunggelenk); Hebel, Drehpunkte und Nockenprofile der Hersteller sind geschätzt, nicht vermessen. Quellen stehen am Ende der Analyse.</p>
+    <p class="muted small card__note">Vereinfachtes 2D-Modell. Maximalkraft nach Anderson et al. 2007 (Hüfte, Knie, Sprunggelenk); Hebel, Drehpunkte und Nockenprofile der Hersteller sind geschätzt, nicht vermessen. Quellen stehen am Ende der Analyse.</p>
   </div>`;
 }
 

@@ -46,7 +46,7 @@ export function viewVendor() {
     ${plan ? previewCard(plan) : ""}
     <section class="card">
       <h3>Paket installieren</h3>
-      <p class="muted small">Lebensmittel und Supplements eines Herstellers – dieselben Pakete wie am PC. Vorhandene Einträge bleiben unverändert, eine neuere Paketversion ergänzt nur Neues.</p>
+      <p class="muted small card__note">Lebensmittel und Supplements eines Herstellers – dieselben Pakete wie am PC. Vorhandene Einträge bleiben unverändert, eine neuere Paketversion ergänzt nur Neues.</p>
       ${
         S.vendorIndex === undefined
           ? `<p class="muted small">Paketliste wird geladen …</p>`

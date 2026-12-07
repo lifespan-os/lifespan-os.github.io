@@ -215,7 +215,7 @@ export function stepsDayHtml(date) {
   return `<section class="card card--training"><div class="wo-head"><h3>Schritte über 24 Stunden</h3></div>${seg}
     <p class="muted small">${esc(F(r.total))} Schritte gemessen${r.peak ? ` · am meisten ${esc(SB.bucketLabel(r.peak.start, size))} Uhr (${esc(F(r.peak.steps))})` : ""} · in ${r.activeBuckets} von ${r.buckets.length} ${size === 60 ? "Stunden" : "Viertelstunden"} unterwegs</p>
     <svg class="steps24" viewBox="0 0 ${Wd} ${Ht}" role="img" aria-label="${esc(`Gemessene Schritte ${size === 60 ? "je Stunde" : "je Viertelstunde"} am ${D.formatDate(date)}`)}"><line x1="${PAD.left}" x2="${Wd - PAD.right}" y1="${PAD.top + plotH}" y2="${PAD.top + plotH}" class="steps24__axis"/>${bars}${ticks}${yl}</svg>
-    <p class="muted small">Gemessene Schritte der Uhr; die Tageszahl oben kann davon abweichen, wenn du sie selbst eingetragen hast.</p></section>`;
+    <p class="muted small card__note">Gemessene Schritte der Uhr; die Tageszahl oben kann davon abweichen, wenn du sie selbst eingetragen hast.</p></section>`;
 }
 
 // ------------------------------------------------------------------ Aktionen
@@ -438,7 +438,7 @@ export function heartDisciplineCard(db) {
     )
     .join("");
   return `<section class="card" id="set-heart-discipline" ${autoAttrs("hd")}><h3>Herzfrequenz je Disziplin</h3>
-    <p class="muted small">Deine Zonen unter Body &amp; Longevity sind Laufzonen. Beim Radfahren (auch Ergometer und Spinning) und beim Schwimmen liegt der Puls bei gleicher Belastung tiefer – Faustformel 10–15 Schläge. Dort zählen deshalb um den Abstand tiefere Zonen: in der Körperkarte, bei „Minuten je Zone“ und in der Cardio-Auswertung. Eigene Rad-Zonen aus einer Leistungsdiagnostik gehen vor.</p>
+    <p class="muted small card__note">Deine Zonen unter Body &amp; Longevity sind Laufzonen. Beim Radfahren (auch Ergometer und Spinning) und beim Schwimmen liegt der Puls bei gleicher Belastung tiefer – Faustformel 10–15 Schläge. Dort zählen deshalb um den Abstand tiefere Zonen: in der Körperkarte, bei „Minuten je Zone“ und in der Cardio-Auswertung. Eigene Rad-Zonen aus einer Leistungsdiagnostik gehen vor.</p>
     <div class="field"><label for="hd-offset">Abstand Laufen → Rad und Schwimmen</label><div class="input-unit"><input id="hd-offset" inputmode="decimal" data-hd="offset" value="${val("offset", s.offset)}"><span class="unit">Schläge/min</span></div>${err.offset ? `<p class="field-error">${esc(err.offset)}</p>` : `<p class="muted small">Voreinstellung ${fmt(HD.DEFAULT_DISCIPLINE_OFFSET)}.</p>`}</div>
     <div class="table-scroll"><table class="hd-table"><thead><tr><th>Zone</th><th>Laufen</th><th>Rad (eigene Werte)</th><th>Schwimmen</th></tr></thead><tbody>${rows}</tbody></table></div>
     ${run.some((z) => z) ? "" : `<p class="muted small">Noch keine Laufzonen hinterlegt – Rad und Schwimmen rechnen erst mit Zonen unter Body &amp; Longevity → Vitalwerte (oder mit allen fünf eigenen Rad-Zonen).</p>`}

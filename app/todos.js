@@ -442,7 +442,7 @@ function scheduleCard(date) {
         })
         .join("")}</ol>
       ${mode === "month" ? `<label class="hrt-check__item"><input type="checkbox" data-sched="empty" ${S.schedEmpty ? "checked" : ""}><span>Auch Tage ohne Termine zeigen</span></label>` : ""}
-      <p class="muted small">Tägliche Erinnerungen (Wiegen, Supplements) stellst du am PC ein; hier erscheinen Alarme mit eigenem Termin (nächste Hormongabe).</p>`
+      <p class="muted small card__note">Tägliche Erinnerungen (Wiegen, Supplements) stellst du am PC ein; hier erscheinen Alarme mit eigenem Termin (nächste Hormongabe).</p>`
     : "";
   return `<section class="card schedule">
     <button class="lab-group__toggle" data-act="sched-open" aria-expanded="${open}"><strong>${mode === "week" ? "Wochenübersicht" : "Monatsübersicht"}</strong><span class="muted small">${open ? "▴" : "▾"}</span></button>
@@ -517,9 +517,9 @@ export function viewChecklistEdit() {
     return `${X.header("Checkliste importieren", { back: "todos" })}<main class="wrap"><section class="card">
       <div class="field"><label>Aus einer Datei (Excel .xlsx, .csv, .txt, .md)</label>
         <label class="btn block">Datei auswählen …<input type="file" data-cl="file" accept=".xlsx,.xlsm,.xls,.csv,.txt,.md,.text" hidden></label>
-        <p class="muted small">Excel: erstes Tabellenblatt; die Spalte „Aufgabe“/„To-do“ (sonst die Spalte mit den meisten Texten) wird übernommen, eine Spalte „Erledigt“/„Status“ mit x, ✓ oder „ja“ setzt Haken.</p></div>
+        <p class="muted small card__note">Excel: erstes Tabellenblatt; die Spalte „Aufgabe“/„To-do“ (sonst die Spalte mit den meisten Texten) wird übernommen, eine Spalte „Erledigt“/„Status“ mit x, ✓ oder „ja“ setzt Haken.</p></div>
       <div class="field"><label for="cl-text">Aus Apple Notizen (Text einfügen)</label><textarea id="cl-text" data-cl="text" rows="6">${esc(f.text ?? "")}</textarea>
-        <p class="muted small">In Notizen die Notiz markieren, kopieren und hier einfügen. Die erste Zeile wird zum Namen; Kästchen ☐/☑ und - [ ]/- [x] werden erkannt.</p></div>
+        <p class="muted small card__note">In Notizen die Notiz markieren, kopieren und hier einfügen. Die erste Zeile wird zum Namen; Kästchen ☐/☑ und - [ ]/- [x] werden erkannt.</p></div>
       <div class="row-actions"><button class="btn primary" data-act="cl-from-text">Text übernehmen</button><button class="btn" data-go="todos">Abbrechen</button></div>
       ${f.error ? `<p class="field-error">${esc(f.error)}</p>` : ""}
     </section></main>`;

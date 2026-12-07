@@ -314,7 +314,7 @@ function workoutTargetsHtml(db) {
     .join("");
   return `<div class="set-wt" id="set-workout-targets">
     <h4 class="set-wt__title">Workout-Richtwerte</h4>
-    <p class="muted small">Richtwerte für die Hinweise im Tagesverlauf bei Krafttraining und intensivem Cardio. Pro kg rechnet mit deinem letzten Gewicht; ohne Gewicht gelten die festen Gramm.</p>
+    <p class="muted small card__note">Richtwerte für die Hinweise im Tagesverlauf bei Krafttraining und intensivem Cardio. Pro kg rechnet mit deinem letzten Gewicht; ohne Gewicht gelten die festen Gramm.</p>
     <div class="segmented set-wt__mode" role="radiogroup" aria-label="Post-Workout bemessen">
       <button type="button" role="radio" aria-checked="${d.mode === "fixed"}" class="${d.mode === "fixed" ? "is-active" : ""}" data-act="wt-mode" data-arg="fixed">Feste Gramm</button>
       <button type="button" role="radio" aria-checked="${d.mode === "perKg"}" class="${d.mode === "perKg" ? "is-active" : ""}" data-act="wt-mode" data-arg="perKg">Pro kg Körpergewicht</button>
@@ -438,7 +438,7 @@ function quickCard() {
   const items = DP.quickItems(QUICK, p.quick, { all: true });
   return `<section class="card" id="set-quick">
     <h3>Schnellerfassung</h3>
-    <p class="muted small">Was das „+“ in der unteren Leiste anbietet und in welcher Reihenfolge.</p>
+    <p class="muted small card__note">Was das „+“ in der unteren Leiste anbietet und in welcher Reihenfolge.</p>
     <ul class="set-list">${items
       .map(
         (q, i) => `<li class="set-order">
@@ -455,7 +455,7 @@ function quickCard() {
 function layoutsCard() {
   return `<section class="card" id="set-layouts">
     <h3>Bereiche anordnen</h3>
-    <p class="muted small">Auf jeder Seite: eine Karte <b>3 Sekunden halten</b> – alle Karten klappen zu und wackeln. Dann ziehen und ablegen, mit dem Auge aus- oder einblenden, oben „Fertig“. „Standard“ stellt die Seite zurück. Gilt für dieses Handy.</p>
+    <p class="muted small card__note">Auf jeder Seite: eine Karte <b>3 Sekunden halten</b> – alle Karten klappen zu und wackeln. Dann ziehen und ablegen, mit dem Auge aus- oder einblenden, oben „Fertig“. „Standard“ stellt die Seite zurück. Gilt für dieses Handy.</p>
   </section>`;
 }
 

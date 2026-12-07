@@ -53,7 +53,7 @@ export function hrtTab() {
         )
         .join("")}</ul>
       ${sites.length ? `<p class="muted small">Zuletzt verwendete Orte: ${sites.map((s) => `${esc(s.site)} (${esc(D.formatDate(s.date))})`).join(" · ")}</p>` : ""}
-      <p class="muted small">Zählungen und Summen deiner durchgeführten Gaben; Ø Abstand = mittlerer Abstand zwischen aufeinanderfolgenden Gabetagen. Keine Bewertung.</p>
+      <p class="muted small card__note">Zählungen und Summen deiner durchgeführten Gaben; Ø Abstand = mittlerer Abstand zwischen aufeinanderfolgenden Gabetagen. Keine Bewertung.</p>
     </section>`
         : ""
     }
@@ -301,7 +301,7 @@ export function levelsTab() {
   const measurand = available.includes(S.levelMeasurand) ? S.levelMeasurand : (available[0] ?? null);
   const rangeDays = S.levelRange ?? 90;
   if (!measurand) {
-    return `<section class="card"><h3>Noch kein Verlauf</h3><p class="muted">Der Wirkstoffspiegel wird aus deinen durchgeführten Gaben im Reiter „HRT“ gerechnet. Trage dort eine Gabe ein, z. B. Testosteron Enantat in mg.</p>
+    return `<section class="card"><h3>Noch kein Verlauf</h3><p class="muted card__note">Der Wirkstoffspiegel wird aus deinen durchgeführten Gaben im Reiter „HRT“ gerechnet. Trage dort eine Gabe ein, z. B. Testosteron Enantat in mg.</p>
       ${ignored.length ? `<p class="muted small">Nicht berücksichtigt: ${esc(ignoredText(ignored))}.</p>` : ""}</section>`;
   }
   const nowMs = HL().nowWallClockMs();
@@ -333,7 +333,7 @@ export function levelsTab() {
       <div class="table-scroll"><table class="data-table"><thead><tr><th>Blutabnahme</th><th class="tnum">gemessen</th><th class="tnum">Modell (angepasst)</th></tr></thead><tbody>
       ${cal.rows.map((r) => `<tr><td>${esc(D.formatDate(r.date))}${r.time ? ` <span class="muted small">${esc(r.time)}</span>` : ""}</td><td class="tnum">${esc(D.lab.formatLabNumber(r.measured))}</td><td class="tnum">${esc(D.lab.formatLabNumber(Math.round(r.estimated * 100) / 100))}</td></tr>`).join("")}
       </tbody></table></div>
-      <p class="muted small">Das Modell wird an die gemessenen Werte angepasst (ein Wert: nur Faktor; ab zwei Werten zusätzlich ein Grundspiegel). Trotzdem eine Schätzung, keine Messung.</p></section>`
+      <p class="muted small card__note">Das Modell wird an die gemessenen Werte angepasst (ein Wert: nur Faktor; ab zwei Werten zusätzlich ein Grundspiegel). Trotzdem eine Schätzung, keine Messung.</p></section>`
         : ""
     }
     ${doseContextHtml(entries(), events, measurand)}
@@ -341,7 +341,7 @@ export function levelsTab() {
       <div class="table-scroll"><table class="data-table"><thead><tr><th>Art</th><th class="tnum">Wirkstoffanteil</th><th class="tnum">Höchstwert nach</th><th class="tnum">Halbwertszeit</th></tr></thead><tbody>
       ${subs.map((s) => `<tr><td>${esc(s.name)}${s.note ? `<br><span class="muted small">${esc(s.note)}</span>` : ""}</td><td class="tnum">${esc(D.formatNumber(s.esterFraction * s.bioavailability * 100, 0))} %</td><td class="tnum">${esc(durationText(s.tmaxDays))}</td><td class="tnum">${esc(durationText(s.halfLifeDays))}</td></tr>`).join("")}
       </tbody></table></div>
-      <p class="muted small">Werte aus Fachinformationen und Literatur; sie schwanken von Person zu Person deutlich. Der Wirkstoffanteil berücksichtigt den Ester und, wo nötig, die Aufnahme ins Blut.</p>
+      <p class="muted small card__note">Werte aus Fachinformationen und Literatur; sie schwanken von Person zu Person deutlich. Der Wirkstoffanteil berücksichtigt den Ester und, wo nötig, die Aufnahme ins Blut.</p>
     </section>`;
 }
 

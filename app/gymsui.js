@@ -159,7 +159,7 @@ export function planGymSelectHtml(draft) {
   return `<div class="field"><label for="plan-gym">Gym</label>
     <select id="plan-gym" data-plan="gymId"><option value="">Ohne festes Gym</option>${options
       .map(([id, name]) => `<option value="${esc(id)}" ${id === value ? "selected" : ""}>${esc(name)}</option>`)
-      .join("")}</select><p class="muted small">Beim Start eines Trainingstags wird dieses Gym für die Einheit vorgewählt.</p></div>`;
+      .join("")}</select><p class="muted small card__note">Beim Start eines Trainingstags wird dieses Gym für die Einheit vorgewählt.</p></div>`;
 }
 
 // ------------------------------------------------------------------ Reiter „Meine Gyms“
@@ -446,7 +446,7 @@ function detailHtml(g, active) {
     ${filtersHtml(S)}
     <div class="field gym-pick__search"><label for="gym-q">Maschine hinzufügen</label>
       <input id="gym-q" type="search" data-gym="query" placeholder="Name, Hersteller, Muskel oder Nummer …" value="${esc(S.gymQuery ?? "")}" autocomplete="off">
-      <p class="muted small">Bereits trainierte Maschinen stehen oben. Bild antippen = Großansicht, Zeile antippen = auswählen, „Zum Gym“ = sofort aufnehmen. 📷 = Maschine per Foto finden.</p></div>
+      <p class="muted small card__note">Bereits trainierte Maschinen stehen oben. Bild antippen = Großansicht, Zeile antippen = auswählen, „Zum Gym“ = sofort aufnehmen. 📷 = Maschine per Foto finden.</p></div>
     <div id="gym-image" class="gs-image">${imageSearchHtml("gym")}</div>
     <div id="gym-hits">${hitsHtml(hits)}</div>
     <div id="gym-rows">${gymRowsHtml(S, g)}</div>

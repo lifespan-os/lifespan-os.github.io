@@ -387,7 +387,7 @@ export function heartTabHtml(catalog, state = {}) {
   const from = shift(t, -(days - 1));
   const w = wearableOf(catalog);
   if (w.heart.length + w.sleep.length + w.recovery.length === 0) {
-    return `<section class="card"><div class="empty-state"><p><strong>Noch keine Herzdaten</strong></p><p class="muted small">Herzfrequenz über den Tag, Nachtwerte und die Zeit in deinen Trainingszonen kommen von einer Uhr: am PC per Abgleich (Import/Export → Polar) oder als Datei (Import/Export → Geräte-Import, je nach Hersteller mit Verlauf über den Tag); nach dem nächsten Export erscheinen sie hier.</p><p class="muted small">Ohne Uhr geht es auch: Ruhepuls und HRV misst du morgens mit einem Brustgurt (Recovery → ANS-Werte erfassen) oder trägst sie von Hand ein. Sie fließen in die Tagesaussage ein.</p></div></section>`;
+    return `<section class="card"><div class="empty-state"><p><strong>Noch keine Herzdaten</strong></p><p class="muted small card__note">Herzfrequenz über den Tag, Nachtwerte und die Zeit in deinen Trainingszonen kommen von einer Uhr: am PC per Abgleich (Import/Export → Polar) oder als Datei (Import/Export → Geräte-Import, je nach Hersteller mit Verlauf über den Tag); nach dem nächsten Export erscheinen sie hier.</p><p class="muted small card__note">Ohne Uhr geht es auch: Ruhepuls und HRV misst du morgens mit einem Brustgurt (Recovery → ANS-Werte erfassen) oder trägst sie von Hand ein. Sie fließen in die Tagesaussage ein.</p></div></section>`;
   }
   const inPeriod = (list) => list.filter((x) => x.date >= from && x.date <= t);
   const lastDay = [w.heart.at(-1)?.date, w.days.filter((d) => d.stepSamples).at(-1)?.date].filter(Boolean).sort().at(-1) ?? t;
@@ -443,7 +443,7 @@ export function heartTabHtml(catalog, state = {}) {
           <label class="toggle"><input type="checkbox" data-heart="hideSteps" ${hide.steps ? "" : "checked"} ${hasSteps ? "" : "disabled"}> <span style="color:${COLOR.nutrition}">■</span> Schritte je 5 Minuten</label>
         </div>
         <div class="chart-zoomable" data-chart-zoom="${esc(`Herzfrequenz und Schritte · ${D.formatDate(day)}`)}" role="button" tabindex="0" aria-label="Grafik groß im Querformat anzeigen">${timelineSvg(hd?.samples ?? [], stepSamples, hide)}<span class="chart-zoomable__hint muted small">Antippen: groß im Querformat</span></div>
-        ${hasSteps ? "" : `<p class="muted small">Schritte über den Tag gibt es ab der Synchronisierung mit PC-Version 1.0.130 (Polar) oder aus dem Apple-Health-Export.</p>`}`
+        ${hasSteps ? "" : `<p class="muted small card__note">Schritte über den Tag gibt es ab der Synchronisierung mit PC-Version 1.0.130 (Polar) oder aus dem Apple-Health-Export.</p>`}`
           : ""
       }
       ${
@@ -492,7 +492,7 @@ export function heartTabHtml(catalog, state = {}) {
     ${loadHtml(w, from)}
     ${biosensingHtml(inPeriod(w.biosensing))}
     ${associationsHtml(w)}
-    <p class="muted small">Quelle: Polar (am PC unter Import/Export → Polar). Nur Messwerte und Rechnungen, keine medizinische Bewertung.</p>`;
+    <p class="muted small card__note">Quelle: Polar (am PC unter Import/Export → Polar). Nur Messwerte und Rechnungen, keine medizinische Bewertung.</p>`;
 }
 
 /** Sleep → Gemessene Nächte (nur wenn im Zeitraum vorhanden). `logs` = eigene Nächte wie am PC. */
@@ -641,7 +641,7 @@ function nightDetailHtml(n, w, caffeine = null, infoOpen = null) {
             .join("")}</ul>`
         : "";
     })()}
-    <p class="muted small">Der Ø Puls stammt aus den ersten Stunden des Schlafs. Am PC wird er als Ruhepuls (nachts, Methode Polar) in Body &amp; Longevity eingetragen, wenn für den Tag noch keiner erfasst ist. Fehlt Nightly Recharge, trägt der PC Ruhepuls und HRV als Ersatzwert aus den Herzdaten der Nacht ein; eine Messung von Polar, dem Brustgurt oder eine eigene Eingabe ersetzt ihn.</p>`
+    <p class="muted small card__note">Der Ø Puls stammt aus den ersten Stunden des Schlafs. Am PC wird er als Ruhepuls (nachts, Methode Polar) in Body &amp; Longevity eingetragen, wenn für den Tag noch keiner erfasst ist. Fehlt Nightly Recharge, trägt der PC Ruhepuls und HRV als Ersatzwert aus den Herzdaten der Nacht ein; eine Messung von Polar, dem Brustgurt oder eine eigene Eingabe ersetzt ihn.</p>`
     : "";
   const swLines = sw
     ? [
@@ -829,7 +829,7 @@ export function workoutHeartHtml(h) {
     ${exerciseSvg(h.points)}
     <p class="muted small">Ø ${num(h.hrAvg)} /min · max ${num(h.hrMax)} /min${h.rrRmssd != null ? ` · HRV im Training (RMSSD) ${num(h.rrRmssd)} ms` : ""}</p>
     ${workoutZonesLine(h)}
-    ${h.kind === "day" ? `<p class="muted small">Aus den ganztägigen Werten der Uhr (Polar: alle 5 Minuten) – für einen genauen Verlauf das Training auf der Uhr starten.</p>` : ""}
+    ${h.kind === "day" ? `<p class="muted small card__note">Aus den ganztägigen Werten der Uhr (Polar: alle 5 Minuten) – für einen genauen Verlauf das Training auf der Uhr starten.</p>` : ""}
   </div>`;
 }
 

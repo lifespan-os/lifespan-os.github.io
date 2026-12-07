@@ -191,7 +191,7 @@ function flagsCard(c) {
       c.flags.length
         ? `<ul class="cycle-flags">${c.flags
             .map((f) => `<li class="${f.level === "warn" ? "is-warn" : ""}"><p>${esc(f.text)}</p>${c.consent ? `<p class="cycle-flags__advice">${esc(f.advice)}</p>` : ""}<p class="muted small">Grundlage: ${esc(f.basis)}</p></li>`)
-            .join("")}</ul>${c.consent ? "" : `<p class="muted small">Einordnung und Empfehlung erscheinen mit der Einwilligung (Settings → Hauptziele).</p>`}`
+            .join("")}</ul>${c.consent ? "" : `<p class="muted small card__note">Einordnung und Empfehlung erscheinen mit der Einwilligung (Settings → Hauptziele).</p>`}`
         : `<p class="muted">Keine Auffälligkeiten in den erfassten Zyklen (Normalbereiche nach FIGO).</p>`
     }</section>`;
 }
@@ -253,7 +253,7 @@ function linksCard(c) {
         }).join("")}</div></div>`;
       })
       .join("")}
-    <p class="muted small">Mittelwerte deiner eigenen Messungen je Phase. In der Lutealphase liegen Ruhepuls und Temperatur meist etwas höher und die HRV etwas niedriger – das ist normal.</p>
+    <p class="muted small card__note">Mittelwerte deiner eigenen Messungen je Phase. In der Lutealphase liegen Ruhepuls und Temperatur meist etwas höher und die HRV etwas niedriger – das ist normal.</p>
   </section>`;
 }
 
@@ -312,7 +312,7 @@ function profileCard() {
     <fieldset class="fast-group"><legend>Diagnosen</legend>${C()
       .DIAGNOSES.map((x) => `<label class="cycle-check"><input type="checkbox" data-cyclep="dx" data-arg="${esc(x.key)}" ${p.diagnoses.includes(x.key) ? "checked" : ""}> ${esc(x.label)}</label>`)
       .join("")}</fieldset>
-    <p class="muted small">Medikamente trägst du im Protokoll ein, Östradiol und Progesteron als Hormontherapie unter HRT. Schwangerschaft und Stillzeit stehen unter Settings → Profil.</p>
+    <p class="muted small card__note">Medikamente trägst du im Protokoll ein, Östradiol und Progesteron als Hormontherapie unter HRT. Schwangerschaft und Stillzeit stehen unter Settings → Profil.</p>
     <div class="row-actions"><button class="btn primary" data-act="cycle-profile-save">Speichern</button></div>
   </section>`;
 }

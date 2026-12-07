@@ -12,12 +12,22 @@ import * as FT from "./fastdata.js";
 import * as CF from "./caffeinedata.js";
 import * as QM from "./quickmeal.js";
 import { buildDb, nutrientCatalog } from "./diary.js";
+import { initValuesImport, valuesImportActions, valuesImportHtml } from "./nutriimport.js";
 
 let H = null; // Helfer aus food.js: X, F, esc, today, trackDate, persist, quickData, startAmount, timeFieldHtml, mealOptions, foodResults
 
 /** Wird einmal von food.js aufgerufen. */
 export function initPlate(helpers) {
   H = helpers;
+  // Nährwerte aus Bild oder Video (1.255.0): Werte wie ein Schnelleintrag auf den Teller
+  initValuesImport({
+    ...helpers,
+    addValues: (values) => {
+      const p = P();
+      for (const [k, v] of Object.entries(values)) p.quickValues[k] = Math.round(((p.quickValues[k] ?? 0) + v) * 1000) / 1000;
+      if (!p.quickNames.includes("Aus Bild")) p.quickNames.push("Aus Bild");
+    },
+  });
 }
 
 const MB = () => D.mealBuilder;
@@ -152,7 +162,7 @@ function quickFormHtml(p) {
         <div class="plt-q__box${d.required ? " is-req" : ""}${err ? " is-err" : ""}"><input id="pltq-${d.field}" type="text" inputmode="decimal" data-pltq="${d.field}" value="${esc(p.quick[d.field])}" placeholder="${esc(ph)}"><span>${esc(d.unit)}</span></div></div>`;
     })
     .join("");
-  return `<p class="muted small">Werte wie auf der Packung oder vom Restaurant. Pflicht sind nur <b>Fett, Kohlenhydrate und Protein</b> – 0 ist erlaubt.</p>
+  return `<p class="muted small card__note">Werte wie auf der Packung oder vom Restaurant. Pflicht sind nur <b>Fett, Kohlenhydrate und Protein</b> – 0 ist erlaubt.</p>
     <div class="field"><label for="pltq-name">Bezeichnung (optional)</label><input id="pltq-name" type="text" data-pltq="name" maxlength="60" value="${esc(p.quick.name)}" placeholder="z. B. Pizza im Restaurant"></div>
     <div class="plt-q__grid">${fields}</div>
     <p class="small ${blocked ? "plt-q__warn" : "muted"}" id="plt-q-hint">${esc(hint)}</p>
@@ -298,6 +308,7 @@ export function plateCardHtml() {
   const search = `<div class="plt-searchbar"><div class="plt-searchbar__row"><input id="food-q" type="search" placeholder="${planned ? "Lebensmittel oder Gericht suchen" : "Lebensmittel, Gericht, Supplement, Koffein …"}" value="${esc(s.query)}" autocomplete="off" enterkeyhint="search">${planned ? "" : `<button type="button" class="btn sm plt-scan ${s.scanMenu ? "is-active" : ""}" data-act="plt-scan" aria-expanded="${!!s.scanMenu}" aria-label="Scannen: Strichcode, Mahlzeit-Foto mit KI oder Etikett" title="Scannen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg></button>`}<button type="button" class="btn sm plt-searchbar__done" data-act="plt-search-done">Fertig</button></div>
       ${!planned && s.scanMenu ? scanMenuHtml() : ""}
       <div id="plt-mini" class="plt-mini">${miniHtml(p)}</div></div>
+      ${!planned ? valuesImportHtml(N.parseMealKey(s.mealType).name ?? N.mealLabel(s.mealType)) : ""}
       <div id="plt-favs" ${String(s.query ?? "").trim() ? "hidden" : ""}>${favHtml}</div>
       <div class="list" id="food-results">${H.foodResults(s.query, "plt-add")}</div>
       <div class="plt-search-extra">${H.foodDupHtml()}</div>`;
@@ -541,11 +552,13 @@ function scanMenuHtml() {
       <button type="button" class="btn" data-act="food-barcode-live">Strichcode scannen</button>
       <label class="btn" for="scan-ai">Mahlzeit-Foto mit KI</label><input id="scan-ai" type="file" accept="image/*" capture="environment" hidden>
       <label class="btn" for="scan-label">Etikett scannen</label><input id="scan-label" type="file" accept="image/*" capture="environment" hidden>
-      <p class="muted small">Gefunden oder neu angelegt → Menge wählen → eintragen. Das Mahlzeit-Foto geht erst nach „Mit KI erkennen“ an Google (eigener Gemini-Schlüssel).</p>
+      <label class="btn" for="scan-values">Nährwerte aus Bild oder Video</label><input id="scan-values" type="file" accept="image/*,video/*" multiple hidden>
+      <p class="muted small card__note">Gefunden oder neu angelegt → Menge wählen → eintragen. Das Mahlzeit-Foto geht erst nach „Mit KI erkennen“ an Google (eigener Gemini-Schlüssel).</p>
     </div>`;
 }
 
 export const plateActions = {
+  ...valuesImportActions,
   "plt-scan": () => {
     const s = H.F();
     s.scanMenu = !s.scanMenu;

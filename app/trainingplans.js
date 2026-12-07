@@ -106,7 +106,7 @@ export function planEditor() {
     ${planGymSelectHtml(draft)}${fieldError(errors, "gymId")}
     ${planIconPickerHtml(draft)}${fieldError(errors, "icon")}
     <h4>Trainingstage</h4>
-    <p class="muted small">Übungen fügst du wie in einem normalen Training hinzu (Sätze, Pause, Notiz). Für einen Cardioplan wählst du Cardio-Übungen wie Laufband oder Rad.</p>
+    <p class="muted small card__note">Übungen fügst du wie in einem normalen Training hinzu (Sätze, Pause, Notiz). Für einen Cardioplan wählst du Cardio-Übungen wie Laufband oder Rad.</p>
     ${fieldError(errors, "days")}
     ${draft.days
       .map((day, di) => {
@@ -209,7 +209,7 @@ export function planDayEditor(draft, di, errors) {
 export function planPickerResults(q) {
   const S = X.S;
   const query = String(q ?? "").trim().toLowerCase();
-  if (!query) return `<p class="muted small">Sucht in Übungen (Name, Muskelgruppe, Gerät) und Maschinen (Name, Hersteller, Nummer).</p>`;
+  if (!query) return `<p class="muted small card__note">Sucht in Übungen (Name, Muskelgruppe, Gerät) und Maschinen (Name, Hersteller, Nummer).</p>`;
   const exs = [...S.catalog.exercises, ...(S.localExercises ?? [])].filter((e) => !e.archived);
   const hit = (txt) => query.split(/\s+/).every((w) => txt.includes(w));
   const exHits = exs

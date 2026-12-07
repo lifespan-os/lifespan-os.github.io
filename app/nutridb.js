@@ -100,7 +100,7 @@ export function viewFoodDb() {
       <div class="field"><label for="fdb-q">Suchen</label><input id="fdb-q" type="search" data-fdb="query" value="${esc(st.query)}" placeholder="Name oder Marke" autocomplete="off"></div>
       <div class="field"><label for="fdb-sort">Sortieren</label><select id="fdb-sort" data-fdb="sort">${N.FOOD_SORTS.map(([v, l]) => `<option value="${v}" ${v === st.sort ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div>
       <label class="goal-check"><input type="checkbox" data-fdb="archived" ${st.archived ? "checked" : ""}> Archivierte anzeigen</label>
-      <p class="muted small">Archivierte vom PC kennt das Handy nur, soweit Mahlzeiten sie verwenden. Neue Lebensmittel: Etikett scannen oder Werte selbst eintragen.</p>
+      <p class="muted small card__note">Archivierte vom PC kennt das Handy nur, soweit Mahlzeiten sie verwenden. Neue Lebensmittel: Etikett scannen oder Werte selbst eintragen.</p>
       <div class="row"><button class="btn primary" data-act="fdb-new">Neues Lebensmittel</button><button class="btn" data-go="food">Etikett scannen</button></div>
     </section>
     <section class="card">
@@ -150,7 +150,7 @@ export function viewOffDb() {
       S.offInfo
         ? `<section class="card">
       <div class="field"><label for="offdb-q">Produkt suchen</label><input id="offdb-q" type="search" data-offdb="q" value="${esc(q)}" placeholder="z. B. Skyr, Haferdrink, 4011800…" autocomplete="off"></div>
-      <p class="muted small">Tippen öffnet das Formular „Neues Lebensmittel“ mit den Werten – prüfen, ändern, speichern.</p>
+      <p class="muted small card__note">Tippen öffnet das Formular „Neues Lebensmittel“ mit den Werten – prüfen, ändern, speichern.</p>
       <div class="list" id="offdb-results">${offSearchHtml(q)}</div>
     </section>`
         : ""
@@ -224,7 +224,7 @@ export function viewSuppCompare() {
       <label class="goal-check"><input type="checkbox" data-sdb="cmpShared" ${only ? "checked" : ""}> Nur gemeinsame Inhaltsstoffe</label>
       <div class="cmp-scroll"><table class="cmp-table"><thead><tr><th>Inhaltsstoff</th>${chosen.map((s) => `<th>${esc(s.name)}<span class="muted small">${esc(SB.perServingLabel(s.servingAmount, s.unit))}</span></th>`).join("")}</tr></thead>
       <tbody>${rows.length ? rows.join("") : `<tr><td colspan="${chosen.length + 1}" class="muted">${only ? "Kein gemeinsamer Inhaltsstoff." : "Keine Inhaltsstoffe eingetragen."}</td></tr>`}</tbody></table></div>
-      <p class="muted small">„–“: dieses Supplement enthält den Inhaltsstoff nicht. Der höchste Wert einer Zeile ist hervorgehoben. Bei mehr Spalten lässt sich die Tabelle seitlich wischen.</p>
+      <p class="muted small card__note">„–“: dieses Supplement enthält den Inhaltsstoff nicht. Der höchste Wert einer Zeile ist hervorgehoben. Bei mehr Spalten lässt sich die Tabelle seitlich wischen.</p>
     </section>
   </main>`;
 }
@@ -249,9 +249,9 @@ export function viewSuppDb() {
       <div class="field"><label for="sdb-q">Suchen</label><input id="sdb-q" type="search" data-sdb="query" value="${esc(st.query)}" placeholder="Name oder Hersteller" autocomplete="off"></div>
       <label class="goal-check"><input type="checkbox" data-sdb="archived" ${st.archived ? "checked" : ""}> Archivierte anzeigen</label>
       <button class="btn primary block" data-act="sdb-new">Neues Supplement</button>
-      <p class="muted small">Eintrag antippen zeigt alle Inhaltsstoffe; das Kästchen links nimmt ihn in den Vergleich.</p>
+      <p class="muted small card__note">Eintrag antippen zeigt alle Inhaltsstoffe; das Kästchen links nimmt ihn in den Vergleich.</p>
       <div class="list" id="sdb-list">${shown.length ? shown.map((s) => suppRowHtml(s, db)).join("") : `<p class="empty">${st.query.trim() ? "Nichts gefunden." : "Noch keine Supplemente."}</p>`}</div>
-      <p class="muted small">Archivierte vom PC kennt das Handy nur, soweit Einnahmen oder Stacks sie verwenden.</p>
+      <p class="muted small card__note">Archivierte vom PC kennt das Handy nur, soweit Einnahmen oder Stacks sie verwenden.</p>
     </section>
     <section class="card" id="sdb-stacks">
       <div class="wo-head"><h3>Supplement-Stacks</h3><button class="btn sm primary" data-act="stk-new">Neuer Stack</button></div>
@@ -266,7 +266,7 @@ export function viewSuppDb() {
               .join("")
           : `<p class="muted small">Noch keine Stacks.</p>`
       }</div>
-      <p class="muted small">Ein Stack fasst Supplements zusammen, die du oft gemeinsam nimmst – im Tagebuch trägst du ihn mit einem Tipp ein.</p>
+      <p class="muted small card__note">Ein Stack fasst Supplements zusammen, die du oft gemeinsam nimmst – im Tagebuch trägst du ihn mit einem Tipp ein.</p>
     </section>
     ${cmpBarHtml()}
   </main>`;

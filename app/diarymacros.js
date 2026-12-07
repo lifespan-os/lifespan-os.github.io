@@ -75,7 +75,7 @@ function completenessHtml(input) {
           `<ul class="muted small md__missing">${c.incomplete
             .slice(0, 12)
             .map((f) => `<li>${esc(f.name)} (${F(f.amount)} ${esc(f.unit)}): ${esc(f.missing.join(", "))}</li>`)
-            .join("")}${n > 12 ? `<li>und ${n - 12} weitere</li>` : ""}</ul><p class="muted small">Ergänzen: am PC beim Lebensmittel „Passender BLS-Eintrag“, am Handy unter Datenbanken → Lebensmittel → bearbeiten.</p>`,
+            .join("")}${n > 12 ? `<li>und ${n - 12} weitere</li>` : ""}</ul><p class="muted small card__note">Ergänzen: am PC beim Lebensmittel „Passender BLS-Eintrag“, am Handy unter Datenbanken → Lebensmittel → bearbeiten.</p>`,
         )
       : ""
   }</div>`;
@@ -151,7 +151,7 @@ function detailHtml(input, days, date, k) {
                 : "";
             })
             .join("") +
-          `<p class="muted small">Aus dem Aminogramm der Lebensmittel (Hersteller bzw. BLS) und den Supplements; Lebensmittel ohne Angabe zählen nicht mit.</p>`
+          `<p class="muted small card__note">Aus dem Aminogramm der Lebensmittel (Hersteller bzw. BLS) und den Supplements; Lebensmittel ohne Angabe zählen nicht mit.</p>`
         : ""
     }
     ${

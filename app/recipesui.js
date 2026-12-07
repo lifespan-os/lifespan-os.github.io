@@ -123,7 +123,7 @@ function importCardHtml() {
   const p = imp?.plan;
   return `<section class="card" id="rcp-import">
     <h3>Rezepte übernehmen</h3>
-    <p class="muted small">Eine geteilte Rezeptdatei (.lsrezept) vom PC oder von einem anderen Handy übernehmen. Zutaten, die es schon gibt, werden verknüpft; nur Fehlendes wird angelegt. Ein Rezept mit gleichem Namen wird nie überschrieben, es bekommt eine Nummer.</p>
+    <p class="muted small card__note">Eine geteilte Rezeptdatei (.lsrezept) vom PC oder von einem anderen Handy übernehmen. Zutaten, die es schon gibt, werden verknüpft; nur Fehlendes wird angelegt. Ein Rezept mit gleichem Namen wird nie überschrieben, es bekommt eine Nummer.</p>
     ${
       p
         ? `<p><b>${esc(imp.fileName)}</b>${imp.payload.createdAt ? ` <span class="muted small">· geteilt am ${esc(D.formatDate ? D.formatDate(imp.payload.createdAt) : imp.payload.createdAt)}</span>` : ""}</p>
@@ -315,7 +315,7 @@ export function viewRecipeEdit() {
     </section>
     <section class="card">
       <h3>Supplemente (optional)</h3>
-      <p class="muted small">Kommen beim Eintragen anteilig als Einnahme zur Mahlzeit dazu. Mengen gelten wie die Zutaten für das ganze Gericht.</p>
+      <p class="muted small card__note">Kommen beim Eintragen anteilig als Einnahme zur Mahlzeit dazu. Mengen gelten wie die Zutaten für das ganze Gericht.</p>
       ${err("supplements")}
       <div id="rcp-sups">${supRowsHtml(ed, supplements)}</div>
       <div class="field"><label for="rcp-sq">Supplement hinzufügen</label><input id="rcp-sq" type="search" placeholder="Supplement suchen, z. B. Vitamin D3 …" value="${esc(ed.supQuery ?? "")}" autocomplete="off"></div>

@@ -53,7 +53,7 @@ export function blsLinkHtml(form, D) {
     const code = D.blsMicro.blsCodeOf({ brand: form.brand, notes: form.notes });
     return code ? ` · verknüpft mit Code ${esc(code)}` : "";
   })()}</summary>
-    <p class="muted small">Vorschläge aus dem BLS 4.0 mit gleichen Wörtern im Namen und ähnlichen Makros. „Übernehmen“ füllt nur leere Felder (Ballaststoffe, Zucker, Fettsäuren, Salz, Stärke, Wasser, Aminosäuren); die Notiz bekommt den BLS-Bezug.</p>`;
+    <p class="muted small card__note">Vorschläge aus dem BLS 4.0 mit gleichen Wörtern im Namen und ähnlichen Makros. „Übernehmen“ füllt nur leere Felder (Ballaststoffe, Zucker, Fettsäuren, Salz, Stärke, Wasser, Aminosäuren); die Notiz bekommt den BLS-Bezug.</p>`;
   if (!X.S.blsLinkOpen) return `${head}</details>`;
   if (!X.S.blsInfo) return `${head}<p class="muted small">Dafür den BLS unter Datenaustausch → BLS 4.0 auf das Handy laden.</p></details>`;
   const b = ensureBls();

@@ -107,7 +107,7 @@ export function weightJumpNoteHtml(stamp = null, db = buildDb(), t = today()) {
             .join("")}</tbody></table>`
         : ""
     }
-    <p class="muted small">Rechenweg und Fundstelle unter Insights → Verbindungen: Diät und Körper.</p></details></div>`;
+    <p class="muted small card__note">Rechenweg und Fundstelle unter Insights → Verbindungen: Diät und Körper.</p></details></div>`;
 }
 
 const link = (s) => {
@@ -333,7 +333,7 @@ export function verdictCardBody(data) {
         : ""
     }
     ${v.missing.length ? `<p class="card__note card__note--keep">Ohne Wert: ${esc(v.missing.join(", "))}.</p>` : ""}
-    ${consent ? "" : `<p class="muted small">Die Empfehlung fürs Training gibt es mit Einwilligung unter Settings → Hauptziele.</p>`}
+    ${consent ? "" : `<p class="muted small card__note">Die Empfehlung fürs Training gibt es mit Einwilligung unter Settings → Hauptziele.</p>`}
     <div class="card-info"><p>${esc(DV.VERDICT_METHOD)}</p>
       <p>${v.sources.map(link).join(" ")}</p>
       <p>Studienlage: ${esc(DV.VERDICT_LITERATURE)}. Orientierung, keine ärztliche Beratung.</p></div>`;
@@ -410,7 +410,7 @@ export function loadRecoveryCard(card, db = buildDb(), t = today()) {
           </dl></li>`;
       })
       .join("");
-    body = `${head}<ul class="lr-weeks">${rows}</ul>${consent ? "" : `<p class="muted small">Stufe und Empfehlung je Woche gibt es mit Einwilligung unter Settings → Hauptziele.</p>`}`;
+    body = `${head}<ul class="lr-weeks">${rows}</ul>${consent ? "" : `<p class="muted small card__note">Stufe und Empfehlung je Woche gibt es mit Einwilligung unter Settings → Hauptziele.</p>`}`;
   }
   return card(
     "Belastung und Erholung",

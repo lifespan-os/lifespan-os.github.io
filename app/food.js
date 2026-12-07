@@ -4,6 +4,7 @@ import { applyBlsLink, blsLinkHtml, blsResultsHtml } from "./blsui.js";
 import { offReady, offResultsHtml, openOffForm, takeOff } from "./offui.js";
 import * as OFF from "./off.js";
 import * as N from "./nutrition.js";
+import * as FT from "./fastdata.js";
 import * as D from "./pcdomain.js";
 import * as PDB from "./pcdb.js";
 import * as L from "./label.js";
@@ -13,6 +14,7 @@ import { extraResultsHtml, initPlate, plateActions, plateCardHtml, plateInput, s
 import { autoAttrs, autoSaveHtml } from "./autosave.js";
 import { decodeFile, openBarcodeScanner } from "./barcodescan.js";
 import { askMeal, createFromGuess, hasGeminiKey, linesFromGuesses, shrinkPhoto } from "./mealai.js";
+import { startValuesImport, valuesImportInput } from "./nutriimport.js";
 
 let X = null; // Verbindung zur App (Zustand, Anzeige, Speichern)
 
@@ -312,7 +314,7 @@ function foodDupHtml() {
   const groups = D.duplicates.duplicateGroups(foodKeyRows(), D.duplicates.foodKey);
   if (!groups.length) return "";
   return `<details class="dup-list"><summary class="small">Vermutlich doppelt: ${esc(D.duplicates.describeGroups(groups))}</summary>
-    <p class="muted small">Gleicher Name, gleiche Marke und gleiche Bezugsgröße (ohne Groß-/Kleinschreibung, Leer- und Satzzeichen; archivierte zählen nicht). Prüfen und eines davon am PC archivieren oder löschen – automatisch geändert wird nichts. Tippen sucht nach dem Eintrag.</p>
+    <p class="muted small card__note">Gleicher Name, gleiche Marke und gleiche Bezugsgröße (ohne Groß-/Kleinschreibung, Leer- und Satzzeichen; archivierte zählen nicht). Prüfen und eines davon am PC archivieren oder löschen – automatisch geändert wird nichts. Tippen sucht nach dem Eintrag.</p>
     <ul class="plain-list">${groups
       .slice(0, 50)
       .map((g) => `<li>${g.map((x) => `<button class="linkbtn small" data-act="food-dup-search" data-arg="${esc(x.name)}">${esc(x.brand ? `${x.name} (${x.brand})` : x.name)}</button>`).join(" · ")}</li>`)
@@ -420,8 +422,14 @@ function trackCard() {
 }
 
 function dayCard() {
-  const day = N.dayOverview(X.S.catalog, F().local, today());
-  if (!day.length) return "";
+  const raw = N.dayOverview(X.S.catalog, F().local, today());
+  if (!raw.length) return "";
+  // direkt eingetragene Werte der Mahlzeit (Schnelleintrag, Nährwerte aus Bild) zählen mit (1.255.0)
+  const db = buildDb();
+  const day = raw.map((d) => {
+    const v = FT.currentValues(db, { kind: "meal", mealId: d.meal.row.id }).values;
+    return { ...d, total: N.sumNutrients([d.total, { kcal: v.energy ?? 0, protein: v.protein ?? 0, carbs: v.carbs ?? 0, fat: v.fat ?? 0 }]) };
+  });
   const total = N.sumNutrients(day.map((d) => d.total));
   return `<section class="card"><div class="wo-head"><h3>Heute am Handy eingetragen</h3><span class="tag">${Math.round(total.kcal)} kcal</span></div>
     ${day
@@ -450,7 +458,7 @@ function cropCard() {
   const style = r ? `left:${r.x * 100}%;top:${r.y * 100}%;width:${r.w * 100}%;height:${r.h * 100}%` : "";
   return `<section class="card hl" id="food-crop">
     <h3>Ausschnitt wählen</h3>
-    <p class="muted small">Mit dem Finger einen Rahmen <b>nur um die Nährwerttabelle</b> ziehen – dann liest die Erkennung keine anderen Texte mit. Steht das Etikett quer oder auf dem Kopf, zuerst drehen.</p>
+    <p class="muted small card__note">Mit dem Finger einen Rahmen <b>nur um die Nährwerttabelle</b> ziehen – dann liest die Erkennung keine anderen Texte mit. Steht das Etikett quer oder auf dem Kopf, zuerst drehen.</p>
     <div class="crop-area" id="crop-area"><img src="${p.preview}" alt="Foto des Etiketts" draggable="false">
       <div class="crop-rect" id="crop-rect" style="${style}" ${r ? "" : "hidden"}></div></div>
     <div class="row">
@@ -519,7 +527,7 @@ export function viewFood() {
 
     <section class="card">
       <div class="wo-head"><h3>Gericht zusammenstellen</h3><span class="tag">${dish.items.length} Zutaten</span></div>
-      <p class="muted small">Mehrere Lebensmittel zu einem Gericht kombinieren, als Rezept speichern und/oder deine Portion eintragen.</p>
+      <p class="muted small card__note">Mehrere Lebensmittel zu einem Gericht kombinieren, als Rezept speichern und/oder deine Portion eintragen.</p>
       <button class="btn block" data-go="dish">${dish.items.length ? "Gericht öffnen" : "Neues Gericht"}</button>
     </section>
     ${dayCard()}
@@ -1435,6 +1443,15 @@ export function foodChange(el) {
       .catch((e) => X.toast(e.message || "Das Foto lässt sich nicht öffnen.", true));
     return true;
   }
+  // Nährwerte aus Bild oder Video (1.255.0)
+  if (el.id === "scan-values" && el.files?.length) {
+    const files = [...el.files];
+    el.value = "";
+    F().scanMenu = false;
+    void startValuesImport(files);
+    return true;
+  }
+  if (valuesImportInput(el)) return true;
   if (el.id === "scan-label" && el.files?.[0]) {
     const file = el.files[0];
     el.value = "";

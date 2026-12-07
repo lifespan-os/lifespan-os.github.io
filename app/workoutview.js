@@ -218,7 +218,7 @@ export function competitionCard(c) {
       ${field("comp-rank-age", "Platz AK", num(c.rankAge), 'inputmode="numeric" placeholder="–" data-cfield="rankAge"')}
       ${field("comp-field-age", "von", num(c.fieldAge), 'inputmode="numeric" placeholder="–" data-cfield="fieldAge"')}
     </div>
-    <p class="muted small">Beim Wechsel der Klasse werden die Stationsgewichte laut Regelwerk eingetragen; sie bleiben änderbar.</p>
+    <p class="muted small card__note">Beim Wechsel der Klasse werden die Stationsgewichte laut Regelwerk eingetragen; sie bleiben änderbar.</p>
     <button class="btn sm ghost" data-act="comp-remove">Wettkampf-Angaben entfernen</button>
   </section>`;
 }
@@ -647,7 +647,7 @@ export function focusPanelHtml(info) {
         ${g.rows.map((r) => `<div class="fp-row"><span>${esc(r.label)}</span><span>${r.relative} %<small class="fp-share"> (Anteil ${r.percent} %)</small></span></div>`).join("")}</div>`,
       )
       .join("")}
-    ${info.groups.length ? `<p class="muted small">Hauptmuskel = 100 %, so zählt die Körperkarte; in Klammern der eingetragene Anteil.</p>` : ""}
+    ${info.groups.length ? `<p class="muted small card__note">Hauptmuskel = 100 %, so zählt die Körperkarte; in Klammern der eingetragene Anteil.</p>` : ""}
     ${info.terms.length ? `<div class="fp-group">${info.terms.map((t) => `<div class="fp-row"><span>${esc(t.label)}</span><span>${t.percent} %</span></div>`).join("")}</div>` : ""}
     ${info.note ? `<p class="muted small">${esc(info.note)}</p>` : ""}
     ${S.catalog.focus ? "" : `<p class="muted small">Für den eigenen Muskelfokus bitte eine neue Exportdatei vom PC laden.</p>`}
@@ -692,8 +692,8 @@ export function viewMachine() {
       )
       .join("")}</div>
     <section class="card"><h3>Weitere Übung an dieser Maschine</h3>
-      <p class="small muted">Zum Beispiel „Butterfly“ und „Rear Delt“ an derselben Maschine. Die Übung wird gespeichert, steht hier beim nächsten Mal zur Auswahl und kommt mit „An den PC senden“ auch in die Desktop-App.</p>
-      <p class="small muted">Die Muskelfokusgruppe ergibt sich aus Schlagwörtern im Namen: „Wadenheben stehend“ (auch aufrecht, gestreckt) → Wade stehend, „Wadenheben sitzend“ (auch angewinkelt, abgeknickt, 90 Grad) → Wade sitzend.</p>
+      <p class="small muted card__note">Zum Beispiel „Butterfly“ und „Rear Delt“ an derselben Maschine. Die Übung wird gespeichert, steht hier beim nächsten Mal zur Auswahl und kommt mit „An den PC senden“ auch in die Desktop-App.</p>
+      <p class="small muted card__note">Die Muskelfokusgruppe ergibt sich aus Schlagwörtern im Namen: „Wadenheben stehend“ (auch aufrecht, gestreckt) → Wade stehend, „Wadenheben sitzend“ (auch angewinkelt, abgeknickt, 90 Grad) → Wade sitzend.</p>
       <div class="new-ex"><input id="new-ex-name" type="text" placeholder="Name der Übung, z. B. Butterfly" autocomplete="off" enterkeyhint="done" maxlength="80">
       <button class="btn primary" data-act="new-machine-ex" data-arg="${esc(m.id)}">Übung anlegen und hinzufügen</button></div>
     </section>

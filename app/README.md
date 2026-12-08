@@ -3546,3 +3546,16 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   blockIntensity`, Regel vor 1.253.0); die RPE zählt nur ohne Puls.
 - Im Testbrowser (iPhone-Größe) geprüft: Koffein am Vortag eingetragen → heute Rest 81 mg mit Jetzt-Linie im
   Tagebuch; Simulation mit und ohne echte Werte, nach dem Simulieren keine neue Einnahme im Tagebuch.
+
+## Version 1.256.1 (08.12.2026): FAQ auf dem Stand der Bedienungsanleitung (PC 1.0.320)
+
+- `docs/BEDIENUNGSANLEITUNG.md` auf Stand 1.0.319 gebracht (Wunsch des Nutzers 08.12.2026 08:54): neuer Abschnitt
+  „Neu seit Version 1.0.303“, Reiter von Training, Nutrition, Body, Health, Superhuman und iCoach.me wie in der App,
+  NEAT, Cardio, Pläne-Kalender, Y-Tracking, Koffein, Ersatzwert, Updates per Klick, Import/Export als eigener
+  Menüpunkt.
+- FAQ (`src/domain/appFaq.ts`, am Handy über `pcdomain.js`): 12 Antworten aktualisiert (u. a. Update, Training
+  starten, Cardio, Plan, NEAT, RPE, Kalender, Strichcode, Etikett, Checklisten, orange Punkte, Mahlzeit eintragen)
+  und 17 neue Fragen (Karten zuklappen, Reiter umsortieren, Erklärtexte hinter ⓘ, Prime/Charged, Bestwerte, Diese
+  Woche, Herzfrequenz je Disziplin, Tätigkeiten, Datenbank-Galerie, Y-Tracking, ganzer Tag aus Bild, Rezepte teilen,
+  Supplements vergleichen, Koffein vom Vortag, Koffein-Simulation, Ersatzwert, Masterclass). Suchtests in
+  `appFaq.test.ts`.

@@ -43650,6 +43650,38 @@ var APP_FAQ = [
     ]
   },
   {
+    id: "karten-zuklappen",
+    area: "Erste Schritte",
+    device: "beide",
+    question: "Wie klappe ich eine Karte zu?",
+    answer: "Jede Karte hat oben rechts im Kopf einen Pfeil. Ein Klick (am Handy ein Tipp) klappt sie zu \u2013 nur die Kopfzeile bleibt stehen \u2013, ein weiterer klappt sie wieder auf. Die App merkt sich das je Seite und Reiter auf diesem Ger\xE4t; PC und Handy sind getrennt.",
+    keywords: ["zuklappen", "einklappen", "aufklappen", "pfeil", "karte kleiner", "ausblenden"]
+  },
+  {
+    id: "reiter-umsortieren",
+    area: "Erste Schritte",
+    device: "beide",
+    question: "Wie \xE4ndere ich die Reihenfolge der Reiter?",
+    answer: "Einen Reiter drei Sekunden gedr\xFCckt halten (Maus oder Finger): Die Leiste wackelt, der Reiter folgt dir und die Nachbarn r\xFCcken zur Seite. Loslassen speichert die neue Reihenfolge, Esc bricht ab. Sie gilt je Reiterleiste und je Ger\xE4t; Reiter einer sp\xE4teren Version erscheinen an ihrem \xFCblichen Platz.",
+    keywords: ["reiter", "tabs", "reihenfolge", "umsortieren", "verschieben", "sortieren"]
+  },
+  {
+    id: "erklaertexte-info",
+    area: "Erste Schritte",
+    device: "beide",
+    question: "Wo finde ich die Erkl\xE4rungen zu Feldern und Karten?",
+    answer: "Hinter dem \u24D8 neben der Beschriftung eines Felds bzw. neben dem Titel einer Karte. Am PC zeigt die Maus dar\xFCber den Text, am Handy ein Tipp darauf. So bleiben die Seiten kurz; Hinweise, die gerade wichtig sind (z. B. ein Fehler), stehen weiter direkt am Feld.",
+    keywords: ["info", "erkl\xE4rung", "hilfe", "hinweis", "i-symbol", "tooltip", "text"]
+  },
+  {
+    id: "prime-charged",
+    area: "Erste Schritte",
+    device: "beide",
+    question: "Was bedeuten Prime und Charged?",
+    answer: "Zwei Ansichten der ganzen App. Charged zeigt alles. Prime ist ruhiger: Erfassen bleibt vollst\xE4ndig, Auswertungen, Diagramme und Zusatzreiter sind ausgeblendet. Umschalten am PC in der Kopfzeile neben \u201ESuchen\u201C oder unter Settings \u2192 Darstellung, am Handy im Men\xFC unter \u201ESuchen\u201C. Die Wahl gilt je Ger\xE4t.",
+    keywords: ["prime", "charged", "ansicht", "einfach", "reduziert", "modus"]
+  },
+  {
     id: "wie-funktioniert-die-suche",
     area: "Erste Schritte",
     device: "pc",
@@ -43758,15 +43790,23 @@ var APP_FAQ = [
     area: "Handy & PC",
     device: "pc",
     question: "Wie aktualisiere ich die Desktop-App?",
-    answer: "Unter Settings \u2192 Updates siehst du die installierte Version. Neue Versionen kommen als Installationspaket (LIFESPAN-OS-Setup.exe); einfach ausf\xFChren \u2013 deine Daten bleiben erhalten.",
-    keywords: ["update", "aktualisieren", "neue version", "installieren", "setup"]
+    answer: "Unter Settings \u2192 Updates siehst du die installierte Version; \u201EJetzt pr\xFCfen\u201C sucht nach einer neuen. Ist eine neuere bekannt, erscheint \u201EJetzt aktualisieren\u201C (auch im Hinweis oben in der App): Die App legt erst eine Sicherung an, l\xE4dt den Installer, pr\xFCft seine Signatur, installiert ihn und startet neu \u2013 deine Daten bleiben erhalten. W\xE4hrend einer laufenden Trainingseinheit installiert sie nicht. Alternativ das Installationspaket LIFESPAN-OS-Setup.exe von der Download-Seite ausf\xFChren.",
+    keywords: [
+      "update",
+      "aktualisieren",
+      "neue version",
+      "installieren",
+      "setup",
+      "jetzt aktualisieren",
+      "signatur"
+    ]
   },
   {
     id: "wie-starte-ich-ein-training",
     area: "Training",
     device: "beide",
     question: "Wie starte ich ein Training?",
-    answer: "Unter Training \u2192 Einheiten \u201EFreies Training\u201C w\xE4hlen oder einen Trainingstag aus deinem Plan ausw\xE4hlen und \u201ETag starten\u201C. Dann \xDCbungen hinzuf\xFCgen und S\xE4tze mit Gewicht und Wiederholungen eintragen; am Ende \u201EAbschlie\xDFen\u201C.",
+    answer: "Unter Training \u2192 Einheiten startet der Hauptknopf \u201EHeute: \u2026 starten\u201C den vorgeschlagenen Trainingstag (ein geplanter Termin geht vor); ohne Plan hei\xDFt er \u201EFreies Training starten\u201C. Bei auff\xE4lliger HRV gibt es zus\xE4tzlich \u201ELeichter starten (\u221220 %)\u201C. Einen anderen Trainingstag, freies Training, Cardio oder Nachtragen findest du unter \u201EAnderes Training, Cardio oder nachtragen\u201C. Am Handy steht oben die Startkarte \u201EAls N\xE4chstes\u201C. Dann S\xE4tze mit Gewicht und Wiederholungen eintragen; am Ende \u201ETraining abschlie\xDFen\u201C.",
     keywords: ["workout", "einheit", "beginnen", "starten", "freies training"]
   },
   {
@@ -43830,15 +43870,15 @@ var APP_FAQ = [
     area: "Training",
     device: "beide",
     question: "Wie erfasse ich Cardio (Laufband, Rad, Rudern)?",
-    answer: "Unter Training \u2192 Einheiten bei \u201ECardio erfassen\u201C die \xDCbung w\xE4hlen und \u201EErfassen\u201C bzw. \u201ECardio erfassen\u201C. Je Block tr\xE4gst du Dauer, Strecke, Puls oder Leistung ein. Im laufenden Training gibt es daf\xFCr den Reiter \u201ECardio\u201C.",
+    answer: "Unter Training \u2192 Einheiten \u2192 \u201EAnderes Training, Cardio oder nachtragen\u201C die Cardio-\xDCbung w\xE4hlen und \u201ECardio erfassen\u201C (am Handy die Kachel \u201ECardio\u201C). Je Block \u2013 jeder als eigene Karte \u2013 tr\xE4gst du Dauer und je nach Art Strecke, Watt, Frequenz, Stufe, Puls, RPE und kcal ein. Bei einer reinen Cardio-Einheit ergibt sich die Dauer aus den Bl\xF6cken und der Beginn wird zur\xFCckgerechnet; beides kannst du von Hand \xFCberschreiben. Cardio kann auch in jeder normalen Einheit stehen, z. B. zum Aufw\xE4rmen.",
     keywords: ["cardio", "ausdauer", "laufen", "laufband", "fahrrad", "ergometer", "rudern"]
   },
   {
     id: "wie-erstelle-ich-einen-trainingsplan",
     area: "Training",
-    device: "pc",
+    device: "beide",
     question: "Wie erstelle ich einen Trainingsplan?",
-    answer: "Unter Training \u2192 Pl\xE4ne einen Plan anlegen, Trainingstage hinzuf\xFCgen und je Tag \xDCbungen mit Richtwerten (S\xE4tze, Wiederholungen, Gewicht) eintragen. Den Tag startest du dann unter Einheiten mit \u201ETag starten\u201C.",
+    answer: "Unter Training \u2192 Pl\xE4ne einen Plan anlegen, Trainingstage hinzuf\xFCgen und je Tag \xDCbungen mit Richtwerten (S\xE4tze, Wiederholungen, Gewicht, Einstellungen) eintragen. Jede Eingabe ist kurz danach gespeichert; \u201ER\xFCckg\xE4ngig\u201C nimmt die letzte \xC4nderung zur\xFCck, \u201EFertig\u201C kehrt zur Liste zur\xFCck. Termine legst du im Kalender der Pl\xE4ne an. Den Tag startest du unter Einheiten.",
     keywords: ["plan", "trainingsplan", "programm", "split", "routine"]
   },
   {
@@ -43901,9 +43941,9 @@ var APP_FAQ = [
   {
     id: "wie-werte-ich-schritte-und-alltagsbewegung-neat",
     area: "Training",
-    device: "pc",
+    device: "beide",
     question: "Wie werte ich Schritte und Alltagsbewegung (NEAT) aus?",
-    answer: "Unter Training \u2192 Cardio & NEAT \u2192 NEAT siehst du Schritte, Alltagsbewegung und den Kalorienverbrauch daraus. Schritte kommen aus dem Import von Uhr oder Handy oder werden von Hand eingetragen.",
+    answer: "Unter Training \u2192 Cardio & NEAT \u2192 NEAT: oben die Kachel \u201EHeute\u201C (Schritte, Zielbalken, \xD8 7 Tage, Cardio diese Woche), daneben die Erfassung mit Schritten (\u201EVon der Uhr \xFCbernehmen\u201C), Minuten f\xFCr Stehen, Haushalt, Garten, Arbeit und beliebig vielen T\xE4tigkeiten mit MET-Wert. Trainingsminuten stehen in einem gesperrten Feld und z\xE4hlen nicht als Alltagsbewegung. Darunter die Schritte als S\xE4ulen mit \xD8- und Ziellinie und das Wochentagsmuster, Zeitraum 7 Tage bis 1 Jahr. Der Kalorienverbrauch daraus geht in deinen Tagesbedarf ein.",
     keywords: ["schritte", "neat", "alltagsbewegung", "gehen", "schrittz\xE4hler"]
   },
   {
@@ -44013,7 +44053,7 @@ var APP_FAQ = [
     area: "Training",
     device: "beide",
     question: "Wozu dient die RPE beim Cardio?",
-    answer: "Je Block tr\xE4gst du die wahrgenommene Anstrengung (RPE) von 1 bis 10 ein. Ohne Puls bestimmt sie die Herzfrequenzzone und die Lage darin \u2013 f\xFCr die Muskel-K\xF6rperkarte und die Trainingshinweise: RPE 1/2/3 = Zone 1 unten/Mitte/oben, 4/5 = Zone 2 unten/oben, 6 = Zone 3, 7/8 = Zone 4 unten/oben, 9/10 = Zone 5 unten/oben. Ein gemessener \xD8 Puls hat Vorrang und z\xE4hlt nach dem Drittel seiner Zone. Ohne Puls und ohne RPE z\xE4hlt ein Block als Zone 1 (gesch\xE4tzt). Die \xDCbersicht \xF6ffnet das \u24D8 an der Spalte RPE.",
+    answer: "Je Block tr\xE4gst du die wahrgenommene Anstrengung (RPE) von 1 bis 10 ein. Ein gemessener \xD8 Puls hat Vorrang und z\xE4hlt nach dem Drittel seiner Zone; ein \xD8 Puls unter Zone 1 bringt in der Muskel-K\xF6rperkarte keine S\xE4tze. Nur ohne Puls bestimmt die RPE die Herzfrequenzzone und die Lage darin \u2013 f\xFCr die Muskel-K\xF6rperkarte und die Trainingshinweise: RPE 1/2/3 = Zone 1 unten/Mitte/oben, 4/5 = Zone 2 unten/oben, 6 = Zone 3, 7/8 = Zone 4 unten/oben, 9/10 = Zone 5 unten/oben. Ohne Puls und ohne RPE z\xE4hlt ein Block als Zone 1 (gesch\xE4tzt). Die \xDCbersicht \xF6ffnet das \u24D8 an der Spalte RPE.",
     keywords: ["cardio", "anstrengung", "anstrengend", "rpe", "zone", "lage", "puls"]
   },
   {
@@ -44029,7 +44069,7 @@ var APP_FAQ = [
     area: "Ern\xE4hrung",
     device: "beide",
     question: "Wie trage ich eine Mahlzeit ein?",
-    answer: "Unter Nutrition \u2192 Tagebuch im Tagesverlauf den orangen Knopf \u201EJetzt eintragen\u201C anklicken (oder an die gew\xFCnschte Uhrzeit ziehen), die Mahlzeit w\xE4hlen (gr\xFCner Punkt = noch frei, roter Punkt = schon Lebensmittel eingetragen oder geplant) und Lebensmittel hinzuf\xFCgen. In der Ansicht \u201EListe\u201C geht es \xFCber \u201EHinzuf\xFCgen\u201C bei der Mahlzeit.",
+    answer: "Unter Nutrition \u2192 Tagebuch im Tagesverlauf den orangen Knopf \u201EJetzt eintragen\u201C anklicken (er springt auf die aktuelle Uhrzeit; zum Planen an eine sp\xE4tere Uhrzeit ziehen), die Mahlzeit w\xE4hlen (gr\xFCner Punkt = noch frei, roter Punkt = schon Lebensmittel eingetragen oder geplant; belegte Mahlzeiten mit ihrer Uhrzeit) und Lebensmittel hinzuf\xFCgen. In der Ansicht \u201EListe\u201C geht es \xFCber \u201EHinzuf\xFCgen\u201C bei der Mahlzeit.",
     keywords: [
       "mahlzeit",
       "essen",
@@ -44103,15 +44143,18 @@ var APP_FAQ = [
     area: "Training",
     device: "beide",
     question: "Wie sehe und verschiebe ich geplante Trainings im Kalender?",
-    answer: "Unter Training \u2192 Pl\xE4ne oben auf \u201EKalender\u201C umschalten: Alle Termine deiner Pl\xE4ne stehen im Monat, erfasste Einheiten mit H\xE4kchen. Einen Termin anklicken (Handy: Tag und dann Termin antippen) und Tag, Uhrzeit oder Dauer \xE4ndern, l\xF6schen oder heute starten \u2013 bei Wochenterminen nur diesen Termin oder jede Woche. Mit \u201E+\u201C an einem Tag (Handy: \u201E+ Training planen\u201C) legst du einen neuen Termin an. Jede Rubrik hat ihre Farbe (Krafttraining blau, Cardio orange, Sportart t\xFCrkis, Mobilit\xE4t violett); erfasste Einheiten \xF6ffnest du per Klick bzw. Tipp. Restdays stehen am PC als gro\xDFes Feld im Tag, am Handy ist der Tag gr\xFCn gef\xFCllt (Krankheit rot).",
+    answer: "Unter Training \u2192 Pl\xE4ne oben auf \u201EKalender\u201C umschalten: Alle Termine deiner Pl\xE4ne stehen im Monat, erfasste Einheiten mit H\xE4kchen. \xDCber dem Kalender stehen deine Trainingstage und \u201ERestday\u201C als Kacheln: eine Kachel auf einen Tag ziehen oder antippen und dann den Tag w\xE4hlen. Bei einem Trainingstag \xF6ffnet sich sofort das Fenster f\xFCr die Uhrzeit (Enter oder \u201ESpeichern\u201C); mehrere Einheiten an einem Tag sind m\xF6glich, ein geplanter Restday steht gestrichelt und l\xE4sst sich per Klick entfernen. Einen Termin anklicken und Tag, Uhrzeit oder Dauer \xE4ndern, l\xF6schen oder heute starten \u2013 bei Wochenterminen nur diesen Termin oder jede Woche. \u201ESchema \xFCbernehmen\u201C plant die n\xE4chsten 30 Tage nach deinem Rhythmus der letzten acht Wochen (erst Vorschau, dann \u201E\u2026 Tage einplanen\u201C). Jede Rubrik hat ihre Farbe (Krafttraining blau, Cardio orange, Sportart t\xFCrkis, Mobilit\xE4t violett).",
     keywords: [
       "kalender",
       "plan",
       "termin",
       "verschieben",
       "geplant",
-      "trainingsplan",
-      "wochentag"
+      "monat",
+      "restday planen",
+      "schema",
+      "ziehen",
+      "kacheln"
     ]
   },
   {
@@ -44137,7 +44180,7 @@ var APP_FAQ = [
     area: "Erste Schritte",
     device: "beide",
     question: "Was bedeuten die orangen Punkte in der Navigation?",
-    answer: "Ein oranger Punkt unten rechts an einem Bereich zeigt, dass dort f\xFCr heute noch etwas offen ist \u2013 etwa K\xF6rperwerte am Morgen, Schlaf, HRV, die Einsch\xE4tzung unter Recovery, Ern\xE4hrung, ein geplantes Training, ein To-do oder eine f\xE4llige Hormongabe. Ein Klick auf den Bereich f\xFChrt direkt zur Stelle zum Eintragen; dort tragen auch der passende Reiter, der Knopf (z. B. \u201EHeute einsch\xE4tzen\u201C) und die \xDCberschrift der Karte (z. B. \u201EEinsch\xE4tzungen\u201C) einen Punkt. Der Punkt verschwindet, sobald alles Offene des Bereichs erledigt ist. Geplante Trainings stehen au\xDFerdem unter Checklisten im Tages\xFCberblick.",
+    answer: "Ein oranger Punkt an einem Bereich oder Reiter zeigt, dass dort f\xFCr heute noch etwas offen ist \u2013 etwa K\xF6rperwerte am Morgen, Schlaf, HRV, die Einsch\xE4tzung unter Recovery, Ern\xE4hrung, ein geplantes Training, ein To-do oder eine f\xE4llige Hormongabe. Ein Klick auf den ganzen Eintrag (nicht nur den Punkt) f\xFChrt direkt zur Stelle zum Eintragen; jeder weitere Klick springt zur n\xE4chsten offenen Stelle. Dort tragen auch der passende Reiter, der Knopf (z. B. \u201EHeute einsch\xE4tzen\u201C) und die \xDCberschrift der Karte einen Punkt. Der Punkt verschwindet, sobald alles Offene des Bereichs erledigt ist.",
     keywords: [
       "punkt",
       "orange",
@@ -44177,16 +44220,40 @@ var APP_FAQ = [
     area: "Ern\xE4hrung",
     device: "beide",
     question: "Wie scanne ich einen Barcode?",
-    answer: "Unter Nutrition \u2192 Scanner den Barcode scannen. Gefundene Produkte (Open Food Facts) \xFCbernimmst du mit ihren N\xE4hrwerten in deine Lebensmittel.",
+    answer: "Unter Nutrition \u2192 Scanner die Kachel \u201EStrichcode\u201C w\xE4hlen und den Strichcode mit der Kamera scannen, ein Foto w\xE4hlen oder die Nummer eintippen. Gefundene Produkte (eigene oder Open Food Facts) \xFCbernimmst du mit ihren N\xE4hrwerten. Beim Erfassen einer Mahlzeit geht das auch \xFCber das Scanner-Symbol im Suchfeld.",
     keywords: ["barcode", "scannen", "strichcode", "ean", "kamera"]
   },
   {
     id: "wie-lese-ich-ein-naehrwert-etikett-per-foto-ein",
     area: "Ern\xE4hrung",
-    device: "pc",
+    device: "beide",
     question: "Wie lese ich ein N\xE4hrwert-Etikett per Foto ein?",
-    answer: "Im Scanner bzw. beim Anlegen eines Lebensmittels ein Foto des Etiketts w\xE4hlen \u2013 die Texterkennung liest die N\xE4hrwerte aus. Pr\xFCfe die Werte vor dem Speichern.",
+    answer: "Unter Nutrition \u2192 Scanner die Kachel \u201EEtikett\u201C w\xE4hlen (oder beim Anlegen eines Lebensmittels) und ein Foto der N\xE4hrwerttabelle aufnehmen, w\xE4hlen oder hineinziehen \u2013 die Texterkennung liest die Werte offline aus. Pr\xFCfe die Werte vor dem Speichern. N\xE4hrwerttabellen aus einer anderen App \xFCbernimmst du mit \u201EN\xE4hrwerte aus Bild oder Video (Y-Tracking)\u201C.",
     keywords: ["etikett", "foto", "texterkennung", "ocr", "n\xE4hrwerttabelle"]
+  },
+  {
+    id: "y-tracking",
+    area: "Ern\xE4hrung",
+    device: "beide",
+    question: "Wie \xFCbernehme ich N\xE4hrwerte aus einer anderen App (Bild oder Video)?",
+    answer: "Mit \u201EN\xE4hrwerte aus Bild oder Video (Y-Tracking)\u201C: unter Nutrition \u2192 Scanner (Kachel \u201EY-Tracking\u201C) oder beim Erfassen einer Mahlzeit \xFCber das Scanner-Symbol. Screenshots oder eine Bildschirmaufnahme der N\xE4hrwerttabelle w\xE4hlen (am PC auch hineinziehen oder mit Strg+V einf\xFCgen); gelesen wird offline. In der Tabelle pr\xFCfst du die Werte \u2013 unsichere bleiben abgew\xE4hlt \u2013, dann \u201EIn \u2026 \xFCbernehmen\u201C bzw. auf der Scanner-Seite die Mahlzeit von heute w\xE4hlen und \u201EAls Mahlzeit speichern\u201C. Die Mahlzeit steht danach ganz normal im Tagebuch. \u201E< 1\u201C z\xE4hlt als 0,5, ein Strich bleibt leer.",
+    keywords: [
+      "y-tracking",
+      "screenshot",
+      "bild",
+      "video",
+      "andere app",
+      "n\xE4hrwerte \xFCbernehmen",
+      "bildschirmaufnahme"
+    ]
+  },
+  {
+    id: "ganzer-tag-aus-bild",
+    area: "Ern\xE4hrung",
+    device: "beide",
+    question: "Wie \xFCbernehme ich einen ganzen Tag aus einem Screenshot?",
+    answer: "Steht im Bild oben \u201EHeute\u201C, fragt Y-Tracking \u201EAls kompletten Tag \xFCbernehmen?\u201C. Die Werte kommen als Mahlzeit \u201ETagesimport\u201C ohne Uhrzeit in den gew\xE4hlten Tag. Gibt es schon Mahlzeiten, w\xE4hlst du \u201EAusgleich\u201C (nur die Differenz kommt dazu) oder \u201EErsetzen\u201C (die Inhalte der Mahlzeiten werden nach Best\xE4tigung gel\xF6scht, danach \u201ER\xFCckg\xE4ngig\u201C). Ein neuer Tagesimport ersetzt den alten.",
+    keywords: ["tagesimport", "ganzer tag", "tagessumme", "ausgleich", "ersetzen", "heute"]
   },
   {
     id: "was-ist-die-bls-datenbank",
@@ -44203,6 +44270,14 @@ var APP_FAQ = [
     question: "Wie speichere ich ein Rezept oder eine Vorlage?",
     answer: "Unter Nutrition \u2192 Gerichte & Planen \u2192 Vorlagen & Rezepte ein Rezept aus Zutaten anlegen \u2013 auch mit Supplementen. Beim Erfassen einer Mahlzeit legt \u201EAus den Zutaten ein Gericht anlegen\u201C es direkt an. Eine eingetragene Mahlzeit kannst du auch \u201EAls Gericht speichern\u201C.",
     keywords: ["rezept", "vorlage", "gericht", "kochen", "wiederverwenden"]
+  },
+  {
+    id: "rezepte-teilen",
+    area: "Ern\xE4hrung",
+    device: "beide",
+    question: "Wie teile ich ein Rezept mit anderen?",
+    answer: "Unter Nutrition \u2192 Gerichte & Planen \u2192 Vorlagen & Rezepte an einem Gericht \u201ETeilen\u201C w\xE4hlen, mit den H\xE4kchen auch mehrere auf einmal. Es entsteht eine Datei (.lsrezept) mit den Rezepten und ihren Lebensmitteln samt N\xE4hrwerten, ohne Pers\xF6nliches \u2013 am PC unter Dokumente\\LIFESPAN OS\\Export\\Rezepte, am Handy \xFCber das Teilen-Men\xFC. Wer sie bekommt, liest sie unter \u201ERezepte \xFCbernehmen\u201C ein: Vorhandene Lebensmittel werden verkn\xFCpft, ein gleichnamiges Rezept bekommt eine Nummer.",
+    keywords: ["rezept teilen", "gericht teilen", "lsrezept", "verschicken", "rezept \xFCbernehmen"]
   },
   {
     id: "was-ist-fasttracking",
@@ -44416,6 +44491,55 @@ var APP_FAQ = [
     keywords: ["trainingsname", "plan", "trainingstag", "freies training", "titel", "vorschlag"]
   },
   {
+    id: "bestwerte-im-training",
+    area: "Training",
+    device: "beide",
+    question: "Was zeigt \u201EBestwerte\u201C im Training?",
+    answer: "Neben \u201ELetztes Mal\u201C steht bei jeder \xDCbung die Einheit mit deinem schwersten Arbeitssatz (bei Gleichstand mehr Wiederholungen, dann die neuere; Aufw\xE4rms\xE4tze und S\xE4tze ohne Gewicht z\xE4hlen nicht). \u201EWie Bestwerte\u201C \xFCbernimmt Gewicht und Wiederholungen dieser Einheit.",
+    keywords: ["bestwerte", "bestleistung", "rekord", "schwerster satz", "wie bestwerte"]
+  },
+  {
+    id: "diese-woche-einheiten",
+    area: "Training",
+    device: "beide",
+    question: "Was zeigt die Karte \u201EDiese Woche\u201C unter Einheiten?",
+    answer: "Montag bis Sonntag als farbige Tage: Krafttraining blau, Cardio orange, Restday gr\xFCn, Krankheit rot, heute umrandet; ein Klick \xF6ffnet die Einheit. Darunter Krafttraining und Cardio getrennt (Minuten, Einheiten, kg bzw. km und \xD8 Watt), ihr Zeitanteil und die Gesamtzeit mit den Ruhetagen. \u201EVorwoche\u201C und \u201EFolgewoche\u201C bl\xE4ttern.",
+    keywords: ["diese woche", "wochen\xFCbersicht", "woche", "einheiten", "\xFCberblick"]
+  },
+  {
+    id: "herzfrequenz-je-disziplin",
+    area: "Training",
+    device: "beide",
+    question: "Warum zeigt Radfahren oder Schwimmen andere Pulszonen?",
+    answer: "Beim Radfahren (auch Ergometer, Spinning) und Schwimmen liegt der Puls bei gleicher Belastung tiefer als beim Laufen. Die App bewertet diese Einheiten deshalb mit um 12,5 Schl\xE4ge tieferen Zonen \u2013 in der Muskel-K\xF6rperkarte, bei \u201EMinuten je Zone\u201C und in der Cardio-Auswertung; am Block steht z. B. \u201ERad-Z1 unten\u201C. Den Abstand und eigene Rad-Zonen stellst du unter Settings \u2192 Cardio in der K\xF6rperkarte \u2192 Herzfrequenz je Disziplin ein.",
+    keywords: [
+      "rad",
+      "radfahren",
+      "ergometer",
+      "schwimmen",
+      "zonen",
+      "puls",
+      "disziplin",
+      "spinning"
+    ]
+  },
+  {
+    id: "taetigkeiten-alltagsbewegung",
+    area: "Training",
+    device: "beide",
+    question: "Wie trage ich T\xE4tigkeiten wie Staubsaugen oder Wandern ein?",
+    answer: "Unter Training \u2192 Cardio & NEAT \u2192 NEAT oben in \u201ET\xE4tigkeit\u201C eintippen \u2013 77 Vorschl\xE4ge mit MET-Wert, auch \xFCber Synonyme und Englisch (z. B. \u201Evacuuming\u201C \u2192 Staubsaugen); ohne Treffer gilt MET 3,0 als Sch\xE4tzung. Minuten eintragen und \u201ET\xE4tigkeit hinzuf\xFCgen\u201C. Ist die Bewegung schon in deinen Schritten enthalten (z. B. Wandern), lass das H\xE4kchen \u201Eschon in den Schritten enthalten\u201C gesetzt: Dann z\xE4hlt beim Verbrauch nur, was \xFCber Gehen hinausgeht. Angelegte T\xE4tigkeiten stehen zugeklappt darunter und lassen sich aufklappen und \xE4ndern.",
+    keywords: ["t\xE4tigkeit", "staubsaugen", "wandern", "haushalt", "met", "alltagsbewegung", "neat"]
+  },
+  {
+    id: "datenbank-galerie-liste",
+    area: "Training",
+    device: "pc",
+    question: "Wie schalte ich die Datenbank zwischen Bildern und Liste um?",
+    answer: "Unter Training \u2192 Datenbank \u2192 \u201E\xDCbungen, Maschinen, Sportarten\u201C stehen Maschinen, \xDCbungen und Sportarten als Bildkacheln; ein Klick \xF6ffnet die Vorschau mit allen Angaben, Bearbeiten und L\xF6schen. Oben rechts in jeder Karte schaltest du auf die Liste um; die Wahl bleibt je Karte gespeichert.",
+    keywords: ["galerie", "liste", "kacheln", "bilder", "datenbank", "ansicht"]
+  },
+  {
     id: "tagesablauf",
     area: "Erste Schritte",
     device: "beide",
@@ -44489,6 +44613,37 @@ var APP_FAQ = [
     keywords: ["stack", "kombination", "morgens", "gruppe supplements"]
   },
   {
+    id: "supplemente-vergleichen",
+    area: "Supplements & Koffein",
+    device: "beide",
+    question: "Wie vergleiche ich Supplements?",
+    answer: "Unter Nutrition \u2192 Datenbanken \u2192 Supplementdatenbank das K\xE4stchen vor bis zu f\xFCnf Supplements anhaken. Die Karte \u201EInhaltsstoffe vergleichen\u201C stellt sie nebeneinander: gleiche Inhaltsstoffe in einer Zeile, fehlende mit \u201E\u2013\u201C, der h\xF6chste Wert hervorgehoben; \u201ENur gemeinsame Inhaltsstoffe\u201C blendet den Rest aus.",
+    keywords: ["vergleichen", "supplement vergleich", "nebeneinander", "inhaltsstoffe"]
+  },
+  {
+    id: "koffein-rest-vom-vortag",
+    area: "Supplements & Koffein",
+    device: "beide",
+    question: "Warum zeigt die Koffein-Karte heute Koffein, obwohl ich nichts eingetragen habe?",
+    answer: "Koffein wird langsam abgebaut. Was von den letzten drei Tagen um 00:00 Uhr noch im K\xF6rper ist, l\xE4uft am neuen Tag weiter (\u201Evom Vortag um 00:00 Uhr\u201C) \u2013 in der Overview, im Tagebuch unter den Mahlzeiten und am Handy. Es z\xE4hlt nicht zu \u201EAufgenommen\u201C. Ab h\xF6chstens 1 mg Rest f\xE4llt der Vortag weg. Grundlage ist die Halbwertszeit aus dem Koffein-Widget; eine Modellrechnung, keine Messung.",
+    keywords: ["koffein vortag", "rest", "mitternacht", "koffeinspiegel", "abbau", "halbwertszeit"]
+  },
+  {
+    id: "koffein-simulation",
+    area: "Supplements & Koffein",
+    device: "beide",
+    question: "Wie probiere ich aus, was ein Kaffee sp\xE4ter f\xFCr meinen Schlaf bedeutet?",
+    answer: "Mit der Koffein-Simulation unter iCoach.me \u2192 Widgets. Dort wird nichts eingetragen. Getr\xE4nk, Uhrzeit und Menge w\xE4hlen und \u201ESimulieren\u201C; mit dem H\xE4kchen \u201EMeine aktuellen Werte \xFCbernehmen\u201C laufen deine echten Einnahmen von heute samt Rest vom Vortag mit. Einschlaf- und Halbwertszeit gelten nur f\xFCr die Simulation, bis du \u201EAls meine Einstellung speichern\u201C w\xE4hlst.",
+    keywords: [
+      "simulation",
+      "simulieren",
+      "ausprobieren",
+      "widget",
+      "einschlafzeit",
+      "was w\xE4re wenn"
+    ]
+  },
+  {
     id: "wie-trage-ich-meinen-schlaf-ein",
     area: "Schlaf & Recovery",
     device: "beide",
@@ -44503,6 +44658,14 @@ var APP_FAQ = [
     question: "Was zeigt Recovery?",
     answer: "Erholung, M\xFCdigkeit, Muskelkater und Stress als Selbsteinsch\xE4tzung, dazu Ruhepuls und HRV, wenn vorhanden. Daraus ergibt sich die Trainingsbereitschaft in der Overview.",
     keywords: ["recovery", "erholung", "hrv", "ruhepuls", "muskelkater", "stress", "bereitschaft"]
+  },
+  {
+    id: "ersatzwert-ruhepuls-hrv",
+    area: "Schlaf & Recovery",
+    device: "beide",
+    question: "Was bedeutet \u201EErsatzwert\u201C bei Ruhepuls und HRV?",
+    answer: "Liefert Polar f\xFCr eine gemessene Nacht kein Nightly Recharge, berechnet die App Ruhepuls (\xD8 Herzfrequenz im Schlaf) und HRV (RMSSD aus den Herzschlag-Intervallen) aus den Herzdaten der Nacht und kennzeichnet sie als \u201EErsatzwert (Polar)\u201C. Sie z\xE4hlen in Erholung, Tagesaussage und Verl\xE4ufen mit. Eine echte Messung \u2013 Nightly Recharge, Brustgurt oder deine eigene Eingabe \u2013 ersetzt den Ersatzwert.",
+    keywords: ["ersatzwert", "nightly recharge", "ruhepuls", "hrv", "polar", "gesch\xE4tzt"]
   },
   {
     id: "wie-importiere-ich-daten-von-uhr-ring-oder-waage",
@@ -44676,11 +44839,19 @@ var APP_FAQ = [
     keywords: ["datenauszug", "auszug", "zeitraum", "export bericht"]
   },
   {
+    id: "icoach-masterclass",
+    area: "iCoach.me",
+    device: "beide",
+    question: "Wo finde ich die Masterclass und die Lerngrafiken?",
+    answer: "Unter iCoach.me: Downloads enth\xE4lt die sieben B\xE4nde der Masterclass Ultima-Edition (lesen, \xF6ffnen, speichern), Ask iCoach.me 4.128 Fragen und Antworten mit Band und Seite, Evolve 28 Module mit Lerngrafiken und das Quiz mit 992 Fragen. Die Lerngrafiken l\xE4dst du einmal mit \u201EEvolve-Pakete laden\u201C (am Handy \u201EAlle Module laden\u201C, am besten im WLAN).",
+    keywords: ["masterclass", "ultima", "buch", "evolve", "quiz", "ask icoach", "lerngrafiken"]
+  },
+  {
     id: "wie-lege-ich-eine-checkliste-oder-ein-to-do-an",
     area: "Checklisten",
     device: "beide",
     question: "Wie lege ich eine Checkliste oder ein To-do an?",
-    answer: "Unter Checklisten eine eigene Checkliste anlegen oder eine Liste aus Excel bzw. Apple Notizen importieren. Unter To-dos stehen die To-dos des Tages und daneben bis zu drei eigene Listen (Auswahl oben in der Karte). Was offen bleibt, wandert automatisch in den n\xE4chsten Tag; Bearbeiten und L\xF6schen gehen \xFCber die Symbole in der Zeile.",
+    answer: "Unter Checklisten oben den Tag in der Wochenleiste w\xE4hlen. In der Karte To-dos \u201ENeue Aufgabe\u201C eintragen und mit den Kn\xF6pfen festlegen, wann sie erscheint: Nur heute, T\xE4glich, W\xF6chentlich, Monatlich oder Tage w\xE4hlen \u2026 (bei Wiederholungen bis zu einem Enddatum). Der Ring zeigt, wie viel erledigt ist; Erledigtes steht aufklappbar darunter, HRT-Gaben unter \u201EAutomatisch aus der App\u201C. Eigene Checklisten legst du unten an oder importierst sie aus Excel bzw. Apple Notizen. Was offen bleibt, wandert automatisch in den n\xE4chsten Tag; Bearbeiten und L\xF6schen gehen \xFCber die Symbole in der Zeile.",
     keywords: [
       "checkliste",
       "todo",

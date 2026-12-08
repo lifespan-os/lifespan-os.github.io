@@ -336,14 +336,18 @@ export function planCalendarHtml() {
   const db = buildDb();
   const list = plans();
   const entries = WT().plannedEntries(list, first, last, settingsOf(db));
-  const byDate = new Map();
-  for (const e of entries) byDate.set(e.date, [...(byDate.get(e.date) ?? []), e]);
   const done = new Map();
+  let doneList = [];
   try {
-    for (const w of P.workoutsBetween(db, first, last)) done.set(w.date, [...(done.get(w.date) ?? []), w]);
+    doneList = P.workoutsBetween(db, first, last);
+    for (const w of doneList) done.set(w.date, [...(done.get(w.date) ?? []), w]);
   } catch {
     // ohne Einheiten
   }
+  // Erledigte Termine nur einmal, als erfasste Einheit (1.258.0, wie PC 1.0.322)
+  const match = D.plannedDone.matchPlannedDone(entries, doneList.map((w) => ({ id: w.id, date: w.date, title: w.title ?? "", planDayId: w.plan_day_id ?? null })));
+  const byDate = new Map();
+  for (const e of entries) if (!match.has(e.key)) byDate.set(e.date, [...(byDate.get(e.date) ?? []), e]);
   // Restday/Krankheit je Tag (Checklisten)
   const off = new Map();
   try {

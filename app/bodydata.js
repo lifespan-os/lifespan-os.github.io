@@ -10,6 +10,15 @@ const localDate = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1
 
 /** Feste ID einer mitgelieferten Messgröße (…001 bis …041), wie am PC. */
 export const builtinMetricId = (n) => `00000000-0000-7000-8000-${String(n).padStart(12, "0")}`;
+
+/**
+ * Abschnitt einer Messgröße mit eigener Messmethode, Uhrzeit und Messbedingung (1.258.0, wie PC 1.0.322
+ * `sectionKeyOf`): Blutdruck systolisch/diastolisch eigens („bp“), sonst die Kategorie.
+ */
+const BP_IDS = new Set([builtinMetricId(14), builtinMetricId(15)]);
+export const sectionKeyOf = (m) => (BP_IDS.has(m.id) ? "bp" : m.category);
+/** Thema der Messmethoden in Settings: Blutdruck „bloodPressure“, sonst die Kategorie. */
+export const methodTopicOf = (key) => (key === "bp" ? "bloodPressure" : key);
 export const WEIGHT_METRIC_ID = builtinMetricId(1);
 
 /**
@@ -335,10 +344,11 @@ export function saveDay(catalog, local, { date, values, methods = {}, times = {}
     }
     const f = 10 ** (m.decimals ?? 1);
     const rounded = Math.round(value * f) / f;
-    const method = (methods[m.category] || "").trim() || null;
-    const time = (times[m.category] || "").trim() || null;
+    const key = sectionKeyOf(m);
+    const method = (methods[key] || "").trim() || null;
+    const time = (times[key] || "").trim() || null;
     // Messbedingung nur in Bereichen mit Auswahl (sonst bleibt die gespeicherte)
-    const condition = WITH_CONDITION.has(m.category) ? (conditions[m.category] ?? "") : undefined;
+    const condition = WITH_CONDITION.has(m.category) ? (conditions[key] ?? "") : undefined;
     const sameCondition = condition === undefined || (today?.row.condition ?? null) === (condition || null);
     if (today && today.row.value === rounded && (today.row.method ?? null) === method && (today.row.time ?? null) === time && sameCondition) continue;
     // Ein unveränderter Ersatzwert bleibt Ersatzwert – außer bei einer Gurt-Messung mit gleichem Ergebnis
@@ -372,17 +382,18 @@ export function dayForm(catalog, local, date) {
     const v = (all.get(m.id) ?? []).find((x) => x.row.date === date);
     values[m.id] = v ? String(v.row.value).replace(".", ",") : "";
     // Ersatzwerte geben keine Messmethode vor (1.252.0)
-    if (v?.row.method && !isEstimate(v.row.method)) (methodCount[m.category] ??= {})[v.row.method] = ((methodCount[m.category] ?? {})[v.row.method] ?? 0) + 1;
-    if (v?.row.time) (timeCount[m.category] ??= {})[v.row.time] = ((timeCount[m.category] ?? {})[v.row.time] ?? 0) + 1;
-    if (v?.row.condition) (condCount[m.category] ??= {})[v.row.condition] = ((condCount[m.category] ?? {})[v.row.condition] ?? 0) + 1;
+    const k = sectionKeyOf(m);
+    if (v?.row.method && !isEstimate(v.row.method)) (methodCount[k] ??= {})[v.row.method] = ((methodCount[k] ?? {})[v.row.method] ?? 0) + 1;
+    if (v?.row.time) (timeCount[k] ??= {})[v.row.time] = ((timeCount[k] ?? {})[v.row.time] ?? 0) + 1;
+    if (v?.row.condition) (condCount[k] ??= {})[v.row.condition] = ((condCount[k] ?? {})[v.row.condition] ?? 0) + 1;
   }
   const top = (c) => Object.fromEntries(Object.entries(c).map(([k, o]) => [k, Object.entries(o).sort((a, b) => b[1] - a[1])[0][0]]));
   return { date, values, methods: top(methodCount), times: top(timeCount), conditions: top(condCount), errors: {} };
 }
 
-/** Messmethoden, die in einem Bereich schon verwendet wurden (für die Auswahl). */
+/** Messmethoden, die in einem Bereich (Kategorie oder „bp“) schon verwendet wurden (für die Auswahl). */
 export function methodsInCategory(catalog, local, category) {
-  const ids = new Set((catalog?.body?.metrics ?? []).filter((m) => m.category === category).map((m) => m.id));
+  const ids = new Set((catalog?.body?.metrics ?? []).filter((m) => sectionKeyOf(m) === category).map((m) => m.id));
   const out = new Set();
   for (const [id, list] of allValues(catalog, local)) if (ids.has(id)) for (const v of list) if (v.row.method && !isEstimate(v.row.method)) out.add(v.row.method);
   return [...out].slice(0, 10);

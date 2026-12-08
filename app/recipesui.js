@@ -98,7 +98,7 @@ export function viewRecipes() {
   return `${X.header("Nutrition")}<main class="wrap">
     ${nutritionTabs("recipes")}
     <section class="card">
-      <p class="small">Vorlagen und Rezepte sparen Tipparbeit. Beim Eintragen werden die Zutaten anteilig in die Mahlzeit übernommen.</p>
+      <p class="small card-info">Vorlagen und Rezepte sparen Tipparbeit. Beim Eintragen werden die Zutaten anteilig in die Mahlzeit übernommen.</p>
       <label class="goal-check"><input type="checkbox" data-rcp-list="archived" ${archived ? "checked" : ""}> Archivierte anzeigen</label>
       <div class="row"><button class="btn" data-act="rcp-new" data-arg="meal">Neue Vorlage</button><button class="btn primary" data-act="rcp-new" data-arg="recipe">Neues Rezept</button>${
         pickedCount ? `<button class="btn blue" data-act="rcp-share-picked">${pickedCount} teilen</button>` : ""

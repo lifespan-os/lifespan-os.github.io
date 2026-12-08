@@ -352,12 +352,12 @@ function formCard() {
       <p class="muted small wide" id="ff-caffeine-tip">${caffeineTipHtml(f)}</p>
       <details class="wide nf-details" ${N.DETAIL_KEYS.some((k) => (f.details?.[k] ?? "").trim() !== "" || e[`d.${k}`]) ? "open" : ""}>
         <summary>Weitere Angaben (optional): Fettsäuren, Stärke, Wasser</summary>
-        <p class="muted small">Für die Details der Tagessumme und das Wasser aus Lebensmitteln, je 100 ${esc(f.basis)}. Leer = keine Angabe.</p>
+        <p class="muted small card-info">Für die Details der Tagessumme und das Wasser aus Lebensmitteln, je 100 ${esc(f.basis)}. Leer = keine Angabe.</p>
         <div class="nf-grid">${N.DETAIL_KEYS.map((k) => field(`d.${k}`, N.DETAIL_NAMES[k], f.details?.[k] ?? "", { unit: "g" })).join("")}</div>
       </details>
       <details class="wide nf-details" ${N.AMINO_KEYS.some((k) => (f.aminos?.[k] ?? "").trim() !== "" || e[`a.${k}`]) || e.aminos ? "open" : ""}>
         <summary>Aminosäuren (optional)</summary>
-        <p class="muted small">Aminogramm je 100 ${esc(f.basis)} (nicht je 100 g Protein). Aus dem BLS und den Herstellerpaketen übernommen, wenn bekannt. Leer = keine Angabe.</p>
+        <p class="muted small card-info">Aminogramm je 100 ${esc(f.basis)} (nicht je 100 g Protein). Aus dem BLS und den Herstellerpaketen übernommen, wenn bekannt. Leer = keine Angabe.</p>
         ${[true, false]
           .map(
             (ess) => `<p class="nf-amino-head small">${ess ? "Essenzielle Aminosäuren" : "Nicht essenzielle Aminosäuren"}</p>

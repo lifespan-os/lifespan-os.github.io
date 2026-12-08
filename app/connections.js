@@ -207,7 +207,7 @@ export function influenceCard(card, data, t = today()) {
       return `<details class="ov-more influence-row"><summary>${esc(f.label)}${mx.cells[fi].some((c) => c.notable) ? ` <span class="tag">auffällig</span>` : ""}</summary><p class="muted small">${esc(f.detail)}</p><div class="influence-cells">${cells}</div></details>`;
     })
     .join("");
-  const body = `<p class="muted small">Unterschied der Nächte nach einem Vorabend mit der Einflussgröße gegenüber den übrigen (${mx.nights} Nächte). „–“ = weniger als ${M.MATRIX.minNights} Nächte je Gruppe.${rated ? "" : " Einordnung (günstig/ungünstig) mit Einwilligung unter Settings → Hauptziele."}</p>
+  const body = `<p class="muted small card-info">Unterschied der Nächte nach einem Vorabend mit der Einflussgröße gegenüber den übrigen (${mx.nights} Nächte). „–“ = weniger als ${M.MATRIX.minNights} Nächte je Gruppe.${rated ? "" : " Einordnung (günstig/ungünstig) mit Einwilligung unter Settings → Hauptziele."}</p>
     ${notable}${rows}
     <div class="card-info"><p>${esc(M.MATRIX_METHOD)}</p>${M.MATRIX_SOURCES.map(link).join("")}</div>`;
   return card("influence-matrix", "Einflüsse auf Schlaf und Erholung", `${D.formatDate(mx.from)} – ${D.formatDate(mx.to)}`, body, { area: "sleep", wide: true });

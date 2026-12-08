@@ -15,6 +15,7 @@ import { mainGoalsCard, trainingProfileCard, weekGoalsCard } from "./goalsparity
 import * as DP from "./devprefs.js";
 import * as D from "./pcdomain.js";
 import { buildDb, today } from "./diary.js";
+import { reminderStatusText } from "./devsettings.js";
 import { cropPhoto } from "./photocrop.js";
 import { QUICK } from "./nav.js";
 import { LAYOUT_PAGES, setLayoutEditing } from "./layoutedit.js";
@@ -403,6 +404,11 @@ function dayStartCard(db) {
   </section>`;
 }
 
+function statusLine(kind) {
+  const text = reminderStatusText(kind);
+  return text ? `<br><span class="small muted">${esc(text)}</span>` : "";
+}
+
 function remindersCard(db) {
   const p = X.S.prefs;
   const secret = setting(db, "secret_protocols") === "1";
@@ -415,7 +421,7 @@ function remindersCard(db) {
     <ul class="set-list">${kinds
       .map(
         (k) => `<li class="set-rem">
-        <label class="toggle"><input type="checkbox" data-rem-on="${k}" ${p.reminders[k].on ? "checked" : ""}> <span><b>${esc(D.REMINDER_LABELS[k])}</b><br><span class="small">${esc(hints[k])}</span></span></label>
+        <label class="toggle"><input type="checkbox" data-rem-on="${k}" ${p.reminders[k].on ? "checked" : ""}> <span><b>${esc(D.REMINDER_LABELS[k])}</b><br><span class="small">${esc(hints[k])}</span>${statusLine(k)}</span></label>
         <input type="time" data-rem-time="${k}" value="${esc(p.reminders[k].time)}" aria-label="Uhrzeit ${esc(D.REMINDER_LABELS[k])}" ${p.reminders[k].on ? "" : "disabled"}>
       </li>`,
       )

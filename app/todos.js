@@ -420,7 +420,7 @@ function holidayEditHtml(hs) {
     <label class="hrt-check__item"><input type="checkbox" data-sched="hol-at" ${hs.at ? "checked" : ""}><span>Österreich (13 bundesweite Feiertage)</span></label>
     <label class="hrt-check__item"><input type="checkbox" data-sched="hol-de" ${hs.de ? "checked" : ""}><span>Deutschland (9 bundesweite Feiertage)</span></label>
     <div class="field"><label for="hol-state">Bundesland (weitere deutsche Feiertage)</label><select id="hol-state" data-sched="hol-state" ${hs.de ? "" : "disabled"}><option value="">ohne Bundesland</option>${D.holidays.GERMAN_STATES.map(([c, n]) => `<option value="${c}" ${c === hs.state ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></div>
-    <p class="muted small">Am Vortag erscheint ein Hinweis in der Overview und – unter Settings → Erinnerungen „Feiertag morgen“ – eine Benachrichtigung.</p>
+    <p class="muted small card-info">Am Vortag erscheint ein Hinweis in der Overview und – unter Settings → Erinnerungen „Feiertag morgen“ – eine Benachrichtigung.</p>
   </div>`;
 }
 

@@ -210,7 +210,7 @@ export function peakWeekTabHtml() {
 
   const calc = `<section class="card" id="pw-calc">
     <h3>Deine Peak Week in Zahlen</h3>
-    <p class="small">Alle Mengen sind Werte pro kg Körpergewicht – Gewicht eintragen, und der ganze Plan rechnet sich auf dich um.</p>
+    <p class="small card-info">Alle Mengen sind Werte pro kg Körpergewicht – Gewicht eintragen, und der ganze Plan rechnet sich auf dich um.</p>
     <div class="stage-inputs">
       <label class="field stage-field"><span>Körpergewicht</span><input inputmode="decimal" data-pw="weight" value="${esc(v.weight)}"></label>
       ${seg("Einheit", "pw-set", "unit", v.unit, [["kg", "kg"], ["lb", "lb"]])}

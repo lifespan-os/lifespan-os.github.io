@@ -3587,3 +3587,36 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
 - **Hinweis am Vortag**: In der Overview (Karte „Erinnerungen“) den ganzen Vortag „Morgen ist Feiertag“; dazu die
   neue Erinnerung „Feiertag morgen“ (Settings → Erinnerungen, eingeschaltet, 18:00 Uhr) als Benachrichtigung –
   `reminders.ts` mit der Art `holiday`, Text aus `devsettings.js` (`holidayTomorrowText`).
+
+## Version 1.258.0 (08.12.2026): Karten zuklappen repariert, Uhr → Übung, Mobilität, erledigte Termine (PC 1.0.322)
+
+- **Karten zuklappen funktioniert wieder** (`app.css`): Seit 1.239.0 setzte der Pfeil im Kartenkopf zwar
+  `data-collapsed`, es fehlten aber die CSS-Regeln, die den Inhalt ausblenden – auf keiner Seite klappte etwas zu.
+  Die Regeln entsprechen jetzt dem PC (`.card[data-collapsed] > :not([data-collapse-head])`). Per Playwright auf
+  21 Ansichten geprüft (jeder Pfeil klappt zu und wieder auf).
+- **Training der Uhr in Übung übernehmen** (`watchlink.js` → `applyToExercise`, Regel wie `applyWatchToExercise` in
+  `src/domain/watchLink.ts`): In der Zeile eines zugeordneten Trainings „In Übung übernehmen …“ – alle Werte der
+  Uhr in die gewählte Cardio-Übung (bei mehreren Blöcken nur Puls und kcal in Block 1). Funktioniert auch beim
+  Bearbeiten einer Einheit vom PC mit einem Training der Uhr vom PC.
+- **Mobilität als eigene Art** (`pcoverview.js` `workoutSummary` mit `mobilitySets`/`mobilitySeconds`, Rechnung in
+  `weekOverview`): Art je Einheit z. B. „Cardio + Mobilität“, in „Diese Woche“ eigene Kachel und Balkenteil.
+- **Erledigte Termine nur einmal** (`plannedDone` aus `src/domain/plannedDone.ts`): Pläne-Kalender
+  (`plancalendar.js`) und Wochen-/Monatsübersicht der Checklisten (über `schedule.buildSchedule`) zeigen einen
+  durchgeführten geplanten Termin nur noch als erfasste Einheit (gleicher Trainingstag `plan_day_id` oder gleicher
+  Name am selben Tag).
+
+- **Blutdruck mit eigener Messmethode, Uhrzeit und Messbedingung** (`body.js` `entryMetaHtml`, `bodydata.js`
+  `sectionKeyOf`/`methodTopicOf`; wie PC 1.0.322): Abschnitt „bp“ unter den Vitalwerten, Methoden aus Settings →
+  Messmethoden → Blutdruck (`pcsettings.js` Thema `bloodPressure`) und bisher verwendete. Dabei behoben: Eine zuerst
+  gewählte Messmethode oder Uhrzeit ging beim automatischen Speichern verloren, solange im Abschnitt noch kein Wert
+  stand (`autoSave` behält sie jetzt).
+- **Erklärtexte hinter dem ⓘ:** rund 30 weitere Hinweise (`card-info`), u. a. Herzfrequenzzonen (`heartfields.js`;
+  der Hinweis auf einen fehlenden Ruhepuls bleibt sichtbar), Auswertungen unter Training, Laborreferenzen, Supplemente.
+
+### Stand unter den Erinnerungen
+
+- **Settings → Erinnerungen** (`settingsview.js`, Text aus `devsettings.js` → `reminderStatusText`): Unter „Feiertag
+  morgen“ steht der nächste Feiertag nach der Auswahl dieses Handys (z. B. „Nächster Feiertag: Christtag (AT) ·
+  1. Weihnachtstag (DE) am 25.12.2026“), unter „Nächste Hormongabe“ – wie am PC – die nächste Gabe je Präparat laut
+  bisherigem Abstand. Am PC stand die nächste Gabe bisher unter der letzten Zeile und wirkte dadurch wie ein Teil
+  von „Feiertag morgen“; sie steht jetzt direkt unter ihrer eigenen Zeile.

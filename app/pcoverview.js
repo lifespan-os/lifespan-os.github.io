@@ -171,10 +171,18 @@ export function workoutSummary(db, w) {
   const wex = db.wexByWorkout.get(w.id) ?? [];
   let sets = 0;
   let volume = 0;
+  // Mobilität getrennt (1.258.0, wie PC 1.0.322 `workout::list`)
+  let mobilitySets = 0;
+  let mobilitySeconds = 0;
   for (const we of wex) {
+    const mobility = (db.exercises.get(we.exercise_id)?.category ?? "strength") === "mobility";
     for (const s of db.setsByWex.get(we.id) ?? []) {
       if (s.is_warmup) continue;
       sets += 1;
+      if (mobility) {
+        mobilitySets += 1;
+        mobilitySeconds += Math.max(0, s.duration_seconds ?? 0);
+      }
       if (s.reps !== null && s.reps !== undefined && s.weight_kg !== null && s.weight_kg !== undefined) volume += failReps(s) * s.weight_kg;
     }
   }
@@ -191,6 +199,9 @@ export function workoutSummary(db, w) {
     volumeKg: volume,
     // HYROX-Wettkampf für die Anzeige in Listen (1.47.0, wie am PC)
     competition: competitionFromRow(w),
+    mobilitySets,
+    mobilitySeconds,
+    planDayId: w.plan_day_id ?? null,
   };
 }
 

@@ -646,7 +646,7 @@ function targetsEditorHtml(targets, current) {
     ).join("")}</tr>`;
   }).join("");
   return `<div class="muscle-targets" ${autoAttrs("ov-targets")}>
-    <p class="muted small">Ab wie vielen Arbeitssätzen je Woche eine Stufe beginnt. Gilt für PC und Handy (geht mit „An den PC senden“ an den PC).</p>
+    <p class="muted small card-info">Ab wie vielen Arbeitssätzen je Woche eine Stufe beginnt. Gilt für PC und Handy (geht mit „An den PC senden“ an den PC).</p>
     <div class="table-scroll"><table class="data-table muscle-targets__table"><thead><tr><th>Muskel</th><th class="num">diese Woche</th>${TARGET_FIELDS.map(
       ([, lvl]) => `<th class="num"><span class="muscle-map__swatch" style="background:${HEAT[lvl]}"></span>${esc(D.LEVEL_NAMES[lvl])} ab</th>`,
     ).join("")}</tr></thead><tbody>${rows}</tbody></table></div>

@@ -174,14 +174,16 @@ export function weekOverviewHtml(summaries, statuses, cardio) {
   const cell = (d) => {
     const main = d.entries[0];
     const tone = main ? main.kind : d.status ?? "empty";
-    const label = main ? `${main.title} (${W.WEEK_KIND_LABELS[main.kind]})` : d.status === "rest" ? "Restday" : d.status === "sick" ? "Krankheit" : "kein Eintrag";
+    const label = main ? `${main.title} (${main.label ?? W.WEEK_KIND_LABELS[main.kind]})` : d.status === "rest" ? "Restday" : d.status === "sick" ? "Krankheit" : "kein Eintrag";
     const inner = `<span class="wk-day__wd">${d.weekday}</span><b>${d.day}</b><span class="wk-day__dot" aria-hidden="true"></span>`;
     return main
       ? `<button type="button" class="wk-day wk-day--${tone}${d.date === day0 ? " is-today" : ""}" data-act="train-open" data-arg="${esc(main.id)}" aria-label="${esc(`${d.weekday} ${d.day}.: ${label} öffnen`)}">${inner}</button>`
       : `<span class="wk-day wk-day--${tone}${d.date === day0 ? " is-today" : ""}" role="img" aria-label="${esc(`${d.weekday} ${d.day}.: ${label}`)}">${inner}</span>`;
   };
-  const share = wk.strengthShare;
-  const pct = share === null ? null : Math.round(share * 100);
+  // Anteile Kraft, Cardio und (seit 1.258.0) Mobilität
+  const sh = wk.shares;
+  const pc = sh ? { s: Math.round(sh.strength * 100), c: Math.round(sh.cardio * 100), m: Math.round(sh.mobility * 100) } : null;
+  const shareText = pc ? [`${pc.s} % Kraft`, `${pc.c} % Cardio`, ...(wk.mobility.sessions > 0 ? [`${pc.m} % Mobilität`] : [])].join(" / ") : "";
   const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
   return `<section class="card card--training wk" aria-label="${title}">
     <div class="wk__head"><h3>${title}</h3><span class="muted small">${esc(W.weekLabel(monday))}</span></div>
@@ -190,9 +192,10 @@ export function weekOverviewHtml(summaries, statuses, cardio) {
     <div class="wk__tiles">
       <div class="wk__tile wk__tile--strength"><span class="wk__label">Kraft</span><b class="wk__value">${F(wk.strength.minutes)} min</b><span class="small">${n(wk.strength.sessions, "Einheit", "Einheiten")} · ${F(wk.strength.volumeKg)} kg</span></div>
       <div class="wk__tile wk__tile--cardio"><span class="wk__label">Cardio</span><b class="wk__value">${F(wk.cardio.minutes)} min</b><span class="small">${n(wk.cardio.sessions, "Einheit", "Einheiten")} · ${F(wk.cardio.distanceKm, 2)} km${wk.cardio.avgWatt !== null ? ` · Ø ${wk.cardio.avgWatt} W` : ""}</span></div>
+      ${wk.mobility.sessions > 0 ? `<div class="wk__tile wk__tile--mobility"><span class="wk__label">Mobilität</span><b class="wk__value">${F(wk.mobility.minutes)} min</b><span class="small">${n(wk.mobility.sessions, "Einheit", "Einheiten")} · ${n(wk.mobility.sets, "Satz", "Sätze")}</span></div>` : ""}
     </div>
-    ${pct !== null ? `<div class="wk__bar" role="img" aria-label="${pct} Prozent Kraft, ${100 - pct} Prozent Cardio"><span class="wk__bar-s" style="width:${pct}%"></span><span class="wk__bar-c" style="width:${100 - pct}%"></span></div>` : ""}
-    <p class="small muted">Gesamt <b>${F(wk.total.minutes)} min</b> · ${n(wk.total.sessions, "Einheit", "Einheiten")}${wk.restDays ? ` · ${n(wk.restDays, "Ruhetag", "Ruhetage")}` : ""}${wk.sickDays ? ` · ${n(wk.sickDays, "Krankheitstag", "Krankheitstage")}` : ""}${pct !== null ? ` · ${pct} % Kraft / ${100 - pct} % Cardio` : ""}</p>
+    ${pc ? `<div class="wk__bar" role="img" aria-label="Zeitanteil: ${esc(shareText)}"><span class="wk__bar-s" style="width:${sh.strength * 100}%"></span><span class="wk__bar-c" style="width:${sh.cardio * 100}%"></span><span class="wk__bar-m" style="width:${sh.mobility * 100}%"></span></div>` : ""}
+    <p class="small muted">Gesamt <b>${F(wk.total.minutes)} min</b> · ${n(wk.total.sessions, "Einheit", "Einheiten")}${wk.restDays ? ` · ${n(wk.restDays, "Ruhetag", "Ruhetage")}` : ""}${wk.sickDays ? ` · ${n(wk.sickDays, "Krankheitstag", "Krankheitstage")}` : ""}${pc ? ` · ${shareText}` : ""}</p>
   </section>`;
 }
 
@@ -221,11 +224,10 @@ export function workoutsTab() {
   }
   const cardioBlocks = new Map();
   for (const c of cardio) cardioBlocks.set(c.workoutId, (cardioBlocks.get(c.workoutId) ?? 0) + c.blocks);
-  const kindOf = (w) => {
-    const b = cardioBlocks.get(w.id);
-    if (b === undefined) return "strength";
-    return w.volumeKg > 0 || w.setCount > b ? "mixed" : "cardio";
-  };
+  // Art je Einheit (Mobilität seit 1.258.0, wie PC 1.0.322)
+  const partsOf = (w) => D.weekOverview.workoutParts(w, cardioBlocks.get(w.id) ?? null);
+  const kindOf = (w) => D.weekOverview.partsKind(partsOf(w));
+  const kindLabel = (w) => D.weekOverview.partsLabel(partsOf(w));
   const sort = S.trainSort ?? D.workoutList.DEFAULT_WORKOUT_SORT;
   const rows = D.workoutList.sortTrainingRows(D.checkin.trainingRows(summaries, statuses), sort.key, sort.direction);
   const plans = S.catalog.plans ?? [];
@@ -373,7 +375,7 @@ export function workoutsTab() {
           }
           const w = row.workout;
           return `<li class="train-row"><span class="train-row__date">${fmtDate(w.date)}${w.startTime ? `<span class="muted small">${esc(w.startTime)} Uhr</span>` : ""}</span>
-            <span class="train-row__main"><strong>${esc(w.title)}</strong> <span class="wo-kind wo-kind--${kindOf(w)}">${D.weekOverview.WEEK_KIND_LABELS[kindOf(w)]}</span>${w.status === "active" ? ' <span class="status-pill status-pill--active">läuft</span>' : ""}${w.competition ? `<span class="small train-row__comp">${esc(HX.describeCompetition(w.competition))}</span>` : ""}
+            <span class="train-row__main"><strong>${esc(w.title)}</strong> <span class="wo-kind wo-kind--${kindOf(w)}">${esc(kindLabel(w))}</span>${w.status === "active" ? ' <span class="status-pill status-pill--active">läuft</span>' : ""}${w.competition ? `<span class="small train-row__comp">${esc(HX.describeCompetition(w.competition))}</span>` : ""}
               ${w.gymName ? `<span class="small train-row__gym">🏋️ ${esc(w.gymName)}</span>` : ""}
               <span class="muted small">${[
                 `${w.exerciseCount} ${w.exerciseCount === 1 ? "Übung" : "Übungen"}`,

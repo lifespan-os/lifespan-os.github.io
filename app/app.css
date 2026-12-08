@@ -4226,3 +4226,20 @@ details.day-status:not([open]) > summary { margin-bottom: 0; }
 .schedule__day.is-holiday { background: rgba(243, 154, 34, .10); }
 .schedule__holiday { margin: 0 0 6px; font-size: .85rem; font-weight: 600; color: var(--orange-text); }
 .schedule__hol-edit { display: grid; gap: 6px; margin: 0 0 10px; }
+/* Training der Uhr in eine Übung übernehmen (1.258.0) */
+.watch-link__apply { flex: 1 1 100%; width: 100%; font-size: 14px; }
+
+/* Karten zuklappen (1.258.0): Die Regeln fehlten am Handy seit 1.239.0 – der Pfeil setzte
+   data-collapsed, ohne dass etwas zuklappte (wie PC 06-uhr-ziele-gyms.css) */
+.card-collapse { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 36px; height: 32px; margin: -4px -4px -4px 8px; padding: 0; border: 0; border-radius: 10px; background: var(--surface-2); color: var(--muted); cursor: pointer; }
+.card-collapse svg { transition: rotate .15s ease; }
+.card[data-collapsed] .card-collapse svg { rotate: -90deg; }
+.card[data-collapsed] > :not([data-collapse-head]) { display: none !important; }
+.card[data-collapsed] > [data-collapse-head] { margin-bottom: 0; }
+html[data-arranging] .card-collapse { display: none; }
+/* Mobilität als eigene Art (1.258.0, wie PC 1.0.322) */
+.wk-day--mobility { --kind: var(--kind-mobility); border-color: var(--kind-mobility); background: color-mix(in srgb, var(--kind-mobility) 14%, transparent); }
+.wk__tile--mobility { background: color-mix(in srgb, var(--kind-mobility) 14%, transparent); }
+.wk__tile--mobility .wk__label, .wk__tile--mobility .wk__value { color: var(--kind-mobility); }
+.wk__bar-m { background: var(--kind-mobility); }
+.wo-kind--mobility { color: var(--kind-mobility); background: color-mix(in srgb, var(--kind-mobility) 14%, transparent); }

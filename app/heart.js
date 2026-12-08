@@ -847,5 +847,5 @@ function ppiHtml(n, infoOpen = null) {
   );
   return `<h4 class="logs-sub">Herzschlag-Intervalle (PPI) der Nacht</h4>
     ${stats}
-    <p class="muted small">${esc(D.formatNumber(p.count, 0))} Intervalle in der Nacht${p.validPct !== null ? `, davon ${esc(D.formatNumber(p.validPct, 0))} % verwertbar` : ""}${!p.metrics.length && p.count > 0 ? " – zu wenige für Kennzahlen" : ""}. Gerechnet am PC aus den Rohdaten der Uhr (nur zwischen Einschlafen und Aufwachen; Hautkontakt, ohne Bewegung, höchstens 20 % Änderung von Schlag zu Schlag). Polars eigene HRV gilt nur für die ersten Stunden des Schlafs.</p>`;
+    <p class="muted small card-info">${esc(D.formatNumber(p.count, 0))} Intervalle in der Nacht${p.validPct !== null ? `, davon ${esc(D.formatNumber(p.validPct, 0))} % verwertbar` : ""}${!p.metrics.length && p.count > 0 ? " – zu wenige für Kennzahlen" : ""}. Gerechnet am PC aus den Rohdaten der Uhr (nur zwischen Einschlafen und Aufwachen; Hautkontakt, ohne Bewegung, höchstens 20 % Änderung von Schlag zu Schlag). Polars eigene HRV gilt nur für die ersten Stunden des Schlafs.</p>`;
 }

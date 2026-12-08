@@ -61,7 +61,11 @@ function autoSave() {
     return true;
   }
   void persist();
-  st.day = B.dayForm(X.S.catalog, st.local, d.date);
+  // Gewählte Messmethode, Uhrzeit und Bedingung bleiben stehen, auch wenn im Abschnitt noch kein Wert
+  // gespeichert ist (1.258.0 – vorher gingen sie beim Wechsel ins nächste Feld verloren)
+  const fresh = B.dayForm(X.S.catalog, st.local, d.date);
+  const keep = (a, b) => ({ ...a, ...Object.fromEntries(Object.entries(b ?? {}).filter(([, v]) => v)) });
+  st.day = { ...fresh, methods: keep(fresh.methods, d.methods), times: keep(fresh.times, d.times), conditions: keep(fresh.conditions, d.conditions) };
   const parts = [r.saved ? `${r.saved} ${r.saved === 1 ? "Wert" : "Werte"} gespeichert` : "", r.removed ? `${r.removed} entfernt` : ""].filter(Boolean);
   if (parts.length) X.toast(parts.join(", "));
   return true;
@@ -568,13 +572,42 @@ function rerenderKeepFocus() {
   }, 0);
 }
 
+/** Messmethoden eines Themas aus Settings → Messmethoden (vom PC bzw. am Handy gepflegt). */
+function settingMethods(topic) {
+  try {
+    const raw = (X.S.catalog?.pc?.settings ?? []).find((s) => s.key === "measurement_methods")?.value;
+    const list = raw ? JSON.parse(raw)[topic] ?? [] : [];
+    return Array.isArray(list) ? list.filter((x) => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Messmethode, Uhrzeit und Messbedingung eines Abschnitts (Kategorie oder „bp“ = Blutdruck, 1.258.0 wie PC
+ * 1.0.322). Die Methoden kommen aus Settings → Messmethoden, dazu bisher verwendete.
+ */
+function entryMetaHtml(d, key, category) {
+  const st = S();
+  const methods = [...new Set([...settingMethods(B.methodTopicOf(key)), ...B.methodsInCategory(X.S.catalog, st.local, key)])];
+  return `<div class="grid2 entry-meta">
+          <label class="field"><span>Messmethode</span>
+            <input type="text" data-bd="method" data-cat="${key}" list="bm-${key}" value="${esc(d.methods[key] ?? "")}" placeholder="optional"></label>
+          <label class="field"><span>Uhrzeit</span>
+            <input type="time" data-bd="time" data-cat="${key}" value="${esc(d.times[key] ?? "")}"></label>
+          ${B.WITH_CONDITION.has(category) ? conditionSelect(`data-bd="condition" data-cat="${key}"`, d.conditions?.[key] ?? "") : ""}
+        </div>
+        ${d.errors[`time-${key}`] ? `<p class="err small">${esc(d.errors[`time-${key}`])}</p>` : ""}
+        <datalist id="bm-${key}">${methods.map((x) => `<option value="${esc(x)}">`).join("")}</datalist>`;
+}
+
 /** Messmethode mit „Hume“ für einen Bereich: bisher verwendet, sonst aus den Settings vom PC. */
 function humeMethod(category) {
   const used = B.methodsInCategory(X.S.catalog, S().local, category).find((m) => /hume/i.test(m));
   if (used) return used;
   try {
     const raw = (X.S.catalog?.pc?.settings ?? []).find((s) => s.key === "measurement_methods")?.value;
-    const list = raw ? JSON.parse(raw)[category] ?? [] : [];
+    const list = raw ? JSON.parse(raw)[B.methodTopicOf(category)] ?? [] : [];
     return list.find((m) => /hume/i.test(m)) ?? null;
   } catch {
     return null;
@@ -613,24 +646,15 @@ export function viewBodyEntry() {
     <nav class="entry-jump">${sections.map((sec) => `<button type="button" data-act="body-jump" data-arg="be-${sec.category}">${esc(sec.label)}</button>`).join("")}<button type="button" data-act="body-jump" data-arg="grip-panel">Griffkraft</button></nav>
     ${sections
       .map((sec) => {
-        const methods = B.methodsInCategory(X.S.catalog, st.local, sec.category);
         // Oranger Punkt bis aufs Feld (1.145.0, wie PC 1.0.215): Überschrift und fällige Felder
         const isToday = d.date === today();
         const ids = sec.groups.flatMap((g) => g.metrics.map((m) => `metric:${m.id}`));
         const secOpen = [...ids, ...(sec.category === "fitness" ? ["grip"] : [])].join(" ");
         return `<section class="card" id="be-${sec.category}"><h3${isToday ? ` data-open="${esc(secOpen)}"` : ""}>${esc(sec.label)}</h3>
-        <div class="grid2 entry-meta">
-          <label class="field"><span>Messmethode</span>
-            <input type="text" data-bd="method" data-cat="${sec.category}" list="bm-${sec.category}" value="${esc(d.methods[sec.category] ?? "")}" placeholder="optional"></label>
-          <label class="field"><span>Uhrzeit</span>
-            <input type="time" data-bd="time" data-cat="${sec.category}" value="${esc(d.times[sec.category] ?? "")}"></label>
-          ${B.WITH_CONDITION.has(sec.category) ? conditionSelect(`data-bd="condition" data-cat="${sec.category}"`, d.conditions?.[sec.category] ?? "") : ""}
-        </div>
-        ${d.errors[`time-${sec.category}`] ? `<p class="err small">${esc(d.errors[`time-${sec.category}`])}</p>` : ""}
-        <datalist id="bm-${sec.category}">${methods.map((x) => `<option value="${esc(x)}">`).join("")}</datalist>
+        ${entryMetaHtml(d, sec.category, sec.category)}
         ${sec.groups
           .map(
-            (g) => `${g.label ? `<p class="body-sub">${esc(g.label)}</p>` : ""}${g.metrics
+            (g) => `${g.label ? `<p class="body-sub">${esc(g.label)}</p>` : ""}${g.metrics.some((m) => B.sectionKeyOf(m) === "bp") ? entryMetaHtml(d, "bp", sec.category) : ""}${g.metrics
               .map((m) => {
                 const last = (all.get(m.id) ?? []).find((v) => v.row.date < d.date);
                 const hint = B.metricHint(m);
@@ -684,7 +708,7 @@ export const bodyActions = {
       d.values[r.metricId] = r.text.trim();
       delete d.errors[r.metricId];
     }
-    for (const cat of new Set(picked.map((r) => metricById(r.metricId).category))) {
+    for (const cat of new Set(picked.map((r) => B.sectionKeyOf(metricById(r.metricId))))) {
       if (!d.methods[cat]) {
         const hume = humeMethod(cat);
         if (hume) d.methods[cat] = hume;

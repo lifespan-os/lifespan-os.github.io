@@ -84,7 +84,12 @@ test("Tageserfassung: alle Werte prüfen, dann speichern", () => {
   day.values[id(1)] = "81,8";
   day.values[id(2)] = "17,4";
   day.values[id(14)] = "999";
-  day.times.vital = "07:30";
+  // Blutdruck hat seit 1.258.0 eigene Messmethode, Uhrzeit und Messbedingung (Abschnitt „bp“)
+  day.times.vital = "06:10";
+  day.times.bp = "07:30";
+  day.methods.bp = "Oberarm-Manschette";
+  assert.equal(B.sectionKeyOf({ id: id(14), category: "vital" }), "bp");
+  assert.equal(B.methodTopicOf("bp"), "bloodPressure");
   let r = B.saveDay(c, local, day, { uuid, now });
   assert.deepEqual(Object.keys(r.errors), [id(14)]);
   assert.equal(B.unsentBody(local), 0, "bei Fehlern wird nichts gespeichert");
@@ -93,6 +98,7 @@ test("Tageserfassung: alle Werte prüfen, dann speichern", () => {
   assert.deepEqual([r.saved, r.removed, r.kept], [3, 0, 0]);
   const bp = Object.values(local.entries).find((e) => e.row.metric_id === id(14)).row;
   assert.equal(bp.time, "07:30");
+  assert.equal(bp.method, "Oberarm-Manschette");
   assert.equal(Object.values(local.entries).find((e) => e.row.metric_id === id(1)).row.id, "pc-2");
   // unverändert speichern: nichts zu tun; Feld leeren: Handy-Wert weg, PC-Wert bleibt
   const again = B.dayForm(c, local, "2026-11-11");

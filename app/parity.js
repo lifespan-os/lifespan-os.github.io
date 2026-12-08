@@ -76,7 +76,7 @@ export function doseContextHtml(entries, events, measurand) {
             .join("")}</tr>`;
       })
       .join("")}</tbody></table></div>
-    <details class="card-info"><summary class="muted small">So ist die Tabelle aufgebaut</summary><p class="muted small">Je Blutabnahme: letzte durchgeführte Gabe davor, Abstand in Tagen, mittlere Wochendosis der ${D.labDoseContext.WEEKLY_DOSE_DAYS} Tage davor (▲/▼ = mehr als 10 % anders als bei der Abnahme davor) und der Modellspiegel zum Zeitpunkt der Abnahme in Prozent vom Höchstwert. ↑/↓ = über bzw. unter dem Bereich laut Befund. Blutabnahmen ohne Uhrzeit gelten um 08:00. Nur Werte nebeneinander, keine Bewertung. Bis zu ${MAX_ANALYTES} Blutwerte wählbar.</p></details>
+    <details class="card-info"><summary class="muted small">So ist die Tabelle aufgebaut</summary><p class="muted small card-info">Je Blutabnahme: letzte durchgeführte Gabe davor, Abstand in Tagen, mittlere Wochendosis der ${D.labDoseContext.WEEKLY_DOSE_DAYS} Tage davor (▲/▼ = mehr als 10 % anders als bei der Abnahme davor) und der Modellspiegel zum Zeitpunkt der Abnahme in Prozent vom Höchstwert. ↑/↓ = über bzw. unter dem Bereich laut Befund. Blutabnahmen ohne Uhrzeit gelten um 08:00. Nur Werte nebeneinander, keine Bewertung. Bis zu ${MAX_ANALYTES} Blutwerte wählbar.</p></details>
   </section>`;
 }
 
@@ -403,7 +403,7 @@ export function cardioSettingsCard(db) {
       .join("")}</div>
     ${autoSaveHtml("cm-save")}
     <div class="row-actions"><button class="btn" data-act="cm-reset" ${isDefault ? "disabled" : ""}>Standardwerte wiederherstellen</button></div>
-    <details class="card-info"><summary class="muted small">So wird gerechnet</summary><p class="muted small">Satz-Äquivalente je Muskel = Minuten × Faktor ÷ Minuten je Satz × Anteil des Muskels an der Bewegung (Hauptmuskel = 100 %). Die Intensität kommt aus dem Ø Puls des Blocks und deinen Herzfrequenz-Zonen, ohne Puls aus der gefühlten Anstrengung (RPE bis 3 = Zone 1, 4–5 = Zone 2, 6 = Zone 3, 7–8 = Zone 4, 9–10 = Zone 5). Innerhalb der Zone zählt die Lage: der eingestellte Faktor gilt für die Mitte, unten und oben liegen ein Drittel näher an der Nachbarzone (beim Puls nach dem Drittel der Zone). Ohne beides zählt der Block als Zone 1 (geschätzt). Standard: nur Körperkarte · ${F(d.cap)} Sätze · ${F(d.minutesPerSet)} min je Satz · Faktoren ${d.zoneFactors.map((z) => D.formatNumber(z, 2)).join(" / ")}. Änderungen gehen mit „An den PC senden“ an den PC.</p></details>
+    <details class="card-info"><summary class="muted small">So wird gerechnet</summary><p class="muted small card-info">Satz-Äquivalente je Muskel = Minuten × Faktor ÷ Minuten je Satz × Anteil des Muskels an der Bewegung (Hauptmuskel = 100 %). Die Intensität kommt aus dem Ø Puls des Blocks und deinen Herzfrequenz-Zonen, ohne Puls aus der gefühlten Anstrengung (RPE bis 3 = Zone 1, 4–5 = Zone 2, 6 = Zone 3, 7–8 = Zone 4, 9–10 = Zone 5). Innerhalb der Zone zählt die Lage: der eingestellte Faktor gilt für die Mitte, unten und oben liegen ein Drittel näher an der Nachbarzone (beim Puls nach dem Drittel der Zone). Ohne beides zählt der Block als Zone 1 (geschätzt). Standard: nur Körperkarte · ${F(d.cap)} Sätze · ${F(d.minutesPerSet)} min je Satz · Faktoren ${d.zoneFactors.map((z) => D.formatNumber(z, 2)).join(" / ")}. Änderungen gehen mit „An den PC senden“ an den PC.</p></details>
   </section>`;
 }
 
@@ -442,7 +442,7 @@ export function heartDisciplineCard(db) {
     <div class="field"><label for="hd-offset">Abstand Laufen → Rad und Schwimmen</label><div class="input-unit"><input id="hd-offset" inputmode="decimal" data-hd="offset" value="${val("offset", s.offset)}"><span class="unit">Schläge/min</span></div>${err.offset ? `<p class="field-error">${esc(err.offset)}</p>` : `<p class="muted small">Voreinstellung ${fmt(HD.DEFAULT_DISCIPLINE_OFFSET)}.</p>`}</div>
     <div class="table-scroll"><table class="hd-table"><thead><tr><th>Zone</th><th>Laufen</th><th>Rad (eigene Werte)</th><th>Schwimmen</th></tr></thead><tbody>${rows}</tbody></table></div>
     ${run.some((z) => z) ? "" : `<p class="muted small">Noch keine Laufzonen hinterlegt – Rad und Schwimmen rechnen erst mit Zonen unter Body &amp; Longevity → Vitalwerte (oder mit allen fünf eigenen Rad-Zonen).</p>`}
-    <p class="muted small">Leere Rad-Felder = Umrechnung aus den Laufzonen. Änderungen gehen mit „An den PC senden“ an den PC.</p>
+    <p class="muted small card-info">Leere Rad-Felder = Umrechnung aus den Laufzonen. Änderungen gehen mit „An den PC senden“ an den PC.</p>
     ${autoSaveHtml("hd-save")}
   </section>`;
 }

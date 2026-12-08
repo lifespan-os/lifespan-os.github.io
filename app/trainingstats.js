@@ -181,7 +181,7 @@ export function workoutBodyMapHtml(w, exerciseRows, { finished = false } = {}) {
     ${n === 0 && !cardio.on ? `<p class="muted small">${cardioSets.length > 0 && cardio.settings && !cardio.settings.show ? "Cardio ist ausgeblendet – „Kraft + Cardio“ wählen, dann zeigt die Karte die Belastung der Cardio-Blöcke." : running ? "Noch kein Arbeitssatz abgehakt – die Karte füllt sich mit jedem erledigten Satz." : "Noch keine Arbeitssätze von Kraftübungen eingetragen."}</p>` : ""}
     ${heatmapHtml({ levels, describe, sex, active: S.woMuscle ?? null, act: "wo-muscle", legend, cardioShare: cardio.share })}
     ${cardio.settings?.show && cardioSets.length > 0 ? CM.cardioSummaryHtml(cardio.load, cardio.settings) : ""}
-    <p class="muted small">${modeText} Gezählt werden Arbeitssätze (Hauptmuskel = 1 Satz, die übrigen anteilig nach Muskelfokus${cardio.settings?.show ? "; Cardio als Satz-Äquivalente, schraffiert" : ""}). ${running ? "Während des Trainings zählen die abgehakten Sätze." : "Gezählt werden alle Sätze mit Werten."}${
+    <p class="muted small card-info">${modeText} Gezählt werden Arbeitssätze (Hauptmuskel = 1 Satz, die übrigen anteilig nach Muskelfokus${cardio.settings?.show ? "; Cardio als Satz-Äquivalente, schraffiert" : ""}). ${running ? "Während des Trainings zählen die abgehakten Sätze." : "Gezählt werden alle Sätze mit Werten."}${
       map.setsWithoutMuscle > 0 ? ` ${map.setsWithoutMuscle} ${map.setsWithoutMuscle === 1 ? "Satz" : "Sätze"} ohne zuordenbare Muskelgruppe.` : ""
     }</p></section>`;
 }
@@ -291,7 +291,7 @@ export function viewReviewTab() {
       }</div>
       ${heatmapHtml({ levels, describe, sex: sex ?? "male", active: S.trainMuscle ?? null, act: "train-muscle", legend: D.legendLabels("relative"), cardioShare: cardio.share })}
       ${metric === "sets" && cardio.settings?.show ? CM.cardioSummaryHtml(cardio.load, cardio.settings) : ""}
-      <p class="muted small">Farbe = Anteil am meisttrainierten Muskel (${metric === "volume" ? "Volumen" : "Arbeitssätze"}). Hauptmuskel = erste Muskelgruppe der Übung bzw. der Maschine, weitere zählen zur Hälfte. Maschinen mit Bewegungsprofil werden nach diesem Profil verteilt, Griffbreite/Fußstellung und Griffstellung verfeinern es.${
+      <p class="muted small card-info">Farbe = Anteil am meisttrainierten Muskel (${metric === "volume" ? "Volumen" : "Arbeitssätze"}). Hauptmuskel = erste Muskelgruppe der Übung bzw. der Maschine, weitere zählen zur Hälfte. Maschinen mit Bewegungsprofil werden nach diesem Profil verteilt, Griffbreite/Fußstellung und Griffstellung verfeinern es.${
         map.setsWithoutMuscle > 0 ? ` ${map.setsWithoutMuscle} ${map.setsWithoutMuscle === 1 ? "Satz" : "Sätze"} ohne zuordenbare Muskelgruppe.` : ""
       }${map.unmapped.length > 0 ? ` Nicht zugeordnet: ${esc(map.unmapped.map((u) => u.term).join(", "))}.` : ""}${sex === null ? " Ohne Geschlecht im Profil wird das männliche Modell gezeigt – Profil am PC in Settings ergänzen." : ""}</p>
     </section>` },
@@ -304,7 +304,7 @@ export function viewReviewTab() {
             : `${under.below.length ? `<ul class="plain-list insight-list">${under.below.map((m) => `<li><strong>${esc(m.group)} – ${esc(m.label)}:</strong> ${esc(D.trainingProgress.describeUnderTarget(m))}</li>`).join("")}</ul>` : ""}
                ${under.untrained.length ? `<p class="muted small">In diesen Wochen gar nicht trainiert: ${esc(under.untrained.map((m) => m.label).join(", "))}.</p>` : ""}`
       }
-      <p class="muted small">Gezählt werden gewichtete Arbeitssätze je Woche (Montag–Sonntag) wie in der Muskel-Körperkarte${cardioCtx ? ", dazu die Satz-Äquivalente aus Cardio" : ""}. Zielvolumen = Beginn der Stufe „Aufbau“ deiner Zielwerte je Muskel (Overview → Muskel-Körperkarte → Individuell; ohne eigene Werte die Ausgangswerte). Ein Muskel erscheint nur, wenn er in jeder der Wochen darunter lag. Das ist ein Hinweis, keine Bewertung.</p>
+      <p class="muted small card-info">Gezählt werden gewichtete Arbeitssätze je Woche (Montag–Sonntag) wie in der Muskel-Körperkarte${cardioCtx ? ", dazu die Satz-Äquivalente aus Cardio" : ""}. Zielvolumen = Beginn der Stufe „Aufbau“ deiner Zielwerte je Muskel (Overview → Muskel-Körperkarte → Individuell; ohne eigene Werte die Ausgangswerte). Ein Muskel erscheint nur, wenn er in jeder der Wochen darunter lag. Das ist ein Hinweis, keine Bewertung.</p>
     </section>` },
     { id: "groups", node: `<section class="card card--training"><div class="wo-head"><h3>Trainingsvolumen je Muskelgruppe</h3><span class="tag">Kraftübungen, ohne Aufwärmsätze</span></div>
       ${
@@ -327,7 +327,7 @@ export function viewReviewTab() {
                     .join("")}<td class="num"><strong>${F(g.volumeKg)}</strong></td></tr>`,
                 )
                 .join("")}</tbody></table></div>
-            <p class="muted small">Volumen = Wiederholungen × kg der Arbeitssätze (kg). Die Muskelgruppe stammt aus der Übungsdatenbank; Übungen ohne Angabe stehen unter „Ohne Muskelgruppe“ und lassen sich dort direkt zuweisen. Gehören mehrere Zeilen zur selben Körperregion, steht dort der Muskelteil mit dem meisten Volumen laut Fokusprofil (Master-Editor), sofern er mindestens die Hälfte ausmacht. Die Veränderung vergleicht mit den ${D.trainingReview.REVIEW_SESSIONS} Einheiten davor.</p>`
+            <p class="muted small card-info">Volumen = Wiederholungen × kg der Arbeitssätze (kg). Die Muskelgruppe stammt aus der Übungsdatenbank; Übungen ohne Angabe stehen unter „Ohne Muskelgruppe“ und lassen sich dort direkt zuweisen. Gehören mehrere Zeilen zur selben Körperregion, steht dort der Muskelteil mit dem meisten Volumen laut Fokusprofil (Master-Editor), sofern er mindestens die Hälfte ausmacht. Die Veränderung vergleicht mit den ${D.trainingReview.REVIEW_SESSIONS} Einheiten davor.</p>`
       }
     </section>` },
     { id: "coverage", node: coverageHtml(coverage, `letzte ${n} ${n === 1 ? "Einheit" : "Einheiten"}`, "Gezählt werden nur abgeschlossene Einheiten und Arbeitssätze. Die Hinweise bewerten das Training nicht.") },
@@ -751,7 +751,7 @@ export function viewCardioTab() {
     <section class="card card--training"><div class="wo-head"><h3>${esc(messName)} je Woche</h3><span class="tag">letzte ${perWeek.length} Wochen</span></div>
       ${messSchalter}
       ${barTrendSvg(perWeek, { color: COLOR.training, format: fmtWoche, height: 200, ticks: measure === "sessions" ? null : [0, R.WHO_MIN_MINUTES, R.WHO_MAX_MINUTES], tickFormat: (v) => `${v}`, average: series.average, averageLabel: series.average !== null ? `Ø ${fmtWoche(series.average)}` : "", label: `${messName} je Woche` })}
-      <p class="muted small">Die gestrichelte Linie ist der Durchschnitt der letzten ${perWeek.length} Wochen; Wochen ohne Cardio zählen darin mit.${measure !== "sessions" ? ` Die Hilfslinien bei ${R.WHO_MIN_MINUTES} und ${R.WHO_MAX_MINUTES} Minuten zeigen die WHO-Empfehlung für moderate Ausdauer je Woche (bei intensiver Ausdauer reicht die Hälfte).` : ""}</p>
+      <p class="muted small card-info">Die gestrichelte Linie ist der Durchschnitt der letzten ${perWeek.length} Wochen; Wochen ohne Cardio zählen darin mit.${measure !== "sessions" ? ` Die Hilfslinien bei ${R.WHO_MIN_MINUTES} und ${R.WHO_MAX_MINUTES} Minuten zeigen die WHO-Empfehlung für moderate Ausdauer je Woche (bei intensiver Ausdauer reicht die Hälfte).` : ""}</p>
     </section>
     <section class="card card--training"><div class="wo-head"><h3>Zeit in Trainingszonen</h3><span class="tag">locker (bis Zone 2) ${percent(z.easyShare)} · intensiv (Zone 3–5) ${percent(z.hardShare)}</span></div>
       ${z.withHr > 0 ? `<div class="goal-bar cardio-zonesplit" role="img" aria-label="${esc(`${percent(z.easyShare)} locker, ${percent(z.hardShare)} intensiv`)}"><span class="goal-bar__fill cardio-zonesplit__easy" style="width:${((z.easyShare ?? 0) * 100).toFixed(1)}%"></span><span class="goal-bar__fill cardio-zonesplit__hard" style="width:${((z.hardShare ?? 0) * 100).toFixed(1)}%"></span></div>` : ""}
@@ -765,14 +765,14 @@ export function viewCardioTab() {
           ? `<li><div class="zone-list__head"><strong class="small">Unter Zone 1</strong></div><div class="zone-list__bar"><span class="cardio-bar"><span class="cardio-bar__fill" style="width:${(z.below / zoneMax) * 100}%"></span></span> <span class="small">${esc(hoursMinutes(z.below))}</span> <span class="muted small">${percent(z.withHr > 0 ? z.below / z.withHr : null)}</span></div></li>`
           : ""
       }</ul>
-      <p class="muted small">Jeder Block zählt mit seiner ganzen Dauer in der Zone seines Ø Pulses (eine Näherung). Grundlage sind die Zonen aus Body &amp; Longevity → Vitalwerte zum Tag der Einheit.${z.without > 0 ? ` ${esc(hoursMinutes(z.without))} ohne Ø Puls bzw. ohne Zonen sind nicht enthalten.` : ""}${heart.zones.every((x) => x.effective === null) ? " Noch keine Zonen berechenbar – dafür fehlen max. Herzfrequenz oder Ruhepuls." : ""}</p>
+      <p class="muted small card-info">Jeder Block zählt mit seiner ganzen Dauer in der Zone seines Ø Pulses (eine Näherung). Grundlage sind die Zonen aus Body &amp; Longevity → Vitalwerte zum Tag der Einheit.${z.without > 0 ? ` ${esc(hoursMinutes(z.without))} ohne Ø Puls bzw. ohne Zonen sind nicht enthalten.` : ""}${heart.zones.every((x) => x.effective === null) ? " Noch keine Zonen berechenbar – dafür fehlen max. Herzfrequenz oder Ruhepuls." : ""}</p>
     </section>
     <section class="card card--training"><div class="wo-head"><h3>Fitness-Trend</h3></div>
       <div class="field"><label for="cardio-trend-kind">Art</label><select id="cardio-trend-kind" data-schange="cardioTrend"><option value="">Automatisch${tk ? ` (${esc(label(tk))})` : ""}</option>${kinds.map((k) => `<option value="${esc(k)}" ${k === trendKind ? "selected" : ""}>${esc(label(k))}</option>`).join("")}</select></div>
       ${
         trend && trend.points.length >= 2
           ? `${trendSvg(trend.points, { color: COLOR.training, decimals: 2, height: 200, label: `Fitness-Trend ${tk ? label(tk) : ""}: ${trend.unit}` })}
-            <p class="muted small">${esc(trend.unit)} je Einheit: Tempo bzw. Leistung geteilt durch den Ø Puls. Steigt der Wert, bist du bei gleichem Puls schneller bzw. stärker – ein Zeichen besserer Ausdauer. Vergleichbar sind vor allem ähnliche Einheiten (z. B. lockere Läufe).</p>`
+            <p class="muted small card-info">${esc(trend.unit)} je Einheit: Tempo bzw. Leistung geteilt durch den Ø Puls. Steigt der Wert, bist du bei gleichem Puls schneller bzw. stärker – ein Zeichen besserer Ausdauer. Vergleichbar sind vor allem ähnliche Einheiten (z. B. lockere Läufe).</p>`
           : `<p class="muted">Für den Trend braucht es mindestens zwei Einheiten dieser Art mit Ø Puls und Strecke (bzw. Ø Watt bei Geräten).</p>`
       }
     </section>

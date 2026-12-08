@@ -217,7 +217,7 @@ function drawDetails(draw, byId) {
       <button class="btn" data-act="lab-edit" data-arg="${esc(draw.id)}">Bearbeiten</button>
       <button class="btn danger" data-act="lab-delete" data-arg="${esc(draw.id)}">Löschen</button>
     </div>
-    <p class="muted small">↑/↓ = über bzw. unter dem Referenzbereich laut Befund (sonst dem eigenen Bereich des Parameters bzw. dem Vorgabebereich nach ${esc(D.REFERENCE_SOURCE)}). Keine Bewertung – die Einordnung bleibt ärztliche Aufgabe. Tippen auf einen Wert zeigt den Verlauf.</p>
+    <p class="muted small card-info">↑/↓ = über bzw. unter dem Referenzbereich laut Befund (sonst dem eigenen Bereich des Parameters bzw. dem Vorgabebereich nach ${esc(D.REFERENCE_SOURCE)}). Keine Bewertung – die Einordnung bleibt ärztliche Aufgabe. Tippen auf einen Wert zeigt den Verlauf.</p>
   </section>`;
 }
 
@@ -804,9 +804,9 @@ function analytesTab({ analytes, draws }) {
       </section>`;
       })
       .join("")}
-    <p class="muted small">Referenz AKH Wien: Klinisches Institut für Labormedizin, Referenzwerte-Katalog (${esc(D.REFERENCE_URL)}), Stand 10.11.2026 – Erwachsene, nach Geschlecht und Alter laut Profil. Bereiche hängen von Labor und Methode ab – der Bereich auf deinem Befund geht immer vor.</p>
-    <p class="muted small">Andere Quellen: Albumin, Lymphozyten (%), MCV, RDW, Alkalische Phosphatase und Homocystein nach dem Zentrallabor der Medizinischen Hochschule Hannover (Leistungsverzeichnis Referenzbereiche, Version 7.0 vom 18.06.2025, ${esc(D.MHH_URL)}); Omega-3-Index als Zielbereich ab 8 % nach Harris &amp; von Schacky (Prev Med 2004). Die Quelle steht jeweils unter dem Bereich.</p>
-    <p class="muted small">Int. Referenzwerte: ${esc(D.labIntl.INTL_SOURCE)} – niedrigste Untergrenze und höchste Obergrenze aus Laborkatalogen in Österreich, Deutschland, Großbritannien, den USA, Japan und China. Die Spanne ist kein Referenzintervall eines einzelnen Labors und dient nur der Einordnung. Der Balken ordnet den letzten Wert ein: der helle Abschnitt ist der internationale Bereich, links davon liegt darunter, rechts darüber.</p>`;
+    <p class="muted small card-info">Referenz AKH Wien: Klinisches Institut für Labormedizin, Referenzwerte-Katalog (${esc(D.REFERENCE_URL)}), Stand 10.11.2026 – Erwachsene, nach Geschlecht und Alter laut Profil. Bereiche hängen von Labor und Methode ab – der Bereich auf deinem Befund geht immer vor.</p>
+    <p class="muted small card-info">Andere Quellen: Albumin, Lymphozyten (%), MCV, RDW, Alkalische Phosphatase und Homocystein nach dem Zentrallabor der Medizinischen Hochschule Hannover (Leistungsverzeichnis Referenzbereiche, Version 7.0 vom 18.06.2025, ${esc(D.MHH_URL)}); Omega-3-Index als Zielbereich ab 8 % nach Harris &amp; von Schacky (Prev Med 2004). Die Quelle steht jeweils unter dem Bereich.</p>
+    <p class="muted small card-info">Int. Referenzwerte: ${esc(D.labIntl.INTL_SOURCE)} – niedrigste Untergrenze und höchste Obergrenze aus Laborkatalogen in Österreich, Deutschland, Großbritannien, den USA, Japan und China. Die Spanne ist kein Referenzintervall eines einzelnen Labors und dient nur der Einordnung. Der Balken ordnet den letzten Wert ein: der helle Abschnitt ist der internationale Bereich, links davon liegt darunter, rechts darüber.</p>`;
 }
 
 export const healthActions = {

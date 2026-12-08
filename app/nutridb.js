@@ -314,7 +314,7 @@ export function viewSuppEdit() {
     ${nutritionTabs("supp-db-edit")}
     <section class="card" id="sdb-editor">
       <h3>${d.id ? "Supplement bearbeiten" : "Neues Supplement"}</h3>
-      <p class="muted small">Nährwerte ${esc(per)} eintragen, z. B. von der Packung. Leere Felder gelten als keine Angabe. Energie, Protein, Kohlenhydrate und Fett zählen zur Tagessumme.</p>
+      <p class="muted small card-info">Nährwerte ${esc(per)} eintragen, z. B. von der Packung. Leere Felder gelten als keine Angabe. Energie, Protein, Kohlenhydrate und Fett zählen zur Tagessumme.</p>
       <div class="nf-grid">
         <div class="field wide"><label for="sdb-name">Name</label><input id="sdb-name" type="text" maxlength="80" data-sdbf="name" value="${esc(d.name)}" placeholder="z. B. Vitamin D3 2000 IE" autocomplete="off" ${e.name ? 'aria-invalid="true"' : ""}>${err("name")}</div>
         <div class="field wide"><label for="sdb-man">Hersteller (optional)</label><input id="sdb-man" type="text" maxlength="80" data-sdbf="manufacturer" value="${esc(d.manufacturer)}" placeholder="z. B. Muster GmbH" autocomplete="off">${err("manufacturer")}</div>

@@ -136,7 +136,7 @@ export function planEditor() {
 
 export function slotEditor(day, di, errors) {
   const err = (si, n) => fieldError(errors, `days.${di}.slots.${si}.${n}`);
-  return `<div class="plan-slots"><p class="small"><strong>🗓 Termine</strong> <span class="muted">– optional; der nächste Termin erscheint in der Übersicht unter „Nächstes Training“.</span></p>
+  return `<div class="plan-slots"><p class="small card-info"><strong>🗓 Termine</strong> <span class="muted">– optional; der nächste Termin erscheint in der Übersicht unter „Nächstes Training“.</span></p>
     ${day.slots.length ? "" : `<p class="muted small">Noch kein Termin.</p>`}
     ${day.slots
       .map(

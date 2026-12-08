@@ -23252,6 +23252,40 @@ function appointmentDetail(a2) {
   return [APPOINTMENT_KIND_LABELS[a2.kind], a2.location, a2.fasting ? "n\xFCchtern erscheinen" : null].filter(Boolean).join(" \xB7 ");
 }
 
+// src/domain/plannedDone.ts
+var plannedDone_exports = {};
+__export(plannedDone_exports, {
+  matchPlannedDone: () => matchPlannedDone,
+  normName: () => normName
+});
+function normName(s) {
+  return s.toLocaleLowerCase("de").normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "");
+}
+function sameName(title, dayName) {
+  const t = normName(title);
+  const d = normName(dayName);
+  return d.length > 0 && (t === d || t.endsWith(d));
+}
+function matchPlannedDone(planned, done) {
+  const out = /* @__PURE__ */ new Map();
+  const used = /* @__PURE__ */ new Set();
+  const sorted = [...planned].sort(
+    (a2, b) => a2.date.localeCompare(b.date) || (a2.time ?? "99").localeCompare(b.time ?? "99")
+  );
+  for (const pass of ["day", "name"]) {
+    for (const p of sorted) {
+      if (out.has(p.key)) continue;
+      const hit2 = done.find(
+        (w) => !used.has(w.id) && w.date === p.date && (pass === "day" ? w.planDayId === p.dayId : sameName(w.title, p.dayName))
+      );
+      if (!hit2) continue;
+      out.set(p.key, hit2.id);
+      used.add(hit2.id);
+    }
+  }
+  return out;
+}
+
 // src/domain/schedule.ts
 var SCHEDULE_KIND_LABELS = {
   note: "Hinweis",
@@ -23318,7 +23352,8 @@ function plannedTrainings(plans, days3) {
             time: slot.time,
             title: day2.name,
             detail: plan.name,
-            done: false
+            done: false,
+            planDayId: day2.id
           });
         }
       }
@@ -23354,16 +23389,33 @@ function buildSchedule(input) {
       status: s.kind
     });
   }
-  items.push(...plannedTrainings(input.plans, input.days));
-  for (const w of input.workouts) {
-    if (!inRange9.has(w.date)) continue;
+  const planned = plannedTrainings(input.plans, input.days);
+  const shown = input.workouts.filter((w) => inRange9.has(w.date));
+  const match = matchPlannedDone(
+    planned.map((p) => ({
+      key: p.key,
+      date: p.date,
+      dayId: p.planDayId ?? "",
+      dayName: p.title,
+      time: p.time
+    })),
+    shown
+  );
+  const planOf = /* @__PURE__ */ new Map();
+  for (const p of planned) {
+    const id6 = match.get(p.key);
+    if (id6) planOf.set(id6, p.detail);
+    else items.push(p);
+  }
+  for (const w of shown) {
+    const plan = planOf.get(w.id);
     items.push({
       key: `workout:${w.id}`,
       date: w.date,
       kind: "workout",
       time: w.startTime,
       title: w.title,
-      detail: w.status === "active" ? "l\xE4uft" : null,
+      detail: w.status === "active" ? "l\xE4uft" : plan ?? null,
       done: w.status === "done"
     });
   }
@@ -43913,7 +43965,7 @@ var APP_FAQ = [
     area: "Training",
     device: "beide",
     question: "Wie ordne ich ein Training meiner Uhr einer Einheit zu?",
-    answer: "In der Einheit \u2013 laufend, nachgetragen, aus einem Trainingstag des Plans oder beim Bearbeiten \u2013 unter \u201E\xDCbungen\u201C bei \u201ETraining der Uhr zuordnen\u201C das Training des Tages w\xE4hlen. Es steht dann als Zeile unter den \xDCbungen; leere Felder (Beginn, Dauer) und ein leerer Cardio-Block kommen aus der Uhr, Puls und Zonen der Einheit ebenfalls. Bei einer neuen Einheit wird beim Speichern zugeordnet. Die automatisch angelegte Einheit dieses Trainings verschwindet, solange du sie nicht ge\xE4ndert hast. \u201EZuordnung l\xF6sen\u201C gibt dem Training wieder eine eigene Einheit.",
+    answer: "In der Einheit \u2013 laufend, nachgetragen, aus einem Trainingstag des Plans oder beim Bearbeiten \u2013 unter \u201E\xDCbungen\u201C bei \u201ETraining der Uhr zuordnen\u201C das Training des Tages w\xE4hlen. Es steht dann als Zeile unter den \xDCbungen; leere Felder (Beginn, Dauer) und ein leerer Cardio-Block kommen aus der Uhr, Puls und Zonen der Einheit ebenfalls. Bei einer neuen Einheit wird beim Speichern zugeordnet. Die automatisch angelegte Einheit dieses Trainings verschwindet, solange du sie nicht ge\xE4ndert hast. \u201EZuordnung l\xF6sen\u201C gibt dem Training wieder eine eigene Einheit. Seit 1.0.322 schreibt \u201EIn \xDCbung \xFCbernehmen \u2026\u201C in der Zeile des Trainings alle Werte der Uhr (Dauer, Strecke falls gemessen, \xD8/max Puls, kcal) in die gew\xE4hlte Cardio-\xDCbung, auch wenn dort schon etwas stand; bei mehreren Bl\xF6cken nur Puls und kcal in Block 1. Am Handy geht das ebenso, auch f\xFCr Trainings, die schon am PC hinterlegt sind: Einheit \xF6ffnen, \u201EBearbeiten\u201C.",
     keywords: [
       "zuordnen",
       "polar",
@@ -43921,8 +43973,26 @@ var APP_FAQ = [
       "training der uhr",
       "geplant",
       "nachtragen",
-      "verkn\xFCpfen"
+      "verkn\xFCpfen",
+      "in \xFCbung \xFCbernehmen",
+      "werte \xFCbernehmen"
     ]
+  },
+  {
+    id: "art-mobilitaet",
+    area: "Training",
+    device: "beide",
+    question: "Warum steht bei einer Einheit \u201ECardio + Mobilit\xE4t\u201C?",
+    answer: "Die Art einer Einheit (Liste unter Training \u2192 Einheiten und \u201EDiese Woche\u201C) ergibt sich aus ihren \xDCbungen: Kraft, Cardio und \u2013 seit 1.0.322 \u2013 Mobilit\xE4t (\xDCbungen der Kategorie Mobilit\xE4t, z. B. Dehnen). Mobilit\xE4tss\xE4tze z\xE4hlen nicht mehr als Kraft. In \u201EDiese Woche\u201C hat Mobilit\xE4t eine eigene Kachel; ohne Krafts\xE4tze bekommt sie die restliche Zeit der Einheit (Dauer minus Cardio), mit Krafts\xE4tzen die eingetragene Dauer ihrer S\xE4tze. Steht eine \xDCbung trotzdem unter Kraft, pr\xFCfe ihre Kategorie in der \xDCbungsdatenbank.",
+    keywords: ["mobilit\xE4t", "art", "kraft + cardio", "diese woche", "dehnen", "morgenroutine"]
+  },
+  {
+    id: "geplant-erledigt",
+    area: "Training",
+    device: "beide",
+    question: "Warum steht ein geplantes Training nach dem Training nicht mehr im Kalender?",
+    answer: "Seit 1.0.322 gilt ein geplanter Termin als erledigt, wenn am selben Tag eine Einheit aus diesem Trainingstag gestartet wurde oder gleich hei\xDFt. Er steht dann im Pl\xE4ne-Kalender und in Checklisten \u2192 Wochen-/Monats\xFCbersicht nur einmal da \u2013 abgehakt als erfasste Einheit \u2013 statt geplant und erfasst nebeneinander. Noch nicht durchgef\xFChrte Termine bleiben gestrichelt stehen.",
+    keywords: ["geplant", "erledigt", "abgehakt", "kalender", "doppelt", "plan"]
   },
   {
     id: "cardio-live-aufzeichnen",
@@ -58371,6 +58441,8 @@ var watchLink_exports = {};
 __export(watchLink_exports, {
   AUTO_NOTE: () => AUTO_NOTE,
   MATCH_MINUTES: () => MATCH_MINUTES,
+  applyMessage: () => applyMessage,
+  applyWatchToExercise: () => applyWatchToExercise,
   assignMessage: () => assignMessage,
   cardioFromWatch: () => cardioFromWatch,
   dayTrainingOf: () => dayTrainingOf,
@@ -58500,6 +58572,40 @@ function fillCardioBlock(draft, isCardio, t) {
       }
     )
   };
+}
+function applyWatchToExercise(draft, exerciseKey, t) {
+  const target = draft.exercises.find((e) => e.key === exerciseKey);
+  if (!target) return { draft, multi: false };
+  const v = cardioFromWatch(t);
+  const num10 = (n3, old) => n3 === null ? old : String(n3);
+  const multi = target.sets.length > 1;
+  const first = target.sets[0] ?? emptySet();
+  const block = {
+    ...first,
+    ...multi ? {} : {
+      duration: v.durationS === null ? first.duration : formatDuration2(v.durationS),
+      distance: v.distanceM === null ? first.distance : metersToKmInput(v.distanceM),
+      isDone: true
+    },
+    cardio: {
+      ...first.cardio,
+      hrAvg: num10(v.hrAvg, first.cardio.hrAvg),
+      hrMax: num10(v.hrMax, first.cardio.hrMax),
+      deviceKcal: num10(v.kcal, first.cardio.deviceKcal)
+    }
+  };
+  return {
+    multi,
+    draft: {
+      ...draft,
+      exercises: draft.exercises.map(
+        (e) => e === target ? { ...e, sets: [block, ...e.sets.slice(1)] } : e
+      )
+    }
+  };
+}
+function applyMessage(training2, exercise, multi) {
+  return multi ? `Puls und kcal von \u201E${training2}\u201C in Block 1 von \u201E${exercise}\u201C \xFCbernommen \u2013 Dauer und Strecke der Bl\xF6cke bleiben.` : `Werte von \u201E${training2}\u201C in \u201E${exercise}\u201C \xFCbernommen.`;
 }
 function assignMessage(r2, released) {
   if (released)
@@ -62276,9 +62382,32 @@ var weekOverview_exports = {};
 __export(weekOverview_exports, {
   WEEK_KIND_LABELS: () => WEEK_KIND_LABELS,
   mondayOf: () => mondayOf,
+  partsKind: () => partsKind,
+  partsLabel: () => partsLabel,
   summarizeWeek: () => summarizeWeek,
-  weekLabel: () => weekLabel
+  weekLabel: () => weekLabel,
+  workoutParts: () => workoutParts
 });
+var PART_LABELS = {
+  strength: "Kraft",
+  cardio: "Cardio",
+  mobility: "Mobilit\xE4t"
+};
+function workoutParts(w, cardioBlocks2) {
+  const mobility = Math.max(0, w.mobilitySets ?? 0);
+  const strengthSets = Math.max(0, w.setCount - (cardioBlocks2 ?? 0) - mobility);
+  const parts2 = [];
+  if (w.volumeKg > 0 || strengthSets > 0) parts2.push("strength");
+  if (cardioBlocks2 !== null) parts2.push("cardio");
+  if (mobility > 0) parts2.push("mobility");
+  return parts2.length ? parts2 : ["strength"];
+}
+function partsLabel(parts2) {
+  return parts2.map((p) => PART_LABELS[p]).join(" + ");
+}
+function partsKind(parts2) {
+  return parts2.length === 1 ? parts2[0] ?? "strength" : "mixed";
+}
 var WEEKDAYS2 = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 function mondayOf(iso3) {
   const [y, m, d] = iso3.split("-").map(Number);
@@ -62298,6 +62427,7 @@ function summarizeWeek(monday, workouts, cardio, statuses) {
   }
   const strength = { sessions: 0, minutes: 0, sets: 0, volumeKg: 0 };
   const cardioSum = { sessions: 0, minutes: 0, distanceKm: 0, avgWatt: null };
+  const mobility = { sessions: 0, minutes: 0, sets: 0 };
   let wattSum = 0;
   let wattTime = 0;
   const entriesBy = /* @__PURE__ */ new Map();
@@ -62306,22 +62436,38 @@ function summarizeWeek(monday, workouts, cardio, statuses) {
     const blocks = cardioBy.get(w.id) ?? [];
     const cardioSec = blocks.reduce((s, c) => s + Math.max(0, c.durationSeconds), 0);
     const cardioBlocks2 = blocks.reduce((s, c) => s + Math.max(0, c.blocks), 0);
-    const strengthSets = Math.max(0, w.setCount - cardioBlocks2);
-    const hasStrength = w.volumeKg > 0 || strengthSets > 0;
-    const hasCardio = blocks.length > 0;
-    const kind = hasCardio ? hasStrength ? "mixed" : "cardio" : "strength";
+    const mobilitySets = Math.max(0, w.mobilitySets ?? 0);
+    const strengthSets = Math.max(0, w.setCount - cardioBlocks2 - mobilitySets);
+    const parts2 = workoutParts(w, blocks.length > 0 ? cardioBlocks2 : null);
+    const hasStrength = parts2.includes("strength");
+    const hasCardio = parts2.includes("cardio");
+    const hasMobility = parts2.includes("mobility");
     const cardioMin = Math.round(cardioSec / 60);
-    const minutes3 = w.durationMin ?? (hasCardio ? cardioMin : null);
+    const mobilityOwnMin = Math.round(Math.max(0, w.mobilitySeconds ?? 0) / 60);
+    const minutes3 = w.durationMin ?? (hasCardio || hasMobility ? (hasCardio ? cardioMin : 0) + mobilityOwnMin : null);
+    const mobilityMin = !hasMobility ? 0 : hasStrength ? mobilityOwnMin : Math.max(0, (minutes3 ?? 0) - (hasCardio ? cardioMin : 0));
     const active = w.status === "active";
     const list3 = entriesBy.get(w.date) ?? [];
-    list3.push({ id: w.id, title: w.title, kind, minutes: minutes3, active });
+    list3.push({
+      id: w.id,
+      title: w.title,
+      kind: partsKind(parts2),
+      label: partsLabel(parts2),
+      minutes: minutes3,
+      active
+    });
     entriesBy.set(w.date, list3);
     if (active) continue;
     if (hasStrength) {
       strength.sessions += 1;
       strength.sets += strengthSets;
       strength.volumeKg += Math.max(0, w.volumeKg);
-      strength.minutes += Math.max(0, (minutes3 ?? 0) - (hasCardio ? cardioMin : 0));
+      strength.minutes += Math.max(0, (minutes3 ?? 0) - (hasCardio ? cardioMin : 0) - mobilityMin);
+    }
+    if (hasMobility) {
+      mobility.sessions += 1;
+      mobility.sets += mobilitySets;
+      mobility.minutes += mobilityMin;
     }
     if (hasCardio) {
       cardioSum.sessions += 1;
@@ -62344,7 +62490,7 @@ function summarizeWeek(monday, workouts, cardio, statuses) {
     entries: entriesBy.get(date) ?? [],
     status: statusBy.get(date) ?? null
   }));
-  const totalMinutes = strength.minutes + cardioSum.minutes;
+  const totalMinutes = strength.minutes + cardioSum.minutes + mobility.minutes;
   const sessions2 = sorted.filter((w) => w.status !== "active").length;
   return {
     monday,
@@ -62352,10 +62498,16 @@ function summarizeWeek(monday, workouts, cardio, statuses) {
     days: days3,
     strength,
     cardio: cardioSum,
+    mobility,
     total: { sessions: sessions2, minutes: totalMinutes },
     restDays: days3.filter((d) => d.status === "rest").length,
     sickDays: days3.filter((d) => d.status === "sick").length,
-    strengthShare: totalMinutes > 0 ? strength.minutes / totalMinutes : null
+    strengthShare: totalMinutes > 0 ? strength.minutes / totalMinutes : null,
+    shares: totalMinutes > 0 ? {
+      strength: strength.minutes / totalMinutes,
+      cardio: cardioSum.minutes / totalMinutes,
+      mobility: mobility.minutes / totalMinutes
+    } : null
   };
 }
 function weekLabel(monday) {
@@ -62366,7 +62518,8 @@ function weekLabel(monday) {
 var WEEK_KIND_LABELS = {
   strength: "Kraft",
   cardio: "Cardio",
-  mixed: "Kraft + Cardio"
+  mobility: "Mobilit\xE4t",
+  mixed: "gemischt"
 };
 
 // src/domain/supplementCompare.ts
@@ -62943,14 +63096,14 @@ __export(nutritionImport_exports, {
   fixGramAmount: () => fixGramAmount,
   importValues: () => importValues,
   mergeReadings: () => mergeReadings,
-  normName: () => normName,
+  normName: () => normName2,
   nutrientOf: () => nutrientOf,
   parseAmount: () => parseAmount,
   readNutritionRows: () => readNutritionRows,
   splitRow: () => splitRow
 });
 var DAY_IMPORT_NAME = "Tagesimport";
-function normName(text3) {
+function normName2(text3) {
   return text3.toLowerCase().replace(/ı/g, "i").replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
 }
 var ALIASES3 = {
@@ -63081,18 +63234,18 @@ function matchers(catalog) {
     if (def) for (const norm8 of names) out.push({ key, norm: norm8, def });
   }
   for (const def of catalog) {
-    out.push({ key: def.key, norm: normName(def.label), def });
+    out.push({ key: def.key, norm: normName2(def.label), def });
     const short = def.label.split("(")[0] ?? "";
-    if (short.trim() !== def.label) out.push({ key: def.key, norm: normName(short), def });
+    if (short.trim() !== def.label) out.push({ key: def.key, norm: normName2(short), def });
   }
   return out.filter((m) => m.norm.length >= 2);
 }
 function nutrientOf(name, list3) {
-  const raw = normName(name);
+  const raw = normName2(name);
   if (raw.length < 2) return null;
-  const tries = [raw, normName(name.split("(")[0] ?? "")];
+  const tries = [raw, normName2(name.split("(")[0] ?? "")];
   const inner = /\(([^)]*)\)/.exec(name)?.[1];
-  if (inner) tries.push(normName(inner));
+  if (inner) tries.push(normName2(inner));
   for (const t of tries) {
     const hit2 = list3.find((m) => m.norm === t);
     if (hit2) return hit2.def;
@@ -63125,7 +63278,7 @@ function readNutritionRows(rows3, catalog) {
   for (const row2 of rows3) {
     const text3 = row2.trim();
     if (!text3) continue;
-    if (DAY_WORDS.has(normName(text3))) {
+    if (DAY_WORDS.has(normName2(text3))) {
       day2 = true;
       continue;
     }
@@ -63647,6 +63800,7 @@ export {
   planPrefix,
   planSchedule_exports as planSchedule,
   planTodos,
+  plannedDone_exports as plannedDone,
   polarExportRows_exports as polarExportRows,
   portionsFromAmount,
   posing_exports as posing,

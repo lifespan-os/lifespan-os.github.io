@@ -288,6 +288,7 @@ export const METHOD_TOPICS = [
   ["composition", "Körperzusammensetzung"],
   ["circumference", "Umfänge"],
   ["vital", "Vitalwerte"],
+  ["bloodPressure", "Blutdruck"],
   ["fitness", "VO2max"],
   ["grip", "Griffkraft"],
   ["sleep", "Schlaf"],

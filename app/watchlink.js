@@ -7,6 +7,8 @@
 //   „Zuordnung lösen“ gibt dem Training wieder eine eigene, automatisch angelegte Einheit.
 // - Neue Trainings aus dem Polar-Datenexport am Handy bekommen wie am PC von selbst eine Einheit
 //   (`autoAdoptNew`): Begann am selben Tag eine Einheit höchstens 20 Minuten früher oder später, wird zugeordnet.
+// - Seit 1.258.0 (wie PC 1.0.322): „In Übung übernehmen“ schreibt die Werte eines zugeordneten Trainings in eine
+//   Cardio-Übung der Einheit (alle Werte von der Uhr; bei mehreren Blöcken nur Puls und kcal in Block 1).
 // Die Verknüpfung (`wearable_exercise.workout_id`) geht über paritydata.js mit „An den PC senden“ zurück.
 
 import * as C from "./core.js";
@@ -153,10 +155,15 @@ export function watchLinkHtml(w) {
   const linked = list.filter((t) => (own !== null && t.workoutId === own) || t.id === pending);
   const others = list.filter((t) => !linked.includes(t));
   const note = X.S.watchLinkNote ? `<p class="muted small" role="status">${esc(X.S.watchLinkNote)}</p>` : "";
+  const targets = cardioTargets(w);
+  const applySel = (t) =>
+    targets.length
+      ? `<select class="watch-link__apply" data-wl="apply" data-arg="${esc(t.id)}" aria-label="${esc(`Werte von ${t.label} in eine Übung übernehmen`)}"><option value="">In Übung übernehmen …</option>${targets.map((x) => `<option value="${x.index}">${esc(x.name)}</option>`).join("")}</select>`
+      : "";
   return `<section class="card watch-link"><h3>Training der Uhr</h3>
     ${linked
       .map(
-        (t) => `<div class="watch-link__row"><span class="watch-link__name"><strong>⌚ ${esc(t.label)} (${esc(t.source)})</strong><span class="muted small">${esc(L().watchFacts(t))}</span></span>${
+        (t) => `<div class="watch-link__row"><span class="watch-link__name"><strong>⌚ ${esc(t.label)} (${esc(t.source)})</strong><span class="muted small">${esc(L().watchFacts(t))}</span></span>${applySel(t)}${
           t.id === pending && (own === null || t.workoutId !== own)
             ? `<button class="linkbtn" data-act="wl-drop">Nicht zuordnen</button>`
             : t.workoutAuto
@@ -170,7 +177,7 @@ export function watchLinkHtml(w) {
       others.length
         ? `<div class="field"><label for="wl-pick">Training der Uhr zuordnen</label><select id="wl-pick" data-wl="pick"><option value="">wählen …</option>${others
             .map((t) => `<option value="${esc(t.id)}">${esc(L().watchChoiceLabel(t))}</option>`)
-            .join("")}</select><p class="muted small">Steht dann unter den Übungen; Puls und Zonen kommen aus der Uhr, leere Felder (Beginn, Dauer) werden gefüllt. Eine automatisch angelegte, unveränderte Einheit dieses Trainings verschwindet.</p></div>`
+            .join("")}</select><p class="muted small card-info">Steht dann unter den Übungen; Puls und Zonen kommen aus der Uhr, leere Felder (Beginn, Dauer) werden gefüllt. Eine automatisch angelegte, unveränderte Einheit dieses Trainings verschwindet.</p></div>`
         : ""
     }${note}</section>`;
 }
@@ -217,11 +224,58 @@ function fillActive(w, t) {
   set.isDone = true;
 }
 
+/** Cardio-Übungen der Einheit (Index in `w.exercises`, Name). */
+function cardioTargets(w) {
+  const exs = C.allExercises(X.S.catalog, X.S.localExercises ?? []);
+  return (w.exercises ?? []).flatMap((e, index) => {
+    const ex = exs.find((x) => x.id === e.exerciseId);
+    return ex && (ex.category ?? "strength") === "cardio" ? [{ index, name: ex.name }] : [];
+  });
+}
+
+/**
+ * Werte eines Trainings der Uhr in eine Übung übernehmen (wie `applyWatchToExercise` am PC): ein Block → Dauer,
+ * Strecke (nur wenn gemessen), Ø/max Puls, kcal überschreiben und erledigt; mehrere Blöcke → nur Puls und kcal in
+ * Block 1. Rückgabe: true = mehrere Blöcke.
+ */
+export function applyToExercise(w, index, t) {
+  const e = w.exercises?.[index];
+  if (!e) return false;
+  if (!e.sets.length) e.sets.push(C.newSet());
+  const set = e.sets[0];
+  const v = L().cardioFromWatch(t);
+  const multi = e.sets.length > 1;
+  if (!multi) {
+    if (v.durationS !== null) set.durationSeconds = v.durationS;
+    if (v.distanceM !== null) set.distanceM = v.distanceM;
+    set.isDone = true;
+  }
+  set.extra = { ...(set.extra ?? {}), ...(v.hrAvg !== null ? { hr_avg: v.hrAvg } : {}), ...(v.hrMax !== null ? { hr_max: v.hrMax } : {}), ...(v.kcal !== null ? { device_kcal: v.kcal } : {}) };
+  return multi;
+}
+
 /** Auswahl im Abschnitt; true = behandelt. */
 export function watchLinkChange(el) {
+  if (el.dataset?.wl === "apply" && el.value !== "") {
+    void applyChosen(el.dataset.arg, Number(el.value));
+    return true;
+  }
   if (el.dataset?.wl !== "pick" || !el.value) return false;
   void choose(el.value);
   return true;
+}
+
+async function applyChosen(id, index) {
+  const S = X.S;
+  const w = S.active;
+  if (!w) return;
+  const t = dayTrainings(w.date).find((x) => x.id === id);
+  const target = cardioTargets(w).find((x) => x.index === index);
+  if (!t || !target) return;
+  const multi = applyToExercise(w, index, t);
+  S.watchLinkNote = L().applyMessage(t.label, target.name, multi);
+  await saveNow();
+  X.rerender();
 }
 
 async function choose(id) {

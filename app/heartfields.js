@@ -98,11 +98,10 @@ export function heartFieldsHtml(date) {
     .join("");
   return `<div class="heart-fields" id="heart-zones" data-autosave="heart" data-autosave-mode="edit">
     <h4>Maximale Herzfrequenz &amp; Trainingszonen</h4>
-    <p class="muted small">${
-      p.resting !== null
-        ? `Ruhepuls: <b>${p.resting} bpm</b>${p.restingDate ? ` (${fmtDate(p.restingDate)})` : ""} – erfasst unter Recovery → ANS-Werte erfassen.`
-        : "Für die Trainingszonen fehlt der Ruhepuls – bitte unter Recovery → ANS-Werte erfassen eintragen."
-    } Zonen nach Karvonen: HF Ruhe + Anteil × (HFmax − HF Ruhe). Mit * markierte Werte sind berechnet; ein eigener Wert ersetzt sie, ein geleertes Feld nutzt wieder den berechneten.</p>
+    ${p.resting === null ? `<p class="muted small">Für die Trainingszonen fehlt der Ruhepuls – bitte unter Recovery → ANS-Werte erfassen eintragen.</p>` : ""}
+    <p class="muted small card-info">${
+      p.resting !== null ? `Ruhepuls ${p.resting} bpm${p.restingDate ? ` (${fmtDate(p.restingDate)})` : ""} aus Recovery → ANS-Werte erfassen. ` : ""
+    }Zonen nach Karvonen: HF Ruhe + Anteil × (HFmax − HF Ruhe). Mit * markierte Werte sind berechnet; ein eigener Wert ersetzt sie, ein geleertes Feld nutzt wieder den berechneten.</p>
     <div class="grid2">
       <label class="field heart-field${calc(f.max, preview.max)}"><span>max. Herzfrequenz</span>
         <span class="entry-row__input"><input type="text" inputmode="numeric" data-heart="max" value="${esc(f.max)}" placeholder="${preview.maxIsCalculated && preview.max !== null ? preview.max : ""}" aria-label="maximale Herzfrequenz in bpm"><span class="unit">bpm</span></span>

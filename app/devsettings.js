@@ -77,6 +77,28 @@ export function holidayTomorrowText(today) {
   return h ? H.holidayLabel(h) : null;
 }
 
+/** Stand unter den Erinnerungen in Settings (wie PC 1.0.322): nächste Hormongabe, nächster Feiertag. */
+export function reminderStatusText(kind) {
+  try {
+    const t = todayIso();
+    if (kind === "holiday" && S.prefs.reminders.holiday.on) {
+      const H = D.holidays;
+      const hs = H.parseHolidaySettings(S.prefs?.holidays ? JSON.stringify(S.prefs.holidays) : null);
+      const h = H.holidaysBetween(D.addDaysIso(t, 1), D.addDaysIso(t, 366), hs)[0];
+      return h ? `Nächster Feiertag: ${H.holidayLabel(h)} am ${D.formatDate(h.date)}` : null;
+    }
+    if (kind === "hrt" && S.prefs.reminders.hrt.on && S.catalog) {
+      const from = D.addDaysIso(t, -180);
+      const next = D.nextHrtDoses(SD.hrtEntriesOf(S.catalog, S.super).filter((e) => e.date >= from && e.date <= t));
+      if (!next.length) return "Für einen Termin braucht es mindestens zwei Gaben eines Präparats in den letzten 180 Tagen.";
+      return next.map((d) => `${d.hormone}: nächste Gabe am ${D.formatDate(d.next)} (Abstand ${d.intervalDays} ${d.intervalDays === 1 ? "Tag" : "Tage"})`).join(" · ");
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export async function checkReminders() {
   let fresh = [];
   try {

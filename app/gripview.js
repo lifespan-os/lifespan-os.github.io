@@ -268,7 +268,7 @@ export function gripPanelHtml(date) {
     </div>
     ${evaluationHtml(live, existing ? G().changeToPrevious(list, date) : null, existing !== null && !f.dirty)}
     <details class="grip__protocol"><summary>So misst du richtig</summary><ul>${G().GRIP_PROTOCOL.map((x) => `<li class="small">${esc(x)}</li>`).join("")}</ul>
-      <p class="muted small">Normwerte: ${esc(G().GRIP_SOURCE)} – ${esc(G().GRIP_DATASET)}. Die Stufen 10 % und 90 % stammen aus der Studie, 25 % und 75 % sind eine Feinabstufung (berechnet aus Mittelwert und Standardabweichung). Die Einordnung ist ein Orientierungswert, keine Diagnose.</p></details>
+      <p class="muted small card-info">Normwerte: ${esc(G().GRIP_SOURCE)} – ${esc(G().GRIP_DATASET)}. Die Stufen 10 % und 90 % stammen aus der Studie, 25 % und 75 % sind eine Feinabstufung (berechnet aus Mittelwert und Standardabweichung). Die Einordnung ist ein Orientierungswert, keine Diagnose.</p></details>
     ${historyHtml(list, profile, date)}
   </div>`;
 }

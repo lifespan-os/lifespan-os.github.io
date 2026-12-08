@@ -325,7 +325,7 @@ export function levelsTab() {
       </div>
       ${levelChart(series)}
       <p class="muted small"><span class="level-key level-key--line"></span> bisher · <span class="level-key level-key--forecast"></span> Fortsetzung ohne weitere Gaben · <span class="level-key level-key--dot"></span> Gabe</p>
-      <p class="muted small">Modellrechnung aus deinen Einträgen im Reiter „HRT“ – keine Messung, keine Bewertung. Ohne Blutwerte zeigt der Verlauf nur das Verhältnis zum Höchstwert im gewählten Zeitraum.${cal ? " Mit Blutwerten aus Health wird zusätzlich ein Schätzwert in deren Einheit gezeigt (Grundspiegel + Faktor × Modell)." : " Blutwerte aus Health (Parameter mit Verknüpfung zum Wirkstoffspiegel) ergänzen einen Schätzwert in echten Einheiten."}${ignored.length ? ` Nicht berücksichtigt: ${esc(ignoredText(ignored))}.` : ""}</p>
+      <p class="muted small card-info">Modellrechnung aus deinen Einträgen im Reiter „HRT“ – keine Messung, keine Bewertung. Ohne Blutwerte zeigt der Verlauf nur das Verhältnis zum Höchstwert im gewählten Zeitraum.${cal ? " Mit Blutwerten aus Health wird zusätzlich ein Schätzwert in deren Einheit gezeigt (Grundspiegel + Faktor × Modell)." : " Blutwerte aus Health (Parameter mit Verknüpfung zum Wirkstoffspiegel) ergänzen einen Schätzwert in echten Einheiten."}${ignored.length ? ` Nicht berücksichtigt: ${esc(ignoredText(ignored))}.` : ""}</p>
     </section>
     ${
       cal

@@ -236,14 +236,8 @@ export function workoutsTab() {
   // Reihenfolge „häufig genutzte zuerst“ deshalb auf das Alphabet zurück.
   const usageCount = (id) => X.C.usageOf(S.catalog, S.workouts ?? [], [id]).count;
   const exercises = O.exercisesOf(db).map((e) => ({ ...e, archived: Boolean(db.exercises.get(e.id)?.archived), usageCount: usageCount(e.id) }));
-  const cardioOptions = D.workoutDraft.cardioChoices(
-    [...db.exercises.values()]
-      .filter((e) => (e.category ?? "strength") === "cardio")
-      .map((e) => ({ id: e.id, name: e.name, category: "cardio", archived: Boolean(e.archived), usageCount: usageCount(e.id) })),
-  );
   void exercises;
   const planSel = S.trainPlanDay && dayOptions.some((o) => o.value === S.trainPlanDay) ? S.trainPlanDay : "";
-  const cardioSel = S.trainCardio && cardioOptions.some((o) => o.id === S.trainCardio) ? S.trainCardio : "";
   // Ein Hauptknopf (1.185.0, wie PC 1.0.254): der Trainingstag, den auch die Overview als nächsten zeigt
   const TS = D.todayStart;
   const startPlans = plans.map((p) => ({
@@ -281,10 +275,9 @@ export function workoutsTab() {
     ? `<button class="start-tile" data-act="train-more" data-arg="plan" ${blocked ? "disabled" : ""}>
          <span class="start-tile__name">Trainingstag</span><span class="start-tile__hint">aus deinem Plan</span></button>`
     : "";
-  const cardioKachel = cardioOptions.length
-    ? `<button class="start-tile" data-act="train-more" data-arg="cardio" ${blocked ? "disabled" : ""}>
-         <span class="start-tile__name">Cardio</span><span class="start-tile__hint">erfassen</span></button>`
-    : "";
+  // „Cardio erfassen“ (1.257.0, wie PC 1.0.321): Übung und Art (live oder nachtragen) wählt man in der Einheit
+  const cardioKachel = `<button class="start-tile" data-act="train-cardio-pick" ${blocked ? "disabled" : ""}>
+         <span class="start-tile__name">Cardio</span><span class="start-tile__hint">live oder nachtragen</span></button>`;
   const tiles = `<div class="start-tiles">
       ${planKachel}
       ${cardioKachel}
@@ -332,9 +325,13 @@ export function workoutsTab() {
     </div>`;
   const more = Boolean(S.trainMore);
   const actions = `${hero}
-    <button class="linkbtn start-more" data-act="train-more" aria-expanded="${more}">${more ? "▾" : "▸"} Trainingstag oder Cardio wählen</button>
     ${
-      more
+      dayOptions.length
+        ? `<button class="linkbtn start-more" data-act="train-more" aria-expanded="${more}">${more ? "▾" : "▸"} Trainingstag wählen</button>`
+        : ""
+    }
+    ${
+      more && dayOptions.length
         ? `<div class="workouts-actions">
       ${
         dayOptions.length
@@ -343,15 +340,6 @@ export function workoutsTab() {
             .map((o) => `<option value="${esc(o.value)}" ${o.value === planSel ? "selected" : ""}>${esc(o.label)}</option>`)
             .join("")}</select></div>
           <button class="btn" data-act="train-start-day" ${!planSel || blocked ? "disabled" : ""}>▶ Starten</button></div>`
-          : ""
-      }
-      ${
-        cardioOptions.length
-          ? `<div class="pick-row"><div class="field"><label for="w-cardio">Cardio erfassen</label>
-          <select id="w-cardio" data-tchange="cardio" ${blocked ? "disabled" : ""}><option value="">wählen …</option>${cardioOptions
-            .map((e) => `<option value="${esc(e.id)}" ${e.id === cardioSel ? "selected" : ""}>${esc(e.name)}</option>`)
-            .join("")}</select></div>
-          <button class="btn" data-act="train-cardio" ${!cardioSel || blocked ? "disabled" : ""}>Erfassen</button></div>`
           : ""
       }
     </div>`
@@ -401,31 +389,22 @@ export function workoutsTab() {
         })
         .join("")}</ul>`
     : `<div class="empty-state"><p><strong>Noch keine Einheiten</strong></p><p class="muted small">Starte dein erstes Training mit „Freies Training“${dayOptions.length ? ", starte einen Trainingstag aus deinem Plan" : ""} oder trage eine frühere Einheit mit „Nachtragen“ ein.</p></div>`;
-  const view = trainView();
+  // Kalender als eigener Bereich unter den Einheiten (1.257.0, wie PC 1.0.321)
   return `<section class="card card--training" id="workouts-title">
-      <div class="card__head"><h3>Trainingseinheiten</h3><div class="segmented" role="group" aria-label="Darstellung der Einheiten"><button type="button" class="${view === "list" ? "is-active" : ""}" data-act="train-view" data-arg="list" aria-pressed="${view === "list"}">Liste</button><button type="button" class="${view === "calendar" ? "is-active" : ""}" data-act="train-view" data-arg="calendar" aria-pressed="${view === "calendar"}">Kalender</button></div></div>
+      <div class="card__head"><h3>Trainingseinheiten</h3></div>
       ${actions}
       ${weekOverviewHtml(summaries, statuses, cardio)}
       ${banner}
       ${activeBanner}
       ${notice()}
       ${S.trainAdopt ? adoptOffer() : ""}
-      ${view === "calendar" ? calendarHtml(summaries, statuses, blocked) : list}
+      ${list}
+    </section>
+    <section class="card card--training" id="workouts-calendar">
+      <div class="card__head"><h3>Kalender</h3></div>
+      ${calendarHtml(summaries, statuses, blocked)}
     </section>
     ${S.trainDialog ? `<section class="card dialog-card" role="alertdialog"><h3>${esc(S.trainDialog.title)}</h3><p class="small">${esc(S.trainDialog.message)}</p><button class="btn block" data-act="train-dialog-close">Verstanden</button></section>` : ""}`;
-}
-
-/** Liste oder Kalender (1.103.0, wie PC 1.0.177), gemerkt auf diesem Handy */
-export function trainView() {
-  const S = X.S;
-  if (!S.trainView) {
-    try {
-      S.trainView = localStorage.getItem("lifespan.workoutsView") === "calendar" ? "calendar" : "list";
-    } catch {
-      S.trainView = "list";
-    }
-  }
-  return S.trainView;
 }
 
 const MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];

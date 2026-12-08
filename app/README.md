@@ -3559,3 +3559,31 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Woche, Herzfrequenz je Disziplin, Tätigkeiten, Datenbank-Galerie, Y-Tracking, ganzer Tag aus Bild, Rezepte teilen,
   Supplements vergleichen, Koffein vom Vortag, Koffein-Simulation, Ersatzwert, Masterclass). Suchtests in
   `appFaq.test.ts`.
+
+## Version 1.257.0 (08.12.2026): Training der Uhr in der Einheit, Kalender als eigene Karte, Cardio live, Feiertage (PC 1.0.321)
+
+- **Training der Uhr zuordnen** (`watchlink.js`, Regeln in `pcdomain.js` aus `src/domain/watchLink.ts`): In jeder
+  Einheit (laufend, nachgetragen, bearbeitet) steht unter den Übungen der Abschnitt „Training der Uhr“, sobald es an
+  dem Tag ein Training der Uhr gibt. Auswahl → es steht unter den Übungen; leere Felder (Beginn, Dauer) und ein leerer
+  Cardio-Block (Dauer, Strecke, Ø/max Puls, kcal) kommen aus der Uhr. Neue Einheiten merken sich die Wahl und ordnen
+  beim Speichern zu (dann darf die Einheit ohne eigenen Satz sein, `checkWorkout(…, { allowEmpty })`). Eine
+  automatisch angelegte, unveränderte Einheit dieses Trainings verschwindet; „Zuordnung lösen“ legt sie wieder an.
+  Die Ansicht einer Einheit zeigt zugeordnete Trainings der Uhr.
+- **Neue Trainings aus dem Polar-Datenexport am Handy** bekommen wie am PC von selbst eine Einheit (`autoAdoptNew`):
+  Begann am selben Tag eine Einheit höchstens 20 Minuten früher oder später, wird zugeordnet, sonst angelegt
+  (Krafttraining ohne Übungen, sonst Cardio mit einem Block). `polarexport.js` meldet dafür `newExerciseIds`.
+- **Kalender** der Einheiten als eigene Karte unter „Trainingseinheiten“ (Umschalter Liste/Kalender entfällt).
+- **Cardio erfassen** (`cardiolive.js`): Die Kachel öffnet eine Einheit, in der Übung und Art gewählt werden –
+  „Live aufzeichnen“ (Puls über Web Bluetooth von Brustgurt, Uhr im Übertragungsmodus oder Armband; Zeit, Puls, Ø und
+  Max laufend, „Aufzeichnung beenden“ schreibt Dauer, Ø und max. Puls in den Block) oder „Nachtragen“. Am iPhone ist
+  „Live aufzeichnen“ ausgegraut mit Hinweis (Safari bietet Web-Apps kein Bluetooth). Die Auswahl unter
+  „Trainingstag wählen“ enthält kein Cardio mehr.
+
+- **Feiertage** (Regeln in `pcdomain.js` aus `src/domain/holidays.ts`: Ostersonntag nach Gauß/Meeus, 13 bundesweite
+  Feiertage in Österreich, 9 in Deutschland, dazu die eines gewählten Bundeslands): In Checklisten → Wochen- bzw.
+  Monatsübersicht steht an jedem Feiertag „Feiertag: …“ mit Land, der Tag ist farbig hinterlegt, die Kurzübersicht
+  zählt mit; in der Monatsansicht erscheinen Feiertage auch ohne weitere Termine. „Feiertage: … Ändern“ wählt
+  Österreich, Deutschland und das Bundesland (`S.prefs.holidays`, nur dieses Handy).
+- **Hinweis am Vortag**: In der Overview (Karte „Erinnerungen“) den ganzen Vortag „Morgen ist Feiertag“; dazu die
+  neue Erinnerung „Feiertag morgen“ (Settings → Erinnerungen, eingeschaltet, 18:00 Uhr) als Benachrichtigung –
+  `reminders.ts` mit der Art `holiday`, Text aus `devsettings.js` (`holidayTomorrowText`).

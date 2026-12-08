@@ -9,6 +9,7 @@ import * as PR from "./paritydata.js";
 import * as PX from "./polarexport.js";
 import { X, buildDb } from "./diary.js";
 import { refreshCatalog } from "./appbase.js";
+import { autoAdoptNew, autoAdoptText } from "./watchlink.js";
 
 const esc = (v) => X.esc(v);
 const F = (v) => Number(v).toLocaleString("de-DE");
@@ -195,6 +196,9 @@ export const polarExportActions = {
       await X.store.set("body", S.body.local);
       await X.store.set("logs", S.logs);
       await X.store.set("train", S.train);
+      // Neue Trainings der Uhr: zuordnen bzw. als Einheit unter Training (1.257.0, wie PC 1.0.321)
+      const auto = autoAdoptText(await autoAdoptNew(rep.newExerciseIds));
+      if (auto) st.done = `${st.done} ${auto}`;
       X.toast(st.done);
     } catch (e) {
       X.toast(`Übernahme fehlgeschlagen: ${e.message ?? e}`, true);

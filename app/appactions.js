@@ -11,6 +11,8 @@ import { searchActions } from "./searchview.js";
 import { imageSearchActions } from "./imagesearch.js";
 import { pdfParityActions } from "./pdfparity.js";
 import { activityImportActions, watchParityActions } from "./watchparity.js";
+import { applyPendingWatch, watchLinkActions, watchLinkedTo } from "./watchlink.js";
+import { cardioLiveActions, endLive } from "./cardiolive.js";
 import { polarExportActions, wearableActions } from "./wearableui.js";
 import { cockpitActions } from "./recoverycockpit.js";
 import { setupActions } from "./setupparity.js";
@@ -75,6 +77,7 @@ export const actions = {
     const k = el.dataset.arg;
     if (k === "weigh") return quickGo("body");
     if (k === "hrt") return go("super");
+    if (k === "holiday") return go("todos");
     S.diaryDate = todayIso();
     return go("diary");
   },
@@ -91,6 +94,8 @@ export const actions = {
   ...imageSearchActions,
   ...pdfParityActions,
   ...watchParityActions,
+  ...watchLinkActions,
+  ...cardioLiveActions,
   ...activityImportActions,
   ...setupActions,
   ...logsActions,
@@ -312,6 +317,7 @@ export const actions = {
   discard: async (el) => {
     const editOf = S.active?.editOf ?? null;
     if (!confirmTwice(el, editOf ? "Nochmal tippen: Änderungen verwerfen" : "Nochmal tippen: Training wirklich verwerfen")) return;
+    await endLive();
     S.active = null;
     stopRest();
     wakeLock(false);
@@ -327,7 +333,7 @@ export const actions = {
     rerenderKeepScroll();
   },
   finish: async () => {
-    const opts = { keepUnticked: S.prefs.keepUnticked };
+    const opts = { keepUnticked: S.prefs.keepUnticked, allowEmpty: watchLinkedTo(S.active) };
     if (C.checkWorkout(S.active, opts).length) return render();
     if (S.active.editOf) {
       const d = S.active.durationMin;
@@ -340,9 +346,11 @@ export const actions = {
         toast("Das ursprüngliche Training gibt es nicht mehr.", true);
         return;
       }
-      const { pcOriginal, backfill, ...edited } = S.active;
+      const { pcOriginal, backfill, watchLink, cardioPick, ...edited } = S.active;
       void pcOriginal;
-      if (backfill && !edited.exercises.some((e) => e.sets.length)) return toast("Bitte mindestens eine Übung mit Satz eintragen.", true);
+      void cardioPick;
+      // Mit einem Training der Uhr (1.257.0) darf eine nachgetragene Einheit ohne eigene Übung sein
+      if (backfill && !opts.allowEmpty && !edited.exercises.some((e) => e.sets.length)) return toast("Bitte mindestens eine Übung mit Satz eintragen oder ein Training der Uhr zuordnen.", true);
       const saved = C.saveEdit(original, edited, new Date(), opts);
       if (i >= 0) S.workouts[i] = saved;
       else S.workouts.push(saved);
@@ -350,11 +358,14 @@ export const actions = {
       stopRest();
       wakeLock(false);
       await saveNow();
-      toast(backfill ? "Einheit gespeichert" : "Änderungen gespeichert");
+      const linkText = await applyPendingWatch(watchLink, saved.id);
+      toast(`${backfill ? "Einheit gespeichert" : "Änderungen gespeichert"}${linkText ? `. ${linkText}` : ""}`);
       go("detail", saved.id);
       return;
     }
-    const done = C.finishWorkout(S.active, new Date(), opts);
+    await endLive();
+    const { watchLink, ...activeRest } = S.active;
+    const done = C.finishWorkout(activeRest, new Date(), opts);
     S.workouts.push(done);
     // Aus einem Plan: Angebot, die Werte als Richtwerte in den Trainingstag zu übernehmen (wie am PC)
     S.trainAdopt = done.planDayId && TR.hasTable(S.catalogRaw, "training_plan") ? { id: done.id, title: done.title } : null;
@@ -362,7 +373,8 @@ export const actions = {
     stopRest();
     wakeLock(false);
     await saveNow();
-    toast("Training gespeichert");
+    const linkText = await applyPendingWatch(watchLink, done.id);
+    toast(`Training gespeichert${linkText ? `. ${linkText}` : ""}`);
     go("detail", done.id);
   },
   send: (el) => {

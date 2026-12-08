@@ -7,6 +7,7 @@ import { weeklyReportNoticeHtml } from "./weeklyreports.js";
 import * as SD from "./superdata.js";
 import * as PS from "./pcsettings.js";
 import * as DP from "./devprefs.js";
+import * as D from "./pcdomain.js";
 import * as store from "./store.js";
 import { esc, S, saveSoon, toast, unsent, unsentBodyCount, unsentFood } from "./appbase.js";
 import { renderNav, rerenderKeepScroll } from "./navshell.js";
@@ -63,7 +64,17 @@ export function reminderState() {
       hrt = [];
     }
   }
-  return DP.remindersDue(S.prefs, t, C.localTime(new Date()), DP.reminderStatus(db, t, P.WEIGHT_METRIC_ID, hrt), secret);
+  const status = DP.reminderStatus(db, t, P.WEIGHT_METRIC_ID, hrt);
+  // Feiertag morgen (1.257.0, wie PC 1.0.321): Auswahl unter Checklisten → Wochenübersicht
+  status.holidayTomorrow = holidayTomorrowText(t);
+  return DP.remindersDue(S.prefs, t, C.localTime(new Date()), status, secret);
+}
+
+/** „Mariä Empfängnis (AT)“, wenn morgen ein Feiertag ist (Einstellung dieses Handys), sonst null. */
+export function holidayTomorrowText(today) {
+  const H = D.holidays;
+  const h = H.holidayTomorrow(today, H.parseHolidaySettings(S.prefs?.holidays ? JSON.stringify(S.prefs.holidays) : null));
+  return h ? H.holidayLabel(h) : null;
 }
 
 export async function checkReminders() {
@@ -109,9 +120,18 @@ export function remindersCardHtml() {
     void store.set("prefs", S.prefs);
   }
   const bk = DP.backupReminder(S.prefs);
-  if (!due.length && sendDays === null && !wr && !bk) return "";
+  // Feiertag morgen (1.257.0): den ganzen Tag als Hinweis, nicht erst ab der Uhrzeit der Erinnerung
+  let hol = null;
+  try {
+    hol = holidayTomorrowText(todayIso());
+  } catch {
+    hol = null;
+  }
+  due = due.filter((n) => n.kind !== "holiday");
+  if (!due.length && sendDays === null && !wr && !bk && !hol) return "";
   const label = { weigh: "Gewicht eintragen", supplements: "Supplements eintragen", hrt: "Zu Superhuman" };
-  return `<section class="card hl ov-reminders"><h3>Erinnerungen</h3><ul class="list">${wr}${due
+  const holLine = hol ? `<li class="meal-item"><span><b>Morgen ist Feiertag</b><br><span class="muted small">${esc(hol)}</span></span><button class="btn sm" data-go="todos">Wochenübersicht</button></li>` : "";
+  return `<section class="card hl ov-reminders"><h3>Erinnerungen</h3><ul class="list">${holLine}${wr}${due
     .map((n) => `<li class="meal-item"><span><b>${esc(n.title)}</b><br><span class="muted small">${esc(n.body)}</span></span><button class="btn sm" data-act="rem-go" data-arg="${esc(n.kind)}">${esc(label[n.kind] ?? "Öffnen")}</button></li>`)
     .join("")}${
     sendDays !== null

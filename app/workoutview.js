@@ -15,6 +15,8 @@ import { rpeInfoHtml, rpeZoneText } from "./rpeinfo.js";
 import { effectiveKind } from "./pcdb.js";
 import { cardioExtraFields } from "./cardiofields.js";
 import { viewHome } from "./homeview.js";
+import { watchLinkedListHtml, watchLinkedTo, watchLinkHtml } from "./watchlink.js";
+import { cardioLiveHtml, cardioLiveOfferHtml, cardioPickHtml } from "./cardiolive.js";
 
 export function exLabel(ex, machines) {
   const m = ex?.machine_id ? machines.get(ex.machine_id) : null;
@@ -109,6 +111,13 @@ export function viewWorkout() {
   const exs = exById();
   const machines = machineById();
   const edit = !!w.editOf;
+  // „Cardio erfassen“ (1.257.0, wie PC 1.0.321): zuerst Übung und Art wählen
+  if (w.cardioPick)
+    return `${header("Cardio erfassen", { back: "home", sub: fmtDate(w.date) })}<main class="wrap">
+    ${cardioPickHtml()}
+    <button class="btn danger block" data-act="discard">Verwerfen</button>
+  </main>`;
+  const isCardio = (id) => (exs.get(id)?.category ?? "strength") === "cardio";
   const sub = w.backfill
     ? `${fmtDate(w.date)} · nachtragen`
     : edit
@@ -118,11 +127,14 @@ export function viewWorkout() {
     <div class="wo-head"><span class="muted small">${w.exercises.length} Übungen · ${C.fmtNum(C.volumeKg(w), 0)} kg Volumen</span>${
       edit ? `<span class="tag">${w.backfill ? "Nachtragen" : "Bearbeitung"}</span>` : `<span class="clock" data-clock>${fmtSec((Date.now() - new Date(w.startedAt)) / 1000)}</span>`
     }</div>
+    ${cardioLiveHtml(w)}
+    ${cardioLiveOfferHtml(w, isCardio)}
     ${GY.workoutGymSelectHtml(w)}
     ${ruleHints("Training")}
     ${w.competition ? competitionCard(w.competition) : ""}
     ${planDayMatchHtml(w)}
     ${w.exercises.map((we, i) => exerciseCard(we, i, exs, machines)).join("")}
+    ${watchLinkHtml(w)}
     <button class="btn block" data-go="picker">+ Übung oder Maschine hinzufügen</button>
     ${workoutBodyMapHtml(w, C.allExercises(S.catalog, S.localExercises))}
     ${w.competition || !isHyroxWorkout(w) ? "" : `<button class="btn ghost block" data-act="comp-add">HYROX-Wettkampf-Angaben hinzufügen</button>`}
@@ -704,7 +716,7 @@ export function viewFinish() {
   const w = S.active;
   if (!w) return viewHome();
   const unticked = C.untickedCount(w);
-  const errors = C.checkWorkout(w, { keepUnticked: S.prefs.keepUnticked });
+  const errors = C.checkWorkout(w, { keepUnticked: S.prefs.keepUnticked, allowEmpty: watchLinkedTo(w) });
   const edit = !!w.editOf;
   if (edit && w.durationMin !== null && (!Number.isFinite(w.durationMin) || w.durationMin < 1 || w.durationMin > 1440)) {
     errors.push("Dauer: bitte 1 bis 1440 Minuten eintragen.");
@@ -798,6 +810,7 @@ export function viewDetail() {
             .join("<br>")}</p></section>`;
       })
       .join("")}
+    ${watchLinkedListHtml(w.id, w.date)}
     ${workoutBodyMapHtml(w, C.allExercises(S.catalog, S.localExercises), { finished: true })}
     <button class="btn block" data-act="edit-workout" data-arg="${w.id}">Training bearbeiten</button>
     <button class="btn block" data-act="train-as-plan" data-arg="${w.id}">Als Plan anlegen</button>
@@ -843,6 +856,21 @@ export async function startBackfill(date, exerciseId = null) {
   S.active = { ...C.startEdit(w), pcOriginal: original, backfill: true };
   await saveNow();
   go(ex ? "workout" : "picker");
+}
+
+/** „Cardio erfassen“ (1.257.0, wie PC 1.0.321): leere Einheit, in der Übung und Art gewählt werden. */
+export async function startCardioPick(date) {
+  if (S.active) return go("workout");
+  const w = C.newWorkout({ title: "Cardio", gymId: GY.activeGymIdNow() });
+  w.date = date;
+  w.startTime = null;
+  w.status = "done";
+  w.durationMin = null;
+  w.exported = false;
+  const original = { ...w, exercises: [] };
+  S.active = { ...C.startEdit(w), pcOriginal: original, backfill: true, cardioPick: true };
+  await saveNow();
+  go("workout");
 }
 
 /** Einheit vom PC (Zeilen der Exportdatei) als Handy-Training. */

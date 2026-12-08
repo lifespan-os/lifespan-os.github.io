@@ -801,10 +801,11 @@ const hasValue = (s) =>
   (s.distanceM !== null && s.distanceM !== undefined);
 
 /** Prüft eine Einheit vor dem Abschließen. Liefert Fehlertexte (leer = in Ordnung). */
-export function checkWorkout(w, { keepUnticked = false } = {}) {
+export function checkWorkout(w, { keepUnticked = false, allowEmpty = false } = {}) {
   const errors = [];
   const kept = w.exercises.filter((e) => e.sets.some((s) => hasValue(s) && (keepUnticked || s.isDone)));
-  if (!kept.length) {
+  // `allowEmpty` (1.257.0): Einheit mit zugeordnetem Training der Uhr – die Werte kommen aus der Uhr
+  if (!kept.length && !allowEmpty) {
     errors.push(
       keepUnticked
         ? "Trage mindestens einen Satz mit Wiederholungen ein."

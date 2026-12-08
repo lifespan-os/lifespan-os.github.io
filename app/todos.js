@@ -410,6 +410,20 @@ function scheduleItem(item) {
   </li>`;
 }
 
+/** Feiertage dieses Handys (1.257.0, wie PC 1.0.321): Österreich, Deutschland, Bundesland. */
+export function holidaySettings() {
+  return D.holidays.parseHolidaySettings(X.S.prefs?.holidays ? JSON.stringify(X.S.prefs.holidays) : null);
+}
+
+function holidayEditHtml(hs) {
+  return `<div class="schedule__hol-edit">
+    <label class="hrt-check__item"><input type="checkbox" data-sched="hol-at" ${hs.at ? "checked" : ""}><span>Österreich (13 bundesweite Feiertage)</span></label>
+    <label class="hrt-check__item"><input type="checkbox" data-sched="hol-de" ${hs.de ? "checked" : ""}><span>Deutschland (9 bundesweite Feiertage)</span></label>
+    <div class="field"><label for="hol-state">Bundesland (weitere deutsche Feiertage)</label><select id="hol-state" data-sched="hol-state" ${hs.de ? "" : "disabled"}><option value="">ohne Bundesland</option>${D.holidays.GERMAN_STATES.map(([c, n]) => `<option value="${c}" ${c === hs.state ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></div>
+    <p class="muted small">Am Vortag erscheint ein Hinweis in der Overview und – unter Settings → Erinnerungen „Feiertag morgen“ – eine Benachrichtigung.</p>
+  </div>`;
+}
+
 function scheduleCard(date) {
   const S = X.S;
   const mode = S.schedMode ?? "week";
@@ -417,7 +431,11 @@ function scheduleCard(date) {
   const t = today();
   const schedule = SC().buildSchedule(scheduleData(date, mode));
   const c = SC().scheduleCounts(schedule);
-  const shown = mode === "week" || S.schedEmpty ? schedule : schedule.filter((d) => d.items.length > 0 || d.date === date || d.date === t);
+  // Gesetzliche Feiertage (1.257.0, wie PC 1.0.321)
+  const hs = holidaySettings();
+  const { from, to } = SC().periodRange(date, mode);
+  const holidays = new Map(D.holidays.holidaysBetween(from, to, hs).map((h) => [h.date, D.holidays.holidayLabel(h)]));
+  const shown = mode === "week" || S.schedEmpty ? schedule : schedule.filter((d) => d.items.length > 0 || holidays.has(d.date) || d.date === date || d.date === t);
   const body = open
     ? `<div class="segmented" role="group" aria-label="Ansicht">${[["week", "Woche"], ["month", "Monat"]]
         .map(([v, l]) => `<button class="${v === mode ? "is-active" : ""}" aria-pressed="${v === mode}" data-act="sched-mode" data-arg="${v}">${l}</button>`)
@@ -425,10 +443,13 @@ function scheduleCard(date) {
       <div class="schedule__nav"><button class="btn sm" data-act="sched-shift" data-arg="-1" aria-label="${mode === "week" ? "Vorige Woche" : "Voriger Monat"}">‹</button>
         <strong>${esc(SC().periodLabel(date, mode))}</strong>
         <button class="btn sm" data-act="sched-shift" data-arg="1" aria-label="${mode === "week" ? "Nächste Woche" : "Nächster Monat"}">›</button></div>
+      <div class="schedule__alarms"><span class="small">🎉 Feiertage: ${esc(D.holidays.holidaySettingsText(hs))}</span><button class="linkbtn" data-act="sched-hol" aria-expanded="${!!S.schedHol}">${S.schedHol ? "Fertig" : "Ändern"}</button></div>
+      ${S.schedHol ? holidayEditHtml(hs) : ""}
       <ol class="schedule__days">${shown
         .map((day) => {
           const adding = S.schedAdd?.date === day.date;
-          return `<li class="schedule__day ${day.date === t ? "is-today" : ""} ${day.date === date ? "is-selected" : ""}">
+          const hol = holidays.get(day.date) ?? null;
+          return `<li class="schedule__day ${hol ? "is-holiday" : ""} ${day.date === t ? "is-today" : ""} ${day.date === date ? "is-selected" : ""}">
           <div class="schedule__day-head">
             <button class="linkbtn schedule__day-label" data-act="todo-day" data-arg="${day.date}">${esc(SC().dayLabel(day.date))}${day.date === t ? ` <span class="tag">heute</span>` : ""}</button>
             <span class="schedule__day-tools">
@@ -436,17 +457,18 @@ function scheduleCard(date) {
               <button class="btn sm" data-act="sched-add" data-arg="${day.date}" aria-label="To-do am ${esc(SC().dayLabel(day.date))} hinzufügen">+</button>
             </span>
           </div>
-          ${day.items.length ? `<ul class="schedule__items">${day.items.map(scheduleItem).join("")}</ul>` : adding ? "" : `<p class="muted small">Keine Termine</p>`}
+          ${hol ? `<p class="schedule__holiday">🎉 Feiertag: ${esc(hol)}</p>` : ""}
+          ${day.items.length ? `<ul class="schedule__items">${day.items.map(scheduleItem).join("")}</ul>` : adding || hol ? "" : `<p class="muted small">Keine Termine</p>`}
           ${adding ? `<div class="schedule__edit"><input type="text" data-sched="add" value="${esc(S.schedAdd.text)}" placeholder="Neue Aufgabe" aria-label="Neue Aufgabe"><button class="btn sm primary" data-act="sched-add-save">Hinzufügen</button><button class="btn sm" data-act="sched-add-cancel">Abbrechen</button></div>` : ""}
         </li>`;
         })
         .join("")}</ol>
       ${mode === "month" ? `<label class="hrt-check__item"><input type="checkbox" data-sched="empty" ${S.schedEmpty ? "checked" : ""}><span>Auch Tage ohne Termine zeigen</span></label>` : ""}
-      <p class="muted small card__note">Tägliche Erinnerungen (Wiegen, Supplements) stellst du am PC ein; hier erscheinen Alarme mit eigenem Termin (nächste Hormongabe).</p>`
+      <p class="muted small card__note">Erinnerungen (Wiegen, Supplements, Feiertag morgen) stellst du unter Settings → Erinnerungen ein; hier erscheinen Alarme mit eigenem Termin (nächste Hormongabe).</p>`
     : "";
   return `<section class="card schedule">
     <button class="lab-group__toggle" data-act="sched-open" aria-expanded="${open}"><strong>${mode === "week" ? "Wochenübersicht" : "Monatsübersicht"}</strong><span class="muted small">${open ? "▴" : "▾"}</span></button>
-    <p class="muted small">${c.trainings} Training · ${c.todosOpen} von ${c.todos} To-dos offen · ${c.alarms} Alarme · ${c.notes} Hinweise</p>
+    <p class="muted small">${c.trainings} Training · ${c.todosOpen} von ${c.todos} To-dos offen · ${c.alarms} Alarme · ${c.notes} Hinweise${holidays.size ? ` · ${holidays.size} ${holidays.size === 1 ? "Feiertag" : "Feiertage"}` : ""}</p>
     ${body}
   </section>`;
 }
@@ -737,6 +759,10 @@ export const todoActions = {
     if (!cur || !X.confirmTwice(el, "Nochmal tippen: Erledigte entfernen")) return;
     change(() => T.clearDone(S.catalog, S.todos, dateOf(), new Date(), cur.id), (n) => `${n} erledigte entfernt.`);
   },
+  "sched-hol": () => {
+    X.S.schedHol = !X.S.schedHol;
+    X.rerender();
+  },
   "sched-open": () => {
     X.S.schedOpen = !X.S.schedOpen;
     X.rerender();
@@ -999,6 +1025,17 @@ export function todoChange(el) {
   }
   if (el.dataset?.sched === "empty") {
     S.schedEmpty = el.checked;
+    X.rerender();
+    return true;
+  }
+  // Feiertage (1.257.0): Einstellung nur für dieses Handy
+  if (["hol-at", "hol-de", "hol-state"].includes(el.dataset?.sched)) {
+    const hs = holidaySettings();
+    if (el.dataset.sched === "hol-at") hs.at = el.checked;
+    else if (el.dataset.sched === "hol-de") hs.de = el.checked;
+    else hs.state = el.value || null;
+    S.prefs.holidays = hs;
+    void X.store.set("prefs", S.prefs);
     X.rerender();
     return true;
   }

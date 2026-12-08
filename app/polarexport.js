@@ -54,7 +54,7 @@ const count = () => ({ new: 0, filled: 0, existing: 0 });
 
 /** Leerer Bericht */
 export function emptyPolarReport() {
-  return { files: 0, pcOnly: 0, heart: count(), days: count(), sleep: count(), recovery: count(), exercises: count(), weights: count(), vo2max: count(), vendor: null, warnings: [] };
+  return { files: 0, pcOnly: 0, heart: count(), days: count(), sleep: count(), recovery: count(), exercises: count(), weights: count(), vo2max: count(), vendor: null, warnings: [], newExerciseIds: [] };
 }
 
 function withColumns(raw, table, row) {
@@ -181,7 +181,11 @@ export function applyPolarExport(ctx, parts, { uuid, now = new Date() }) {
   for (const add of all.exercises) {
     const old = exRows.find((e) => e.date === add.date && (e.external_id === add.external_id || (minute(e.start_time) !== null && minute(e.start_time) === minute(add.start_time)))) ?? null;
     const row = upsert("wearable_exercise", old, add, rep.exercises);
-    if (!old) exRows.push(row);
+    if (!old) {
+      exRows.push(row);
+      // neue Trainings bekommen danach eine Einheit unter Training (watchlink.js, 1.257.0)
+      rep.newExerciseIds.push(row.id);
+    }
   }
 
   // 6. Schlafprotokoll, Ruhepuls, HRV, Nachtwerte, Schritte, Gewicht über den Geräte-Import (überschreibt nichts)

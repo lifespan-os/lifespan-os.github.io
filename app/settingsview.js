@@ -406,7 +406,7 @@ function dayStartCard(db) {
 function remindersCard(db) {
   const p = X.S.prefs;
   const secret = setting(db, "secret_protocols") === "1";
-  const hints = { weigh: "wenn für heute noch kein Gewicht eingetragen ist", supplements: "wenn für heute noch keine Einnahme eingetragen ist", hrt: "am Tag der nächsten Gabe laut bisherigem Abstand, solange sie fehlt" };
+  const hints = { weigh: "wenn für heute noch kein Gewicht eingetragen ist", supplements: "wenn für heute noch keine Einnahme eingetragen ist", hrt: "am Tag der nächsten Gabe laut bisherigem Abstand, solange sie fehlt", holiday: "am Tag vor einem Feiertag (Auswahl unter Checklisten → Wochenübersicht)" };
   const kinds = D.REMINDER_KINDS.filter((k) => k !== "hrt" || secret);
   const perm = typeof Notification === "undefined" ? "none" : Notification.permission;
   return `<section class="card" id="set-reminders">

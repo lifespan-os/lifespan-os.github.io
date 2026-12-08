@@ -486,7 +486,7 @@ export function heartTabHtml(catalog, state = {}) {
       exercises.length
         ? `<section class="card"><div class="wo-head"><h3>Trainings der Uhr</h3></div><ul class="list">${exercises
             .map(exerciseItem)
-            .join("")}</ul>${note("Antippen für Herzfrequenz-Verlauf und Zonen. „Ins Training übernehmen“ legt eine Cardio-Einheit an (nur auf Tippen, damit nichts doppelt entsteht); sie geht mit „An den PC senden“ an den PC.")}</section>`
+            .join("")}</ul>${note("Antippen für Herzfrequenz-Verlauf und Zonen. Neue Trainings erscheinen beim Abruf bzw. Datenexport von selbst unter Training (Krafttraining als eigene Einheit, sonst Cardio; begann zur selben Zeit schon eine Einheit, wird es ihr zugeordnet). In jeder Einheit lässt es sich unter den Übungen einer anderen Einheit desselben Tages zuordnen. „Ins Training übernehmen“ gibt es für ältere Trainings ohne Einheit; alles geht mit „An den PC senden“ an den PC.")}</section>`
         : ""
     }
     ${loadHtml(w, from)}

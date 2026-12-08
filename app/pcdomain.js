@@ -67,12 +67,12 @@ function parseInteger(input) {
 function formatForInput(value2) {
   return Number.isInteger(value2) ? String(value2) : formatNumber(value2, 1);
 }
-function formatDateShort(iso2) {
-  const m = ISO_DATE.exec(iso2);
-  return m ? `${m[3]}.${m[2]}.` : iso2;
+function formatDateShort(iso3) {
+  const m = ISO_DATE.exec(iso3);
+  return m ? `${m[3]}.${m[2]}.` : iso3;
 }
-function addDaysIso(iso2, days3) {
-  const date = parseIsoDate(iso2);
+function addDaysIso(iso3, days3) {
+  const date = parseIsoDate(iso3);
   date.setDate(date.getDate() + days3);
   return toIsoDate(date);
 }
@@ -105,11 +105,11 @@ var WEEKDAY_NAMES = [
   "Freitag",
   "Samstag"
 ];
-function weekdayName(iso2) {
-  return WEEKDAY_NAMES[parseIsoDate(iso2).getDay()] ?? "";
+function weekdayName(iso3) {
+  return WEEKDAY_NAMES[parseIsoDate(iso3).getDay()] ?? "";
 }
-function formatWeekdayDate(iso2) {
-  return `${weekdayName(iso2)}, ${formatDate(iso2)}`;
+function formatWeekdayDate(iso3) {
+  return `${weekdayName(iso3)}, ${formatDate(iso3)}`;
 }
 function formatSigned(value2, fractionDigits = 1) {
   if (!Number.isFinite(value2)) return "\u2013";
@@ -448,42 +448,42 @@ var MONTHS = [
   "Nov.",
   "Dez."
 ];
-function utcDay(iso2) {
-  const m = ISO.exec(iso2);
-  if (!m) throw new Error(`Ung\xFCltiges Datum: "${iso2}" (erwartet JJJJ-MM-TT)`);
+function utcDay(iso3) {
+  const m = ISO.exec(iso3);
+  if (!m) throw new Error(`Ung\xFCltiges Datum: "${iso3}" (erwartet JJJJ-MM-TT)`);
   const d = /* @__PURE__ */ new Date(0);
   d.setUTCFullYear(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
   if (d.getUTCDate() !== Number(m[3]) || d.getUTCMonth() !== Number(m[2]) - 1) {
-    throw new Error(`Ung\xFCltiges Datum: "${iso2}"`);
+    throw new Error(`Ung\xFCltiges Datum: "${iso3}"`);
   }
   return d.getTime();
 }
 function isoFromUtc(t) {
   return new Date(t).toISOString().slice(0, 10);
 }
-function shiftDays(iso2, days3) {
-  return isoFromUtc(utcDay(iso2) + days3 * DAY_MS);
+function shiftDays(iso3, days3) {
+  return isoFromUtc(utcDay(iso3) + days3 * DAY_MS);
 }
 function daysBetween(from, to) {
   return Math.round((utcDay(to) - utcDay(from)) / DAY_MS) + 1;
 }
-function weekStart(iso2) {
-  const t = utcDay(iso2);
+function weekStart(iso3) {
+  const t = utcDay(iso3);
   const weekday2 = (new Date(t).getUTCDay() + 6) % 7;
   return isoFromUtc(t - weekday2 * DAY_MS);
 }
-function isoWeek(iso2) {
-  const monday = utcDay(weekStart(iso2));
+function isoWeek(iso3) {
+  const monday = utcDay(weekStart(iso3));
   const thursday = new Date(monday + 3 * DAY_MS);
   const year = thursday.getUTCFullYear();
   const jan1 = Date.UTC(year, 0, 1);
   const week = Math.floor((thursday.getTime() - jan1) / DAY_MS / 7) + 1;
   return { year, week };
 }
-function periodOf(iso2, period) {
+function periodOf(iso3, period) {
   if (period === "week") {
-    const start2 = weekStart(iso2);
-    const { year, week } = isoWeek(iso2);
+    const start2 = weekStart(iso3);
+    const { year, week } = isoWeek(iso3);
     return {
       key: `${year}-W${String(week).padStart(2, "0")}`,
       start: start2,
@@ -491,7 +491,7 @@ function periodOf(iso2, period) {
       label: `KW ${week}`
     };
   }
-  const [y, m] = iso2.split("-").map(Number);
+  const [y, m] = iso3.split("-").map(Number);
   const start = `${y}-${String(m).padStart(2, "0")}-01`;
   const end = isoFromUtc(Date.UTC(y, m, 0));
   return { key: start.slice(0, 7), start, end, label: `${MONTHS[m - 1]} ${y}` };
@@ -1298,20 +1298,20 @@ function withDayMacros(goal, macros) {
 var MACRO_SHORT = { protein: "Protein", carbs: "KH", fat: "Fett" };
 function describeMacroGoals(m) {
   const parts2 = [];
-  const shift3 = (r2) => r2.key === "carbs" ? m.carbCycle?.carbs ?? 0 : r2.key === "fat" ? m.carbCycle?.fat ?? 0 : 0;
+  const shift4 = (r2) => r2.key === "carbs" ? m.carbCycle?.carbs ?? 0 : r2.key === "fat" ? m.carbCycle?.fat ?? 0 : 0;
   const pct2 = m.rows.filter((r2) => r2.unit === "pct" && r2.grams !== null);
   if (pct2.length > 0 && m.needKcal !== null) {
     parts2.push(
-      `${pct2.map((r2) => `${MACRO_SHORT[r2.key]} ${formatNumber(r2.set, r2.set % 1 === 0 ? 0 : 1)} % = ${formatNumber(r2.grams - shift3(r2), 0)} g`).join(" \xB7 ")} (vom Tagesbedarf ${kcal(m.needKcal)})`
+      `${pct2.map((r2) => `${MACRO_SHORT[r2.key]} ${formatNumber(r2.set, r2.set % 1 === 0 ? 0 : 1)} % = ${formatNumber(r2.grams - shift4(r2), 0)} g`).join(" \xB7 ")} (vom Tagesbedarf ${kcal(m.needKcal)})`
     );
   }
   const grown = m.rows.filter(
-    (r2) => r2.unit === "g" && r2.grams !== null && r2.grams - shift3(r2) !== r2.set
+    (r2) => r2.unit === "g" && r2.grams !== null && r2.grams - shift4(r2) !== r2.set
   );
   if (grown.length > 0 && m.baseKcal !== null && m.needKcal !== null) {
     const plus = Math.round((m.factor - 1) * 100);
     parts2.push(
-      `${grown.map((r2) => `${MACRO_SHORT[r2.key]} ${formatNumber(r2.set, 0)} \u2192 ${formatNumber(r2.grams - shift3(r2), 0)} g`).join(" \xB7 ")} (+${plus} % Mehrverbrauch: ${kcal(m.needKcal)} statt ${kcal(m.baseKcal)})`
+      `${grown.map((r2) => `${MACRO_SHORT[r2.key]} ${formatNumber(r2.set, 0)} \u2192 ${formatNumber(r2.grams - shift4(r2), 0)} g`).join(" \xB7 ")} (+${plus} % Mehrverbrauch: ${kcal(m.needKcal)} statt ${kcal(m.baseKcal)})`
     );
   }
   if (m.carbCycle && m.carbCycle.carbs !== 0)
@@ -1475,16 +1475,16 @@ function goalProgress(goal, actual, decimals) {
   return { kind: "over", value: -diff };
 }
 function describeGoalProgress(p, unit) {
-  const fmt4 = (v) => unit === "kcal" ? formatKcal(v) : formatGrams(v);
+  const fmt5 = (v) => unit === "kcal" ? formatKcal(v) : formatGrams(v);
   switch (p.kind) {
     case "none":
       return "";
     case "remaining":
-      return `noch ${fmt4(p.value)}`;
+      return `noch ${fmt5(p.value)}`;
     case "reached":
       return "Ziel erreicht";
     case "over":
-      return `${fmt4(p.value)} \xFCber dem Ziel`;
+      return `${fmt5(p.value)} \xFCber dem Ziel`;
   }
 }
 
@@ -1665,18 +1665,18 @@ var WEEKDAY_SHORT = {
   7: "So"
 };
 var pad = (n3) => String(n3).padStart(2, "0");
-function isoWeekday(iso2) {
-  const [y, m, d] = iso2.split("-").map(Number);
+function isoWeekday(iso3) {
+  const [y, m, d] = iso3.split("-").map(Number);
   const day2 = new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1)).getUTCDay();
   return day2 === 0 ? 7 : day2;
 }
-function germanDate(iso2) {
-  const [y, m, d] = iso2.split("-");
+function germanDate(iso3) {
+  const [y, m, d] = iso3.split("-");
   return `${d}.${m}.${y}`;
 }
 function daysBetween2(a2, b) {
-  const ms = (iso2) => {
-    const [y, m, d] = iso2.split("-").map(Number);
+  const ms = (iso3) => {
+    const [y, m, d] = iso3.split("-").map(Number);
     return Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1);
   };
   return Math.round((ms(b) - ms(a2)) / 864e5);
@@ -1772,9 +1772,9 @@ var minuteOf = (t) => {
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
 };
 var axis = (m, dayStart) => m < dayStart ? m + DAY : m;
-function localMinute(iso2) {
-  if (!iso2) return null;
-  const d = new Date(iso2);
+function localMinute(iso3) {
+  if (!iso3) return null;
+  const d = new Date(iso3);
   return Number.isNaN(d.getTime()) ? null : d.getHours() * 60 + d.getMinutes();
 }
 var INTENSE_WORDS = /hiit|intervall|interval|sprint|tempo|schwelle|threshold|hyrox|vo2|crossfit/i;
@@ -2111,8 +2111,8 @@ function changedSlots(slots, index, date, time2, scope) {
   list3[index] = { ...slot, time: time2 };
   return { slots: list3, skip: false };
 }
-var addDay = (iso2, n3) => {
-  const [y, m, d] = iso2.split("-").map(Number);
+var addDay = (iso3, n3) => {
+  const [y, m, d] = iso3.split("-").map(Number);
   const t = new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, (d ?? 1) + n3));
   return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, "0")}-${String(t.getUTCDate()).padStart(2, "0")}`;
 };
@@ -2268,6 +2268,7 @@ __export(workoutDraft_exports, {
   adoptIds: () => adoptIds,
   cardioChoices: () => cardioChoices,
   cardioDraft: () => cardioDraft,
+  cardioPickDraft: () => cardioPickDraft,
   cardioToDraft: () => cardioToDraft,
   copySet: () => copySet,
   defaultRest: () => defaultRest,
@@ -3306,6 +3307,9 @@ function cardioDraft(exercise, date) {
     exercises: [emptyExercise(exercise.id)]
   };
 }
+function cardioPickDraft(date) {
+  return { ...emptyWorkoutDraft(date), title: "Cardio", cardioPick: true };
+}
 function cardioChoices(exercises) {
   return exercises.filter((e) => e.category === "cardio" && !e.archived).sort((a2, b) => b.usageCount - a2.usageCount || a2.name.localeCompare(b.name, "de"));
 }
@@ -3600,8 +3604,8 @@ function weeklyTotals(workouts, today, weeks) {
   for (let i = weeks - 1; i >= 0; i -= 1) {
     const [y, m, d] = current2.split("-").map(Number);
     const start = new Date(y ?? 1970, (m ?? 1) - 1, (d ?? 1) - i * 7);
-    const iso2 = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, "0")}-${String(start.getDate()).padStart(2, "0")}`;
-    result.push({ date: iso2, value: 0, workouts: 0 });
+    const iso3 = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, "0")}-${String(start.getDate()).padStart(2, "0")}`;
+    result.push({ date: iso3, value: 0, workouts: 0 });
   }
   for (const w of workouts) {
     const bucket = result.find((r2) => r2.date === weekStart2(w.date));
@@ -4305,7 +4309,7 @@ function weeklyMuscleSets(log, exercises, today, count2 = 4) {
 
 // src/domain/backup.ts
 var EXPORT_REMINDER_DAYS = 7;
-var dayNumber = (iso2) => Date.UTC(+iso2.slice(0, 4), +iso2.slice(5, 7) - 1, +iso2.slice(8, 10)) / 864e5;
+var dayNumber = (iso3) => Date.UTC(+iso3.slice(0, 4), +iso3.slice(5, 7) - 1, +iso3.slice(8, 10)) / 864e5;
 function exportReminderState(r2, today) {
   const daysSince2 = r2.lastExportAt ? Math.max(0, Math.round(dayNumber(today) - dayNumber(r2.lastExportAt))) : null;
   const old = daysSince2 === null || daysSince2 >= EXPORT_REMINDER_DAYS;
@@ -12510,9 +12514,9 @@ var DEFAULT_DASHBOARD_RANGE = "90";
 var parseDashRange = (v) => DASHBOARD_RANGES.some((r2) => r2.value === v) ? v : DEFAULT_DASHBOARD_RANGE;
 var STALE_DAYS = 60;
 var dayMs = 864e5;
-var toDay = (iso2) => Date.UTC(Number(iso2.slice(0, 4)), Number(iso2.slice(5, 7)) - 1, Number(iso2.slice(8, 10)));
-function addDays(iso2, days3) {
-  return new Date(toDay(iso2) + days3 * dayMs).toISOString().slice(0, 10);
+var toDay = (iso3) => Date.UTC(Number(iso3.slice(0, 4)), Number(iso3.slice(5, 7)) - 1, Number(iso3.slice(8, 10)));
+function addDays(iso3, days3) {
+  return new Date(toDay(iso3) + days3 * dayMs).toISOString().slice(0, 10);
 }
 var rangeStart = (range, today) => range === "all" ? null : addDays(today, -(Number(range) - 1));
 var round = (v, decimals) => {
@@ -12549,7 +12553,7 @@ function dashboardTile(decimals, values, { today, range }) {
     outOfRange: inRange9.length === 0
   };
 }
-function sparkline(points2, width, height, pad10 = 3) {
+function sparkline(points2, width, height, pad11 = 3) {
   const p0 = points2[0];
   const pn = points2[points2.length - 1];
   if (points2.length < 2 || !p0 || !pn) return null;
@@ -12561,12 +12565,12 @@ function sparkline(points2, width, height, pad10 = 3) {
     lo -= 1;
     hi += 1;
   }
-  const x = (d) => pad10 + (t1 === t0 ? 0.5 : (toDay(d) - t0) / (t1 - t0)) * (width - 2 * pad10);
-  const y = (v) => pad10 + (1 - (v - lo) / (hi - lo)) * (height - 2 * pad10);
+  const x = (d) => pad11 + (t1 === t0 ? 0.5 : (toDay(d) - t0) / (t1 - t0)) * (width - 2 * pad11);
+  const y = (v) => pad11 + (1 - (v - lo) / (hi - lo)) * (height - 2 * pad11);
   const f = (n3) => Math.round(n3 * 10) / 10;
   const xy = points2.map((p) => [f(x(p.date)), f(y(p.value))]);
   const line = xy.map(([a2, b], i) => `${i ? "L" : "M"}${a2} ${b}`).join(" ");
-  const base = f(height - pad10);
+  const base = f(height - pad11);
   const [fx] = xy[0] ?? [0, 0];
   const [lx, ly] = xy[xy.length - 1] ?? [0, 0];
   const area = `${line} L${lx} ${base} L${fx} ${base} Z`;
@@ -13072,13 +13076,13 @@ function measurementIssues(measurements, categoryOf, week) {
       if (prev.value < MIN_JUMP_BASE) continue;
       const change2 = relativeChange(cur.value, prev.value);
       if (change2 === null || Math.abs(change2) <= MEASUREMENT_JUMP) continue;
-      const fmt4 = (v) => `${formatNumber(v, cur.decimals)} ${cur.unit}`;
+      const fmt5 = (v) => `${formatNumber(v, cur.decimals)} ${cur.unit}`;
       issues.push({
         key: `m.${cur.id}`,
         date: cur.date,
         area: "K\xF6rper",
         ref: { kind: "measurement", id: cur.id, date: cur.date },
-        text: `${cur.metricName}: ${fmt4(cur.value)} am ${formatDate(cur.date)} nach ${fmt4(prev.value)} am ${formatDate(prev.date)} (${formatSigned(change2 * 100, 0)} %) \u2013 Tippfehler oder andere Messgr\xF6\xDFe?`
+        text: `${cur.metricName}: ${fmt5(cur.value)} am ${formatDate(cur.date)} nach ${fmt5(prev.value)} am ${formatDate(prev.date)} (${formatSigned(change2 * 100, 0)} %) \u2013 Tippfehler oder andere Messgr\xF6\xDFe?`
       });
     }
   }
@@ -14223,11 +14227,11 @@ function afterDoseComparison(days3, values, meta) {
     otherMean: mean2(other)
   };
 }
-function describeDoseComparison(c, fmt4) {
+function describeDoseComparison(c, fmt5) {
   if (c.afterCount < MIN_GROUP_DAYS || c.otherCount < MIN_GROUP_DAYS || c.afterMean === null || c.otherMean === null) {
     return `Noch zu wenige Tage f\xFCr den Vergleich (je mindestens ${MIN_GROUP_DAYS}, vorhanden: ${c.afterCount} nach einer Gabe, ${c.otherCount} andere).`;
   }
-  const f = fmt4 ?? ((v) => `${formatNumber(v, c.decimals)}${c.unit ? ` ${c.unit}` : ""}`);
+  const f = fmt5 ?? ((v) => `${formatNumber(v, c.decimals)}${c.unit ? ` ${c.unit}` : ""}`);
   return `Im Mittel ${f(c.afterMean)} am Tag nach einer Gabe, ${f(c.otherMean)} an anderen Tagen (${c.afterCount} bzw. ${c.otherCount} Tage).`;
 }
 
@@ -15648,8 +15652,8 @@ function caffeineSleepSplit(nights, context, contextFrom, from = LATE_CAFFEINE) 
   const difference = late.count >= MIN_GROUP && rest.count >= MIN_GROUP && late.meanMin !== null && rest.meanMin !== null ? late.meanMin - rest.meanMin : null;
   return { nights: out, late, rest, difference };
 }
-function shiftIso(iso2, days3) {
-  const d = new Date(Date.UTC(+iso2.slice(0, 4), +iso2.slice(5, 7) - 1, +iso2.slice(8, 10) + days3));
+function shiftIso(iso3, days3) {
+  const d = new Date(Date.UTC(+iso3.slice(0, 4), +iso3.slice(5, 7) - 1, +iso3.slice(8, 10) + days3));
   return d.toISOString().slice(0, 10);
 }
 function niceRange(values, step2, minSpan = step2) {
@@ -19347,8 +19351,8 @@ function summarize(entries) {
     total: Math.round(s.total * 1e3) / 1e3
   })).sort((a2, b) => a2.name.localeCompare(b.name, "de"));
 }
-function weekStart3(iso2) {
-  const [y, m, d] = iso2.split("-").map(Number);
+function weekStart3(iso3) {
+  const [y, m, d] = iso3.split("-").map(Number);
   const date = new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1));
   const day2 = (date.getUTCDay() + 6) % 7;
   date.setUTCDate(date.getUTCDate() - day2);
@@ -20009,8 +20013,8 @@ function parseIntervalInput(text3) {
   }
   return { ok: true, days: days3 };
 }
-var shift = (iso2, days3) => {
-  const d = /* @__PURE__ */ new Date(`${iso2}T00:00:00Z`);
+var shift = (iso3, days3) => {
+  const d = /* @__PURE__ */ new Date(`${iso3}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + days3);
   return d.toISOString().slice(0, 10);
 };
@@ -20069,7 +20073,7 @@ function alarmText(s) {
 }
 var HRT_ITEM_TITLE = "HRT";
 var HRT_PREVIEW_DAYS = 60;
-var dm = (iso2) => `${iso2.slice(8, 10)}.${iso2.slice(5, 7)}.`;
+var dm = (iso3) => `${iso3.slice(8, 10)}.${iso3.slice(5, 7)}.`;
 var every = (days3) => `alle ${days3} ${days3 === 1 ? "Tag" : "Tage"}`;
 function hrtDayItems(entries, intervals, days3, today) {
   const inRange9 = new Set(days3);
@@ -20400,9 +20404,9 @@ function scaleValues(readings, metrics) {
     let v = imageValue * (field2.factor ?? 1);
     let note = null;
     if (!inRange3(v, metric)) {
-      const fixed = [10, 100].map((d) => v / d).find((x) => inRange3(x, metric));
-      if (fixed !== void 0 && Number.isInteger(imageValue)) {
-        v = fixed;
+      const fixed2 = [10, 100].map((d) => v / d).find((x) => inRange3(x, metric));
+      if (fixed2 !== void 0 && Number.isInteger(imageValue)) {
+        v = fixed2;
         note = "Komma erg\xE4nzt \u2013 bitte pr\xFCfen";
       }
     }
@@ -22248,19 +22252,19 @@ var clean = (s) => s.replace(/\s+/g, " ").trim().replace(/:$/, "");
 function parseDateCell(text3) {
   const t = clean(text3);
   if (t === "") return null;
-  const pad10 = (n3) => String(n3).padStart(2, "0");
+  const pad11 = (n3) => String(n3).padStart(2, "0");
   const make = (y, m2, d) => {
     const dt = new Date(Date.UTC(y, m2 - 1, d));
     if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m2 - 1 || dt.getUTCDate() !== d)
       return null;
-    return `${y}-${pad10(m2)}-${pad10(d)}`;
+    return `${y}-${pad11(m2)}-${pad11(d)}`;
   };
   const timeOf = (rest) => {
     const m2 = /^(\d{1,2}):(\d{2})/.exec((rest ?? "").trim());
     if (!m2) return null;
     const h = Number(m2[1]);
     const min2 = Number(m2[2]);
-    return h < 24 && min2 < 60 ? `${pad10(h)}:${pad10(min2)}` : null;
+    return h < 24 && min2 < 60 ? `${pad11(h)}:${pad11(min2)}` : null;
   };
   let m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ](.*))?$/.exec(t);
   if (m) {
@@ -22278,11 +22282,11 @@ function parseDateCell(text3) {
     if (serial < 2e4 || serial > 8e4) return null;
     const ms = Math.round((serial - 25569) * 864e5);
     const dt = new Date(ms);
-    const date = `${dt.getUTCFullYear()}-${pad10(dt.getUTCMonth() + 1)}-${pad10(dt.getUTCDate())}`;
+    const date = `${dt.getUTCFullYear()}-${pad11(dt.getUTCMonth() + 1)}-${pad11(dt.getUTCDate())}`;
     const minutes3 = dt.getUTCHours() * 60 + dt.getUTCMinutes();
     return {
       date,
-      time: minutes3 > 0 ? `${pad10(dt.getUTCHours())}:${pad10(dt.getUTCMinutes())}` : null
+      time: minutes3 > 0 ? `${pad11(dt.getUTCHours())}:${pad11(dt.getUTCMinutes())}` : null
     };
   }
   return null;
@@ -22290,15 +22294,15 @@ function parseDateCell(text3) {
 function parseTimeCell(text3) {
   const t = clean(text3);
   const m = /^(\d{1,2}):(\d{2})/.exec(t);
-  const pad10 = (n3) => String(n3).padStart(2, "0");
+  const pad11 = (n3) => String(n3).padStart(2, "0");
   if (m) {
     const h = Number(m[1]);
     const min2 = Number(m[2]);
-    return h < 24 && min2 < 60 ? `${pad10(h)}:${pad10(min2)}` : null;
+    return h < 24 && min2 < 60 ? `${pad11(h)}:${pad11(min2)}` : null;
   }
   if (/^0?\.\d+$/.test(t)) {
     const minutes3 = Math.round(Number(t) * 1440);
-    return minutes3 > 0 && minutes3 < 1440 ? `${pad10(Math.floor(minutes3 / 60))}:${pad10(minutes3 % 60)}` : null;
+    return minutes3 > 0 && minutes3 < 1440 ? `${pad11(Math.floor(minutes3 / 60))}:${pad11(minutes3 % 60)}` : null;
   }
   return null;
 }
@@ -23227,8 +23231,8 @@ function daysUntil(date, today) {
 function reminderStart(a2) {
   if (a2.remindDays === null) return null;
   const d = new Date((dayNumber2(a2.date) - a2.remindDays) * 864e5);
-  const pad10 = (n3) => String(n3).padStart(2, "0");
-  return `${d.getUTCFullYear()}-${pad10(d.getUTCMonth() + 1)}-${pad10(d.getUTCDate())}`;
+  const pad11 = (n3) => String(n3).padStart(2, "0");
+  return `${d.getUTCFullYear()}-${pad11(d.getUTCMonth() + 1)}-${pad11(d.getUTCDate())}`;
 }
 function dueReminders2(appointments, today) {
   return appointments.filter((a2) => {
@@ -23447,16 +23451,19 @@ function scheduleCounts(days3) {
 }
 
 // src/domain/reminders.ts
-var REMINDER_KINDS = ["weigh", "supplements", "hrt"];
+var REMINDER_KINDS = ["weigh", "supplements", "hrt", "holiday"];
 var REMINDER_LABELS = {
   weigh: "Wiegen",
   supplements: "Supplements",
-  hrt: "N\xE4chste Hormongabe"
+  hrt: "N\xE4chste Hormongabe",
+  holiday: "Feiertag morgen"
 };
 var DEFAULT_REMINDERS = {
   weigh: { on: false, time: "07:30" },
   supplements: { on: false, time: "08:30" },
-  hrt: { on: false, time: "09:00" }
+  hrt: { on: false, time: "09:00" },
+  // Hinweis am Vortag eines Feiertags (1.0.321, Wunsch des Nutzers: ohne Umweg eingeschaltet)
+  holiday: { on: true, time: "18:00" }
 };
 var HRT_INTERVAL_SAMPLES = 4;
 var TIME5 = /^([01]\d|2[0-3]):([0-5]\d)$/;
@@ -23467,7 +23474,8 @@ function parseReminderSettings(raw) {
   const out = {
     weigh: { ...DEFAULT_REMINDERS.weigh },
     supplements: { ...DEFAULT_REMINDERS.supplements },
-    hrt: { ...DEFAULT_REMINDERS.hrt }
+    hrt: { ...DEFAULT_REMINDERS.hrt },
+    holiday: { ...DEFAULT_REMINDERS.holiday }
   };
   if (!raw) return out;
   let data;
@@ -23544,6 +23552,13 @@ function dueNotices(kinds, today, status) {
         title: "N\xE4chste Hormongabe",
         body: `Laut bisherigem Abstand heute vorgesehen: ${names.join(", ")}.`
       });
+    } else if (kind === "holiday" && status.holidayTomorrow) {
+      out.push({
+        key,
+        kind,
+        title: "Morgen ist Feiertag",
+        body: status.holidayTomorrow
+      });
     }
   }
   return out;
@@ -23556,8 +23571,8 @@ function hrtDueToday(entries, today) {
     (d) => d.next <= today && !takenToday.has(d.hormone.toLowerCase())
   );
 }
-function formatShort(iso2) {
-  return `${iso2.slice(8, 10)}.${iso2.slice(5, 7)}.`;
+function formatShort(iso3) {
+  return `${iso3.slice(8, 10)}.${iso3.slice(5, 7)}.`;
 }
 
 // src/domain/checklistExport.ts
@@ -27394,7 +27409,7 @@ var WR_AREAS = [
 function weekDays(from, count2 = 7) {
   return Array.from({ length: count2 }, (_, i) => shiftDays(from, i));
 }
-var dayMonth = (iso2) => `${iso2.slice(8, 10)}.${iso2.slice(5, 7)}.`;
+var dayMonth = (iso3) => `${iso3.slice(8, 10)}.${iso3.slice(5, 7)}.`;
 var rangeText2 = (from, to) => `${dayMonth(from)} \u2013 ${formatDate(to)}`;
 var planPrefix = (kw) => `Plan KW ${kw}: `;
 var TODO_MAX = 300;
@@ -28930,7 +28945,7 @@ var DEFAULT_WITH_MEASUREMENT = new Set(
   [24, 27, 30, 31, 33, 34, 35, 40, 41].map(builtinMetricId)
 );
 var RHYTHMS = ["off", "daily", "weekly", "biweekly", "monthly"];
-var dayNumber3 = (iso2) => Math.round(Date.parse(`${iso2}T00:00:00Z`) / 864e5);
+var dayNumber3 = (iso3) => Math.round(Date.parse(`${iso3}T00:00:00Z`) / 864e5);
 function defaultRule(metricId) {
   return { metricId, withMeasurement: DEFAULT_WITH_MEASUREMENT.has(metricId), rhythm: "off" };
 }
@@ -29981,14 +29996,14 @@ function bodyIssues(measurements, from, to) {
       const days3 = Math.max(1, dayDiff(prev.date, cur.date));
       const delta = cur.value - prev.value;
       if (Math.abs(delta) / days3 <= limit.perDay) continue;
-      const fmt4 = (v) => `${formatNumber(v, cur.decimals)} ${cur.unit}`;
+      const fmt5 = (v) => `${formatNumber(v, cur.decimals)} ${cur.unit}`;
       out.push({
         key: `m.day.${cur.id}`,
         date: cur.date,
         area: "K\xF6rper",
         kind: "outlier",
         ref: { kind: "measurement", id: cur.id, date: cur.date },
-        text: `${cur.metricName}: ${fmt4(cur.value)} am ${formatDate(cur.date)} nach ${fmt4(prev.value)} am ${formatDate(prev.date)} (${formatSigned(delta, cur.decimals)} in ${days3} ${days3 === 1 ? "Tag" : "Tagen"}, Grenze ${formatNumber(limit.perDay, 0)} ${limit.unit} je Tag) \u2013 Tippfehler?`
+        text: `${cur.metricName}: ${fmt5(cur.value)} am ${formatDate(cur.date)} nach ${fmt5(prev.value)} am ${formatDate(prev.date)} (${formatSigned(delta, cur.decimals)} in ${days3} ${days3 === 1 ? "Tag" : "Tagen"}, Grenze ${formatNumber(limit.perDay, 0)} ${limit.unit} je Tag) \u2013 Tippfehler?`
       });
     }
   }
@@ -31641,14 +31656,14 @@ var isLeap = (y) => y % 4 === 0 && y % 100 !== 0 || y % 400 === 0;
 function daysInYear(year) {
   return isLeap(year) ? 366 : 365;
 }
-function dayOfYear(iso2) {
-  const [y, m, d] = iso2.split("-").map(Number);
+function dayOfYear(iso3) {
+  const [y, m, d] = iso3.split("-").map(Number);
   const start = Date.UTC(y ?? 1970, 0, 1);
   const day2 = Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1);
   return Math.round((day2 - start) / 864e5) + 1;
 }
-function sameDayPreviousYear(iso2) {
-  const [y, m, d] = iso2.split("-").map(Number);
+function sameDayPreviousYear(iso3) {
+  const [y, m, d] = iso3.split("-").map(Number);
   const year = (y ?? 1970) - 1;
   const month = m ?? 1;
   const day2 = month === 2 && (d ?? 1) === 29 && !isLeap(year) ? 28 : d ?? 1;
@@ -39881,6 +39896,10 @@ function parseRows(json2) {
   }
 }
 var numOrNull = (v) => typeof v === "number" && Number.isFinite(v) ? v : null;
+function sportLabel(sport, detailed) {
+  const raw = (detailed || sport || "Training").replace(/_/g, " ").toLowerCase();
+  return raw.charAt(0).toUpperCase() + raw.slice(1);
+}
 function stepSeries(json2) {
   return parseRows(json2 ?? null).flatMap((r2) => {
     const minute = numOrNull(r2[0]);
@@ -40191,8 +40210,8 @@ function bedAxis(time2) {
 }
 function axisClock(value2) {
   const total = ((Math.round(value2) + NOON) % DAY3 + DAY3) % DAY3;
-  const pad10 = (n3) => String(n3).padStart(2, "0");
-  return `${pad10(Math.floor(total / 60))}:${pad10(total % 60)}`;
+  const pad11 = (n3) => String(n3).padStart(2, "0");
+  return `${pad11(Math.floor(total / 60))}:${pad11(total % 60)}`;
 }
 function mean8(values) {
   return values.reduce((s, v) => s + v, 0) / values.length;
@@ -40396,12 +40415,12 @@ function periodReview(i) {
     const start = valueAt(i.measurements, metricId, r2.from, "after");
     const end = valueAt(i.measurements, metricId, r2.to, "before");
     if (!start || !end || end.date < r2.from) continue;
-    const fmt4 = (m) => `${formatNumber(m.value, m.decimals)} ${m.unit}`;
+    const fmt5 = (m) => `${formatNumber(m.value, m.decimals)} ${m.unit}`;
     add(
       label,
-      fmt4(end),
+      fmt5(end),
       `${formatSigned(end.value - start.value, end.decimals)} ${end.unit} im Zeitraum`,
-      `${fmt4(start)} am ${start.date.slice(8, 10)}.${start.date.slice(5, 7)}. bis ${end.date.slice(8, 10)}.${end.date.slice(5, 7)}.`
+      `${fmt5(start)} am ${start.date.slice(8, 10)}.${start.date.slice(5, 7)}. bis ${end.date.slice(8, 10)}.${end.date.slice(5, 7)}.`
     );
   }
   const rows3 = sections(r2).map((s) => {
@@ -40760,8 +40779,8 @@ function parseDayQuery(query, today) {
   if (q === "heute") return today;
   if (q === "gestern") return shift2(today, -1);
   if (q === "vorgestern") return shift2(today, -2);
-  const iso2 = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(q);
-  if (iso2) return valid(Number(iso2[1]), Number(iso2[2]), Number(iso2[3]));
+  const iso3 = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(q);
+  if (iso3) return valid(Number(iso3[1]), Number(iso3[2]), Number(iso3[3]));
   const de4 = /^(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})?$/.exec(q);
   if (!de4) return null;
   const d = Number(de4[1]);
@@ -41040,9 +41059,9 @@ function fmtNum(v, decimals = 2) {
   const r2 = Number(v.toFixed(Math.max(0, Math.min(6, decimals))));
   return String(r2).replace(".", ",");
 }
-function fmtDay(iso2) {
-  const [y, m, d] = iso2.slice(0, 10).split("-");
-  return y && m && d ? `${d}.${m}.${y}` : iso2;
+function fmtDay(iso3) {
+  const [y, m, d] = iso3.slice(0, 10).split("-");
+  return y && m && d ? `${d}.${m}.${y}` : iso3;
 }
 var withUnit = (v, unit) => unit.trim() ? `${v} ${unit.trim()}` : v;
 function rangeText3(low3, high, unit) {
@@ -42701,8 +42720,8 @@ function withValue(t, value2) {
   return { ...t, value: (t.value ?? 0) + value2 };
 }
 function exportDates(from, to) {
-  const iso2 = /^\d{4}-\d{2}-\d{2}$/;
-  if (!iso2.test(from) || !iso2.test(to))
+  const iso3 = /^\d{4}-\d{2}-\d{2}$/;
+  if (!iso3.test(from) || !iso3.test(to))
     return { ok: false, error: "Bitte zwei g\xFCltige Daten w\xE4hlen." };
   if (from > to) return { ok: false, error: "Das Startdatum liegt nach dem Enddatum." };
   const dates = [];
@@ -43814,7 +43833,7 @@ var APP_FAQ = [
     area: "Training",
     device: "beide",
     question: "Wie trage ich ein vergangenes Training nach?",
-    answer: "Unter Training \u2192 Einheiten \u201ENachtragen\u201C w\xE4hlen und Datum, \xDCbungen und S\xE4tze eintragen. In der Kalender-Ansicht kannst du auch direkt einen leeren Tag anklicken (Handy: Tag antippen \u2192 \u201EEinheit nachtragen\u201C).",
+    answer: "Unter Training \u2192 Einheiten \u201ENachtragen\u201C w\xE4hlen und Datum, \xDCbungen und S\xE4tze eintragen. Im Kalender unter den Einheiten kannst du auch direkt einen leeren Tag anklicken (Handy: Tag antippen \u2192 \u201EEinheit nachtragen\u201C). Hat deine Uhr das Training aufgezeichnet, ordnest du es in der Einheit unter \u201E\xDCbungen\u201C zu \u2013 Beginn, Dauer und ein leerer Cardio-Block kommen dann aus der Uhr.",
     keywords: ["nachtragen", "vergessen", "fr\xFCher", "nachtr\xE4glich", "gestern"]
   },
   {
@@ -43822,7 +43841,7 @@ var APP_FAQ = [
     area: "Training",
     device: "beide",
     question: "Gibt es einen Kalender meiner Trainingseinheiten?",
-    answer: "Ja. Unter Training \u2192 Einheiten oben \u201EKalender\u201C statt \u201EListe\u201C w\xE4hlen. Du siehst den Monat mit allen Einheiten, Restdays und Krankheitstagen; eine Einheit anklicken \xF6ffnet sie. Mit den Pfeilen wechselst du den Monat.",
+    answer: "Ja. Unter Training \u2192 Einheiten steht unter der Karte \u201ETrainingseinheiten\u201C die eigene Karte \u201EKalender\u201C (seit 1.0.321; vorher ein Umschalter Liste/Kalender). Du siehst den Monat mit allen Einheiten, Restdays und Krankheitstagen; eine Einheit anklicken \xF6ffnet sie, ein leerer Tag tr\xE4gt dort eine Einheit nach. Mit den Pfeilen wechselst du den Monat.",
     keywords: ["kalender", "monat", "\xFCbersicht", "monatsansicht", "trainingstage"]
   },
   {
@@ -43870,8 +43889,73 @@ var APP_FAQ = [
     area: "Training",
     device: "beide",
     question: "Wie erfasse ich Cardio (Laufband, Rad, Rudern)?",
-    answer: "Unter Training \u2192 Einheiten \u2192 \u201EAnderes Training, Cardio oder nachtragen\u201C die Cardio-\xDCbung w\xE4hlen und \u201ECardio erfassen\u201C (am Handy die Kachel \u201ECardio\u201C). Je Block \u2013 jeder als eigene Karte \u2013 tr\xE4gst du Dauer und je nach Art Strecke, Watt, Frequenz, Stufe, Puls, RPE und kcal ein. Bei einer reinen Cardio-Einheit ergibt sich die Dauer aus den Bl\xF6cken und der Beginn wird zur\xFCckgerechnet; beides kannst du von Hand \xFCberschreiben. Cardio kann auch in jeder normalen Einheit stehen, z. B. zum Aufw\xE4rmen.",
+    answer: "Unter Training \u2192 Einheiten \u2192 \u201EAnderes Training, Cardio oder nachtragen\u201C auf \u201ECardio erfassen\u201C klicken (am Handy die Kachel \u201ECardio\u201C). In der Einheit w\xE4hlst du die Cardio-\xDCbung und dann \u201ELive aufzeichnen\u201C (Puls per Bluetooth von Brustgurt, Uhr oder Armband) oder \u201ENachtragen\u201C. Je Block \u2013 jeder als eigene Karte \u2013 tr\xE4gst du Dauer und je nach Art Strecke, Watt, Frequenz, Stufe, Puls, RPE und kcal ein. Bei einer reinen Cardio-Einheit ergibt sich die Dauer aus den Bl\xF6cken und der Beginn wird zur\xFCckgerechnet; beides kannst du von Hand \xFCberschreiben. Cardio kann auch in jeder normalen Einheit stehen, z. B. zum Aufw\xE4rmen.",
     keywords: ["cardio", "ausdauer", "laufen", "laufband", "fahrrad", "ergometer", "rudern"]
+  },
+  {
+    id: "training-der-uhr-im-training",
+    area: "Training",
+    device: "beide",
+    question: "Was passiert mit einem Training meiner Uhr (z. B. Polar)?",
+    answer: "Seit 1.0.321 erscheint jedes neue Training der Uhr beim Abruf bzw. Datenexport von selbst unter Training: ein Krafttraining als eigene Einheit \u201EKrafttraining (Polar)\u201C ohne \xDCbungen, Laufen, Radfahren usw. als Cardio-Einheit mit einem Block (Dauer, Strecke, Puls, kcal der Uhr). Begann am selben Tag schon eine Einheit h\xF6chstens 20 Minuten fr\xFCher oder sp\xE4ter, wird das Training ihr zugeordnet statt doppelt angelegt. Die automatische Einheit kannst du wie jede andere bearbeiten oder l\xF6schen \u2013 gel\xF6scht entsteht sie nicht neu.",
+    keywords: [
+      "polar",
+      "uhr",
+      "training der uhr",
+      "automatisch",
+      "\xFCbernehmen",
+      "krafttraining",
+      "wearable"
+    ]
+  },
+  {
+    id: "training-der-uhr-zuordnen",
+    area: "Training",
+    device: "beide",
+    question: "Wie ordne ich ein Training meiner Uhr einer Einheit zu?",
+    answer: "In der Einheit \u2013 laufend, nachgetragen, aus einem Trainingstag des Plans oder beim Bearbeiten \u2013 unter \u201E\xDCbungen\u201C bei \u201ETraining der Uhr zuordnen\u201C das Training des Tages w\xE4hlen. Es steht dann als Zeile unter den \xDCbungen; leere Felder (Beginn, Dauer) und ein leerer Cardio-Block kommen aus der Uhr, Puls und Zonen der Einheit ebenfalls. Bei einer neuen Einheit wird beim Speichern zugeordnet. Die automatisch angelegte Einheit dieses Trainings verschwindet, solange du sie nicht ge\xE4ndert hast. \u201EZuordnung l\xF6sen\u201C gibt dem Training wieder eine eigene Einheit.",
+    keywords: [
+      "zuordnen",
+      "polar",
+      "uhr",
+      "training der uhr",
+      "geplant",
+      "nachtragen",
+      "verkn\xFCpfen"
+    ]
+  },
+  {
+    id: "cardio-live-aufzeichnen",
+    area: "Training",
+    device: "beide",
+    question: "Kann ich Cardio live mit Brustgurt, Uhr oder Armband aufzeichnen?",
+    answer: "Ja, seit 1.0.321: \u201ECardio erfassen\u201C \u2192 Cardio-\xDCbung w\xE4hlen \u2192 \u201ELive aufzeichnen\u201C. Die App liest den Puls per Bluetooth von einem Brustgurt, einer Uhr im Puls-\xDCbertragungsmodus (Polar: \u201EHerzfrequenz an andere Ger\xE4te senden\u201C, Garmin: \u201EHerzfrequenz \xFCbertragen\u201C) oder einem Armband wie Polar Verity Sense. Du siehst Zeit, Puls, \xD8 Puls und Max; \u201EAufzeichnung beenden\u201C tr\xE4gt Dauer, \xD8 und max. Puls in den Block ein (h\xF6chstens 5 Stunden). Am PC und mit Chrome unter Android; am iPhone bietet Safari Web-Apps kein Bluetooth \u2013 dort nachtragen oder danach das Training der Uhr zuordnen.",
+    keywords: [
+      "live",
+      "brustgurt",
+      "pulsgurt",
+      "bluetooth",
+      "aufzeichnen",
+      "verity sense",
+      "cardio",
+      "puls"
+    ]
+  },
+  {
+    id: "feiertage-im-kalender",
+    area: "Checklisten",
+    device: "beide",
+    question: "Zeigt die App Feiertage an?",
+    answer: "Ja, seit 1.0.321 die gesetzlichen Feiertage in \xD6sterreich und Deutschland: Checklisten \u2192 Wochen- bzw. Monats\xFCbersicht zeigt am Tag \u201EFeiertag: \u2026\u201C mit Land (AT, DE). Unter \u201EFeiertage: \u2026 \xC4ndern\u201C w\xE4hlst du \xD6sterreich, Deutschland und optional ein Bundesland f\xFCr dessen weitere Feiertage. Am Vortag steht in der Overview \u201EMorgen ist Feiertag\u201C, dazu kommt die Erinnerung \u201EFeiertag morgen\u201C als Benachrichtigung (Settings \u2192 Erinnerungen, Voreinstellung 18:00 Uhr).",
+    keywords: [
+      "feiertag",
+      "feiertage",
+      "\xF6sterreich",
+      "deutschland",
+      "bundesland",
+      "urlaub",
+      "kalender"
+    ]
   },
   {
     id: "wie-erstelle-ich-einen-trainingsplan",
@@ -45318,12 +45402,12 @@ function extraSources(day2, key) {
 function extraHistory(daysIn, date, key, days3 = EXTRA_HISTORY_DAYS) {
   const byDate3 = new Map(daysIn.map((d) => [d.date, dayExtrasOf(d)]));
   return Array.from({ length: days3 }, (_, i) => {
-    const iso2 = shiftDays(date, i - (days3 - 1));
-    const d = byDate3.get(iso2);
-    if (!d || d.items === 0) return { date: iso2, grams: null, limit: null, level: null };
+    const iso3 = shiftDays(date, i - (days3 - 1));
+    const d = byDate3.get(iso3);
+    if (!d || d.items === 0) return { date: iso3, grams: null, limit: null, level: null };
     const grams = gramsOf(d, key);
     return {
-      date: iso2,
+      date: iso3,
       grams,
       limit: limitGrams(key, d.energyKcal),
       level: extraLevel(key, grams, d.energyKcal)
@@ -45842,11 +45926,11 @@ var TDEE_MIN_FOOD_DAYS = 10;
 var TDEE_MIN_WEIGHINS = 8;
 var KCAL_PER_KG = 7700;
 var COMPLETE_DAY_KCAL = 1e3;
-var dayNo = (iso2) => Math.round(Date.parse(`${iso2}T12:00:00Z`) / 864e5);
+var dayNo = (iso3) => Math.round(Date.parse(`${iso3}T12:00:00Z`) / 864e5);
 var isCompleteDay = (d) => d.energyKcal >= COMPLETE_DAY_KCAL && (d.mealCount >= 2 || d.fasttracking === true);
 function adaptiveTdee(days3, weights, today, windowDays = TDEE_WINDOW_DAYS) {
   const from = dayNo(today) - (windowDays - 1);
-  const inWin = (iso2) => dayNo(iso2) >= from && dayNo(iso2) <= dayNo(today);
+  const inWin = (iso3) => dayNo(iso3) >= from && dayNo(iso3) <= dayNo(today);
   const food = days3.filter((d) => inWin(d.date) && isCompleteDay(d));
   const byDay = /* @__PURE__ */ new Map();
   for (const w of weights) if (inWin(w.date)) byDay.set(w.date, w.value);
@@ -45906,8 +45990,8 @@ var LAB_PANEL = [
   { label: "PSA", match: /\bpsa\b|prostataspezifisch/i },
   { label: "Lipide", match: /ldl|hdl|triglycerid|cholesterin/i }
 ];
-var monthsLater = (iso2, months) => {
-  const d = /* @__PURE__ */ new Date(`${iso2}T12:00:00Z`);
+var monthsLater = (iso3, months) => {
+  const d = /* @__PURE__ */ new Date(`${iso3}T12:00:00Z`);
   d.setUTCMonth(d.getUTCMonth() + months);
   return d.toISOString().slice(0, 10);
 };
@@ -46393,8 +46477,8 @@ function collectGroups(root) {
     if (!el.parentElement || raw.some((r2) => r2.el === el)) continue;
     raw.push({ el, card: card2, title: titleOf(card2) });
   }
-  const fixed = raw.map((r2) => r2.card.dataset.arrangeId ?? r2.card.dataset.card ?? null);
-  const keys = uniqueKeys(raw.map((r2, i) => fixed[i] ? `id ${fixed[i]}` : r2.title));
+  const fixed2 = raw.map((r2) => r2.card.dataset.arrangeId ?? r2.card.dataset.card ?? null);
+  const keys = uniqueKeys(raw.map((r2, i) => fixed2[i] ? `id ${fixed2[i]}` : r2.title));
   const byContainer = /* @__PURE__ */ new Map();
   raw.forEach((r2, i) => {
     const id6 = keys[i];
@@ -46843,8 +46927,8 @@ function collectCollapsible(root) {
     if (!head3 || !title) continue;
     raw.push({ card: card2, head: head3, title });
   }
-  const fixed = raw.map((r2) => r2.card.dataset.arrangeId ?? r2.card.dataset.card ?? null);
-  const keys = uniqueKeys(raw.map((r2, i) => fixed[i] ? `id ${fixed[i]}` : r2.title));
+  const fixed2 = raw.map((r2) => r2.card.dataset.arrangeId ?? r2.card.dataset.card ?? null);
+  const keys = uniqueKeys(raw.map((r2, i) => fixed2[i] ? `id ${fixed2[i]}` : r2.title));
   const out = [];
   raw.forEach((r2, i) => {
     const id6 = keys[i];
@@ -47131,10 +47215,10 @@ function startTabOrder(o) {
     for (let i = 0; i < drag.list.length; i++) {
       const other = drag.list[i];
       if (!other || i === drag.from) continue;
-      let shift3 = 0;
-      if (to > drag.from && i > drag.from && i <= to) shift3 = -drag.step;
-      if (to < drag.from && i >= to && i < drag.from) shift3 = drag.step;
-      const want = shift3 === 0 ? "" : `${Math.round(shift3)}px 0`;
+      let shift4 = 0;
+      if (to > drag.from && i > drag.from && i <= to) shift4 = -drag.step;
+      if (to < drag.from && i >= to && i < drag.from) shift4 = drag.step;
+      const want = shift4 === 0 ? "" : `${Math.round(shift4)}px 0`;
       if (other.el.style.translate !== want) other.el.style.translate = want;
     }
   }
@@ -51862,15 +51946,15 @@ var FORECAST_LABELS = {
 };
 function hrvForecast(base, effects, chosen) {
   if (!base) return null;
-  let shift3 = 0;
+  let shift4 = 0;
   for (const e of effects) {
     const yes = chosen[e.key];
     if (yes === void 0 || e.pct === null || e.meanWith === null || e.meanWithout === null)
       continue;
     const mid = (e.meanWith + e.meanWithout) / 2;
-    shift3 += ((yes ? e.meanWith : e.meanWithout) - mid) * 0.5;
+    shift4 += ((yes ? e.meanWith : e.meanWithout) - mid) * 0.5;
   }
-  const expected = base.mean + shift3;
+  const expected = base.mean + shift4;
   return { expected, low: expected - base.sd / 2, high: expected + base.sd / 2, base };
 }
 function hrvBaselineUntil(inp, today) {
@@ -52321,12 +52405,12 @@ function planHits(m) {
     const found = c.sessions.map((s) => {
       const order = [...new Map(s.sets.map((x) => [x.exerciseId, x])).values()];
       for (let i = 0; i < order.length; i += 1) {
-        const iso2 = order[i];
-        if (!iso2.pattern || !ISOLATION2.has(iso2.pattern)) continue;
-        const group = m.mainGroup(iso2);
+        const iso3 = order[i];
+        if (!iso3.pattern || !ISOLATION2.has(iso3.pattern)) continue;
+        const group = m.mainGroup(iso3);
         const comp = order.slice(i + 1).find((x) => x.pattern && COMPOUND.has(x.pattern) && m.mainGroup(x) === group);
         if (comp)
-          return `${formatDate(s.date)}: ${iso2.exerciseName} vor ${comp.exerciseName} (${groupLabel(group)})`;
+          return `${formatDate(s.date)}: ${iso3.exerciseName} vor ${comp.exerciseName} (${groupLabel(group)})`;
       }
       const both = order.some(
         (x) => x.pattern && ISOLATION2.has(x.pattern) && order.some(
@@ -54251,8 +54335,8 @@ function cardioExerciseFor(exercises, kind) {
   return cardio.find((e) => e.cardioKind === kind) ?? cardio.find((e) => e.cardioKind === "other") ?? cardio[0] ?? null;
 }
 var pad8 = (n3) => String(n3).padStart(2, "0");
-function localStart(iso2) {
-  const d = new Date(iso2);
+function localStart(iso3) {
+  const d = new Date(iso3);
   return {
     date: `${d.getFullYear()}-${pad8(d.getMonth() + 1)}-${pad8(d.getDate())}`,
     time: `${pad8(d.getHours())}:${pad8(d.getMinutes())}`
@@ -55217,8 +55301,8 @@ var WEEK_PATTERN = {
   /** Ab diesem Unterschied der erfassten Anteile (Prozentpunkte) wird die Erfassung genannt */
   coverageGap: 25
 };
-var isWeekend = (iso2) => {
-  const d = (/* @__PURE__ */ new Date(`${iso2}T12:00:00`)).getDay();
+var isWeekend = (iso3) => {
+  const d = (/* @__PURE__ */ new Date(`${iso3}T12:00:00`)).getDay();
   return d === 0 || d === 6;
 };
 function weekPattern(inp) {
@@ -58282,6 +58366,440 @@ var STRAP_LITERATURE = [
   "Nakamura FY et al. 2017 (PMID 28469745): lnRMSSD aus 1 Minute nach 1 Minute Einpendeln im Vergleich zur l\xE4ngeren Messung."
 ];
 
+// src/domain/watchLink.ts
+var watchLink_exports = {};
+__export(watchLink_exports, {
+  AUTO_NOTE: () => AUTO_NOTE,
+  MATCH_MINUTES: () => MATCH_MINUTES,
+  assignMessage: () => assignMessage,
+  cardioFromWatch: () => cardioFromWatch,
+  dayTrainingOf: () => dayTrainingOf,
+  fillCardioBlock: () => fillCardioBlock,
+  fillFromWatch: () => fillFromWatch,
+  isAutoWorkout: () => isAutoWorkout,
+  isStrengthSport: () => isStrengthSport,
+  isUntouchedAuto: () => isUntouchedAuto,
+  matchingWorkout: () => matchingWorkout,
+  startClock: () => startClock,
+  watchChoiceLabel: () => watchChoiceLabel,
+  watchFacts: () => watchFacts
+});
+var AUTO_NOTE = "Automatisch von der Uhr angelegt";
+var MATCH_MINUTES = 20;
+var STRENGTH_WORDS = [
+  "strength",
+  "weight",
+  "gym",
+  "circuit",
+  "crossfit",
+  "functional",
+  "core",
+  "kraft"
+];
+function isStrengthSport(sport, detailed) {
+  const t = `${sport ?? ""} ${detailed ?? ""}`.toLowerCase();
+  return STRENGTH_WORDS.some((w) => t.includes(w));
+}
+function startClock(startTime) {
+  if (!startTime || !startTime.includes("T")) return null;
+  const t = startTime.split("T")[1]?.slice(0, 5) ?? "";
+  return /^\d\d:\d\d$/.test(t) ? t : null;
+}
+function minuteOf4(clock8) {
+  if (!clock8 || !/^\d\d:\d\d/.test(clock8)) return null;
+  const h = Number(clock8.slice(0, 2));
+  const m = Number(clock8.slice(3, 5));
+  return h < 24 && m < 60 ? h * 60 + m : null;
+}
+function matchingWorkout(workouts, date, start) {
+  const s = minuteOf4(start);
+  if (s === null) return null;
+  let best = null;
+  for (const w of workouts) {
+    if (w.date !== date) continue;
+    const m = minuteOf4(w.startTime);
+    if (m === null) continue;
+    const d = Math.abs(m - s);
+    if (d <= MATCH_MINUTES && (best === null || d < best.d)) best = { id: w.id, d };
+  }
+  return best?.id ?? null;
+}
+function isUntouchedAuto(w) {
+  return Boolean(w.notes?.startsWith(AUTO_NOTE)) && Boolean(w.createdAt) && w.createdAt === w.updatedAt;
+}
+function isAutoWorkout(w) {
+  return Boolean(w.notes?.startsWith(AUTO_NOTE));
+}
+var fmt3 = (n3) => String(Math.round(n3));
+function watchFacts(t) {
+  const parts2 = [];
+  if (t.start) parts2.push(`${t.start} Uhr`);
+  if (t.durationS !== null && t.durationS > 0)
+    parts2.push(`${Math.max(1, Math.round(t.durationS / 60))} min`);
+  if (t.distanceM !== null && t.distanceM > 0)
+    parts2.push(`${(t.distanceM / 1e3).toFixed(1).replace(".", ",")} km`);
+  if (t.hrAvg !== null || t.hrMax !== null)
+    parts2.push(
+      [
+        t.hrAvg !== null ? `\xD8 ${fmt3(t.hrAvg)}` : null,
+        t.hrMax !== null ? `max ${fmt3(t.hrMax)}` : null
+      ].filter(Boolean).join(" / ") + " bpm"
+    );
+  if (t.calories !== null && t.calories > 0) parts2.push(`${fmt3(t.calories)} kcal`);
+  return parts2.join(" \xB7 ");
+}
+function watchChoiceLabel(t) {
+  const head3 = `${t.start ? `${t.start} ` : ""}${t.label} (${t.source})`;
+  const where = t.workoutId === null ? "noch keiner Einheit zugeordnet" : t.workoutAuto ? "steht als eigene Einheit" : `in \u201E${t.workoutTitle ?? "Einheit"}\u201C`;
+  return `${head3} \u2013 ${where}`;
+}
+function fillFromWatch(draft, t) {
+  return {
+    startTime: draft.startTime.trim() === "" && t.start ? t.start : draft.startTime,
+    durationMin: draft.durationMin.trim() === "" && t.durationS !== null && t.durationS > 0 ? String(Math.min(1440, Math.max(1, Math.round(t.durationS / 60)))) : draft.durationMin
+  };
+}
+function cardioFromWatch(t) {
+  const r2 = (v) => v === null || !Number.isFinite(v) ? null : Math.round(v);
+  return {
+    durationS: t.durationS !== null && t.durationS > 0 ? Math.round(t.durationS) : null,
+    distanceM: t.distanceM !== null && t.distanceM > 0 ? t.distanceM : null,
+    hrAvg: r2(t.hrAvg),
+    hrMax: r2(t.hrMax),
+    kcal: t.calories !== null && t.calories > 0 ? Math.round(t.calories) : null
+  };
+}
+function fillCardioBlock(draft, isCardio, t) {
+  const cardio = draft.exercises.filter((e) => isCardio(e.exerciseId));
+  const target = cardio.length === 1 ? cardio[0] : void 0;
+  const first = target?.sets[0];
+  if (!target || !first || first.duration.trim() !== "" || first.distance.trim() !== "")
+    return draft;
+  const v = cardioFromWatch(t);
+  const num10 = (n3) => n3 === null ? "" : String(n3);
+  return {
+    ...draft,
+    exercises: draft.exercises.map(
+      (e) => e !== target ? e : {
+        ...e,
+        sets: [
+          {
+            ...first,
+            duration: formatDuration2(v.durationS),
+            distance: metersToKmInput(v.distanceM),
+            isDone: true,
+            cardio: {
+              ...first.cardio,
+              hrAvg: first.cardio.hrAvg || num10(v.hrAvg),
+              hrMax: first.cardio.hrMax || num10(v.hrMax),
+              deviceKcal: first.cardio.deviceKcal || num10(v.kcal)
+            }
+          },
+          ...e.sets.slice(1)
+        ]
+      }
+    )
+  };
+}
+function assignMessage(r2, released) {
+  if (released)
+    return "Zuordnung gel\xF6st \u2013 das Training der Uhr steht wieder als eigene Einheit unter Training.";
+  if (r2.removedAuto)
+    return "Zugeordnet. Die automatisch angelegte Einheit dieses Trainings wurde entfernt.";
+  if (r2.keptChanged)
+    return "Zugeordnet. Die automatisch angelegte Einheit hast du ge\xE4ndert \u2013 sie bleibt bestehen.";
+  return "Training der Uhr zugeordnet.";
+}
+function dayTrainingOf(row2, workout) {
+  return {
+    id: row2.id,
+    source: row2.source,
+    label: sportLabel(row2.sport ?? null, row2.detailedSport ?? null),
+    start: startClock(row2.startTime),
+    durationS: row2.durationS ?? null,
+    hrAvg: row2.hrAvg ?? null,
+    hrMax: row2.hrMax ?? null,
+    calories: row2.calories ?? null,
+    distanceM: row2.distanceM ?? null,
+    trainingLoad: row2.trainingLoad ?? row2.cardioLoad ?? null,
+    workoutId: workout?.id ?? null,
+    workoutTitle: workout?.title ?? null,
+    workoutAuto: workout?.auto ?? false
+  };
+}
+
+// src/domain/cardioLive.ts
+var cardioLive_exports = {};
+__export(cardioLive_exports, {
+  LIVE_BPM_MAX: () => LIVE_BPM_MAX,
+  LIVE_BPM_MIN: () => LIVE_BPM_MIN,
+  LIVE_DEVICES: () => LIVE_DEVICES,
+  LIVE_HOWTO: () => LIVE_HOWTO,
+  LIVE_MAX_MINUTES: () => LIVE_MAX_MINUTES,
+  applyLive: () => applyLive,
+  liveCardio: () => liveCardio,
+  liveClock: () => liveClock
+});
+var LIVE_MAX_MINUTES = 300;
+var LIVE_BPM_MIN = 30;
+var LIVE_BPM_MAX = 230;
+var GAP_S = 5;
+function liveCardio(packets) {
+  let bpm = null;
+  let contact = null;
+  let max = null;
+  let valid2 = 0;
+  let weighted = 0;
+  let weight = 0;
+  const points2 = [];
+  for (const p of packets) {
+    const h = parseHeartRate(p.bytes);
+    if (!h) continue;
+    contact = h.contact;
+    if (h.contact === false || h.bpm < LIVE_BPM_MIN || h.bpm > LIVE_BPM_MAX) continue;
+    bpm = h.bpm;
+    valid2 += 1;
+    max = max === null ? h.bpm : Math.max(max, h.bpm);
+    points2.push({ t: p.tMs / 1e3, bpm: h.bpm });
+  }
+  for (let i = 0; i < points2.length; i += 1) {
+    const cur = points2[i];
+    const next = points2[i + 1];
+    const dt = next ? Math.min(GAP_S, Math.max(0, next.t - cur.t)) : 1;
+    weighted += cur.bpm * dt;
+    weight += dt;
+  }
+  const last = packets[packets.length - 1];
+  return {
+    elapsedS: last ? Math.round(last.tMs / 1e3) : 0,
+    bpm,
+    avg: weight > 0 ? Math.round(weighted / weight) : null,
+    max,
+    contact,
+    valid: valid2
+  };
+}
+function liveClock(seconds) {
+  return formatDuration2(seconds) || "0:00";
+}
+function applyLive(draft, exerciseKey, live) {
+  const minutes3 = Math.max(1, Math.round(live.elapsedS / 60));
+  return {
+    ...draft,
+    durationMin: draft.durationMin.trim() === "" ? String(minutes3) : draft.durationMin,
+    exercises: draft.exercises.map((e) => {
+      if (e.key !== exerciseKey || e.sets.length === 0) return e;
+      const [first, ...rest] = e.sets;
+      return {
+        ...e,
+        sets: [
+          {
+            ...first,
+            duration: formatDuration2(live.elapsedS),
+            isDone: true,
+            cardio: {
+              ...first.cardio,
+              hrAvg: live.avg !== null ? String(live.avg) : first.cardio.hrAvg,
+              hrMax: live.max !== null ? String(live.max) : first.cardio.hrMax
+            }
+          },
+          ...rest
+        ]
+      };
+    })
+  };
+}
+var LIVE_DEVICES = "Brustgurt, Uhr im Puls-\xDCbertragungsmodus (bei Polar \u201EHerzfrequenz an andere Ger\xE4te senden\u201C, bei Garmin \u201EHerzfrequenz \xFCbertragen\u201C) oder Armband wie Polar Verity Sense \u2013 alles, was den Puls per Bluetooth sendet.";
+var LIVE_HOWTO = [
+  "Ger\xE4t anlegen bzw. an der Uhr die Puls-\xDCbertragung einschalten.",
+  "Ist es mit einer anderen App verbunden, dort trennen \u2013 Bluetooth-Pulssender erlauben oft nur eine Verbindung.",
+  `Diese Seite offen lassen, solange aufgezeichnet wird (h\xF6chstens ${LIVE_MAX_MINUTES / 60} Stunden).`
+];
+
+// src/domain/holidays.ts
+var holidays_exports = {};
+__export(holidays_exports, {
+  DEFAULT_HOLIDAYS: () => DEFAULT_HOLIDAYS,
+  GERMAN_STATES: () => GERMAN_STATES,
+  HOLIDAY_SETTING_KEY: () => HOLIDAY_SETTING_KEY,
+  easterSunday: () => easterSunday,
+  holidayLabel: () => holidayLabel,
+  holidayOn: () => holidayOn,
+  holidaySettingsText: () => holidaySettingsText,
+  holidayTomorrow: () => holidayTomorrow,
+  holidaysBetween: () => holidaysBetween,
+  holidaysOfYear: () => holidaysOfYear,
+  parseHolidaySettings: () => parseHolidaySettings
+});
+var GERMAN_STATES = [
+  ["BW", "Baden-W\xFCrttemberg"],
+  ["BY", "Bayern"],
+  ["BE", "Berlin"],
+  ["BB", "Brandenburg"],
+  ["HB", "Bremen"],
+  ["HH", "Hamburg"],
+  ["HE", "Hessen"],
+  ["MV", "Mecklenburg-Vorpommern"],
+  ["NI", "Niedersachsen"],
+  ["NW", "Nordrhein-Westfalen"],
+  ["RP", "Rheinland-Pfalz"],
+  ["SL", "Saarland"],
+  ["SN", "Sachsen"],
+  ["ST", "Sachsen-Anhalt"],
+  ["SH", "Schleswig-Holstein"],
+  ["TH", "Th\xFCringen"]
+];
+var HOLIDAY_SETTING_KEY = "ui.holidays";
+var DEFAULT_HOLIDAYS = { at: true, de: true, state: null };
+function parseHolidaySettings(raw) {
+  if (!raw) return { ...DEFAULT_HOLIDAYS };
+  try {
+    const v = JSON.parse(raw);
+    const state = GERMAN_STATES.find(([code]) => code === v.state)?.[0] ?? null;
+    return {
+      at: typeof v.at === "boolean" ? v.at : DEFAULT_HOLIDAYS.at,
+      de: typeof v.de === "boolean" ? v.de : DEFAULT_HOLIDAYS.de,
+      state
+    };
+  } catch {
+    return { ...DEFAULT_HOLIDAYS };
+  }
+}
+var pad9 = (n3) => String(n3).padStart(2, "0");
+var iso2 = (y, m, d) => `${y}-${pad9(m)}-${pad9(d)}`;
+function easterSunday(year) {
+  const a2 = year % 19;
+  const b = Math.floor(year / 100);
+  const c = year % 100;
+  const d = Math.floor(b / 4);
+  const e = b % 4;
+  const f = Math.floor((b + 8) / 25);
+  const g2 = Math.floor((b - f + 1) / 3);
+  const h = (19 * a2 + b - d - g2 + 15) % 30;
+  const i = Math.floor(c / 4);
+  const k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a2 + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31);
+  const day2 = (h + l - 7 * m + 114) % 31 + 1;
+  return iso2(year, month, day2);
+}
+function shift3(date, days3) {
+  const d = /* @__PURE__ */ new Date(`${date}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days3);
+  return d.toISOString().slice(0, 10);
+}
+function repentanceDay(year) {
+  const nov23 = new Date(Date.UTC(year, 10, 23, 12));
+  const back = (nov23.getUTCDay() - 3 + 7) % 7 || 7;
+  return shift3(iso2(year, 11, 23), -back);
+}
+var fixed = (m, d) => (y) => iso2(y, m, d);
+var fromEaster = (days3) => (_y, e) => shift3(e, days3);
+var RULES5 = [
+  // Österreich (bundesweit)
+  { country: "AT", name: "Neujahr", date: fixed(1, 1) },
+  { country: "AT", name: "Heilige Drei K\xF6nige", date: fixed(1, 6) },
+  { country: "AT", name: "Ostermontag", date: fromEaster(1) },
+  { country: "AT", name: "Staatsfeiertag", date: fixed(5, 1) },
+  { country: "AT", name: "Christi Himmelfahrt", date: fromEaster(39) },
+  { country: "AT", name: "Pfingstmontag", date: fromEaster(50) },
+  { country: "AT", name: "Fronleichnam", date: fromEaster(60) },
+  { country: "AT", name: "Mari\xE4 Himmelfahrt", date: fixed(8, 15) },
+  { country: "AT", name: "Nationalfeiertag", date: fixed(10, 26) },
+  { country: "AT", name: "Allerheiligen", date: fixed(11, 1) },
+  { country: "AT", name: "Mari\xE4 Empf\xE4ngnis", date: fixed(12, 8) },
+  { country: "AT", name: "Christtag", date: fixed(12, 25) },
+  { country: "AT", name: "Stefanitag", date: fixed(12, 26) },
+  // Deutschland (bundesweit)
+  { country: "DE", name: "Neujahr", date: fixed(1, 1) },
+  { country: "DE", name: "Karfreitag", date: fromEaster(-2) },
+  { country: "DE", name: "Ostermontag", date: fromEaster(1) },
+  { country: "DE", name: "Tag der Arbeit", date: fixed(5, 1) },
+  { country: "DE", name: "Christi Himmelfahrt", date: fromEaster(39) },
+  { country: "DE", name: "Pfingstmontag", date: fromEaster(50) },
+  { country: "DE", name: "Tag der Deutschen Einheit", date: fixed(10, 3) },
+  { country: "DE", name: "1. Weihnachtstag", date: fixed(12, 25) },
+  { country: "DE", name: "2. Weihnachtstag", date: fixed(12, 26) },
+  // Deutschland (Bundesländer)
+  { country: "DE", name: "Heilige Drei K\xF6nige", date: fixed(1, 6), states: ["BW", "BY", "ST"] },
+  { country: "DE", name: "Internationaler Frauentag", date: fixed(3, 8), states: ["BE", "MV"] },
+  { country: "DE", name: "Ostersonntag", date: fromEaster(0), states: ["BB"] },
+  { country: "DE", name: "Pfingstsonntag", date: fromEaster(49), states: ["BB"] },
+  {
+    country: "DE",
+    name: "Fronleichnam",
+    date: fromEaster(60),
+    states: ["BW", "BY", "HE", "NW", "RP", "SL"]
+  },
+  {
+    country: "DE",
+    name: "Mari\xE4 Himmelfahrt",
+    date: fixed(8, 15),
+    states: ["SL", "BY"],
+    notes: { BY: "in Gemeinden mit \xFCberwiegend katholischer Bev\xF6lkerung" }
+  },
+  { country: "DE", name: "Weltkindertag", date: fixed(9, 20), states: ["TH"] },
+  {
+    country: "DE",
+    name: "Reformationstag",
+    date: fixed(10, 31),
+    states: ["BB", "HB", "HH", "MV", "NI", "SN", "ST", "SH", "TH"]
+  },
+  {
+    country: "DE",
+    name: "Allerheiligen",
+    date: fixed(11, 1),
+    states: ["BW", "BY", "NW", "RP", "SL"]
+  },
+  { country: "DE", name: "Bu\xDF- und Bettag", date: (y) => repentanceDay(y), states: ["SN"] }
+];
+function holidaysOfYear(year, s) {
+  const easter = easterSunday(year);
+  const byDate3 = /* @__PURE__ */ new Map();
+  for (const r2 of RULES5) {
+    if (r2.country === "AT" && !s.at) continue;
+    if (r2.country === "DE" && !s.de) continue;
+    if (r2.states && (s.state === null || !r2.states.includes(s.state))) continue;
+    const date = r2.date(year, easter);
+    const list3 = byDate3.get(date) ?? [];
+    list3.push({
+      country: r2.country,
+      name: r2.name,
+      note: r2.states && s.state ? r2.notes?.[s.state] ?? null : null
+    });
+    byDate3.set(date, list3);
+  }
+  return [...byDate3.entries()].sort(([a2], [b]) => a2.localeCompare(b)).map(([date, parts2]) => ({ date, parts: parts2 }));
+}
+function holidaysBetween(from, to, s) {
+  const out = [];
+  for (let y = Number(from.slice(0, 4)); y <= Number(to.slice(0, 4)); y += 1) {
+    for (const h of holidaysOfYear(y, s)) if (h.date >= from && h.date <= to) out.push(h);
+  }
+  return out;
+}
+function holidayOn(date, s) {
+  return holidaysOfYear(Number(date.slice(0, 4)), s).find((h) => h.date === date) ?? null;
+}
+function holidayLabel(h) {
+  const names = [...new Set(h.parts.map((p) => p.name))];
+  if (names.length === 1) {
+    const note = h.parts.find((p) => p.note)?.note;
+    return `${names[0]} (${h.parts.map((p) => p.country).join(" \xB7 ")})${note ? ` \u2013 ${note}` : ""}`;
+  }
+  return h.parts.map((p) => `${p.name} (${p.country}${p.note ? `, ${p.note}` : ""})`).join(" \xB7 ");
+}
+function holidayTomorrow(today, s) {
+  return holidayOn(shift3(today, 1), s);
+}
+function holidaySettingsText(s) {
+  const state = GERMAN_STATES.find(([c]) => c === s.state)?.[1];
+  const de4 = s.de ? `Deutschland${state ? ` (mit ${state})` : ""}` : null;
+  const parts2 = [s.at ? "\xD6sterreich" : null, de4].filter(Boolean);
+  return parts2.length ? parts2.join(" und ") : "keine";
+}
+
 // src/lib/unitSpaces.ts
 var UNIT_WORDS = [
   "kcal",
@@ -58378,12 +58896,12 @@ function nameWithHint(e, hints) {
 }
 
 // src/domain/wearables/collect.ts
-var pad9 = (n3) => String(n3).padStart(2, "0");
+var pad10 = (n3) => String(n3).padStart(2, "0");
 function localDate(d) {
-  return `${d.getFullYear()}-${pad9(d.getMonth() + 1)}-${pad9(d.getDate())}`;
+  return `${d.getFullYear()}-${pad10(d.getMonth() + 1)}-${pad10(d.getDate())}`;
 }
 function localTime2(d) {
-  return `${pad9(d.getHours())}:${pad9(d.getMinutes())}`;
+  return `${pad10(d.getHours())}:${pad10(d.getMinutes())}`;
 }
 function validDate2(d) {
   return d instanceof Date && !Number.isNaN(d.getTime());
@@ -59025,8 +59543,8 @@ function fitbitDay(v) {
     const y = us[3].length === 2 ? `20${us[3]}` : us[3];
     return `${y}-${us[1]}-${us[2]}`;
   }
-  const iso2 = /^(\d{4}-\d{2}-\d{2})/.exec(v.trim());
-  return iso2 ? iso2[1] : null;
+  const iso3 = /^(\d{4}-\d{2}-\d{2})/.exec(v.trim());
+  return iso3 ? iso3[1] : null;
 }
 async function parseFitbit(files) {
   const c = new DayCollector();
@@ -61762,11 +62280,11 @@ __export(weekOverview_exports, {
   weekLabel: () => weekLabel
 });
 var WEEKDAYS2 = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
-function mondayOf(iso2) {
-  const [y, m, d] = iso2.split("-").map(Number);
+function mondayOf(iso3) {
+  const [y, m, d] = iso3.split("-").map(Number);
   const date = new Date(y ?? 2e3, (m ?? 1) - 1, d ?? 1);
   const back = (date.getDay() + 6) % 7;
-  return addDaysIso(iso2, -back);
+  return addDaysIso(iso3, -back);
 }
 function summarizeWeek(monday, workouts, cardio, statuses) {
   const dates = WEEKDAYS2.map((_, i) => addDaysIso(monday, i));
@@ -61842,7 +62360,7 @@ function summarizeWeek(monday, workouts, cardio, statuses) {
 }
 function weekLabel(monday) {
   const end = addDaysIso(monday, 6);
-  const short = (iso2) => `${iso2.slice(8, 10)}.${iso2.slice(5, 7)}.`;
+  const short = (iso3) => `${iso3.slice(8, 10)}.${iso3.slice(5, 7)}.`;
   return `${short(monday)}\u2013${short(end)}`;
 }
 var WEEK_KIND_LABELS = {
@@ -61961,8 +62479,8 @@ var KEEP_PAST_DAYS = 60;
 var SCHEME_DAYS = 30;
 var HISTORY_DAYS = 56;
 var ISO6 = /^\d{4}-\d{2}-\d{2}$/;
-function addDays6(iso2, n3) {
-  const [y, m, d] = iso2.split("-").map(Number);
+function addDays6(iso3, n3) {
+  const [y, m, d] = iso3.split("-").map(Number);
   const t = new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, (d ?? 1) + n3));
   return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, "0")}-${String(t.getUTCDate()).padStart(2, "0")}`;
 }
@@ -62017,7 +62535,7 @@ function bestPeriod(seq, eq, skip, maxP, minShare) {
   }
   return best?.p ?? null;
 }
-var fmtShort = (iso2) => `${iso2.slice(8, 10)}.${iso2.slice(5, 7)}.`;
+var fmtShort = (iso3) => `${iso3.slice(8, 10)}.${iso3.slice(5, 7)}.`;
 function describeRhythm(pattern) {
   const parts2 = [];
   for (const m of pattern.match(/T+|R+/g) ?? []) {
@@ -62275,13 +62793,13 @@ function neatPeriod(key) {
 function periodFrom(today, period) {
   return addDaysIso(today, -(period.days - 1));
 }
-function monthStart(iso2) {
-  return `${iso2.slice(0, 7)}-01`;
+function monthStart(iso3) {
+  return `${iso3.slice(0, 7)}-01`;
 }
-function bucketStart(iso2, bucket) {
-  if (bucket === "week") return weekStart2(iso2);
-  if (bucket === "month") return monthStart(iso2);
-  return iso2;
+function bucketStart(iso3, bucket) {
+  if (bucket === "week") return weekStart2(iso3);
+  if (bucket === "month") return monthStart(iso3);
+  return iso3;
 }
 function bucketStarts(today, period, bucket) {
   const from = periodFrom(today, period);
@@ -62595,7 +63113,7 @@ function nutrientOf(name, list3) {
   return best && bestD <= allowed2 ? best.def : null;
 }
 var round32 = (v) => Math.round(v * 1e3) / 1e3;
-function fmt3(v) {
+function fmt4(v) {
   return String(round32(v)).replace(".", ",");
 }
 function readNutritionRows(rows3, catalog) {
@@ -62652,7 +63170,7 @@ function readNutritionRows(rows3, catalog) {
       continue;
     }
     value2 = round32(converted);
-    const note = unsure ? `als \u201E${parts2.amount} g\u201C gelesen \u2013 vermutlich \xB5g, bitte pr\xFCfen` : parts2.less ? `\u201E< ${parts2.amount} ${parts2.unit ?? def.unit}\u201C \u2192 ${fmt3(value2)} ${def.unit}` : unit !== def.unit ? `${parts2.amount} ${unit} umgerechnet` : void 0;
+    const note = unsure ? `als \u201E${parts2.amount} g\u201C gelesen \u2013 vermutlich \xB5g, bitte pr\xFCfen` : parts2.less ? `\u201E< ${parts2.amount} ${parts2.unit ?? def.unit}\u201C \u2192 ${fmt4(value2)} ${def.unit}` : unit !== def.unit ? `${parts2.amount} ${unit} umgerechnet` : void 0;
     lines.set(def.key, {
       key: def.key,
       label: def.label,
@@ -62702,7 +63220,7 @@ function checkPlausible(lines) {
       if (ok.length === 1) {
         line.value = ok[0];
         line.ok = true;
-        line.note = `unterschiedlich gelesen (${line.alts.map(fmt3).join(" / ")}), passend zur Energie gew\xE4hlt`;
+        line.note = `unterschiedlich gelesen (${line.alts.map(fmt4).join(" / ")}), passend zur Energie gew\xE4hlt`;
       }
     }
     if (!fits(values(), 0.3)) {
@@ -62715,7 +63233,7 @@ function checkPlausible(lines) {
         const was = line.value;
         line.value = round32(was / 10);
         line.ok = false;
-        line.note = `als \u201E${fmt3(was)}\u201C gelesen \u2013 Komma erg\xE4nzt, damit die Energie passt; bitte pr\xFCfen`;
+        line.note = `als \u201E${fmt4(was)}\u201C gelesen \u2013 Komma erg\xE4nzt, damit die Energie passt; bitte pr\xFCfen`;
       }
     }
   }
@@ -62728,7 +63246,7 @@ function checkPlausible(lines) {
     line.ok = false;
     if (Number.isInteger(was) && was / 10 <= parent + 1e-3) {
       line.value = round32(was / 10);
-      line.note = `als \u201E${fmt3(was)}\u201C gelesen \u2013 Komma erg\xE4nzt (sonst mehr als ${byKey.get(parentKey)?.label ?? parentKey}); bitte pr\xFCfen`;
+      line.note = `als \u201E${fmt4(was)}\u201C gelesen \u2013 Komma erg\xE4nzt (sonst mehr als ${byKey.get(parentKey)?.label ?? parentKey}); bitte pr\xFCfen`;
     } else line.note = `mehr als ${byKey.get(parentKey)?.label ?? parentKey} \u2013 bitte pr\xFCfen`;
   }
   for (const l of out) delete l.alts;
@@ -62753,7 +63271,7 @@ function mergeReadings(readings, catalog) {
       lines.push({
         ...base,
         ok: false,
-        note: `unterschiedlich gelesen (${counts.map((c) => fmt3(c.v ?? 0)).join(" / ")}) \u2013 bitte pr\xFCfen`,
+        note: `unterschiedlich gelesen (${counts.map((c) => fmt4(c.v ?? 0)).join(" / ")}) \u2013 bitte pr\xFCfen`,
         alts: counts.map((c) => c.v ?? 0)
       });
     } else lines.push(base);
@@ -62899,6 +63417,7 @@ export {
   cardArrange_exports as cardArrange,
   cardCollapse_exports as cardCollapse,
   cardio_exports as cardio,
+  cardioLive_exports as cardioLive,
   cardioMachines_exports as cardioMachines,
   cardioMuscles_exports as cardioMuscles,
   cardioReport_exports as cardioReport,
@@ -63018,6 +63537,7 @@ export {
   heartDiscipline_exports as heartDiscipline,
   highlight,
   historyRange_exports as historyRange,
+  holidays_exports as holidays,
   hormoneLevel_exports as hormoneLevel,
   hrt_exports as hrt,
   hrtChecklist_exports as hrtChecklist,
@@ -63207,6 +63727,7 @@ export {
   validTime,
   validateProfile,
   vitalsEstimate_exports as vitalsEstimate,
+  watchLink_exports as watchLink,
   watchUnitSpaces,
   waterForGoal,
   waterGlasses,

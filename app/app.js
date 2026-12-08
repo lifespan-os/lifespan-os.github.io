@@ -71,6 +71,8 @@ import { imageSearchChange } from "./imagesearch.js";
 import { reviewChange } from "./reviewparity.js";
 import { pdfParityChange } from "./pdfparity.js";
 import { watchParityChange } from "./watchparity.js";
+import { watchLinkChange } from "./watchlink.js";
+import { cardioPickChange } from "./cardiolive.js";
 import { app, esc, go, header, refreshCatalog, render, restEl, S, saveNow, saveSoon, setRender, toast } from "./appbase.js";
 import { foldTabs, sheetRoot } from "./sheets.js";
 import { initAutosave } from "./autosave.js";
@@ -82,7 +84,7 @@ import { applyPrefs, notify, startReminders, syncSections } from "./devsettings.
 import { accountsCard, applyPendingRename, renameActiveAccount, viewAccountNew } from "./accounts.js";
 import { loadFile } from "./catalogload.js";
 import { barSlotsHtml, viewHelp, viewHome, viewPcOnly, viewPlans, viewSetup } from "./homeview.js";
-import { applyDivisionWeights, findSet, findWe, pickerResults, startBackfill, startPlanDay, startWorkout, viewDetail, viewFinish, viewMachine, viewPicker, viewWorkout } from "./workoutview.js";
+import { applyDivisionWeights, findSet, findWe, pickerResults, startBackfill, startCardioPick, startPlanDay, startWorkout, viewDetail, viewFinish, viewMachine, viewPicker, viewWorkout } from "./workoutview.js";
 import { viewPending, viewSend, viewTransfer } from "./transferview.js";
 import { actions, confirmTwice } from "./appactions.js";
 import "./mapzoom.js";
@@ -349,6 +351,8 @@ app.addEventListener("change", async (ev) => {
   if (reviewChange(el)) return;
   if (pdfParityChange(el)) return;
   if (watchParityChange(el)) return;
+  if (watchLinkChange(el)) return;
+  if (cardioPickChange(el)) return;
   if (logsChange(el)) return;
   if (todoChange(el)) return;
   if (icoachChange(el)) return;
@@ -595,6 +599,8 @@ const trainingCtx = {
   startFree: () => startWorkout("Freies Training"),
   startBackfill: (date) => startBackfill(date),
   startCardio: (id) => startBackfill(todayIso(), id),
+  // „Cardio erfassen“ (1.257.0, wie PC 1.0.321): Übung und Art in der Einheit wählen
+  startCardioPick: () => startCardioPick(todayIso()),
   openWorkout: (id) => go("detail", id),
 };
 

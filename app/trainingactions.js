@@ -55,7 +55,7 @@ export const trainingActions = {
     X.rerender();
     if (!ziel) return;
     setTimeout(() => {
-      const feld = document.getElementById(ziel === "cardio" ? "w-cardio" : "w-from-plan");
+      const feld = document.getElementById("w-from-plan");
       if (!feld) return;
       feld.scrollIntoView({ block: "center" });
       feld.focus();
@@ -67,15 +67,6 @@ export const trainingActions = {
   // Wochenübersicht: Vorwoche / Folgewoche (06.12.2026)
   "train-week": (el) => {
     X.S.trainWeek = Math.min(0, (Number(X.S.trainWeek ?? 0) || 0) + Number(el.dataset.arg || 0));
-    X.rerender();
-  },
-  "train-view": (el) => {
-    X.S.trainView = el.dataset.arg === "calendar" ? "calendar" : "list";
-    try {
-      localStorage.setItem("lifespan.workoutsView", X.S.trainView);
-    } catch {
-      // nur für diese Sitzung
-    }
     X.rerender();
   },
   "train-cal-month": (el) => {
@@ -91,6 +82,8 @@ export const trainingActions = {
     X.rerender();
   },
   "train-cardio": () => X.startCardio(X.S.trainCardio),
+  // „Cardio erfassen“ (1.257.0, wie PC 1.0.321): Übung und Art in der Einheit wählen
+  "train-cardio-pick": () => X.startCardioPick(),
   "train-open": (el) => X.openWorkout(el.dataset.arg),
   // Herzfrequenz der Einheit ein-/ausklappen (1.44.0)
   "train-heart": (el) => {

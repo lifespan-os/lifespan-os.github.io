@@ -13742,6 +13742,7 @@ __export(caffeine_exports, {
   CAFFEINE_DRINKS: () => CAFFEINE_DRINKS,
   CAFFEINE_SETTINGS_KEY: () => CAFFEINE_SETTINGS_KEY,
   CAFFEINE_SOURCE_LABELS: () => CAFFEINE_SOURCE_LABELS,
+  CARRY_DAYS: () => CARRY_DAYS,
   CLEARED_BELOW_MG: () => CLEARED_BELOW_MG,
   DEFAULT_BEDTIME: () => DEFAULT_BEDTIME,
   DEFAULT_CAFFEINE_SETTINGS: () => DEFAULT_CAFFEINE_SETTINGS,
@@ -13768,7 +13769,8 @@ __export(caffeine_exports, {
   parseCaffeineSettings: () => parseCaffeineSettings,
   parseClock: () => parseClock,
   remainingFraction: () => remainingFraction,
-  serializeCaffeineSettings: () => serializeCaffeineSettings
+  serializeCaffeineSettings: () => serializeCaffeineSettings,
+  withPreviousDays: () => withPreviousDays
 });
 var MAYO = "https://www.mayoclinic.org/healthy-lifestyle/nutrition-and-healthy-eating/in-depth/caffeine/art-20049372";
 var CAFFEINE_DRINKS = [
@@ -13901,9 +13903,9 @@ function chartPoints(timeline) {
   const extra = timeline.intakes.flatMap((i) => [
     {
       offset: Math.max(0, i.offset - 0.01),
-      mg: levelAt(timeline.intakes, i.offset - 0.01, timeline.halfLifeH)
+      mg: levelAt(timeline.all, i.offset - 0.01, timeline.halfLifeH)
     },
-    { offset: i.offset, mg: levelAt(timeline.intakes, i.offset, timeline.halfLifeH) }
+    { offset: i.offset, mg: levelAt(timeline.all, i.offset, timeline.halfLifeH) }
   ]);
   return [...timeline.points, ...extra].sort((a2, b) => a2.offset - b.offset || a2.mg - b.mg);
 }
@@ -13923,8 +13925,18 @@ function formatDayTime(offset) {
   if (day2 === 2) return `\xFCbermorgen ${clock8}`;
   return `in ${day2} Tagen ${clock8}`;
 }
+var CARRY_DAYS = 3;
 function caffeineTimeline(intakes, bedtime, halfLifeH = DEFAULT_HALF_LIFE_H, step2 = 5) {
-  const placed = intakes.map((i) => ({ ...i, offset: parseClock(i.time) })).filter((i) => i.offset !== null).sort((a2, b) => a2.offset - b.offset);
+  const placedAll = intakes.map((i) => {
+    const clock8 = parseClock(i.time);
+    const day2 = Math.min(0, Math.trunc(i.dayOffset ?? 0));
+    return { ...i, offset: clock8 === null ? null : clock8 + day2 * DAY_MIN };
+  }).filter((i) => i.offset !== null).sort((a2, b) => a2.offset - b.offset);
+  const earlier = placedAll.filter((i) => i.offset < 0);
+  const carryRaw = levelAt(earlier, 0, halfLifeH);
+  const carryMg = carryRaw > CLEARED_BELOW_MG ? carryRaw : 0;
+  const placed = placedAll.filter((i) => i.offset >= 0);
+  const all = (carryMg > 0 ? placedAll : placed).map((i) => ({ offset: i.offset, mg: i.mg }));
   const bedClock = parseClock(bedtime) ?? parseClock(DEFAULT_BEDTIME);
   const first = placed[0]?.offset;
   const bedtimeOffset = first !== void 0 && bedClock < first ? bedClock + DAY_MIN : bedClock;
@@ -13936,27 +13948,36 @@ function caffeineTimeline(intakes, bedtime, halfLifeH = DEFAULT_HALF_LIFE_H, ste
   }));
   const points2 = [];
   for (let t = 0; t <= DAY_MIN; t += step2) {
-    points2.push({ offset: t, mg: levelAt(placed, t, halfLifeH) });
+    points2.push({ offset: t, mg: levelAt(all, t, halfLifeH) });
   }
-  let peak = null;
+  let peak = carryMg > 0 ? { offset: 0, mg: carryMg } : null;
   for (const i of placed) {
-    const mg = levelAt(placed, i.offset, halfLifeH);
+    const mg = levelAt(all, i.offset, halfLifeH);
     if (!peak || mg > peak.mg + 1e-9) peak = { offset: i.offset, mg };
   }
   const totalMg = placed.reduce((s, i) => s + i.mg, 0);
-  const bedtimeMg = levelAt(placed, bedtimeOffset, halfLifeH);
+  const bedtimeMg = levelAt(all, bedtimeOffset, halfLifeH);
+  const base = totalMg + carryMg;
   return {
     halfLifeH,
     intakes: timeline,
+    all,
+    carryMg,
     points: points2,
     bedtimeOffset,
     bedtimeMg,
     totalMg,
-    bedtimeShare: totalMg > 0 ? bedtimeMg / totalMg : null,
+    bedtimeShare: base > 0 ? bedtimeMg / base : null,
     peak,
-    clearedOffset: clearedAt(placed, halfLifeH),
+    clearedOffset: all.length > 0 ? clearedAt(all, halfLifeH) : null,
     afterBedtime: timeline.filter((i) => i.offset > bedtimeOffset).length
   };
+}
+function withPreviousDays(today, previous) {
+  return [
+    ...previous.flatMap((list3, k) => list3.map((i) => ({ ...i, dayOffset: -(k + 1) }))),
+    ...today.map((i) => ({ ...i, dayOffset: 0 }))
+  ];
 }
 function fallAsleepClock(bedTime, latencyMin) {
   const bed = parseClock(bedTime ?? "");
@@ -25557,8 +25578,6 @@ function zonePartFactor(zone, part, s) {
   if (part === "oben") return mid + (f(z + 1) - mid) / 3;
   return mid;
 }
-var PART_RANK = { unten: 0, Mitte: 1, oben: 2 };
-var intensityRank = (x) => x.zone * 3 + PART_RANK[x.part];
 function blockIntensity(block, zones) {
   const hasZones = zones.some((z) => z !== null);
   const pulse = hasZones && block.hrAvg != null && block.hrAvg > 0 ? (() => {
@@ -25567,7 +25586,6 @@ function blockIntensity(block, zones) {
     return { zone, source: "pulse", part };
   })() : null;
   const rpe = block.rpe != null && block.rpe > 0 ? { zone: zoneOfRpe(block.rpe), source: "rpe", part: partOfRpe(block.rpe) } : null;
-  if (pulse && rpe) return intensityRank(rpe) > intensityRank(pulse) ? rpe : pulse;
   return pulse ?? rpe ?? { zone: ASSUMED_ZONE, source: "assumed", part: "Mitte" };
 }
 function setEquivalents(minutes3, zone, s, part = "Mitte") {
@@ -44443,7 +44461,7 @@ var APP_FAQ = [
     area: "Supplements & Koffein",
     device: "beide",
     question: "Wie trage ich Koffein ein?",
-    answer: "\xDCber \u201ESchnell erfassen\u201C \u2192 Koffein oder im Tagebuch unter der Zeile \u201EKoffein\u201C bzw. im Tagesverlauf \xFCber den Knopf \u2192 \u201EKoffein\u201C. Getr\xE4nk, Menge und Uhrzeit w\xE4hlen. Der Koffeinspiegel erscheint bei Sleep.",
+    answer: "\xDCber \u201ESchnell erfassen\u201C \u2192 Koffein oder im Tagebuch unter der Zeile \u201EKoffein\u201C bzw. im Tagesverlauf \xFCber den Knopf \u2192 \u201EKoffein\u201C. Getr\xE4nk, Menge und Uhrzeit w\xE4hlen. Der Koffeinspiegel steht im Tagebuch unter den Mahlzeiten, im Overview und bei Sleep; der Rest vom Vortag l\xE4uft \xFCber Mitternacht weiter. Das Koffein-Widget unter iCoach.me \u2192 Widgets ist eine reine Simulation und tr\xE4gt nichts ein.",
     keywords: ["koffein", "kaffee", "espresso", "energydrink", "tee"]
   },
   {
@@ -57765,7 +57783,7 @@ var PRIME_CARDS = {
     "list"
   ],
   sleep: ["prime-summary", "entries"],
-  diary: ["totals", "water", "extras", "fasttrack", "meals", "supplements"]
+  diary: ["totals", "water", "extras", "fasttrack", "meals", "caffeine", "supplements"]
 };
 var PRIME_BODY_METRICS = [
   WEIGHT_METRIC_ID,

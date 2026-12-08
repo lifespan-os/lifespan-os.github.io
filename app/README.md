@@ -3527,3 +3527,22 @@ Regel des Nutzers: Die APP bietet die gleichen Funktionen wie die PC-Version.
   Handy: `food.js scanTilesHtml`, `F().tool`; nach dem Lesen springt die Seite zur Prüftabelle im Teller.
 - PC (1.0.318) liest jedes Bild zusätzlich im Original. Videos ließen sich am PC nicht öffnen (Inhaltsrichtlinie
   ohne `blob:` bei `media-src`) – ergänzt, mit Test. „Vitamin B12“ ohne Wert gilt nicht mehr als „Vitamin B“ = 12.
+
+## Version 1.256.0 (08.12.2026): Koffein über Mitternacht, im Tagebuch, Widget als Simulation (PC 1.0.319)
+
+Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
+
+- **Rest vom Vortag:** `pcdomain.caffeine.caffeineTimeline` rechnet Einnahmen mit `dayOffset` < 0 (Vortage) mit;
+  ihr Rest läuft über Mitternacht weiter (`carryMg`, Kennzahl „vom Vortag um 00:00 Uhr“), zählt aber nicht zu
+  „Aufgenommen“. Berücksichtigt werden 3 Vortage (`CARRY_DAYS`); ist um 00:00 höchstens 1 mg übrig, fallen sie weg.
+  Für den Spiegel immer `t.all` verwenden (nicht `t.intakes`). Handy: `icoach.js caffeineWithCarry(date)`.
+- **Tagebuch:** neue Karte „Koffein“ unter „Mahlzeiten“ (`diaryCaffeineCardHtml`, Karten-ID `caffeine`, auch in
+  Prime), gleiche Anzeige wie im Overview mit Jetzt-Linie am heutigen Tag.
+- **iCoach.me → Widgets:** „Koffein-Simulation“ trägt nichts mehr ein (`S.cfSim`, Kennungen `sim-…`, nie gespeichert).
+  Häkchen „Meine aktuellen Werte übernehmen“ (`S.cfReal`) nimmt die echten Einnahmen von heute samt Rest vom Vortag als
+  Ausgangslage. Einschlaf- und Halbwertszeit ändern nur die Simulation; „Als meine Einstellung speichern“ übernimmt
+  sie für Overview, Tagebuch und Sleep. Echtes Koffein: Tagebuch → Zeile „Koffein“ oder Schnellerfassung.
+- **Cardio in der Körperkarte:** Ein gemessener Ø Puls hat wieder Vorrang vor der RPE (`cardioMuscles.ts
+  blockIntensity`, Regel vor 1.253.0); die RPE zählt nur ohne Puls.
+- Im Testbrowser (iPhone-Größe) geprüft: Koffein am Vortag eingetragen → heute Rest 81 mg mit Jetzt-Linie im
+  Tagebuch; Simulation mit und ohne echte Werte, nach dem Simulieren keine neue Einnahme im Tagebuch.

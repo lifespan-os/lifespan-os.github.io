@@ -21,6 +21,7 @@ import * as QM from "./quickmeal.js";
 import * as GLD from "./glucosedata.js";
 import { fastCard, supplementsCard } from "./diarysupp.js";
 import { caffeineSlotHtml } from "./diarycaffeine.js";
+import { diaryCaffeineCardHtml } from "./icoach.js";
 import { timelineHtml } from "./mealtimeline.js";
 import { withCarbCycle } from "./carbcycle.js";
 export { initTimelineDrag, timelineActions, timelineChange } from "./mealtimeline.js";
@@ -322,6 +323,8 @@ export function viewDiary() {
     { id: "micro", node: microCard(catalog, microGroups, micro, refGroup, fast || hasMealValues, fromFoods, db) },
     { id: "fasttrack", empty: !fast, node: fast ? fastCard(catalog, fast, date) : "" },
     { id: "meals", node: mealsCard(slots, fast, date, db) },
+    // Koffein im Körper unter den Mahlzeiten (1.256.0, wie PC 1.0.319)
+    { id: "caffeine", node: diaryCaffeineCardHtml(date, date === today() ? D.caffeine.minuteOfDay(date, new Date()) : null) },
     { id: "supplements", node: supplementsCard(intakes, suppMacros, hasSuppMacros) },
   ];
   // Prime (1.219.0, wie PC 1.0.285): Tagebuch ohne Mikronährstoffe, auch im Anpassen-Fenster

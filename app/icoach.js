@@ -8,7 +8,6 @@
 import * as D from "./pcdomain.js";
 import * as CF from "./caffeinedata.js";
 import { buildDb, today } from "./diary.js";
-import { linkedSuppDropper } from "./diarysupp.js";
 import * as P from "./pcdb.js";
 
 let X = null; // { S, esc, header, toast, store, uuid, rerender, go, confirmTwice }
@@ -939,16 +938,34 @@ const defaultAmount = (id) => {
  * Einnahmen eines Tages für den Zeitstrahl: gespeicherte Portionen plus Koffein aus Nutrition
  * (Supplemente, Mahlzeiten, Fasttracking) wie am PC – auch für Sleep (1.45.5).
  */
-export function caffeineIntakesOn(date) {
+export function caffeineIntakesOn(date, prebuilt = null) {
   const S = X.S;
   let nutritionDay = { date, intakes: [], meals: [], fast: null };
   try {
-    const db = buildDb();
+    const db = prebuilt ?? buildDb();
     nutritionDay = { date, intakes: P.intakesOn(db, date), meals: P.mealDay(db, date).meals, fast: P.fastDay(db, date) };
   } catch {
     // ohne Daten vom PC nur die gespeicherten Portionen
   }
   return CF.dayIntakes(CF.intakesOn(S.catalog, S.caffeine, date), nutritionDay);
+}
+
+/** Einnahme im Format des Zeitstrahls */
+const toTl = (i) => ({ id: i.id, drinkId: i.drinkId, time: i.time, mg: i.mg, ml: i.ml, label: i.label, source: i.source, timeEstimated: i.timeEstimated });
+
+/**
+ * Einnahmen des Tages plus die der Vortage (1.256.0, wie PC 1.0.319): Der Rest vom Vortag läuft
+ * über Mitternacht weiter (Overview, Tagebuch, Koffein-Simulation).
+ */
+export function caffeineWithCarry(date) {
+  let db = null;
+  try {
+    db = buildDb();
+  } catch {
+    db = null;
+  }
+  const previous = Array.from({ length: C().CARRY_DAYS }, (_, k) => caffeineIntakesOn(D.addDaysIso(date, -(k + 1)), db).map(toTl));
+  return C().withPreviousDays(caffeineIntakesOn(date, db).map(toTl), previous);
 }
 
 /**
@@ -992,18 +1009,22 @@ export function sleepCaffeineHtml(logs, todayIso) {
  */
 export function overviewCaffeine(date, nowOffset = null) {
   const saved = caffeineSettings();
-  const intakes = caffeineIntakesOn(date);
-  if (!intakes.length) return { empty: true, body: `<p class="muted">${nowOffset !== null ? "Heute" : "An diesem Tag"} ist kein Koffein eingetragen – weder im Koffein-Widget noch unter Nutrition.</p>` };
-  const t = C().caffeineTimeline(
-    intakes.map((i) => ({ id: i.id, drinkId: i.drinkId, time: i.time, mg: i.mg, ml: i.ml, label: i.label, source: i.source, timeEstimated: i.timeEstimated })),
-    saved.bedtime,
-    saved.halfLifeH,
-  );
+  const t = C().caffeineTimeline(caffeineWithCarry(date), saved.bedtime, saved.halfLifeH);
+  if (!t.all.length) return { empty: true, body: `<p class="muted">${nowOffset !== null ? "Heute" : "An diesem Tag"} ist kein Koffein im Körper – weder eingetragen (Tagebuch, Schnellerfassung, Supplemente, Mahlzeiten) noch vom Vortag übrig.</p>` };
   return {
     empty: false,
     body: `${caffeineMetrics(t)}${caffeineChart(t, nowOffset)}
-    <p class="muted small">Wie im Koffein-Widget: Einschlafen ${esc(saved.bedtime)} Uhr, Halbwertszeit ${esc(D.formatNumber(saved.halfLifeH, saved.halfLifeH % 1 === 0 ? 0 : 1))} Stunden.${nowOffset !== null ? " Die senkrechte Linie zeigt den Stand jetzt." : ""}</p>`,
+    <p class="muted small">Einschlafen ${esc(saved.bedtime)} Uhr, Halbwertszeit ${esc(D.formatNumber(saved.halfLifeH, saved.halfLifeH % 1 === 0 ? 0 : 1))} Stunden (Werte aus dem Koffein-Widget). Der Rest vom Vortag läuft über Mitternacht weiter.${nowOffset !== null ? " Die senkrechte Linie zeigt den Stand jetzt." : ""}</p>`,
   };
+}
+
+/**
+ * Nutrition → Tagebuch: Karte „Koffein“ unter den Mahlzeiten (1.256.0, wie PC 1.0.319).
+ * `nowOffset` = Minute ab 00:00 am heutigen Tag, sonst null.
+ */
+export function diaryCaffeineCardHtml(date, nowOffset = null) {
+  const c = overviewCaffeine(date, nowOffset);
+  return `<section class="card card--nutrition"><div class="card__head"><h3>Koffein</h3><span class="tag">Modellrechnung</span></div>${c.body}</section>`;
 }
 
 /** Kennzahlen zum Zeitstrahl (Widget und Overview). */
@@ -1011,9 +1032,10 @@ function caffeineMetrics(t) {
   const fmg = C().formatMg;
   return `<div class="level-metrics">
       <div><span class="muted small">Koffein im Körper ${esc(C().formatDayTime(t.bedtimeOffset))}</span><strong class="level-big">${esc(fmg(t.bedtimeMg))} mg</strong></div>
-      <div><span class="muted small">Aufgenommen</span><strong>${esc(fmg(t.totalMg))} mg</strong></div>
+      ${t.totalMg > 0 || t.carryMg === 0 ? `<div><span class="muted small">Aufgenommen</span><strong>${esc(fmg(t.totalMg))} mg</strong></div>` : ""}
+      ${t.carryMg > 0 ? `<div><span class="muted small">vom Vortag um 00:00 Uhr</span><strong>${esc(fmg(t.carryMg))} mg</strong></div>` : ""}
       ${t.bedtimeShare !== null ? `<div><span class="muted small">davon zur Einschlafzeit noch vorhanden</span><strong>${esc(D.formatNumber(t.bedtimeShare * 100, 0))} %</strong></div>` : ""}
-      ${t.peak ? `<div><span class="muted small">Höchstwert ${esc(C().formatDayTime(t.peak.offset))}</span><strong>${esc(fmg(t.peak.mg))} mg</strong></div>` : ""}
+      ${t.peak && (t.peak.offset > 0 || t.carryMg === 0) ? `<div><span class="muted small">Höchstwert ${esc(C().formatDayTime(t.peak.offset))}</span><strong>${esc(fmg(t.peak.mg))} mg</strong></div>` : ""}
       ${t.clearedOffset !== null ? `<div><span class="muted small">vollständig abgebaut (höchstens ${C().CLEARED_BELOW_MG} mg)</span><strong>${esc(C().formatDayTime(t.clearedOffset).replace(/^./, (c) => c.toUpperCase()))}</strong></div>` : ""}
     </div>`;
 }
@@ -1047,7 +1069,7 @@ function caffeineChart(t, nowOffset = null) {
 /** Senkrechte Linie „Jetzt“ mit Punkt und Wert (nur innerhalb des Tages). */
 function nowLine(t, now, x, y, top, bottom, width) {
   if (now === null || now < 0 || now > 1440) return "";
-  const mg = C().levelAt(t.intakes, now, t.halfLifeH);
+  const mg = C().levelAt(t.all, now, t.halfLifeH);
   const nx = x(now);
   const right = nx < width * 0.62;
   return `<line x1="${nx.toFixed(1)}" x2="${nx.toFixed(1)}" y1="${top}" y2="${bottom}" class="cf-now"/>
@@ -1055,30 +1077,36 @@ function nowLine(t, now, x, y, top, bottom, width) {
     <text x="${(right ? nx + 5 : nx - 5).toFixed(1)}" y="${top + 22}" text-anchor="${right ? "start" : "end"}" class="cf-now__label">Jetzt ${esc(C().formatClock(now))} · ${esc(C().formatMg(mg))} mg</text>`;
 }
 
+/**
+ * iCoach.me → Widgets: Koffein-Simulation (1.256.0, wie PC 1.0.319, Wunsch 08.12.2026). Hier wird
+ * nichts eingetragen; per Häkchen laufen die echten Werte von heute samt Rest vom Vortag mit.
+ */
 function widgetsTab() {
   const S = X.S;
   const f = caffeineForm();
   const date = today();
-  const intakes = caffeineIntakesOn(date);
+  const sim = S.cfSim ?? [];
+  const real = S.cfReal ? caffeineWithCarry(date) : [];
   const hl = D.parseDecimal(f.halfLife);
   const hlMsg = C().halfLifeError(hl);
   const bedOk = C().parseClock(f.bedtime) !== null;
-  const t = C().caffeineTimeline(
-    intakes.map((i) => ({ id: i.id, drinkId: i.drinkId, time: i.time, mg: i.mg, ml: i.ml, label: i.label, source: i.source, timeEstimated: i.timeEstimated })),
-    bedOk ? f.bedtime : C().DEFAULT_BEDTIME,
-    hlMsg === null ? hl : C().DEFAULT_HALF_LIFE_H,
-  );
+  const t = C().caffeineTimeline([...real, ...sim], bedOk ? f.bedtime : C().DEFAULT_BEDTIME, hlMsg === null ? hl : C().DEFAULT_HALF_LIFE_H);
+  const saved = caffeineSettings();
+  const changed = bedOk && hlMsg === null && (saved.bedtime !== f.bedtime || saved.halfLifeH !== hl);
   const drink = C().findDrink(f.drinkId);
   const free = drink?.portionMl === null;
   const preview = C().buildIntake({ drinkId: f.drinkId, time: "12:00", amount: D.parseDecimal(f.amount) });
   const e = f.errors ?? {};
   const fmg = C().formatMg;
-  const pending = CF.unsentCaffeine(S.caffeine);
-  const drinkText = (d) => (d.portionMl === null ? `${d.label} (mg selbst eintragen)` : `${d.label} · ${d.portionMl} ml · ${d.portionMg} mg`);
+  const isSim = (i) => String(i.id).startsWith("sim-");
+  const d = new Date();
+  const nowOffset = S.cfReal ? d.getHours() * 60 + d.getMinutes() : null;
+  const drinkText = (x) => (x.portionMl === null ? `${x.label} (mg selbst eintragen)` : `${x.label} · ${x.portionMl} ml · ${x.portionMg} mg`);
   const hint = e.amount ? `<p class="field-error">${esc(e.amount)}</p>` : !free && preview.ok ? `<p class="cf-hint">entspricht <strong>${esc(fmg(preview.intake.mg))} mg</strong> Koffein</p>` : "";
   return `<section class="card cf-card">
-    <div class="wo-head"><h3>Koffein</h3><span class="tag">Modellrechnung</span></div>
-    <p class="muted small card__note">Zeitstrahl über 24 Stunden: wie viel Koffein zur Einschlafzeit noch im Körper ist.</p>
+    <div class="wo-head"><h3>Koffein-Simulation</h3><span class="tag">nichts wird eingetragen</span></div>
+    <p class="muted small card__note">Nur zum Ausprobieren: Was du hier simulierst, wird nicht gespeichert. Echtes Koffein trägst du unter Nutrition → Tagebuch (Zeile „Koffein“) oder mit der Schnellerfassung ein.</p>
+    <label class="check-row"><input type="checkbox" data-act="cf-real" ${S.cfReal ? "checked" : ""}> Meine aktuellen Werte übernehmen (heute eingetragen und Rest vom Vortag)</label>
     <div class="cf-block">
       <h4 class="cf-block__title">Dein Abbau</h4>
       <div class="cf-pair">
@@ -1086,47 +1114,44 @@ function widgetsTab() {
         <div class="field ${hlMsg ? "has-error" : ""}"><label for="cf-hl">Halbwertszeit</label><div class="cf-suffix"><input id="cf-hl" class="cf-input" type="text" inputmode="decimal" data-cf="halfLife" value="${esc(f.halfLife)}"><span aria-hidden="true">h</span></div>${hlMsg ? `<p class="field-error">${esc(hlMsg)}</p>` : ""}</div>
       </div>
       ${hlMsg ? "" : `<p class="cf-hint">Halbwertszeit im Durchschnitt etwa 5 Stunden, individuell sehr verschieden.</p>`}
+      ${changed ? `<div class="cf-save"><button class="btn sm" data-act="cf-save-settings">Als meine Einstellung speichern</button><span class="muted small">bisher ${esc(saved.bedtime)} Uhr · ${esc(D.formatNumber(saved.halfLifeH, saved.halfLifeH % 1 === 0 ? 0 : 1))} h</span></div>` : ""}
     </div>
     <div class="cf-block">
-      <h4 class="cf-block__title">Neue Einnahme</h4>
+      <h4 class="cf-block__title">Einnahme simulieren</h4>
       <div class="field ${e.drinkId ? "has-error" : ""}"><label for="cf-drink">Getränk</label><select id="cf-drink" class="cf-input" data-cf="drinkId">${C()
-        .CAFFEINE_DRINKS.map((d) => `<option value="${esc(d.id)}" ${d.id === f.drinkId ? "selected" : ""}>${esc(drinkText(d))}</option>`)
+        .CAFFEINE_DRINKS.map((x) => `<option value="${esc(x.id)}" ${x.id === f.drinkId ? "selected" : ""}>${esc(drinkText(x))}</option>`)
         .join("")}</select></div>
       <div class="cf-pair">
         <div class="field ${e.time ? "has-error" : ""}"><label for="cf-time">Uhrzeit</label><input id="cf-time" class="cf-input" type="time" data-cf="time" value="${esc(f.time)}">${e.time ? `<p class="field-error">${esc(e.time)}</p>` : ""}</div>
         <div class="field ${e.amount ? "has-error" : ""}"><label for="cf-amount">${free ? "Koffein" : "Menge"}</label><div class="cf-suffix"><input id="cf-amount" class="cf-input" type="text" inputmode="decimal" data-cf="amount" value="${esc(f.amount)}" ${free ? 'placeholder="z. B. 200"' : ""}><span aria-hidden="true">${free ? "mg" : "ml"}</span></div></div>
       </div>
       ${hint}
-      <button class="btn primary block" data-act="cf-add">Eintragen</button>
+      <button class="btn primary block" data-act="cf-add">Simulieren</button>
     </div>
-    ${pending ? `<p class="muted small">${pending} ${pending === 1 ? "Änderung" : "Änderungen"} beim Koffein noch nicht am PC · <button class="linkbtn" data-go="send">An den PC senden</button></p>` : ""}
   </section>
   ${
-    intakes.length
+    t.all.length
       ? `<section class="card">
     ${caffeineMetrics(t)}
-    ${caffeineChart(t)}
-    <ul class="lab-results">${t.intakes
-      .map(
-        (i) => `<li><span><strong>${esc(i.time)}</strong>${i.timeEstimated ? ` <span class="muted small">(angenommen)</span>` : ""} ${esc(i.label)}<br><span class="muted small">${i.ml === null ? "" : `${D.formatNumber(i.ml, 0)} ml · `}${esc(fmg(i.mg))} mg · Rest um ${esc(f.bedtime)}: ${esc(fmg(i.atBedtimeMg))} mg${C().isEditableIntake(i) ? "" : ` · aus ${esc(C().CAFFEINE_SOURCE_LABELS[i.source] ?? i.source)}`}</span></span>
-        ${C().isEditableIntake(i) ? `<button class="btn sm danger" data-act="cf-delete" data-arg="${esc(i.id)}" aria-label="Entfernen">✕</button>` : ""}</li>`,
-      )
-      .join("")}</ul>
-    <p class="muted small card__note">Vereinfachte Modellrechnung (vollständige Aufnahme, Abbau mit fester Halbwertszeit) – keine Messung. Koffein aus Nutrition (Supplemente mit dem Nährstoff Koffein, direkt eingetragene Nährwerte einer Mahlzeit, Fasttracking) zählt mit und wird dort bearbeitet; ohne Uhrzeit gilt eine angenommene.</p>
+    ${caffeineChart(t, nowOffset)}
+    ${
+      t.intakes.length
+        ? `<ul class="lab-results">${t.intakes
+            .map(
+              (i) => `<li><span><strong>${esc(i.time)}</strong>${i.timeEstimated ? ` <span class="muted small">(angenommen)</span>` : ""} ${esc(i.label)}<br><span class="muted small">${i.ml === null ? "" : `${D.formatNumber(i.ml, 0)} ml · `}${esc(fmg(i.mg))} mg · Rest um ${esc(f.bedtime)}: ${esc(fmg(i.atBedtimeMg))} mg · ${isSim(i) ? "Simulation" : `eingetragen${i.source && i.source !== "calculator" ? ` (${esc(C().CAFFEINE_SOURCE_LABELS[i.source] ?? i.source)})` : ""}`}</span></span>
+        ${isSim(i) ? `<button class="btn sm ghost" data-act="cf-delete" data-arg="${esc(i.id)}" aria-label="Aus der Simulation entfernen">✕</button>` : ""}</li>`,
+            )
+            .join("")}</ul>`
+        : ""
+    }
+    ${sim.length ? `<button class="btn sm ghost" data-act="cf-clear">Simulation leeren</button>` : ""}
+    <p class="muted small card__note">Vereinfachte Modellrechnung (vollständige Aufnahme, Abbau mit fester Halbwertszeit) – keine Messung.</p>
   </section>`
-      : `<section class="card"><p class="muted">Noch keine Einnahme heute. Wähle Getränk, Uhrzeit und Menge und tippe auf „Eintragen“.</p></section>`
+      : `<section class="card"><p class="muted">${S.cfReal ? "Heute ist noch kein Koffein im Körper. " : ""}Wähle Getränk, Uhrzeit und Menge und tippe auf „Simulieren“.</p></section>`
   }`;
 }
 
 // ------------------------------------------------------------------ Aktionen
-
-async function persistCaffeine() {
-  try {
-    await X.store.set("caffeine", X.S.caffeine);
-  } catch (e) {
-    X.toast("Speichern auf dem Gerät fehlgeschlagen: " + e.message, true);
-  }
-}
 
 export const icoachActions = {
   "ic-tab": (el) => {
@@ -1252,7 +1277,8 @@ export const icoachActions = {
     X.S.icMagFilter = el.dataset.arg;
     X.rerender();
   },
-  "cf-add": async () => {
+  // Koffein-Simulation (1.256.0): nichts wird gespeichert
+  "cf-add": () => {
     const S = X.S;
     const f = caffeineForm();
     const r = C().buildIntake({ drinkId: f.drinkId, time: f.time, amount: D.parseDecimal(f.amount) });
@@ -1261,25 +1287,25 @@ export const icoachActions = {
       return X.rerender();
     }
     f.errors = {};
-    try {
-      CF.addIntake(S.catalog, S.caffeine, { date: today(), time: r.intake.time, drinkId: r.intake.drinkId, label: C().findDrink(r.intake.drinkId)?.label ?? r.intake.drinkId, ml: r.intake.ml, mg: Math.round(r.intake.mg * 10) / 10 }, { uuid: X.uuid, now: new Date() });
-      await persistCaffeine();
-      X.toast(`${C().formatMg(r.intake.mg)} mg Koffein eingetragen.`);
-    } catch (e) {
-      X.toast(e.message, true);
-    }
+    S.cfSimNext = (S.cfSimNext ?? 0) + 1;
+    S.cfSim = [...(S.cfSim ?? []), { id: `sim-${S.cfSimNext}`, ...r.intake, mg: Math.round(r.intake.mg * 10) / 10 }];
     X.rerender();
   },
-  "cf-delete": async (el) => {
-    if (!X.confirmTwice(el, "Entfernen?")) return;
-    try {
-      const link = linkedSuppDropper();
-      CF.deleteIntake(X.S.catalog, X.S.caffeine, el.dataset.arg, new Date(), link);
-      await persistCaffeine();
-      await link.flush();
-    } catch (e) {
-      X.toast(e.message, true);
-    }
+  "cf-delete": (el) => {
+    X.S.cfSim = (X.S.cfSim ?? []).filter((i) => i.id !== el.dataset.arg);
+    X.rerender();
+  },
+  "cf-clear": () => {
+    X.S.cfSim = [];
+    X.rerender();
+  },
+  "cf-real": (el) => {
+    X.S.cfReal = el.checked ?? !X.S.cfReal;
+    X.rerender();
+  },
+  "cf-save-settings": async () => {
+    await saveCaffeineSettings(caffeineForm());
+    X.toast("Einschlaf- und Halbwertszeit gespeichert – gilt jetzt auch für Overview, Tagebuch und Sleep.");
     X.rerender();
   },
 };
@@ -1372,7 +1398,6 @@ export function icoachChange(el) {
       f.amount = defaultAmount(el.value);
       f.errors = {};
     }
-    if (k === "bedtime" || k === "halfLife") saveCaffeineSettings(f);
     const id = document.activeElement?.id;
     setTimeout(() => {
       X.rerender();

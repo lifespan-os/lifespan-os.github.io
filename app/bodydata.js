@@ -5,6 +5,8 @@
 // eigene Datei „LIFESPAN Körperwerte …“ an den PC. Am PC gilt je Messgröße und Tag ein Wert
 // (natürlicher Schlüssel metric_id + date); der neuere (updated_at) gewinnt.
 
+import { functionTests } from "./pcdomain.js";
+
 const pad = (n) => String(n).padStart(2, "0");
 const localDate = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
@@ -101,10 +103,29 @@ function conditionOf(input, base) {
 
 /** Aus der Exportdatei: Messgrößen (ohne archivierte) und alle Messwerte. */
 export function bodyFromRows(rows) {
-  const metrics = rows("body_metric")
+  const all = rows("body_metric");
+  // 1.260.0: Funktionstests (PC-Migration 0102) ergänzen, solange die Datei aus einem älteren Stand stammt
+  const known = new Set(all.map((m) => m.id));
+  const added = functionTests.FUNCTION_TEST_METRIC_ROWS.filter((m) => !known.has(m.id)).map((m) => ({ ...m }));
+  const metrics = [...all, ...added]
     .filter((m) => !m.archived)
     .sort((a, b) => (a.position ?? 0) - (b.position ?? 0) || String(a.name).localeCompare(String(b.name), "de"));
   return { metrics, measurements: rows("body_measurement") };
+}
+
+/**
+ * Gespeicherte Daten vom PC bzw. Grunddaten aus einem älteren Stand (1.260.0): die Funktionstests der
+ * PC-Migration 0102 ergänzen. Am PC archivierte Messgrößen (stehen in `pc.body_metric`) bleiben weg.
+ */
+export function withFunctionTestMetrics(catalog) {
+  if (!catalog?.body) return catalog;
+  const known = new Set([...(catalog.body.metrics ?? []), ...(catalog.pc?.body_metric ?? [])].map((m) => m.id));
+  const added = functionTests.FUNCTION_TEST_METRIC_ROWS.filter((m) => !known.has(m.id)).map((m) => ({ ...m }));
+  if (!added.length) return catalog;
+  const metrics = [...(catalog.body.metrics ?? []), ...added].sort(
+    (a, b) => (a.position ?? 0) - (b.position ?? 0) || String(a.name).localeCompare(String(b.name), "de"),
+  );
+  return { ...catalog, body: { ...catalog.body, metrics } };
 }
 
 export function emptyBodyLocal() {

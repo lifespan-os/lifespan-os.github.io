@@ -1,8 +1,9 @@
 // LIFESPAN OS Mobil – Menü, untere Leiste, Tastatur und Neuzeichnen mit Bildlauf (aus app.js, 1.74.0).
-import { modeSwitchHtml } from "./primemode.js";
+import { appMode, modeSwitchHtml } from "./primemode.js";
+import * as D from "./pcdomain.js";
 import * as N from "./nutrition.js";
 import { bodyOpenEntry } from "./body.js";
-import { drawerHtml, QUICK, quickSheetHtml, SECTIONS, tabbarHtml } from "./nav.js";
+import { drawerHtml, QUICK, quickSheetHtml, SECTIONS, setPrimeHidden, tabbarHtml } from "./nav.js";
 import { oneInputHtml, oneInputInput } from "./oneinput.js";
 import { today as todayIso } from "./diary.js";
 import * as DP from "./devprefs.js";
@@ -53,6 +54,9 @@ export function renderNav() {
   resetOpenItems();
   const marks = navMarks();
   lastMarks = marksKey(marks);
+  // Prime: Bereiche aus dem Menü nehmen (Superhuman bleibt bei fälliger HRT), wie die PC-Leiste
+  const hrtStage = hrtStateNow().stage;
+  setPrimeHidden(D.appMode.primeHiddenAreas(appMode(), hrtStage === "glow" || hrtStage === "alarm"));
   navRoot.innerHTML =
     drawerHtml({ view: S.view, arg: S.arg, open: S.menuOpen, esc, back: S.logEdit?.back ?? null, marks, mode: modeSwitchHtml() }) +
     (bar ? tabbarHtml({ view: S.view, arg: S.arg, back: S.logEdit?.back ?? null, quickOpen: Boolean(S.quickOpen), slots: S.prefs.barSlots, sub: S.subMenu, marks }) + quickSheetHtml(Boolean(S.quickOpen), DP.quickItems(QUICK, S.prefs.quick), oneInputHtml()) : "") +

@@ -31,6 +31,7 @@ import * as GL from "./goals.js";
 import { blsBoot, blsChange, blsInput, initBls, viewBls } from "./blsui.js";
 import { initOff, offBoot } from "./offui.js";
 import { focusIndex, initOverview, machinesOf, minutesSince, overviewChange, shiftOverviewDay } from "./overview.js";
+import { initPrimeCore } from "./primecore.js";
 import { initDaySwipe } from "./dayswipe.js";
 import { initLogs, logsChange, logsInput, viewLogEdit, viewRecovery, viewSleep } from "./logs.js";
 import * as LG from "./logsdata.js";
@@ -531,6 +532,7 @@ initBls(moduleCtx);
 initOff(moduleCtx);
 
 initOverview({ ...moduleCtx, S, today: todayIso });
+initPrimeCore({ ...moduleCtx, today: todayIso });
 
 // Overview: Tag per Wischen wechseln (1.66.0); nie in die Zukunft
 // Zeilen wischen (1.94.0, Offene Daten): links = Aktion der Zeile, rechts = ganze Rubrik mit Rückfrage

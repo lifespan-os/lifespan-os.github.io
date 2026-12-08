@@ -202,7 +202,7 @@ export function lifestyleTab() {
 
 function allMetricRows() {
   const local = PR.normParity(X.S.parity);
-  const m = new Map((X.S.catalogRaw?.body?.metrics ?? []).map((r) => [r.id, r]));
+  const m = new Map((B.withFunctionTestMetrics(X.S.catalogRaw)?.body?.metrics ?? []).map((r) => [r.id, r]));
   for (const e of Object.values(local.rows)) if (e.table === "body_metric") m.set(e.row.id, e.row);
   for (const k of Object.keys(local.deleted)) if (k.startsWith("body_metric:")) m.delete(k.slice(12));
   return [...m.values()].sort((a, b) => (a.position ?? 0) - (b.position ?? 0) || String(a.name).localeCompare(String(b.name), "de"));

@@ -127,7 +127,8 @@ export function refreshCatalog() {
     store.set("train", S.train).catch(() => {});
   }
   // 1.90.0: dazu Lebensstil, Messgrößen, Ziele und Wochenplan vom Handy (paritydata.js)
-  S.catalog = S.catalogRaw ? PR.overlayCatalog(TR.overlayCatalog(S.catalogRaw, S.train, C.plansFromRows), S.parity) : null;
+  // 1.260.0: Funktionstests ergänzen, solange die gespeicherten Daten aus einem älteren Stand stammen
+  S.catalog = S.catalogRaw ? PR.overlayCatalog(TR.overlayCatalog(BD.withFunctionTestMetrics(S.catalogRaw), S.train, C.plansFromRows), S.parity) : null;
 }
 
 export const exById = () => new Map(C.allExercises(S.catalog, S.localExercises).map((e) => [e.id, e]));

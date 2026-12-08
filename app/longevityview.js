@@ -6,6 +6,8 @@
 // 1.217.0 (wie am PC 1.0.283): Gesamtbild nach sieben Bereichen mit Grenze und Quelle je Wert
 // (`D.longevityAreas`) und Phänotypisches Alter nach Levine 2018 (`D.phenoAge`). Ampel und Einordnung nur
 // mit KI-Einwilligung (`ui.ai_consent`), sonst nur Werte und Grenzen.
+// 1.260.0 (wie am PC 1.0.323): Funktionstests Sitting-Rising-Test, Einbeinstand und Sit-and-Reach als
+// weitere Kacheln (`D.functionTests`, Messgrößen aus Migration 0102).
 
 import * as D from "./pcdomain.js";
 import * as H from "./healthdata.js";
@@ -42,6 +44,57 @@ const sexOf = (profile) => (profile?.sex === "male" || profile?.sex === "female"
 function seriesOf(db, metricId) {
   const rows = db.bodyByMetric?.get(metricId) ?? [];
   return LG().dailyMeans(rows.filter((r) => typeof r.value === "number").map((r) => ({ date: r.date, value: r.value })));
+}
+
+/** Bester Wert je Tag (Funktionstests: gewertet wird der beste Versuch). */
+function bestSeriesOf(db, metricId) {
+  const rows = db.bodyByMetric?.get(metricId) ?? [];
+  const byDate = new Map();
+  for (const r of rows) if (typeof r.value === "number") byDate.set(r.date, Math.max(byDate.get(r.date) ?? -Infinity, r.value));
+  return [...byDate.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([date, value]) => ({ date, value }));
+}
+
+/** Kacheln Sitting-Rising-Test und Einbeinstand: Einordnung ohne Perzentil (wie am PC). */
+function srtTile(series) {
+  const F = D.functionTests;
+  const current = series.at(-1) ?? null;
+  return {
+    key: "srt",
+    label: "Sitting-Rising-Test",
+    unit: "Pkt.",
+    decimals: 1,
+    current,
+    currentNote: "bester Versuch",
+    series,
+    higherIsBetter: true,
+    flat: 0.5,
+    rank: null,
+    assessment: current ? F.srtAssessment(current.value) : null,
+    source: F.SRT_SOURCE,
+    caveat: F.SRT_CAVEAT,
+    metricId: F.FUNCTION_TEST_METRICS.srt,
+  };
+}
+
+function stanceTile(series, profile) {
+  const F = D.functionTests;
+  const current = series.at(-1) ?? null;
+  return {
+    key: "stance",
+    label: "Einbeinstand",
+    unit: "s",
+    decimals: 0,
+    current,
+    currentNote: "Augen offen",
+    series,
+    higherIsBetter: true,
+    flat: 2,
+    rank: null,
+    assessment: current ? F.stanceAssessment(current.value, ageOn(profile, current.date), sexOf(profile)) : null,
+    source: F.STANCE_SOURCE,
+    caveat: F.STANCE_CAVEAT,
+    metricId: F.FUNCTION_TEST_METRICS.stance,
+  };
 }
 
 function normTile(key, label, unit, decimals, table, series, current, currentNote, profile, flat, metricId) {
@@ -136,7 +189,9 @@ export function rankHtml(text) {
 }
 
 function tileHtml(tile) {
-  const cls = tile.rank ? LEVEL_CLASS[tile.rank.level] : "is-none";
+  const level = tile.rank?.level ?? tile.assessment?.level ?? null;
+  const cls = level ? LEVEL_CLASS[level] : "is-none";
+  const levelLabel = tile.rank ? LG().NORM_LEVEL_LABELS[tile.rank.level] : (tile.assessment?.label ?? null);
   // Tippen auf die Kachel öffnet den Verlauf der Messgröße (Griffkraft: Werte erfassen → Fitness)
   const open = tile.metricId ? `data-go="body-metric" data-arg="${esc(tile.metricId)}"` : `data-act="lng-grip"`;
   const body = tile.current
@@ -146,7 +201,9 @@ function tileHtml(tile) {
         tile.rank
           ? `<div class="lng-tile__bar" role="img" aria-label="${Math.round(tile.rank.betterThan)} von 100"><span class="lng-tile__marker" style="left:${Math.min(98, Math.max(2, tile.rank.betterThan))}%"></span></div>
         ${rankHtml(tile.rank.text)}`
-          : `<p class="muted small">${
+          : tile.assessment
+            ? `<p class="lng-tile__rank small">${esc(tile.assessment.text)}</p>`
+            : `<p class="muted small">${
               tile.key === "muscle"
                 ? "Für Waagenwerte gibt es keine vergleichbare Altersnorm – entscheidend ist, dass sie hält oder steigt."
                 : "Für die Einordnung fehlen Geschlecht oder Geburtsdatum im Profil."
@@ -156,7 +213,7 @@ function tileHtml(tile) {
     : `<p class="muted small">Noch kein Wert – antippen zum Erfassen.</p>`;
   return `<article class="lng-tile ${cls}">
     <button class="lng-tile__open" ${open} aria-label="${esc(tile.label)}: Verlauf und Erfassen">
-      <span class="lng-tile__head"><span class="lng-tile__title">${esc(D.softHyphenate(tile.label))}</span>${tile.rank ? `<span class="lng-tile__level">${esc(LG().NORM_LEVEL_LABELS[tile.rank.level])}</span>` : ""}</span>
+      <span class="lng-tile__head"><span class="lng-tile__title">${esc(D.softHyphenate(tile.label))}</span>${levelLabel ? `<span class="lng-tile__level">${esc(levelLabel)}</span>` : ""}</span>
       ${body}
     </button>
     ${masterclassLinkHtml(tile.label, { withText: true }) ? `<div class="lng-tile__mc">${masterclassLinkHtml(tile.label, { withText: true })}</div>` : ""}
@@ -195,6 +252,13 @@ export function longevityData(db, analytes, draws, day) {
       caveat: "Muskelmasse von Körperfettwaagen (BIA) eignet sich für den eigenen Verlauf, nicht für den Vergleich mit Studiendaten.",
       metricId: M.muscleMass,
     },
+    srtTile(bestSeriesOf(db, D.functionTests.FUNCTION_TEST_METRICS.srt)),
+    stanceTile(bestSeriesOf(db, D.functionTests.FUNCTION_TEST_METRICS.stance), profile),
+    (() => {
+      const F = D.functionTests;
+      const sr = bestSeriesOf(db, F.FUNCTION_TEST_METRICS.sitReach);
+      return normTile("sitreach", "Sit-and-Reach", "cm", 1, F.SIT_REACH_NORMS, sr, sr.at(-1) ?? null, "bester Versuch", profile, 1, F.FUNCTION_TEST_METRICS.sitReach);
+    })(),
   ];
   const labRows = L.LONGEVITY_LABS.map(({ id, why }) => {
     const analyte = analytes.find((a) => a.id === id);

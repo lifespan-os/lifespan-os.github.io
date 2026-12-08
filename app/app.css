@@ -255,6 +255,8 @@ details.livetext[open] > * + * { margin-top: 10px; }
 #body-form { display: grid; gap: 10px; }
 #body-form h3, #body-form p { margin: 0; }
 .body-sub { margin: 12px 0 2px; font-size: .84rem; font-weight: 600; color: var(--muted); }
+/* Blutdruck: klarer Trennstrich zum Abschnitt darüber (wie PC, 08.12.2026) */
+.body-sub--bp { margin-top: 16px; padding-top: 12px; border-top: 2px solid var(--fg); }
 .latest { display: grid; }
 .latest-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline;
   width: 100%; padding: 9px 2px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; cursor: pointer; }
@@ -1310,6 +1312,13 @@ main[data-day-swipe] { touch-action: pan-y pinch-zoom; }
 .hero__macro b { font-family: var(--display); font-size: 1.25rem; }
 .hero__macro span { color: var(--on-navy-muted); }
 @media (max-width: 350px) { .hero__num { font-size: 3.8rem; } .top--hero .top__hero { padding-right: 84px; } .top--hero::before { width: 76px; height: 120px; } }
+/* Geplante Termine eines Plantags: erst nach Tippen auf das Kalendersymbol sichtbar */
+.plan-day-slots { margin: 4px 0 6px; }
+.plan-day-slots > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); font-size: .9rem; cursor: pointer; list-style: none; }
+.plan-day-slots > summary::-webkit-details-marker { display: none; }
+.plan-day-slots__count { font-variant-numeric: tabular-nums; }
+.plan-day-slots[open] > summary { color: var(--blue); border-color: var(--blue); }
+.plan-day-slots > p { margin: 6px 0 0; }
 .watch-ex summary { list-style: none; cursor: pointer; }
 .watch-ex summary::-webkit-details-marker { display: none; }
 .watch-ex[open] summary { margin-bottom: 6px; }
@@ -1803,6 +1812,10 @@ body.is-searching main.wrap:has(.food-search) { padding-bottom: 100vh; }
 
 /* 1.64.0: Kleingedrucktes hinter dem Info-Symbol neben der Kartenüberschrift (infonotes.js) */
 .card .is-in-info { display: none; }
+/* 1.260.0: Hinweise außerhalb von Karten – eigenes ⓘ an ihrer Stelle, Antippen klappt den Text dort auf */
+.is-in-info:not(.is-open-info) { display: none; }
+.is-in-info.is-open-info { display: block; margin: 6px 0; padding: 8px 10px; border-left: 3px solid var(--orange); border-radius: 8px; background: var(--surface-2); color: var(--fg); }
+.card-info__btn--page { margin: 0 0 0 -4px; }
 .card.info-open .is-in-info { display: block; margin: 8px 0 0; padding: 8px 10px; border-left: 3px solid var(--orange); border-radius: 8px; background: var(--surface-2); color: var(--fg); }
 .card.info-open .card-info.is-in-info .card__note { color: var(--fg); }
 .card__note--over { color: var(--orange-text); font-weight: 600; }
@@ -4243,3 +4256,23 @@ html[data-arranging] .card-collapse { display: none; }
 .wk__tile--mobility .wk__label, .wk__tile--mobility .wk__value { color: var(--kind-mobility); }
 .wk__bar-m { background: var(--kind-mobility); }
 .wo-kind--mobility { color: var(--kind-mobility); background: color-mix(in srgb, var(--kind-mobility) 14%, transparent); }
+
+/* 1.260.0: Kernwerte-Raster in Prime (primecore.js, wie PrimeCoreGrid.tsx am PC 1.0.323) */
+.prime-core { display: grid; gap: 10px; }
+.prime-core__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.prime-core__head h3 { margin: 0; }
+.prime-core__count { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.prime-core__bar { width: 72px; height: 8px; border-radius: 999px; background: linear-gradient(to right, var(--orange) calc(var(--share, 0) * 100%), var(--line) 0); }
+.prime-core__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.prime-core__grid > li { display: flex; }
+.prime-core__tile { display: grid; justify-items: start; align-content: start; gap: 2px; width: 100%; min-height: 66px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--fg); text-align: left; font: inherit; }
+.prime-core__tile.is-ok { border-left: 4px solid var(--ok); }
+.prime-core__tile.is-open { border-color: var(--orange); background: color-mix(in srgb, var(--orange) 12%, var(--surface)); }
+.prime-core__tile.is-selected { outline: 2px solid var(--orange); outline-offset: 1px; }
+.prime-core__label, .prime-core__meta { color: var(--muted); font-size: .78rem; overflow-wrap: anywhere; }
+.prime-core__value { font-weight: 700; font-size: 1rem; overflow-wrap: anywhere; }
+.prime-core__edit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px; border: 2px solid var(--orange); border-radius: 12px; }
+.prime-core__edit input { width: 6.5rem; flex: 0 0 6.5rem; }
+.prime-core__scale-label { flex-basis: 100%; font-weight: 600; }
+.prime-core__scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; flex: 1 1 100%; }
+.prime-core__error { margin: 0; color: var(--danger); }

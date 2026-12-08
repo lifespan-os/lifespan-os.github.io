@@ -61,7 +61,7 @@ export function plansTab() {
             (day) => `<div class="meal-block"><div class="wo-head"><h4>${esc(day.name)}</h4>${
               !plan.archived && day.exercises.length ? `<button class="btn sm" data-act="train-start-plan-day" data-arg="${esc(day.id)}" ${S.active ? "disabled" : ""}>▶ Training starten</button>` : ""
             }</div>
-            ${(day.slots ?? []).length ? `<p class="muted small">🗓 ${esc(day.slots.map(describeSlot).join(" · "))}</p>` : ""}
+            ${(day.slots ?? []).length ? `<details class="plan-day-slots"><summary title="Geplante Termine anzeigen" aria-label="Geplante Termine anzeigen (${day.slots.length})"><span aria-hidden="true">🗓</span><span class="plan-day-slots__count">${day.slots.length}</span></summary><p class="muted small">${esc(day.slots.map(describeSlot).join(" · "))}</p></details>` : ""}
             ${day.notes ? `<p class="muted small">${esc(day.notes)}</p>` : ""}
             ${
               day.exercises.length

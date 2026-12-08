@@ -20,6 +20,7 @@ import { openItemsNow, phoneTab } from "./openitems.js";
 import { withCarbCycle } from "./carbcycle.js";
 import { autoAttrs, autoSaveHtml } from "./autosave.js";
 import { isPrime } from "./primemode.js";
+import { primeCoreHtml } from "./primecore.js";
 
 let X = null; // { S, buildDb, rerender, today }
 
@@ -1130,6 +1131,7 @@ const PRIME_BAND = { high: "verdict--high", normal: "verdict--normal", low: "ver
  * Overview in Prime (1.219.0, wie PrimeOverview.tsx am PC 1.0.285, Variante C): Erholungswert mit einem Satz
  * (Einordnung und Farbe nur mit Einwilligung), Schlaf, HRV und Gewicht, die Tagesliste Training und Ernährung
  * plus Supplemente und ein Hinweis des Tages. Fest, ohne eigene Anpassung.
+ * Seit 1.260.0 (wie PC 1.0.323) steht darüber das Kernwerte-Raster (primecore.js, nur für heute).
  */
 function primeOverviewHtml(db, data, widgets, date, isToday) {
   const { todayInput } = todayInputOf(data, widgets, isToday);
@@ -1156,7 +1158,7 @@ function primeOverviewHtml(db, data, widgets, date, isToday) {
       : "Noch kein Erholungswert – Schlaf, HRV oder Einschätzung fehlen.";
   const line = (key, state, label, value) =>
     `<li class="ov-today__line is-${state}"><span class="ov-today__label">${esc(label)}</span><span class="ov-today__value">${esc(value)}</span></li>`;
-  return `<div class="prime-today">
+  return `<div class="prime-today">${isToday ? primeCoreHtml(db, data, todayInput) : ""}
     <section class="card card--recovery prime-hero"><h3>${isToday ? "Heute" : esc(D.formatDate(date))}</h3>
       <div class="verdict prime-hero__verdict ${consent && v.band ? PRIME_BAND[v.band] : ""}">
         <span class="verdict__score" role="img" aria-label="${v.score !== null ? `Erholungswert ${v.score} von 100` : "Kein Erholungswert"}">${v.score ?? "–"}</span>

@@ -2561,13 +2561,13 @@ function volumeBreakdown(sets2) {
   }
   return result;
 }
-function formatKg(kg2) {
-  const rounded = Math.round(kg2 * 100) / 100;
+function formatKg(kg3) {
+  const rounded = Math.round(kg3 * 100) / 100;
   const decimals = Math.min(2, neededDecimals(rounded));
   return `${formatNumber(rounded, decimals)} kg`;
 }
-function formatVolume(kg2) {
-  return `${formatNumber(kg2, Number.isInteger(kg2) || kg2 >= 1e3 ? 0 : 1)} kg`;
+function formatVolume(kg3) {
+  return `${formatNumber(kg3, Number.isInteger(kg3) || kg3 >= 1e3 ? 0 : 1)} kg`;
 }
 function volumeFormula(sets2) {
   const b = volumeBreakdown(sets2);
@@ -2749,13 +2749,13 @@ function profileRecords(log) {
   for (const key of PROFILE_KEYS) {
     let best = null;
     for (const s of log) {
-      const kg2 = profileWeight(s, key);
-      if (s.isWarmup || kg2 === null || kg2 <= 0 || s.reps === null || s.reps <= 0) continue;
-      if (best === null || kg2 > best.value || kg2 === best.value && s.reps > best.reps) {
+      const kg3 = profileWeight(s, key);
+      if (s.isWarmup || kg3 === null || kg3 <= 0 || s.reps === null || s.reps <= 0) continue;
+      if (best === null || kg3 > best.value || kg3 === best.value && s.reps > best.reps) {
         best = {
-          value: kg2,
+          value: kg3,
           reps: s.reps,
-          display: `${formatKg(kg2)} \xD7 ${s.reps}`,
+          display: `${formatKg(kg3)} \xD7 ${s.reps}`,
           date: s.date,
           workoutId: s.workoutId
         };
@@ -4108,8 +4108,8 @@ function referenceGroup(profile, date) {
       reason: "Hinterlegt sind die Referenzwerte f\xFCr Erwachsene ab 19 Jahren."
     };
   }
-  const band = age < 25 ? "19" : age < 51 ? "25" : age < 65 ? "51" : "65";
-  return { ok: true, group: `${profile.sex === "male" ? "m" : "f"}${band}`, age };
+  const band2 = age < 25 ? "19" : age < 51 ? "25" : age < 65 ? "51" : "65";
+  return { ok: true, group: `${profile.sex === "male" ? "m" : "f"}${band2}`, age };
 }
 var UNIT_FACTOR = { g: 1e6, mg: 1e3, \u00B5g: 1, mcg: 1 };
 function convertAmount(value2, from, to) {
@@ -32031,8 +32031,8 @@ function bandFor(table2, sex, age) {
   if (hit2) return hit2;
   return age < (bands[0]?.ageMin ?? 0) ? bands[0] ?? null : bands.at(-1) ?? null;
 }
-function bandLabel(band) {
-  return band.ageMax === null ? `${band.ageMin}+ Jahre` : `${band.ageMin}\u2013${band.ageMax - 1} Jahre`;
+function bandLabel(band2) {
+  return band2.ageMax === null ? `${band2.ageMin}+ Jahre` : `${band2.ageMin}\u2013${band2.ageMax - 1} Jahre`;
 }
 function percentileOf(points2, value2) {
   const first = points2[0];
@@ -32067,12 +32067,12 @@ function levelOfRank(betterThan) {
 }
 function assess(table2, sex, age, value2) {
   if (!sex || age === null || !Number.isFinite(value2)) return null;
-  const band = bandFor(table2, sex, age);
-  if (!band) return null;
-  const { percentile, clamped } = percentileOf(band.points, value2);
+  const band2 = bandFor(table2, sex, age);
+  if (!band2) return null;
+  const { percentile, clamped } = percentileOf(band2.points, value2);
   const betterThan = table2.higherIsBetter ? percentile : 100 - percentile;
-  const median6 = band.points.find(([p]) => p === 50)?.[1] ?? NaN;
-  return { percentile, betterThan, level: levelOfRank(betterThan), band, median: median6, clamped };
+  const median6 = band2.points.find(([p]) => p === 50)?.[1] ?? NaN;
+  return { percentile, betterThan, level: levelOfRank(betterThan), band: band2, median: median6, clamped };
 }
 function rankText(result, sex) {
   const group = `${sex === "male" ? "der M\xE4nner" : "der Frauen"} ${bandLabel(result.band)}`;
@@ -37752,9 +37752,9 @@ function parsePolarExportEntry(name, content) {
     case "calendar":
       for (const w of arr(obj(v).weights)) {
         const date = datePart(obj(w).date);
-        const kg2 = obj(w).weight;
-        if (date && typeof kg2 === "number" && Number.isFinite(kg2))
-          out.weights.push({ date, kg: round14(kg2) });
+        const kg3 = obj(w).weight;
+        if (date && typeof kg3 === "number" && Number.isFinite(kg3))
+          out.weights.push({ date, kg: round14(kg3) });
       }
       break;
   }
@@ -43749,7 +43749,7 @@ var APP_FAQ = [
     area: "Erste Schritte",
     device: "beide",
     question: "Was bedeuten Prime und Charged?",
-    answer: "Zwei Ansichten der ganzen App. Charged zeigt alles. Prime ist ruhiger: Erfassen bleibt vollst\xE4ndig, Auswertungen, Diagramme und Zusatzreiter sind ausgeblendet. Umschalten am PC in der Kopfzeile neben \u201ESuchen\u201C oder unter Settings \u2192 Darstellung, am Handy im Men\xFC unter \u201ESuchen\u201C. Die Wahl gilt je Ger\xE4t.",
+    answer: "Zwei Ansichten der ganzen App. Charged zeigt alles. Prime zeigt nur das Grundlegende: Erfassen bleibt, Auswertungen, Diagramme und Zusatzreiter sind ausgeblendet \u2013 seit 1.0.323 auch Training \u2192 Datenbank und Stage, Body \u2192 Lebensstil und Messgr\xF6\xDFen, in Health alles au\xDFer Blutabnahmen und Terminen, im Tagebuch \u201EBallaststoffe, Zucker, Salz\u201C und im Men\xFC Superhuman und iCoach.me (Superhuman erscheint wieder, solange eine HRT-Gabe f\xE4llig ist). Umschalten am PC in der Kopfzeile neben \u201ESuchen\u201C oder unter Settings \u2192 Darstellung, am Handy im Men\xFC unter \u201ESuchen\u201C. Die Wahl gilt je Ger\xE4t.",
     keywords: ["prime", "charged", "ansicht", "einfach", "reduziert", "modus"]
   },
   {
@@ -43993,6 +43993,31 @@ var APP_FAQ = [
     question: "Warum steht ein geplantes Training nach dem Training nicht mehr im Kalender?",
     answer: "Seit 1.0.322 gilt ein geplanter Termin als erledigt, wenn am selben Tag eine Einheit aus diesem Trainingstag gestartet wurde oder gleich hei\xDFt. Er steht dann im Pl\xE4ne-Kalender und in Checklisten \u2192 Wochen-/Monats\xFCbersicht nur einmal da \u2013 abgehakt als erfasste Einheit \u2013 statt geplant und erfasst nebeneinander. Noch nicht durchgef\xFChrte Termine bleiben gestrichelt stehen.",
     keywords: ["geplant", "erledigt", "abgehakt", "kalender", "doppelt", "plan"]
+  },
+  {
+    id: "prime-kernwerte",
+    area: "Overview",
+    device: "beide",
+    question: "Was zeigt das Kernwerte-Raster in Prime?",
+    answer: "Seit 1.0.323 steht in Prime oben auf \u201EHeute\u201C ein Raster mit zehn Kernwerten: Schlaf, HRV, Ruhepuls, Schritte, Gewicht, Erholung, Eiwei\xDF, Training, Blutdruck und Alkohol. Gr\xFCn hei\xDFt heute vorhanden (oft automatisch von der Uhr), orange hei\xDFt, der Wert fehlt heute. Gewicht, Blutdruck und Erholung tr\xE4gst du direkt in der Kachel ein; die \xFCbrigen Kacheln \xF6ffnen ihre Seite. Der Blutdruck z\xE4hlt eine Woche, das Gewicht nur am selben Tag. Erholung ist deine Selbsteinsch\xE4tzung unter Recovery, Alkohol kommt aus den Lebensmitteln im Tagebuch (mit BLS-Bezug).",
+    keywords: ["prime", "kernwerte", "kacheln", "check-in", "raster", "heute", "zwei minuten"]
+  },
+  {
+    id: "funktionstests-longevity",
+    area: "Body & Longevity",
+    device: "beide",
+    question: "Wie trage ich Sitting-Rising-Test, Einbeinstand und Sit-and-Reach ein?",
+    answer: "Seit 1.0.323 gibt es drei Funktionstests als Messgr\xF6\xDFen unter Fitness: Sitting-Rising-Test (0 bis 10 Punkte in halben Punkten), Einbeinstand (Sekunden, Augen offen, bester von drei Versuchen) und Sit-and-Reach (cm, Fu\xDFsohlen bei 26 cm). Du tr\xE4gst sie unter Body & Longevity \u2192 Erfassen ein. Im \xDCberblick zeigt jede Kachel Wert, Verlauf und Einordnung: Sit-and-Reach gegen Menschen gleichen Alters und Geschlechts, der Einbeinstand mit dem 10-Sekunden-Test und dem Mittel deiner Altersgruppe, der Sitting-Rising-Test nach den Punktgruppen einer Sterblichkeitsstudie. Wie getestet wird und die Quellen stehen in jeder Kachel unter \u24D8.",
+    keywords: [
+      "funktionstest",
+      "sitting-rising",
+      "sitz-steh",
+      "einbeinstand",
+      "balance",
+      "sit-and-reach",
+      "beweglichkeit",
+      "longevity"
+    ]
   },
   {
     id: "cardio-live-aufzeichnen",
@@ -55221,14 +55246,14 @@ function dietState(inp) {
   });
   const balanceKcal = balances.length >= 5 ? avg(balances) : null;
   const protein = days3.length >= 5 ? avg(days3.map((d) => d.proteinG)) : null;
-  const kg2 = weightNow ?? weights.at(-1)?.value ?? null;
+  const kg3 = weightNow ?? weights.at(-1)?.value ?? null;
   return {
     weightNow,
     weightBefore,
     lossPctWeek,
     balanceKcal,
     balanceDays: balances.length,
-    proteinPerKg: protein !== null && kg2 ? protein / kg2 : null,
+    proteinPerKg: protein !== null && kg3 ? protein / kg3 : null,
     inDiet: lossPctWeek !== null && lossPctWeek >= DIET_LIMITS.dietLossPctWeek || balanceKcal !== null && balanceKcal <= DIET_LIMITS.dietBalanceKcal
   };
 }
@@ -55481,8 +55506,8 @@ function stepsInDiet(inp) {
   const mBefore = avg(before) ?? 0;
   const diff = mNow - mBefore;
   const s = dietState(inp);
-  const kg2 = s.weightNow ?? metricByDay(inp.measurements, WEIGHT_METRIC_ID).at(-1)?.value ?? null;
-  const kcal3 = kg2 ? diff * kg2 * KCAL_PER_STEP_AND_KG : null;
+  const kg3 = s.weightNow ?? metricByDay(inp.measurements, WEIGHT_METRIC_ID).at(-1)?.value ?? null;
+  const kcal3 = kg3 ? diff * kg3 * KCAL_PER_STEP_AND_KG : null;
   const rows3 = [
     { label: "Schritte (\xD8 letzte 14 Tage)", value: F5(mNow), note: `${now.length} Tage` },
     { label: "Schritte (\xD8 14 Tage davor)", value: F5(mBefore), note: `${before.length} Tage` },
@@ -55490,7 +55515,7 @@ function stepsInDiet(inp) {
       {
         label: "Unterschied im Verbrauch",
         value: `${formatSigned(kcal3, 0)} kcal je Tag`,
-        note: `bei ${F5(kg2 ?? 0, 1)} kg`
+        note: `bei ${F5(kg3 ?? 0, 1)} kg`
       }
     ] : [],
     ...dietRows(s)
@@ -55540,13 +55565,13 @@ function energyAvailability(inp) {
   );
   const fat2 = fats.at(-1);
   const kgs = valuesIn(weights, shiftDays(t, -6), t);
-  const kg2 = kgs.length ? avg(kgs) : weights.at(-1)?.value ?? null;
-  if (!fat2 || !kg2)
+  const kg3 = kgs.length ? avg(kgs) : weights.at(-1)?.value ?? null;
+  if (!fat2 || !kg3)
     return noData(
       base,
       "F\xFCr die fettfreie Masse fehlen Gewicht und ein K\xF6rperfett-Wert der letzten 60 Tage."
     );
-  const ffm = kg2 * (1 - fat2.value / 100);
+  const ffm = kg3 * (1 - fat2.value / 100);
   const energy = new Map(inp.energy.map((e) => [e.date, e]));
   const from = shiftDays(t, -EA_LIMITS.days);
   const days3 = completeDays(inp, from, shiftDays(t, -1)).flatMap((d) => {
@@ -55574,7 +55599,7 @@ function energyAvailability(inp) {
     {
       label: "Fettfreie Masse",
       value: `${F5(ffm, 1)} kg`,
-      note: `${F5(kg2, 1)} kg bei ${F5(fat2.value, 1)} % K\xF6rperfett (${formatDate(fat2.date)})`
+      note: `${F5(kg3, 1)} kg bei ${F5(fat2.value, 1)} % K\xF6rperfett (${formatDate(fat2.date)})`
     }
   ];
   const summary = `Energieverf\xFCgbarkeit ${F5(ea)} kcal je kg fettfreier Masse und Tag (Mittel aus ${days3.length} Tagen).`;
@@ -56233,8 +56258,8 @@ function plateau(inp) {
     const balance2 = balances.length >= 5 ? avg(balances) : null;
     if (balance2 !== null)
       add(balance2 <= PLATEAU.deficitKcal, `Bilanz ${formatSigned(balance2, 0)} kcal`, "kcal");
-    const kg2 = avg(valuesIn(weights, from, t)) ?? weights.at(-1)?.value ?? null;
-    const protein = days3.length >= 5 && kg2 ? (avg(days3.map((d) => d.proteinG)) ?? 0) / kg2 : null;
+    const kg3 = avg(valuesIn(weights, from, t)) ?? weights.at(-1)?.value ?? null;
+    const protein = days3.length >= 5 && kg3 ? (avg(days3.map((d) => d.proteinG)) ?? 0) / kg3 : null;
     if (protein !== null)
       add(protein < DIET_LIMITS.proteinMinPerKg, `Eiwei\xDF ${F8(protein, 1)} g/kg`, "protein");
     const nights = inp.sleep.filter((s) => s.date >= from && s.date <= t).map((s) => s.sleepMin);
@@ -57220,32 +57245,32 @@ function dayVerdict(inp) {
   const r2 = inp.readiness;
   const score2 = inp.day?.score ?? null;
   const brakes = [];
-  let band = score2 !== null ? scoreBand(score2) : r2.level ? FROM_LEVEL[r2.level] : null;
-  if (band !== null) {
+  let band2 = score2 !== null ? scoreBand(score2) : r2.level ? FROM_LEVEL[r2.level] : null;
+  if (band2 !== null) {
     for (const f of r2.factors) {
       if ((f.key === "load" || f.key === "grip") && f.level === "low") {
-        band = DOWN[band];
+        band2 = DOWN[band2];
         brakes.push(`${f.label}: ${f.text}`);
       }
     }
     if (inp.hrvRule) {
-      band = "low";
+      band2 = "low";
       brakes.push(
         `HRV ${formatNumber(inp.hrvRule.value, 0)} ms \u2013 ${formatNumber(Math.abs(inp.hrvRule.change) * 100, 0)} % unter dem Mittel der 7 Vortage (${formatNumber(inp.hrvRule.baseline, 0)} ms)`
       );
     }
   }
   const ongoing = (inp.advice ?? []).filter((a2) => a2.status === "act" && VERDICT_ONGOING_IDS.includes(a2.id)).map((a2) => ({ id: a2.id, title: a2.title, basis: a2.basis }));
-  const label = band ? BAND_LABELS[band] : "Noch keine Tagesaussage";
+  const label = band2 ? BAND_LABELS[band2] : "Noch keine Tagesaussage";
   const scoreText = score2 !== null ? ` Erholungswert ${score2} von 100.` : "";
-  const headline = band ? `${label}.${scoreText}${brakes.length ? ` Gebremst durch: ${brakes.join("; ")}.` : ""}` : "F\xFCr eine Tagesaussage fehlen noch Werte (mindestens zwei Bereiche aus HRV, Ruhepuls, Schlaf und Selbsteinsch\xE4tzung).";
+  const headline = band2 ? `${label}.${scoreText}${brakes.length ? ` Gebremst durch: ${brakes.join("; ")}.` : ""}` : "F\xFCr eine Tagesaussage fehlen noch Werte (mindestens zwei Bereiche aus HRV, Ruhepuls, Schlaf und Selbsteinsch\xE4tzung).";
   return {
     date: inp.date,
     score: score2,
-    band,
+    band: band2,
     label,
     headline,
-    action: band ? VERDICT_ACTIONS[band] : null,
+    action: band2 ? VERDICT_ACTIONS[band2] : null,
     factors: r2.factors,
     brakes,
     missing: r2.missing,
@@ -58061,11 +58086,13 @@ __export(appMode_exports, {
   DEFAULT_APP_MODE: () => DEFAULT_APP_MODE,
   PRIME_BODY_METRICS: () => PRIME_BODY_METRICS,
   PRIME_CARDS: () => PRIME_CARDS,
+  PRIME_HIDDEN_AREAS: () => PRIME_HIDDEN_AREAS,
   PRIME_HIDDEN_SUBS: () => PRIME_HIDDEN_SUBS,
   PRIME_HIDDEN_TABS: () => PRIME_HIDDEN_TABS,
   PRIME_OWN_VIEW: () => PRIME_OWN_VIEW,
   parseAppMode: () => parseAppMode,
   primeCards: () => primeCards,
+  primeHiddenAreas: () => primeHiddenAreas,
   primeShowsCard: () => primeShowsCard,
   primeSubFor: () => primeSubFor,
   primeSubs: () => primeSubs,
@@ -58082,12 +58109,17 @@ var DEFAULT_APP_MODE = "charged";
 function parseAppMode(raw, fallback = DEFAULT_APP_MODE) {
   return raw === "prime" || raw === "charged" ? raw : fallback;
 }
+var PRIME_HIDDEN_AREAS = ["superhuman", "icoach"];
+function primeHiddenAreas(mode, hrtDue = false) {
+  if (mode !== "prime") return /* @__PURE__ */ new Set();
+  return new Set(PRIME_HIDDEN_AREAS.filter((a2) => !(hrtDue && a2 === "superhuman")));
+}
 var PRIME_OWN_VIEW = /* @__PURE__ */ new Set(["overview", "insights"]);
 var PRIME_HIDDEN_TABS = {
-  training: ["cardio"],
+  training: ["cardio", "database", "stage"],
   nutrition: ["history"],
-  body: ["dashboard", "protocols"],
-  health: ["trend", "heart", "report"]
+  body: ["dashboard", "protocols", "lifestyle", "metrics"],
+  health: ["trend", "heart", "report", "glucose", "lifetime", "import", "analytes"]
 };
 var PRIME_HIDDEN_SUBS = {
   training: ["review"]
@@ -58108,7 +58140,7 @@ var PRIME_CARDS = {
     "list"
   ],
   sleep: ["prime-summary", "entries"],
-  diary: ["totals", "water", "extras", "fasttrack", "meals", "caffeine", "supplements"]
+  diary: ["totals", "water", "fasttrack", "meals", "caffeine", "supplements"]
 };
 var PRIME_BODY_METRICS = [
   WEIGHT_METRIC_ID,
@@ -58204,6 +58236,304 @@ function primeHint(openLabels, action) {
     return more > 0 ? `Noch offen: ${first} (und ${more} weitere)` : `Noch offen: ${first}`;
   }
   return "F\xFCr heute ist alles erfasst.";
+}
+
+// src/domain/coreValues.ts
+var coreValues_exports = {};
+__export(coreValues_exports, {
+  BP_DIA_METRIC_ID: () => BP_DIA_METRIC_ID,
+  BP_SYS_METRIC_ID: () => BP_SYS_METRIC_ID,
+  BP_VALID_DAYS: () => BP_VALID_DAYS,
+  CORE_TOTAL: () => CORE_TOTAL,
+  WEIGHT_METRIC_ID: () => WEIGHT_METRIC_ID,
+  checkBloodPressure: () => checkBloodPressure,
+  coreValues: () => coreValues
+});
+var BP_SYS_METRIC_ID = "00000000-0000-7000-8000-000000000014";
+var BP_DIA_METRIC_ID = "00000000-0000-7000-8000-000000000015";
+var BP_VALID_DAYS = 7;
+var CORE_TOTAL = 10;
+var OPEN = "offen";
+function daysBetween7(from, to) {
+  const a2 = Date.parse(`${from}T00:00:00Z`);
+  const b = Date.parse(`${to}T00:00:00Z`);
+  if (Number.isNaN(a2) || Number.isNaN(b)) return Number.POSITIVE_INFINITY;
+  return Math.round((b - a2) / 864e5);
+}
+function kg2(v) {
+  return `${formatNumber(v, 1)} kg`;
+}
+function coreValues(i) {
+  const tiles = [];
+  const add = (t) => tiles.push(t);
+  const sleepOk = i.sleepMin !== null && i.sleepMin > 0;
+  add({
+    key: "sleep",
+    label: "Schlaf",
+    value: sleepOk ? formatDuration(i.sleepMin) : OPEN,
+    meta: "letzte Nacht",
+    ok: sleepOk,
+    edit: null,
+    link: { section: "sleep" }
+  });
+  add({
+    key: "hrv",
+    label: "HRV",
+    value: i.hrvMs !== null ? `${formatNumber(i.hrvMs, 0)} ms` : OPEN,
+    meta: "Nachtwert",
+    ok: i.hrvMs !== null,
+    edit: null,
+    link: { section: "recovery" }
+  });
+  add({
+    key: "rhr",
+    label: "Ruhepuls",
+    value: i.restingHr !== null ? `${formatNumber(i.restingHr, 0)} /min` : OPEN,
+    meta: "Nachtwert",
+    ok: i.restingHr !== null,
+    edit: null,
+    link: { section: "recovery" }
+  });
+  const stepsOk = i.steps !== null && i.steps > 0;
+  add({
+    key: "steps",
+    label: "Schritte",
+    value: stepsOk ? formatNumber(i.steps, 0) : OPEN,
+    meta: stepsOk && i.stepGoal !== null && i.stepGoal > 0 ? `Ziel ${formatNumber(i.stepGoal, 0)}` : stepsOk ? "l\xE4uft" : "noch keine",
+    ok: stepsOk,
+    edit: null,
+    link: { section: "training", tab: "neat" }
+  });
+  const weightToday = i.weight !== null && i.weight.date === i.date;
+  add({
+    key: "weight",
+    label: "Gewicht",
+    value: weightToday ? kg2(i.weight.value) : OPEN,
+    meta: weightToday ? "heute" : i.weight ? `zuletzt ${kg2(i.weight.value)}` : "noch kein Wert",
+    ok: weightToday,
+    edit: "weight",
+    link: { section: "body" }
+  });
+  add({
+    key: "readiness",
+    label: "Erholung",
+    value: i.readiness !== null ? `${formatNumber(i.readiness, 0)} / 10` : OPEN,
+    meta: i.readiness !== null ? "deine Einsch\xE4tzung" : "wie f\xFChlst du dich?",
+    ok: i.readiness !== null,
+    edit: "readiness",
+    link: { section: "recovery" }
+  });
+  const ate = i.mealCount > 0;
+  add({
+    key: "protein",
+    label: "Eiwei\xDF",
+    value: ate ? `${formatNumber(i.proteinG ?? 0, 0)}${i.proteinTarget ? ` / ${formatNumber(i.proteinTarget, 0)}` : ""} g` : OPEN,
+    meta: ate ? "aus dem Tagebuch" : "noch keine Mahlzeit",
+    ok: ate,
+    edit: null,
+    link: { section: "nutrition" }
+  });
+  const doneCount = i.training.done.length;
+  add({
+    key: "training",
+    label: "Training",
+    value: doneCount > 0 ? `${i.training.done[0]}${doneCount > 1 ? ` +${doneCount - 1}` : ""}` : i.training.plannedToday ? "geplant" : "kein Training geplant",
+    meta: doneCount > 0 ? "erledigt" : i.training.plannedToday ? i.training.plannedToday : "Ruhetag",
+    ok: doneCount > 0 || !i.training.plannedToday,
+    edit: null,
+    link: { section: "training" }
+  });
+  const bpAge = i.bp ? daysBetween7(i.bp.date, i.date) : Number.POSITIVE_INFINITY;
+  const bpOk = bpAge >= 0 && bpAge < BP_VALID_DAYS;
+  add({
+    key: "bp",
+    label: "Blutdruck",
+    value: bpOk && i.bp ? `${formatNumber(i.bp.sys, 0)}/${formatNumber(i.bp.dia, 0)}` : "f\xE4llig",
+    meta: bpOk ? bpAge === 0 ? "heute" : `vor ${bpAge} ${bpAge === 1 ? "Tag" : "Tagen"}` : "einmal pro Woche",
+    ok: bpOk,
+    edit: "bp",
+    link: { section: "body" }
+  });
+  add({
+    key: "alcohol",
+    label: "Alkohol",
+    value: ate && i.alcoholG !== null ? `${formatNumber(i.alcoholG, 0)} g` : OPEN,
+    meta: ate ? "aus dem Tagebuch" : "noch keine Mahlzeit",
+    ok: ate && i.alcoholG !== null,
+    edit: null,
+    link: { section: "nutrition" }
+  });
+  return { tiles, done: tiles.filter((t) => t.ok).length, total: CORE_TOTAL };
+}
+function checkBloodPressure(sys, dia) {
+  if (sys === null || dia === null) return "Bitte beide Werte eintragen.";
+  if (sys < 60 || sys > 260) return "Systolisch zwischen 60 und 260 mmHg.";
+  if (dia < 30 || dia > 160) return "Diastolisch zwischen 30 und 160 mmHg.";
+  if (dia >= sys) return "Der diastolische Wert muss kleiner als der systolische sein.";
+  return null;
+}
+
+// src/domain/functionTests.ts
+var functionTests_exports = {};
+__export(functionTests_exports, {
+  FUNCTION_TEST_METRICS: () => FUNCTION_TEST_METRICS,
+  FUNCTION_TEST_METRIC_ROWS: () => FUNCTION_TEST_METRIC_ROWS,
+  SIT_REACH_NORMS: () => SIT_REACH_NORMS,
+  SRT_CAVEAT: () => SRT_CAVEAT,
+  SRT_SOURCE: () => SRT_SOURCE,
+  SRT_URL: () => SRT_URL,
+  STANCE_CAVEAT: () => STANCE_CAVEAT,
+  STANCE_NORMS: () => STANCE_NORMS,
+  STANCE_SOURCE: () => STANCE_SOURCE,
+  STANCE_URL: () => STANCE_URL,
+  srtAssessment: () => srtAssessment,
+  srtGroup: () => srtGroup,
+  stanceAssessment: () => stanceAssessment,
+  validSrtScore: () => validSrtScore
+});
+var FUNCTION_TEST_METRICS = {
+  srt: "00000000-0000-7000-8000-000000000044",
+  stance: "00000000-0000-7000-8000-000000000045",
+  sitReach: "00000000-0000-7000-8000-000000000046"
+};
+var FUNCTION_TEST_METRIC_ROWS = [
+  {
+    id: FUNCTION_TEST_METRICS.srt,
+    name: "Sitting-Rising-Test",
+    unit: "Punkte",
+    category: "fitness",
+    min_value: 0,
+    max_value: 10,
+    decimals: 1,
+    position: 42,
+    builtin: 1,
+    archived: 0,
+    description: "Ohne Hilfe auf den Boden setzen und wieder aufstehen. Je 5 Punkte f\xFCr Hinsetzen und Aufstehen; jede St\xFCtze kostet 1 Punkt, Wackeln 0,5 Punkte. Bester Versuch, 0 bis 10 in halben Punkten."
+  },
+  {
+    id: FUNCTION_TEST_METRICS.stance,
+    name: "Einbeinstand",
+    unit: "s",
+    category: "fitness",
+    min_value: 0,
+    max_value: 120,
+    decimals: 0,
+    position: 43,
+    builtin: 1,
+    archived: 0,
+    description: "Auf einem Bein stehen, Augen offen, H\xE4nde an den H\xFCften. Bester von drei Versuchen in Sekunden (f\xFCr den Vergleich h\xF6chstens 45). Ab 10 Sekunden gilt der 10-Sekunden-Test als geschafft."
+  },
+  {
+    id: FUNCTION_TEST_METRICS.sitReach,
+    name: "Sit-and-Reach",
+    unit: "cm",
+    category: "fitness",
+    min_value: -30,
+    max_value: 80,
+    decimals: 1,
+    position: 44,
+    builtin: 1,
+    archived: 0,
+    description: "Rumpfbeuge im Sitzen mit gestreckten Beinen: Reichweite der Fingerspitzen auf dem Kasten bzw. Lineal, die Fu\xDFsohlen liegen bei 26 cm. Bester von zwei Versuchen."
+  }
+];
+var P112 = [5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95];
+var band = (ageMin, ageMax, values) => ({
+  ageMin,
+  ageMax,
+  points: P112.map((p, i) => [p, values[i] ?? Number.NaN])
+});
+var SIT_REACH_NORMS = {
+  key: "sit_reach",
+  higherIsBetter: true,
+  source: "Canadian Health Measures Survey 2016\u20132017, Hoffmann et al., Health Reports 2019",
+  url: "https://doi.org/10.25318/82-003-x201901000002-eng",
+  caveat: "Gemessen wie im kanadischen Survey: Sitz-und-Reich-Kasten, Fu\xDFsohlen bei 26 cm, beide H\xE4nde langsam nach vorn, bester von zwei Versuchen. Mit einem Lineal liegen die Fu\xDFsohlen bei 26 cm. Werte gibt es nur bis 69 Jahre; ab 70 vergleicht die App mit 65\u201369.",
+  bands: {
+    male: [
+      band(18, 20, [8.8, 11.7, 15.6, 18.7, 21.6, 24.5, 27.4, 30.3, 33.4, 37.1, 39.8]),
+      band(20, 25, [8.9, 11.7, 15.5, 18.7, 21.7, 24.6, 27.5, 30.4, 33.5, 37.2, 39.9]),
+      band(25, 30, [8.8, 11.6, 15.4, 18.6, 21.6, 24.5, 27.4, 30.3, 33.4, 37.1, 39.7]),
+      band(30, 35, [8.7, 11.5, 15.3, 18.4, 21.3, 24.2, 27, 29.9, 32.9, 36.6, 39.3]),
+      band(35, 40, [8.6, 11.3, 15.1, 18.2, 21, 23.8, 26.5, 29.3, 32.3, 36, 38.6]),
+      band(40, 45, [8.4, 11.1, 14.9, 17.8, 20.6, 23.3, 25.9, 28.6, 31.6, 35.2, 37.8]),
+      band(45, 50, [8.2, 10.9, 14.6, 17.5, 20.1, 22.7, 25.3, 27.9, 30.7, 34.3, 36.9]),
+      band(50, 55, [8, 10.7, 14.3, 17.1, 19.7, 22.1, 24.6, 27.1, 29.8, 33.4, 36]),
+      band(55, 60, [7.8, 10.5, 14, 16.7, 19.2, 21.5, 23.9, 26.3, 28.9, 32.4, 35.1]),
+      band(60, 65, [7.6, 10.3, 13.7, 16.4, 18.7, 20.9, 23.1, 25.5, 28, 31.4, 34.1]),
+      band(65, 70, [7.4, 10.1, 13.4, 16, 18.2, 20.3, 22.4, 24.6, 27.1, 30.5, 33.1])
+    ],
+    female: [
+      band(18, 20, [14.6, 18.6, 23.1, 26.3, 28.8, 31.1, 33.3, 35.7, 38.5, 42.4, 45.6]),
+      band(20, 25, [14.4, 18.3, 22.9, 26.1, 28.7, 31.1, 33.5, 36, 38.8, 42.6, 45.7]),
+      band(25, 30, [14.1, 17.9, 22.5, 25.8, 28.5, 31.1, 33.7, 36.2, 39.1, 42.9, 45.8]),
+      band(30, 35, [13.8, 17.5, 22, 25.4, 28.3, 31, 33.7, 36.4, 39.3, 43, 45.7]),
+      band(35, 40, [13.5, 17, 21.4, 24.8, 27.8, 30.7, 33.5, 36.2, 39.2, 42.8, 45.4]),
+      band(40, 45, [13, 16.4, 20.8, 24.2, 27.3, 30.2, 33.1, 35.9, 38.8, 42.3, 44.8]),
+      band(45, 50, [12.5, 15.8, 20.1, 23.5, 26.6, 29.6, 32.5, 35.4, 38.3, 41.7, 44.1]),
+      band(50, 55, [12, 15.3, 19.6, 23, 26.1, 29.1, 32, 34.9, 37.8, 41.1, 43.5]),
+      band(55, 60, [11.6, 14.9, 19.2, 22.6, 25.8, 28.8, 31.7, 34.6, 37.5, 40.9, 43.2]),
+      band(60, 65, [11.3, 14.7, 19.1, 22.5, 25.7, 28.8, 31.7, 34.6, 37.6, 41, 43.4]),
+      band(65, 70, [11.1, 14.5, 19, 22.6, 25.8, 28.9, 31.8, 34.7, 37.7, 41.3, 43.8])
+    ]
+  }
+};
+var STANCE_NORMS = [
+  { ageMin: 18, ageMax: 40, male: 44.4, female: 45.1 },
+  { ageMin: 40, ageMax: 50, male: 41.6, female: 42.1 },
+  { ageMin: 50, ageMax: 60, male: 41.5, female: 40.9 },
+  { ageMin: 60, ageMax: 70, male: 33.8, female: 30.4 },
+  { ageMin: 70, ageMax: 80, male: 25.9, female: 16.7 },
+  { ageMin: 80, ageMax: null, male: 8.7, female: 10.6 }
+];
+var STANCE_SOURCE = "Springer et al., J Geriatr Phys Ther 2007 (Altersgruppen); Ara\xFAjo et al., Br J Sports Med 2022 (10-Sekunden-Test)";
+var STANCE_URL = "https://doi.org/10.1136/bjsports-2021-105360";
+var STANCE_CAVEAT = "Auf einem Bein stehen, Augen offen, H\xE4nde an den H\xFCften, das andere Bein angehoben ohne das Standbein zu ber\xFChren; gez\xE4hlt wird, bis der Fu\xDF aufsetzt oder sich bewegt. Bester von drei Versuchen, h\xF6chstens 45 Sekunden. 10-Sekunden-Test: In einer Studie mit 1.702 Menschen von 51 bis 75 Jahren hatten jene, die keine 10 Sekunden schafften, nach Ber\xFCcksichtigung von Alter, Geschlecht und Vorerkrankungen ein um 84 % h\xF6heres Sterberisiko.";
+function stanceAssessment(seconds, age, sex) {
+  const passed10 = seconds >= 10;
+  const row2 = age !== null ? STANCE_NORMS.find((r2) => age >= r2.ageMin && (r2.ageMax === null || age < r2.ageMax)) : null;
+  const groupMean = row2 && sex ? row2[sex] : null;
+  const parts2 = [passed10 ? "10-Sekunden-Test geschafft" : "10-Sekunden-Test nicht geschafft"];
+  if (groupMean !== null) {
+    parts2.push(`Mittel deiner Altersgruppe: ${formatNumber(groupMean, 1)} s`);
+  }
+  const compared = Math.min(seconds, 45);
+  let level = null;
+  let label = passed10 ? "10 s geschafft" : "unter 10 s";
+  if (!passed10) level = "low";
+  else if (groupMean !== null) {
+    level = compared >= groupMean ? "good" : "below";
+    label = compared >= groupMean ? "\xFCber dem Mittel" : "unter dem Mittel";
+  }
+  return { passed10, groupMean, level, label, text: parts2.join(" \xB7 ") };
+}
+var SRT_SOURCE = "Brito et al., Eur J Prev Cardiol 2014 (Sterblichkeit); Ara\xFAjo et al., Eur J Prev Cardiol 2020 (Referenzwerte, 6.141 Erwachsene)";
+var SRT_URL = "https://doi.org/10.1177/2047487319847004";
+var SRT_CAVEAT = "Ohne Hilfe auf den Boden setzen und wieder aufstehen, barfu\xDF. Je 5 Punkte f\xFCr Hinsetzen und Aufstehen; jede St\xFCtze (Hand, Unterarm, Knie, Seite des Beins, Hand auf dem Knie) kostet 1 Punkt, Wackeln 0,5 Punkte. Gewertet wird der beste Versuch. In einer Studie mit Menschen von 51 bis 80 Jahren hatten jene mit 0\u20133 Punkten ein 5- bis 6-fach h\xF6heres Sterberisiko als jene mit 8\u201310 Punkten. Die Autoren empfehlen, mindestens den Median der eigenen Alters- und Geschlechtsgruppe zu erreichen.";
+function srtGroup(score2) {
+  if (score2 >= 8) return "8-10";
+  if (score2 >= 6) return "6-7.5";
+  if (score2 >= 3.5) return "3.5-5.5";
+  return "0-3";
+}
+var SRT_TEXT = {
+  "8-10": "Gruppe 8\u201310: die g\xFCnstigste Gruppe der Studie",
+  "6-7.5": "Gruppe 6\u20137,5: mittleres Risiko in der Studie",
+  "3.5-5.5": "Gruppe 3,5\u20135,5: erh\xF6htes Risiko in der Studie",
+  "0-3": "Gruppe 0\u20133: deutlich erh\xF6htes Risiko in der Studie"
+};
+function validSrtScore(score2) {
+  return score2 >= 0 && score2 <= 10 && Number.isInteger(score2 * 2);
+}
+var SRT_LEVEL = {
+  "8-10": { level: "good", label: "g\xFCnstig" },
+  "6-7.5": { level: "average", label: "mittel" },
+  "3.5-5.5": { level: "below", label: "erh\xF6ht" },
+  "0-3": { level: "low", label: "deutlich erh\xF6ht" }
+};
+function srtAssessment(score2) {
+  const group = srtGroup(score2);
+  return { group, ...SRT_LEVEL[group], text: SRT_TEXT[group] };
 }
 
 // src/domain/chestStrap.ts
@@ -59191,10 +59521,10 @@ var DayCollector = class {
     if (count2 === null || count2 < 0) return;
     this.steps.set(date, Math.max(this.steps.get(date) ?? 0, Math.round(count2)));
   }
-  addWeight(date, kg2, at = 0) {
-    if (kg2 === null || kg2 <= 0) return;
+  addWeight(date, kg3, at = 0) {
+    if (kg3 === null || kg3 <= 0) return;
     const prev = this.weight.get(date);
-    if (!prev || at >= prev.at) this.weight.set(date, { at, kg: kg2 });
+    if (!prev || at >= prev.at) this.weight.set(date, { at, kg: kg3 });
   }
   get size() {
     return this.days().length;
@@ -59374,8 +59704,8 @@ async function parseApple(file, onProgress) {
       case "HKQuantityTypeIdentifierBodyMass": {
         const v = num8(a2.value);
         if (v === null) return;
-        const kg2 = a2.unit === "lb" ? v * 0.45359237 : a2.unit === "g" ? v / 1e3 : v;
-        c.addWeight(localDate(start), kg2, start.getTime());
+        const kg3 = a2.unit === "lb" ? v * 0.45359237 : a2.unit === "g" ? v / 1e3 : v;
+        c.addWeight(localDate(start), kg3, start.getTime());
         return;
       }
     }
@@ -60059,11 +60389,11 @@ async function parseWithings(files) {
       const date = localDate(at);
       const time2 = localTime2(at);
       if (kind === "weight") {
-        const kg2 = num8(col(r2, "weight"));
-        c.addWeight(date, kg2, at.getTime());
+        const kg3 = num8(col(r2, "weight"));
+        c.addWeight(date, kg3, at.getTime());
         const fat2 = num8(col(r2, "fat mass"));
-        if (kg2 && fat2 && fat2 > 0 && fat2 < kg2) {
-          keep({ date, time: time2, metric: "fatPct", value: Math.round(fat2 / kg2 * 1e3) / 10 });
+        if (kg3 && fat2 && fat2 > 0 && fat2 < kg3) {
+          keep({ date, time: time2, metric: "fatPct", value: Math.round(fat2 / kg3 * 1e3) / 10 });
         }
       } else {
         const sys = num8(col(r2, "systolic"));
@@ -63587,6 +63917,7 @@ export {
   connMatrix_exports as connMatrix,
   connWeightJump_exports as connWeightJump,
   connections_exports as connections,
+  coreValues_exports as coreValues,
   countAfterClick,
   countValues,
   coverage,
@@ -63662,6 +63993,7 @@ export {
   formatSigned,
   formatSupplementAmount,
   formatWeekdayDate,
+  functionTests_exports as functionTests,
   geminiMeal_exports as geminiMeal,
   geminiSearch_exports as geminiSearch,
   getChoiceOnlyMealNames,

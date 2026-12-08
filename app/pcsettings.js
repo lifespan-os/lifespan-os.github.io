@@ -289,7 +289,7 @@ export const METHOD_TOPICS = [
   ["circumference", "Umfänge"],
   ["vital", "Vitalwerte"],
   ["bloodPressure", "Blutdruck"],
-  ["fitness", "VO2max"],
+  ["fitness", "VO2max & Funktionstests"],
   ["grip", "Griffkraft"],
   ["sleep", "Schlaf"],
 ];

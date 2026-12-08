@@ -28,6 +28,7 @@ import { goalActions } from "./goalsui.js";
 import { blsActions } from "./blsui.js";
 import { offActions } from "./offui.js";
 import { overviewActions } from "./overview.js";
+import { primeCoreActions } from "./primecore.js";
 import { parityActions } from "./parity.js";
 import { logsActions } from "./logs.js";
 import { insightsActions } from "./insightsview.js";
@@ -84,6 +85,7 @@ export const actions = {
   ...blsActions,
   ...offActions,
   ...overviewActions,
+  ...primeCoreActions,
   ...parityActions,
   ...bodyParityActions,
   ...posingActions,

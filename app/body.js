@@ -654,7 +654,7 @@ export function viewBodyEntry() {
         ${entryMetaHtml(d, sec.category, sec.category)}
         ${sec.groups
           .map(
-            (g) => `${g.label ? `<p class="body-sub">${esc(g.label)}</p>` : ""}${g.metrics.some((m) => B.sectionKeyOf(m) === "bp") ? entryMetaHtml(d, "bp", sec.category) : ""}${g.metrics
+            (g) => `${g.label ? `<p class="body-sub${g.metrics.some((m) => B.sectionKeyOf(m) === "bp") ? " body-sub--bp" : ""}">${esc(g.label)}</p>` : ""}${g.metrics.some((m) => B.sectionKeyOf(m) === "bp") ? entryMetaHtml(d, "bp", sec.category) : ""}${g.metrics
               .map((m) => {
                 const last = (all.get(m.id) ?? []).find((v) => v.row.date < d.date);
                 const hint = B.metricHint(m);

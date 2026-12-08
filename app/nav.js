@@ -68,7 +68,13 @@ let hiddenSections = new Set();
 export function setHiddenSections(ids) {
   hiddenSections = new Set(ids);
 }
-const shown = (s) => !hiddenSections.has(s.id);
+// Prime (08.12.2026, wie PC): Superhuman und iCoach.me nicht im Menü (`D.appMode.primeHiddenAreas`)
+let primeHidden = new Set();
+export function setPrimeHidden(ids) {
+  primeHidden = new Set(ids);
+}
+const shown = (s) => !hiddenSections.has(s.id) && !primeHidden.has(s.id);
+// Suche und Insights richten sich wie am PC nur nach Secret Protocols
 export const sectionHidden = (id) => hiddenSections.has(id);
 
 /** Bereich einer Ansicht (für die Markierung im Menü). */
@@ -98,7 +104,7 @@ export function drawerHtml({ view, arg, open, esc, back = null, marks = null, mo
     <button class="drawer__search" data-act="gs-open">${icon("search")}<span>Suchen …</span></button>
     ${mode ? `<div class="drawer__mode">${mode}</div>` : ""}
     <ul>
-      ${SECTIONS.filter((s) => !s.header && shown(s)).map(
+      ${SECTIONS.filter((s) => !s.header && (shown(s) || s.id === current)).map(
         (s) => `<li><button class="drawer__item ${s.id === current ? "active" : ""} ${s.view ? "" : "pc-only"}${mk(s.id)?.alert ? " is-alert" : ""}" data-act="menu-go" data-arg="${s.id}"${markAttrs(mk(s.id), esc)} ${mk(s.id) ? `aria-label="${esc(markLabel(s.label, mk(s.id)))}"` : ""} ${s.id === current ? 'aria-current="page"' : ""}>
           ${icon(s.id)}<span>${esc(s.label)}</span>${s.view ? "" : `<small>PC</small>`}${markDot(mk(s.id))}</button></li>`,
       ).join("")}
@@ -176,7 +182,7 @@ export function tabbarHtml({ view, arg, back = null, quickOpen = false, slots = 
 /** Punkt an „Mehr“: offene Bereiche, die nicht auf der Leiste liegen */
 function moreMark(marks, main) {
   if (!marks) return null;
-  const rest = [...marks.entries()].filter(([id]) => !main.includes(id) && !hiddenSections.has(id));
+  const rest = [...marks.entries()].filter(([id]) => !main.includes(id) && !hiddenSections.has(id) && !primeHidden.has(id));
   if (!rest.length) return null;
   const n = rest.reduce((a, [, m]) => a + m.count, 0);
   return { count: n, title: `${n} offen in weiteren Bereichen`, tab: null };

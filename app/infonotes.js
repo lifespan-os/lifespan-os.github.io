@@ -20,6 +20,7 @@ const SKIP_SELECTOR = "details, dialog, [role='dialog']";
 const INTERACTIVE = "input, select, textarea";
 const HIDDEN = "is-in-info";
 const BTN = "card-info__btn";
+const PAGE_BTN = "card-info__btn--page";
 
 const ICON = `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>`;
 
@@ -71,6 +72,22 @@ export function infoNotesOf(card) {
 }
 
 /**
+ * Hinweise außerhalb von Karten (1.260.0, wie PC 1.0.323): eigenes ⓘ an ihrer Stelle; Antippen klappt den
+ * Text dort auf. Gleiche Ausnahmen wie in Karten.
+ */
+export function pageNotesOf(root) {
+  const result = [];
+  root.querySelectorAll(NOTE_SELECTOR).forEach((el) => {
+    if (el.closest(".card")) return;
+    if (el.closest(SKIP_SELECTOR)) return;
+    if (el.querySelector(INTERACTIVE)) return;
+    if (el.parentElement?.closest(NOTE_SELECTOR)) return;
+    result.push(el);
+  });
+  return result;
+}
+
+/**
  * Lange Listen mit `data-limit-rows="20"` (1.65.0, z. B. Training → Einheiten): Die ersten 20 Einträge
  * sind sichtbar, der Rest liegt in einem eigenen Rollbereich.
  */
@@ -116,8 +133,24 @@ export function enhanceInfo(root) {
       heading.append(button);
     }
   });
+  pageNotesOf(root).forEach((note) => {
+    keep.add(note);
+    if (!note.classList.contains(HIDDEN)) note.classList.add(HIDDEN);
+    const prev = note.previousElementSibling;
+    if (prev?.classList.contains(PAGE_BTN)) return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `${BTN} ${PAGE_BTN}`;
+    button.setAttribute("aria-expanded", "false");
+    button.setAttribute("aria-label", "Zusatzinformationen");
+    button.innerHTML = ICON;
+    note.before(button);
+  });
   root.querySelectorAll(`.${HIDDEN}`).forEach((el) => {
     if (!keep.has(el)) el.classList.remove(HIDDEN);
+  });
+  root.querySelectorAll(`.${PAGE_BTN}`).forEach((b) => {
+    if (!keep.has(b.nextElementSibling)) b.remove();
   });
   limitRows(root);
 }
@@ -149,6 +182,13 @@ export function initInfoNotes(root) {
       if (btn) {
         e.preventDefault();
         e.stopPropagation();
+        if (btn.classList.contains(PAGE_BTN)) {
+          const note = btn.nextElementSibling;
+          const open = btn.getAttribute("aria-expanded") !== "true";
+          note?.classList.toggle("is-open-info", open);
+          btn.setAttribute("aria-expanded", String(open));
+          return;
+        }
         const card = btn.closest(".card");
         const open = !card.classList.contains("info-open");
         card.classList.toggle("info-open", open);

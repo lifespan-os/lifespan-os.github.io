@@ -209,3 +209,25 @@ test("Ersatzwerte für Ruhepuls und HRV (1.252.0, wie PC 1.0.313)", async () => 
   const kept = B.saveValue(c, B.emptyBodyLocal(), { metricId: id(18), date: "2026-11-12", value: 53, method: B.ESTIMATE_METHOD, notes: "Ersatzwert: kein Nightly Recharge" }, { uuid, now });
   assert.deepEqual([kept.row.method, kept.row.notes], [B.ESTIMATE_METHOD, "Ersatzwert: kein Nightly Recharge"]);
 });
+
+test("Funktionstests (1.260.0, wie PC Migration 0102): fehlende Messgrößen ergänzen, archivierte bleiben weg", () => {
+  const rows = (list) => (t) => (t === "body_metric" ? list : []);
+  const old = B.bodyFromRows(rows([{ id: B.builtinMetricId(1), name: "Gewicht", unit: "kg", position: 1, archived: 0 }]));
+  const ids = old.metrics.map((m) => m.id);
+  for (const n of [44, 45, 46]) assert.ok(ids.includes(B.builtinMetricId(n)));
+  assert.equal(old.metrics.find((m) => m.id === B.builtinMetricId(44)).name, "Sitting-Rising-Test");
+  assert.equal(old.metrics.find((m) => m.id === B.builtinMetricId(46)).min_value, -30);
+  // am PC archiviert: nicht wieder einblenden
+  const archived = B.bodyFromRows(rows([{ id: B.builtinMetricId(45), name: "Einbeinstand", unit: "s", position: 43, archived: 1 }]));
+  assert.ok(!archived.metrics.some((m) => m.id === B.builtinMetricId(45)));
+  assert.ok(archived.metrics.some((m) => m.id === B.builtinMetricId(44)));
+});
+
+test("Funktionstests auch in gespeicherten Daten aus älterem Stand ergänzen (1.260.0)", () => {
+  const cat = { body: { metrics: [{ id: B.builtinMetricId(1), name: "Gewicht", position: 1 }] }, pc: { body_metric: [{ id: B.builtinMetricId(46), name: "Sit-and-Reach" }] } };
+  const out = B.withFunctionTestMetrics(cat);
+  const ids = out.body.metrics.map((m) => m.id);
+  assert.deepEqual(ids, [B.builtinMetricId(1), B.builtinMetricId(44), B.builtinMetricId(45)]);
+  assert.equal(B.withFunctionTestMetrics(out), out);
+  assert.equal(B.withFunctionTestMetrics(null), null);
+});

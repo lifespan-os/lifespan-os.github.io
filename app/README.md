@@ -3629,3 +3629,18 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Konten mit PC bekommen die Geräte mit der nächsten Datei vom PC.
 - **Maschinenbilder:** Nachtrag mit den Hoist-Bildern (Import/Export → Maschinenbilder → „Alle laden“).
 - `sw.js` 1.259.0, damit das neue Startpaket geladen wird.
+
+## Version 1.260.0 (08.12.2026): Prime schlanker, Kernwerte-Raster, Funktionstests (wie PC 1.0.323)
+
+- **Prime-Kernwerte** (`primecore.js`, Regeln `D.coreValues`): oben auf „Heute“ zehn Kacheln – Schlaf, HRV,
+  Ruhepuls, Schritte, Gewicht, Erholung, Eiweiß, Training, Blutdruck, Alkohol; Gewicht, Blutdruck und Erholung direkt
+  in der Kachel eintragen.
+- **Prime nur das Grundlegende** (`D.appMode`): ohne Training → Datenbank und Stage, Body → Lebensstil und
+  Messgrößen, Health nur Blutabnahmen und Termine, Tagebuch ohne „Ballaststoffe, Zucker, Salz“, Menü ohne
+  Superhuman und iCoach.me (`nav.js` `setPrimeHidden`; Superhuman bleibt bei fälliger HRT-Gabe).
+- **Funktionstests** (`longevityview.js`, `D.functionTests`): Sitting-Rising-Test, Einbeinstand, Sit-and-Reach als
+  Kacheln im Überblick; Messgrößen ergänzt `bodydata.js` (`withFunctionTestMetrics`), solange die Daten aus einem
+  älteren Stand stammen. Startpaket Schema 102.
+- Geplante Termine eines Plantags erst nach Tipp auf 🗓 (`trainingplans.js`); Hinweise außerhalb von Karten hinter ⓘ
+  (`infonotes.js`); Trennstrich über „Blutdruck“ (`body.js`).
+- `sw.js` 1.260.0.

@@ -3620,3 +3620,12 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   1. Weihnachtstag (DE) am 25.12.2026“), unter „Nächste Hormongabe“ – wie am PC – die nächste Gabe je Präparat laut
   bisherigem Abstand. Am PC stand die nächste Gabe bisher unter der letzten Zeile und wirkte dadurch wie ein Teil
   von „Feiertag morgen“; sie steht jetzt direkt unter ihrer eigenen Zeile.
+
+## Version 1.259.0 (08.12.2026): Hersteller Hoist im Startpaket
+
+- **Startpaket** (`startpaket.json`, mit `scripts/tools/handy/startpaket-erzeugen.py` neu erzeugt): Schema 101,
+  3.322 Maschinen (+93 Hoist Fitness: Commercial Freeweight, ROC-IT Selectorized, Club Line, ROC-IT Plate Loaded,
+  HD Dual, Multi-Jungle, LeMond Series), 56 Lebensmittel, 212 Übungen, 140 Sportarten. Gilt für neue Konten ohne PC;
+  Konten mit PC bekommen die Geräte mit der nächsten Datei vom PC.
+- **Maschinenbilder:** Nachtrag mit den Hoist-Bildern (Import/Export → Maschinenbilder → „Alle laden“).
+- `sw.js` 1.259.0, damit das neue Startpaket geladen wird.

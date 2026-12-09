@@ -94,7 +94,9 @@ export function pageNotesOf(root) {
 export function limitRows(root) {
   for (const list of root.querySelectorAll("[data-limit-rows]")) {
     const n = Number(list.dataset.limitRows) || 20;
-    const items = [...list.children].filter((c) => c.offsetParent !== null || c.getClientRects().length);
+    // `data-limit-sel` (1.265.0): Einträge tiefer in der Liste zählen (Einheiten nach Tagen gruppiert)
+    const pool = list.dataset.limitSel ? [...list.querySelectorAll(list.dataset.limitSel)] : [...list.children];
+    const items = pool.filter((c) => c.offsetParent !== null || c.getClientRects().length);
     if (items.length <= n) {
       list.classList.remove("is-limited");
       list.style.maxHeight = "";

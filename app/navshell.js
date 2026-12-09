@@ -1,4 +1,5 @@
 // LIFESPAN OS Mobil – Menü, untere Leiste, Tastatur und Neuzeichnen mit Bildlauf (aus app.js, 1.74.0).
+import { resetTransientState } from "./tabreset.js";
 import { appMode, modeSwitchHtml } from "./primemode.js";
 import * as D from "./pcdomain.js";
 import * as N from "./nutrition.js";
@@ -166,6 +167,8 @@ navRoot.addEventListener("click", (ev) => {
     S.quickOpen = false;
     return actions["tabs-fold"](el);
   }
+  // Regel 1.265.0: Bereich, der schon offen ist → Offenes abbrechen (Startreiter wie bisher)
+  if ((el.dataset.act === "tabbar-go" || el.dataset.act === "menu-go") && SECTIONS.find((x) => x.id === el.dataset.arg)?.view === S.view) resetTransientState(S);
   if (el.dataset.act === "tabbar-go") {
     S.menuOpen = false;
     S.quickOpen = false;

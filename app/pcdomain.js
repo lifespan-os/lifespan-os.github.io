@@ -23068,9 +23068,9 @@ function splitHeaderUnit(header3) {
   const h = clean(header3);
   const square = /^(.*?)\s*\[([^\]]+)\]$/.exec(h);
   if (square) return { name: clean(square[1] ?? ""), unit: clean(square[2] ?? "") };
-  const round11 = /^(.*?)\s*\(([^)]+)\)$/.exec(h);
-  if (round11 && /[/%µ]|^(mg|g|ng|pg|µg|u|iu|ie|mmol|nmol|pmol|mu)\b/i.test(round11[2] ?? "")) {
-    return { name: clean(round11[1] ?? ""), unit: clean(round11[2] ?? "") };
+  const round16 = /^(.*?)\s*\(([^)]+)\)$/.exec(h);
+  if (round16 && /[/%µ]|^(mg|g|ng|pg|µg|u|iu|ie|mmol|nmol|pmol|mu)\b/i.test(round16[2] ?? "")) {
+    return { name: clean(round16[1] ?? ""), unit: clean(round16[2] ?? "") };
   }
   return { name: h, unit: "" };
 }
@@ -35205,11 +35205,11 @@ function describeNorm(norm8) {
 var averageKg = (leftKg, rightKg) => Math.round((leftKg + rightKg) / 2 * 10) / 10;
 var markerPosition = (percentile) => Math.min(99, Math.max(1, percentile));
 function levelLimitsKg(norm8) {
-  const round11 = (n3) => Math.round(n3 * 10) / 10;
+  const round16 = (n3) => Math.round(n3 * 10) / 10;
   return {
     p10: norm8.p10_kg,
-    p25: round11(norm8.mean_kg - 0.6745 * norm8.sd_kg),
-    p75: round11(norm8.mean_kg + 0.6745 * norm8.sd_kg),
+    p25: round16(norm8.mean_kg - 0.6745 * norm8.sd_kg),
+    p75: round16(norm8.mean_kg + 0.6745 * norm8.sd_kg),
     p90: norm8.p90_kg
   };
 }
@@ -44635,7 +44635,7 @@ var APP_FAQ = [
     area: "Training",
     device: "beide",
     question: "Wie starte ich ein Training?",
-    answer: "Unter Training \u2192 Einheiten startet der Hauptknopf \u201EHeute: \u2026 starten\u201C den vorgeschlagenen Trainingstag (ein geplanter Termin geht vor); ohne Plan hei\xDFt er \u201EFreies Training starten\u201C. Bei auff\xE4lliger HRV gibt es zus\xE4tzlich \u201ELeichter starten (\u221220 %)\u201C. Einen anderen Trainingstag, freies Training, Cardio oder Nachtragen findest du unter \u201EAnderes Training, Cardio oder nachtragen\u201C. Am Handy steht oben die Startkarte \u201EAls N\xE4chstes\u201C. Dann S\xE4tze mit Gewicht und Wiederholungen eintragen; am Ende \u201ETraining abschlie\xDFen\u201C.",
+    answer: "Unter Training \u2192 Einheiten steht oben die Startkarte mit dem n\xE4chsten Training (ein geplanter Termin geht vor) und der Erholung der Zielmuskeln; \u201ETraining starten\u201C startet es, ohne Plan hei\xDFt der Knopf \u201EFreies Training starten\u201C. Bei auff\xE4lliger HRV gibt es zus\xE4tzlich \u201ELeichter starten (\u221220 %)\u201C. Darunter stehen seit 1.0.328 vier Kacheln: \u201EAnderer Plan-Tag\u201C, \u201EFreies Training\u201C, \u201ENachtragen\u201C und \u201ECardio erfassen\u201C \u2013 am PC und am Handy gleich. Dann S\xE4tze mit Gewicht und Wiederholungen eintragen; am Ende \u201ETraining abschlie\xDFen\u201C.",
     keywords: ["workout", "einheit", "beginnen", "starten", "freies training"]
   },
   {
@@ -44699,7 +44699,7 @@ var APP_FAQ = [
     area: "Training",
     device: "beide",
     question: "Wie erfasse ich Cardio (Laufband, Rad, Rudern)?",
-    answer: "Unter Training \u2192 Einheiten \u2192 \u201EAnderes Training, Cardio oder nachtragen\u201C auf \u201ECardio erfassen\u201C klicken (am Handy die Kachel \u201ECardio\u201C). In der Einheit w\xE4hlst du die Cardio-\xDCbung und dann \u201ELive aufzeichnen\u201C (Puls per Bluetooth von Brustgurt, Uhr oder Armband) oder \u201ENachtragen\u201C. Je Block \u2013 jeder als eigene Karte \u2013 tr\xE4gst du Dauer und je nach Art Strecke, Watt, Frequenz, Stufe, Puls, RPE und kcal ein. Bei einer reinen Cardio-Einheit ergibt sich die Dauer aus den Bl\xF6cken und der Beginn wird zur\xFCckgerechnet; beides kannst du von Hand \xFCberschreiben. Cardio kann auch in jeder normalen Einheit stehen, z. B. zum Aufw\xE4rmen.",
+    answer: "Unter Training \u2192 Einheiten auf die Kachel \u201ECardio erfassen\u201C klicken (am Handy genauso). In der Einheit w\xE4hlst du die Cardio-\xDCbung und dann \u201ELive aufzeichnen\u201C (Puls per Bluetooth von Brustgurt, Uhr oder Armband) oder \u201ENachtragen\u201C. Je Block \u2013 jeder als eigene Karte \u2013 tr\xE4gst du Dauer und je nach Art Strecke, Watt, Frequenz, Stufe, Puls, RPE und kcal ein. Bei einer reinen Cardio-Einheit ergibt sich die Dauer aus den Bl\xF6cken und der Beginn wird zur\xFCckgerechnet; beides kannst du von Hand \xFCberschreiben. Cardio kann auch in jeder normalen Einheit stehen, z. B. zum Aufw\xE4rmen.",
     keywords: ["cardio", "ausdauer", "laufen", "laufband", "fahrrad", "ergometer", "rudern"]
   },
   {
@@ -44828,6 +44828,31 @@ var APP_FAQ = [
       "longevity",
       "erkl\xE4rgrafik",
       "anleitung"
+    ]
+  },
+  {
+    id: "reiter-zurueck",
+    area: "Erste Schritte",
+    device: "beide",
+    question: "Was passiert, wenn ich auf einen Reiter klicke, der schon offen ist?",
+    answer: "Seit 1.0.328 gilt: Ein Klick auf einen Reiter oder Unterreiter f\xFChrt immer direkt auf diesen Reiter zur\xFCck, auch wenn er schon offen ist. Alles, was gerade offen ist \u2013 eine Bearbeitung, eine Detailansicht, eine Auswahl oder ein aufgeklapptes Formular \u2013, wird abgebrochen; nicht Gespeichertes geht dabei verloren. Ein Klick auf den schon offenen Bereich im Men\xFC \xF6ffnet den ersten Reiter des Bereichs. Am PC und am Handy gleich.",
+    keywords: ["reiter", "tab", "zur\xFCck", "abbrechen", "neu laden", "zur\xFCcksetzen", "men\xFC"]
+  },
+  {
+    id: "split-meal",
+    area: "Ern\xE4hrung",
+    device: "beide",
+    question: "Wie teile ich eine Mahlzeit auf (Split Meal)?",
+    answer: "Im Mahlzeit-Editor hat seit 1.0.328 jede Zeile ein K\xE4stchen (beim \xD6ffnen alle angehakt). \u201ESplit Meal\u201C nimmt einen Anteil der angehakten Zeilen heraus: Der Hauptregler setzt alle auf denselben Prozentwert, jede Zeile l\xE4sst sich einzeln nachziehen. Tag und Uhrzeit w\xE4hlst du frei. \u201ESplit Meal anlegen und speichern\u201C legt immer eine neue Mahlzeit \u201ESplit Meal\u201C an (gibt es am Tag schon eine, \u201ESplit Meal 2\u201C, \u201ESplit Meal 3\u201C \u2026) und speichert den Rest in der aktuellen Mahlzeit. \u201EAus den Zutaten ein Gericht anlegen\u201C nimmt ebenfalls nur die angehakten Zeilen.",
+    keywords: [
+      "split meal",
+      "aufteilen",
+      "teilen",
+      "mahlzeit teilen",
+      "anteil",
+      "prozent",
+      "k\xE4stchen",
+      "gericht"
     ]
   },
   {
@@ -55329,6 +55354,8 @@ function suggestion(plans, plan, day2, lead, reason) {
     dayName: day2.name,
     button: `${lead}: ${dayLabel3(plans, plan, day2)} starten`,
     reason,
+    lead,
+    title: dayLabel3(plans, plan, day2),
     exerciseNames: day2.exercises.map((e) => e.exerciseName)
   };
 }
@@ -65396,6 +65423,119 @@ function exerciseCurve(e, ctx) {
   const c = energyCurve({ ...input, history });
   return c ? { ...c, spiroDate: null, assumed } : null;
 }
+
+// src/domain/mealSplit.ts
+var mealSplit_exports = {};
+__export(mealSplit_exports, {
+  MIN_FOOD_AMOUNT: () => MIN_FOOD_AMOUNT,
+  SPLIT_DEFAULT_PCT: () => SPLIT_DEFAULT_PCT,
+  SPLIT_MEAL_NAME: () => SPLIT_MEAL_NAME,
+  SPLIT_STEP: () => SPLIT_STEP,
+  clampPct: () => clampPct,
+  nextSplitMealName: () => nextSplitMealName,
+  splitAmount: () => splitAmount,
+  splitMealNumber: () => splitMealNumber,
+  splitShares: () => splitShares,
+  splitValues: () => splitValues,
+  validSplitTime: () => validSplitTime
+});
+var SPLIT_MEAL_NAME = "Split Meal";
+var SPLIT_DEFAULT_PCT = 50;
+var SPLIT_STEP = 5;
+var MIN_FOOD_AMOUNT = 0.1;
+var SPLIT_RE = /^split meal(?:\s+(\d+))?$/i;
+function splitMealNumber(name) {
+  const m = SPLIT_RE.exec((name ?? "").trim());
+  if (!m) return null;
+  return m[1] ? Number(m[1]) : 1;
+}
+function nextSplitMealName(existing) {
+  const used = existing.map(splitMealNumber).filter((n3) => n3 !== null);
+  if (used.length === 0) return SPLIT_MEAL_NAME;
+  return `${SPLIT_MEAL_NAME} ${Math.max(...used) + 1}`;
+}
+function clampPct(pct2) {
+  if (!Number.isFinite(pct2)) return 0;
+  return Math.min(100, Math.max(0, Math.round(pct2)));
+}
+var round11 = (v, decimals) => {
+  const f = 10 ** decimals;
+  return Math.round(v * f) / f;
+};
+function splitAmount(amount, pct2, decimals = 1) {
+  const p = clampPct(pct2);
+  if (!Number.isFinite(amount) || amount <= 0) return { part: 0, rest: 0 };
+  if (p >= 100) return { part: round11(amount, decimals), rest: 0 };
+  if (p <= 0) return { part: 0, rest: round11(amount, decimals) };
+  const part = round11(amount * p / 100, decimals);
+  return { part, rest: round11(amount - part, decimals) };
+}
+function splitValues(values, pct2) {
+  const part = {};
+  const rest = {};
+  for (const [key, v] of Object.entries(values)) {
+    const s = splitAmount(v, pct2, 3);
+    if (s.part > 0) part[key] = s.part;
+    if (s.rest > 0) rest[key] = s.rest;
+  }
+  return { part, rest };
+}
+function splitShares(keys, checked, master, overrides) {
+  const out = {};
+  for (const k of keys) {
+    out[k] = checked.has(k) ? clampPct(overrides[k] ?? master) : 0;
+  }
+  return out;
+}
+var validSplitTime = (time2) => /^([01]\d|2[0-3]):[0-5]\d$/.test(time2.trim());
+
+// src/domain/workoutDayGroups.ts
+var workoutDayGroups_exports = {};
+__export(workoutDayGroups_exports, {
+  dayGroupLabel: () => dayGroupLabel,
+  groupWorkoutDays: () => groupWorkoutDays,
+  shortDayLabel: () => shortDayLabel,
+  workoutLine: () => workoutLine
+});
+var SHORT_DAYS = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+function shortDayLabel(iso3) {
+  const [y, m, d] = iso3.split("-").map(Number);
+  const wd = SHORT_DAYS[new Date(y ?? 2e3, (m ?? 1) - 1, d ?? 1).getDay()] ?? "";
+  return `${wd} ${String(d).padStart(2, "0")}.${String(m).padStart(2, "0")}.`;
+}
+function dayGroupLabel(date, today) {
+  const short = shortDayLabel(date);
+  if (date === today) return `Heute \xB7 ${short}`;
+  if (date === addDaysIso(today, -1)) return `Gestern \xB7 ${short}`;
+  return date.slice(0, 4) === today.slice(0, 4) ? short : `${short}${date.slice(0, 4)}`;
+}
+function workoutLine(w) {
+  const parts2 = [
+    `${w.exerciseCount} ${w.exerciseCount === 1 ? "\xDCbung" : "\xDCbungen"}`,
+    `${w.setCount} ${w.setCount === 1 ? "Satz" : "S\xE4tze"}`
+  ];
+  if (w.volumeKg > 0) parts2.push(`${formatNumber(w.volumeKg, 0)} kg`);
+  if (w.durationMin !== null) parts2.push(`${w.durationMin} min`);
+  return parts2.join(" \xB7 ");
+}
+function groupWorkoutDays(rows3, today) {
+  const groups = [];
+  for (const row2 of rows3) {
+    let g2 = groups[groups.length - 1];
+    if (!g2 || g2.date !== row2.date) {
+      g2 = { date: row2.date, label: dayGroupLabel(row2.date, today), summary: "", rows: [] };
+      groups.push(g2);
+    }
+    g2.rows.push(row2);
+  }
+  for (const g2 of groups) {
+    const ws = g2.rows.flatMap((r2) => r2.kind === "workout" ? [r2.workout] : []);
+    if (!ws.length) continue;
+    const min2 = ws.reduce((s, w) => s + (w.durationMin ?? 0), 0);
+    g2.summary = `${ws.length} ${ws.length === 1 ? "Einheit" : "Einheiten"}${min2 > 0 ? ` \xB7 ${min2} min` : ""}`;
+  }
+  return groups;
+}
 export {
   AKH_REFERENCES,
   ANS_INFO,
@@ -65653,6 +65793,7 @@ export {
   mealPick_exports as mealPick,
   mealPlan_exports as mealPlan,
   mealQuick_exports as mealQuick,
+  mealSplit_exports as mealSplit,
   mealTypeLabel,
   mergePdfDocs,
   metActivities_exports as metActivities,
@@ -65816,6 +65957,7 @@ export {
   withDefaultRanges,
   withProteinFromWeight,
   workoutAutoTime_exports as workoutAutoTime,
+  workoutDayGroups_exports as workoutDayGroups,
   workoutDraft_exports as workoutDraft,
   workoutList_exports as workoutList,
   workoutTimeline_exports as workoutTimeline,

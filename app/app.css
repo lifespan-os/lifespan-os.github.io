@@ -2761,6 +2761,18 @@ button.sum-card__more { display: inline-flex; align-items: center; gap: 4px; mar
 .plt-sum span { display: block; font-size: .68rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
 .plt-sum b { font-size: 1.15rem; }
 .plt-dish-open { border-style: dashed; margin-top: 8px; }
+/* Kästchen je Zeile und Split Meal (1.265.0, wie PC 1.0.328) */
+.plt-row__check { width: 20px; height: 20px; margin: 0; accent-color: var(--orange); }
+.plt-row:has(> .plt-row__check) { grid-template-columns: 22px auto minmax(0, 1fr) 30px; }
+.plt-row:has(> .plt-row__check) > .plt-row__check { grid-row: span 2; align-self: start; margin-top: 2px; }
+.plt-row:has(> .plt-row__check) > .plt-row__main { grid-column: 2 / -1; }
+.plt-split { display: grid; gap: 8px; }
+.plt-split__row { display: grid; grid-template-columns: minmax(0, 1fr) 3.2rem; grid-template-areas: "name pct" "range range"; align-items: center; gap: 2px 8px; }
+.plt-split__row > label, .plt-split__name { grid-area: name; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .82rem; }
+.plt-split__row > input[type="range"] { grid-area: range; width: 100%; margin: 0; accent-color: var(--orange); }
+.plt-split__row > b, .plt-split__pct { grid-area: pct; text-align: right; font-variant-numeric: tabular-nums; font-size: .82rem; }
+.plt-split__row--master > label { font-weight: 700; }
+.plt-split .plt-dish__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .plt-dish { margin-top: 8px; padding: 10px; border: 1px solid var(--orange); border-radius: 10px; background: color-mix(in srgb, var(--orange) 8%, var(--surface)); }
 .plt-dish__grid { display: grid; grid-template-columns: minmax(0, 1fr) 5rem; gap: 3px 8px; }
 .plt-dish__grid label { font-size: .74rem; font-weight: 600; color: var(--muted); }
@@ -3152,6 +3164,28 @@ body.is-searching #quick-meal .plt-mini { display: flex; }
   outline-offset: -2px;
 }
 
+/* Entwurf A (1.265.0, wie PC 1.0.328): Plan, Erholung als Chips, Restday/Krankheit in der Karte,
+   Einheiten nach Tagen gruppiert, ganze Zeile öffnet die Einheit */
+.start-card__plan { margin: -4px 0 0; font-size: .86rem; color: #c3d2e4; }
+.start-card__chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.start-chip { padding: 3px 10px; border-radius: 999px; background: #fde3c2; color: #6b3a06; font-size: .78rem; font-weight: 700; }
+.start-chip--ready { background: #d6f0e2; color: #17553a; }
+.start-card__days { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.start-card .start-card__day { min-height: 48px; background: transparent; border: 1px solid #3a5a80; color: #fff; -webkit-text-fill-color: #fff; font-weight: 700; }
+.start-card .start-card__day.is-on { border-color: #f7b65e; color: #f7b65e; -webkit-text-fill-color: #f7b65e; background: rgba(255, 255, 255, .06); }
+.train-days.is-limited { overflow-y: auto; overscroll-behavior: contain; border-bottom: 1px solid var(--line); }
+.train-day + .train-day { margin-top: 12px; }
+.train-day__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 10px 0 4px; }
+.train-day__head h4 { margin: 0; font-size: .74rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.train-day__head span { font-size: .74rem; color: var(--muted); }
+.train-days .train-list { display: grid; gap: 6px; margin: 0; }
+.train-days .train-row { align-items: center; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.train-days .train-row--day { padding: 8px 10px; background: var(--surface-2); }
+.train-row__open { display: grid; grid-template-columns: 3rem minmax(0, 1fr) 1rem; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; min-height: 56px; padding: 8px 10px; border: 0; background: transparent; color: var(--fg); text-align: left; font: inherit; }
+.train-row__time { font-weight: 800; font-variant-numeric: tabular-nums; }
+.train-row__line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.train-row__go { color: var(--muted); font-size: 1.2rem; }
+.train-row__hf { margin-right: 6px; }
 /* 1.185.0: Training → Einheiten mit einem Hauptknopf „Heute: … starten“ (wie PC 1.0.254) */
 .start-hero { display: grid; gap: 8px; margin: 6px 0 4px; }
 .start-hero__main { min-height: 56px; font-size: 1.05rem; white-space: normal; text-align: center; }

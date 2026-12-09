@@ -1,6 +1,7 @@
 // LIFESPAN OS Mobil – Einstieg: Ansichten-Tabelle, Eingaben, Start. Logik in core.js, Speicher in store.js;
 // Oberfläche seit 1.74.0 auf Module verteilt (appbase, sheets, navshell, workoutview, transferview, appactions …).
 import { limitRows } from "./scrollrows.js";
+import { isActiveTab, resetTransientState } from "./tabreset.js";
 import { setModeSource } from "./primemode.js";
 import { readActivityFiles } from "./watchparity.js";
 import { readPolarExport, readWearableFiles } from "./wearableui.js";
@@ -179,12 +180,20 @@ setBackupRerender(() => rerenderKeepScroll());
 
 // ------------------------------------------------------------------ Eingaben
 
+/** Reiter erneut angetippt (Regel 1.265.0): Offenes verwerfen, Seite neu zeichnen, nach oben. */
+function resetToTab() {
+  resetTransientState(S);
+  go(S.view, S.arg);
+}
+
 app.addEventListener("click", (ev) => {
   const el = ev.target.closest("[data-act],[data-go]");
   if (!el || el.disabled) return;
   unlockAudio();
   // Eintrag im Fach gewählt: Fach schließen
   if (el.dataset.sheetKey) S.tabsOpen = { ...(S.tabsOpen ?? {}), [el.dataset.sheetKey]: false };
+  // Regel 1.265.0: schon offener Reiter → alles Offene abbrechen, Reiter neu aufbauen
+  if (isActiveTab(el)) return resetToTab();
   if (el.dataset.go) {
     return go(el.dataset.go, el.dataset.arg ?? null);
   }
@@ -197,6 +206,7 @@ sheetRoot.addEventListener("click", (ev) => {
   const el = ev.target.closest("[data-act],[data-go]");
   if (!el || el.disabled) return;
   if (el.dataset.sheetKey) S.tabsOpen = { ...(S.tabsOpen ?? {}), [el.dataset.sheetKey]: false };
+  if (isActiveTab(el)) return resetToTab();
   if (el.dataset.go) return go(el.dataset.go, el.dataset.arg ?? null);
   actions[el.dataset.act]?.(el);
 });

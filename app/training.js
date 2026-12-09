@@ -228,8 +228,7 @@ export function workoutsTab() {
   const partsOf = (w) => D.weekOverview.workoutParts(w, cardioBlocks.get(w.id) ?? null);
   const kindOf = (w) => D.weekOverview.partsKind(partsOf(w));
   const kindLabel = (w) => D.weekOverview.partsLabel(partsOf(w));
-  const sort = S.trainSort ?? D.workoutList.DEFAULT_WORKOUT_SORT;
-  const rows = D.workoutList.sortTrainingRows(D.checkin.trainingRows(summaries, statuses), sort.key, sort.direction);
+  const rows = D.workoutList.sortTrainingRows(D.checkin.trainingRows(summaries, statuses), "date", "desc");
   const plans = S.catalog.plans ?? [];
   const dayOptions = plans.flatMap((p) => p.days.map((d) => ({ value: d.row.id, label: `${p.row.name} – ${d.row.name}` })));
   const a = S.active;
@@ -251,12 +250,14 @@ export function workoutsTab() {
   }));
   const start = TS.todayStart(startPlans, O.nextPlanDay(db, plans, day0), day0, summaries);
   let startInfo = null;
+  let startList = [];
   if (start && !a) {
     const RC = D.recoveryCockpit;
     const machines = machinesOf(S.catalog);
     const focus = focusIndex(S.catalog);
     const exList = O.exercisesOf(db);
-    startInfo = TS.startMuscleText(TS.startMuscles(RC.plannedGroups(start.exerciseNames, exList, machines, focus), RC.muscleRecovery(O.setLog(db), exList, machines, summaries, Date.now(), focus)));
+    startList = TS.startMuscles(RC.plannedGroups(start.exerciseNames, exList, machines, focus), RC.muscleRecovery(O.setLog(db), exList, machines, summaries, Date.now(), focus));
+    startInfo = TS.startMuscleText(startList);
   }
   // Muskelkater je Region (1.197.0, wie PC 1.0.264): Hinweis zur geplanten Einheit, ggf. Restday-Vorschlag
   let soreInfo = null;
@@ -268,52 +269,65 @@ export function workoutsTab() {
   }
   // HRV-Regel wie am PC: heute mehr als 20 % unter dem Mittel der 7 Vortage → leichter starten
   const hrvRule = D.hrvRuleToday(O.measurementsBetween(db, O.HRV_METRIC_ID, P.addDays(day0, -8), day0), day0);
-  const dayButtons = `<button class="btn ${todayStatus?.kind === "rest" ? "primary" : ""}" data-act="train-day" data-arg="${todayStatus?.kind === "rest" ? "" : "rest"}" aria-pressed="${todayStatus?.kind === "rest"}" title="Heute kein Training – Regeneration">🛏 Restday</button>
-        <button class="btn ${todayStatus?.kind === "sick" ? "primary" : ""}" data-act="train-day" data-arg="${todayStatus?.kind === "sick" ? "" : "sick"}" aria-pressed="${todayStatus?.kind === "sick"}" title="Heute kein Training wegen Krankheit">🌡 Krankheit</button>`;
-  // Kopfkarte der Trainingsseite (Entwurf vom 06.12.2026): dunkle Karte mit „Als Nächstes“,
-  // einem großen Startknopf und darunter den Wegen als Kacheln. Bei niedriger HRV führt
-  // „Leicht starten“, und „Normal“ steht klein daneben – sonst umgekehrt.
-  const planKachel = dayOptions.length
-    ? `<button class="start-tile" data-act="train-more" data-arg="plan" ${blocked ? "disabled" : ""}>
-         <span class="start-tile__name">Trainingstag</span><span class="start-tile__hint">aus deinem Plan</span></button>`
-    : "";
-  // „Cardio erfassen“ (1.257.0, wie PC 1.0.321): Übung und Art (live oder nachtragen) wählt man in der Einheit
-  const cardioKachel = `<button class="start-tile" data-act="train-cardio-pick" ${blocked ? "disabled" : ""}>
-         <span class="start-tile__name">Cardio</span><span class="start-tile__hint">live oder nachtragen</span></button>`;
-  const tiles = `<div class="start-tiles">
-      ${planKachel}
-      ${cardioKachel}
-      <button class="start-tile" data-act="start-free" ${blocked ? "disabled" : ""}>
-        <span class="start-tile__name">Frei</span><span class="start-tile__hint">ohne Plan</span></button>
-      <button class="start-tile" data-act="train-backfill" ${blocked ? "disabled" : ""}>
-        <span class="start-tile__name">Nachtragen</span><span class="start-tile__hint">vergangener Tag</span></button>
-      <button class="start-tile start-tile--rest${todayStatus?.kind === "rest" ? " is-on" : ""}" data-act="train-day" data-arg="${todayStatus?.kind === "rest" ? "" : "rest"}" aria-pressed="${todayStatus?.kind === "rest"}">
-        <span class="start-tile__name">Restday</span><span class="start-tile__hint">Regeneration</span></button>
-      <button class="start-tile start-tile--sick${todayStatus?.kind === "sick" ? " is-on" : ""}" data-act="train-day" data-arg="${todayStatus?.kind === "sick" ? "" : "sick"}" aria-pressed="${todayStatus?.kind === "sick"}">
-        <span class="start-tile__name">Krankheit</span><span class="start-tile__hint">heute kein Training</span></button>
+  // Entwurf A (1.265.0, wie PC 1.0.328): Startkarte mit dem nächsten Training, Erholung als Chips,
+  // Restday und Krankheit in der Karte; darunter vier Kacheln (Plan-Tag, Frei, Nachtragen, Cardio).
+  const rest = todayStatus?.kind === "rest";
+  const sick = todayStatus?.kind === "sick";
+  const dayButtons = `<div class="start-card__days">
+      <button class="btn start-card__day${rest ? " is-on" : ""}" data-act="train-day" data-arg="${rest ? "" : "rest"}" aria-pressed="${rest}" title="Heute kein Training – Regeneration">🛏 Restday</button>
+      <button class="btn start-card__day${sick ? " is-on" : ""}" data-act="train-day" data-arg="${sick ? "" : "sick"}" aria-pressed="${sick}" title="Heute kein Training wegen Krankheit">🌡 Krankheit</button>
     </div>`;
+  const more = Boolean(S.trainMore);
+  const tiles = `<div class="start-tiles">
+      ${
+        dayOptions.length
+          ? `<button class="start-tile${more ? " is-on" : ""}" data-act="train-more" aria-expanded="${more}" ${blocked ? "disabled" : ""}>
+         <span class="start-tile__name">📅 Anderer Plan-Tag</span><span class="start-tile__hint">aus deinen Plänen</span></button>`
+          : ""
+      }
+      ${
+        start || a
+          ? `<button class="start-tile" data-act="start-free" ${blocked ? "disabled" : ""}>
+        <span class="start-tile__name">▶ Freies Training</span><span class="start-tile__hint">ohne Plan starten</span></button>`
+          : ""
+      }
+      <button class="start-tile" data-act="train-backfill" ${blocked ? "disabled" : ""}>
+        <span class="start-tile__name">＋ Nachtragen</span><span class="start-tile__hint">frühere Einheit</span></button>
+      <button class="start-tile" data-act="train-cardio-pick" ${blocked ? "disabled" : ""}>
+        <span class="start-tile__name">〰 Cardio erfassen</span><span class="start-tile__hint">live oder nachtragen</span></button>
+    </div>`;
+  const chips = startList.length
+    ? `<ul class="start-card__chips" aria-label="${esc(startInfo ?? "Erholung der Zielmuskeln")}">${startList
+        .map(
+          (m) =>
+            `<li class="start-chip${m.ready ? " start-chip--ready" : ""}">${esc(m.ready ? `${m.label} erholt` : `${m.label} ${m.pct} %`)}</li>`,
+        )
+        .join("")}</ul>`
+    : "";
   const normalBtn = start
     ? `<button class="btn start-card__second" data-act="train-start-today" data-arg="${esc(start.dayId)}">Normal</button>`
     : "";
   const hero = `<div class="start-hero start-card">
       ${
         a
-          ? `<p class="start-card__eyebrow">${a.editOf ? "In Bearbeitung" : "Läuft gerade"}</p>
+          ? `<p class="start-card__eyebrow">${a.editOf ? "In Bearbeitung" : "Training läuft"}</p>
              <h3 class="start-card__title">${esc(a.title)}</h3>
              ${a.startTime && !a.editOf ? `<p class="start-card__sub">seit ${esc(a.startTime)} Uhr · ${a.exercises.length} ${a.exercises.length === 1 ? "Übung" : "Übungen"}</p>` : ""}
              <button class="btn primary block start-hero__main" data-go="workout">▶ ${a.editOf ? "Weiter bearbeiten" : "Training fortsetzen"}</button>`
           : start
-            ? `<p class="start-card__eyebrow">Als Nächstes</p>
-               <h3 class="start-card__title">${esc(start.dayName)}</h3>
-               <p class="start-card__sub">${esc(start.reason)}${startInfo ? ` ${esc(startInfo)}` : ""}</p>
+            ? `<p class="start-card__eyebrow">${esc(start.lead)}</p>
+               <h3 class="start-card__title">${esc(start.title)}</h3>
+               <p class="start-card__plan">${esc(start.planName)}</p>
+               <p class="start-card__sub">${esc(start.reason)}</p>
+               ${chips}
                ${soreInfo ? `<p class="start-card__note" role="note">${esc(soreInfo)}</p>` : ""}
                ${hrvRule ? `<p class="start-card__warn" role="status">${esc(D.hrvRuleText(hrvRule))}</p>` : ""}
                ${
                  hrvRule
                    ? `<button class="btn primary block start-hero__main" data-act="train-start-today" data-arg="${esc(start.dayId)}" data-light="1" title="Gewicht der Arbeitssätze −20 %, Wiederholungen wie im Plan">▶ Leicht starten (−20 %)</button>`
-                   : `<button class="btn primary block start-hero__main" data-act="train-start-today" data-arg="${esc(start.dayId)}">▶ ${esc(start.button)}</button>`
+                   : `<button class="btn primary block start-hero__main" data-act="train-start-today" data-arg="${esc(start.dayId)}" title="${esc(`${start.planName} – ${start.dayName}`)}">▶ Training starten</button>`
                }`
-            : `<p class="start-card__eyebrow">Als Nächstes</p>
+            : `<p class="start-card__eyebrow">Kein Plan-Tag vorgeschlagen</p>
                <h3 class="start-card__title">Freies Training</h3>
                <p class="start-card__sub">Kein Plan hinterlegt – starte frei und wähle die Übungen beim Training.</p>
                ${hrvRule ? `<p class="start-card__warn" role="status">${esc(D.hrvRuleText(hrvRule))}</p>` : ""}
@@ -323,27 +337,21 @@ export function workoutsTab() {
         ${hrvRule && !a ? normalBtn : ""}
         ${activeGymSelectHtml(blocked)}
       </div>
-      ${a ? "" : tiles}
+      ${dayButtons}
     </div>`;
-  const more = Boolean(S.trainMore);
   const actions = `${hero}
-    ${
-      dayOptions.length
-        ? `<button class="linkbtn start-more" data-act="train-more" aria-expanded="${more}">${more ? "▾" : "▸"} Trainingstag wählen</button>`
-        : ""
-    }
+    ${tiles}
     ${
       more && dayOptions.length
         ? `<div class="workouts-actions">
-      ${
-        dayOptions.length
-          ? `<div class="pick-row"><div class="field"><label for="w-from-plan">Trainingstag aus Plan</label>
+      <div class="pick-row"><div class="field"><label for="w-from-plan">Trainingstag aus Plan</label>
           <select id="w-from-plan" data-tchange="planDay" ${blocked ? "disabled" : ""}><option value="">wählen …</option>${dayOptions
-            .map((o) => `<option value="${esc(o.value)}" ${o.value === planSel ? "selected" : ""}>${esc(o.label)}</option>`)
+            .map(
+              (o) =>
+                `<option value="${esc(o.value)}" ${o.value === planSel ? "selected" : ""}>${esc(o.label)}</option>`,
+            )
             .join("")}</select></div>
-          <button class="btn" data-act="train-start-day" ${!planSel || blocked ? "disabled" : ""}>▶ Starten</button></div>`
-          : ""
-      }
+          <button class="btn" data-act="train-start-day" ${!planSel || blocked ? "disabled" : ""}>▶ Starten</button></div>
     </div>`
         : ""
     }`;
@@ -356,40 +364,41 @@ export function workoutsTab() {
     ? `<div class="active-banner" role="status"><span><strong>${a.editOf ? "Bearbeitung" : "Training läuft"}:</strong> ${esc(a.title)}${a.startTime && !a.editOf ? ` · seit ${esc(a.startTime)} Uhr` : ""} · ${a.exercises.length} ${a.exercises.length === 1 ? "Übung" : "Übungen"}</span>
         <button class="btn sm primary" data-go="workout">${a.editOf ? "Weiter bearbeiten" : "Fortsetzen"}</button></div>`
     : "";
-  const sortBar = rows.length
-    ? `<div class="train-sort"><label for="train-sort" class="small">Sortieren</label>
-        <select id="train-sort" data-tchange="sort">${Object.entries(D.workoutList.WORKOUT_SORT_LABELS)
-          .map(([k, l]) => `<option value="${k}" ${k === sort.key ? "selected" : ""}>${esc(l)}</option>`)
-          .join("")}</select>
-        <button class="btn sm" data-act="train-sort-dir" aria-label="${sort.direction === "asc" ? "Aufsteigend – umkehren" : "Absteigend – umkehren"}" title="Reihenfolge umkehren">${sort.direction === "asc" ? "↑" : "↓"}</button></div>`
-    : "";
+  // Entwurf A (1.265.0, wie PC 1.0.328): nach Tagen gruppiert, ganze Zeile öffnet die Einheit
+  const WG = D.workoutDayGroups;
   const list = rows.length
-    ? `${sortBar}<ul class="train-list" data-limit-rows="${D.workoutList.VISIBLE_WORKOUTS}">${rows
-        .map((row) => {
-          if (row.kind === "day") {
-            const s = row.status;
-            return `<li class="train-row train-row--day"><span class="train-row__date">${fmtDate(s.date)}</span>
-              <span class="train-row__main"><span class="day-pill day-pill--${s.kind}">${s.kind === "rest" ? "🛏" : "🌡"} ${KIND_LABELS[s.kind]}</span>
-              <span class="muted small">${s.kind === "rest" ? (s.autoFilled ? "automatisch – an diesem Tag kein Training eingetragen" : "kein Training – Regeneration") : "kein Training wegen Krankheit"}</span></span>
-              <button class="linkbtn" data-act="train-day-clear" data-arg="${esc(s.date)}">Entfernen</button></li>`;
-          }
-          const w = row.workout;
-          return `<li class="train-row"><span class="train-row__date">${fmtDate(w.date)}${w.startTime ? `<span class="muted small">${esc(w.startTime)} Uhr</span>` : ""}</span>
-            <span class="train-row__main"><strong>${esc(w.title)}</strong> <span class="wo-kind wo-kind--${kindOf(w)}">${esc(kindLabel(w))}</span>${w.status === "active" ? ' <span class="status-pill status-pill--active">läuft</span>' : ""}${w.competition ? `<span class="small train-row__comp">${esc(HX.describeCompetition(w.competition))}</span>` : ""}
-              ${w.gymName ? `<span class="small train-row__gym">🏋️ ${esc(w.gymName)}</span>` : ""}
-              <span class="muted small">${[
-                `${w.exerciseCount} ${w.exerciseCount === 1 ? "Übung" : "Übungen"}`,
-                `${w.setCount} ${w.setCount === 1 ? "Arbeitssatz" : "Arbeitssätze"}`,
-                w.volumeKg > 0 ? `${F(w.volumeKg)} kg` : null,
-                w.durationMin !== null ? `${w.durationMin} min` : null,
-              ]
-                .filter(Boolean)
-                .join(" · ")}</span></span>
-            <span class="train-row__acts">${w.status === "done" && hasWearable(S.catalog) ? `<button class="linkbtn" data-act="train-heart" data-arg="${esc(w.id)}" aria-expanded="${S.trainHeart === w.id}" aria-label="Herzfrequenz der Einheit" title="Herzfrequenz">♥ HF</button>` : ""}<button class="linkbtn" data-act="train-open" data-arg="${esc(w.id)}" aria-label="Einheit öffnen">Öffnen</button></span></li>${
-              S.trainHeart === w.id ? `<li class="train-heart">${workoutHeartHtml(workoutHeartOf(S.catalog, w))}</li>` : ""
-            }`;
-        })
-        .join("")}</ul>`
+    ? `<div class="train-days" data-limit-rows="${D.workoutList.VISIBLE_WORKOUTS}" data-limit-sel=".train-row">${WG.groupWorkoutDays(
+        rows,
+        day0,
+      )
+        .map(
+          (
+            g,
+          ) => `<section class="train-day" aria-label="${esc(g.label)}"><div class="train-day__head"><h4>${esc(g.label)}</h4>${g.summary ? `<span>${esc(g.summary)}</span>` : ""}</div>
+          <ul class="train-list">${g.rows
+            .map((row) => {
+              if (row.kind === "day") {
+                const st = row.status;
+                return `<li class="train-row train-row--day"><span class="train-row__main"><span class="day-pill day-pill--${st.kind}">${st.kind === "rest" ? "🛏" : "🌡"} ${KIND_LABELS[st.kind]}</span>
+              <span class="muted small">${st.kind === "rest" ? (st.autoFilled ? "automatisch – an diesem Tag kein Training eingetragen" : "kein Training – Regeneration") : "kein Training wegen Krankheit"}</span></span>
+              <button class="linkbtn" data-act="train-day-clear" data-arg="${esc(st.date)}">Entfernen</button></li>`;
+              }
+              const w = row.workout;
+              const heart = w.status === "done" && hasWearable(S.catalog);
+              return `<li class="train-row"><button class="train-row__open" data-act="train-open" data-arg="${esc(w.id)}" aria-label="${esc(`${w.title} öffnen`)}">
+              <span class="train-row__time">${esc(w.startTime ?? "–")}</span>
+              <span class="train-row__main"><strong>${esc(w.title)}${w.status === "active" ? ' <span class="status-pill status-pill--active">läuft</span>' : ""}</strong>
+                <span class="small train-row__gym">${esc([w.gymName, w.competition ? HX.describeCompetition(w.competition) : null].filter(Boolean).join(" · ") || "ohne Gym")}</span>
+                <span class="train-row__line"><span class="wo-kind wo-kind--${kindOf(w)}">${esc(kindLabel(w))}</span> <span class="muted small">${esc(WG.workoutLine(w))}</span></span></span>
+              <span class="train-row__go" aria-hidden="true">›</span></button>${
+                heart
+                  ? `<button class="linkbtn train-row__hf" data-act="train-heart" data-arg="${esc(w.id)}" aria-expanded="${S.trainHeart === w.id}" aria-label="Herzfrequenz der Einheit" title="Herzfrequenz">♥ HF</button>`
+                  : ""
+              }</li>${S.trainHeart === w.id ? `<li class="train-heart">${workoutHeartHtml(workoutHeartOf(S.catalog, w))}</li>` : ""}`;
+            })
+            .join("")}</ul></section>`,
+        )
+        .join("")}</div>`
     : `<div class="empty-state"><p><strong>Noch keine Einheiten</strong></p><p class="muted small">Starte dein erstes Training mit „Freies Training“${dayOptions.length ? ", starte einen Trainingstag aus deinem Plan" : ""} oder trage eine frühere Einheit mit „Nachtragen“ ein.</p></div>`;
   // Kalender als eigener Bereich unter den Einheiten (1.257.0, wie PC 1.0.321)
   return `<section class="card card--training" id="workouts-title">

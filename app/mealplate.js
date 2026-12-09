@@ -4,6 +4,9 @@
 // Etikett je Spalte im Tagesverlauf, Summen und „Aus den Zutaten ein Gericht anlegen“.
 // Speichern: Lebensmittel in die Mahlzeit, Schnelleintrag als Nährwerte der Mahlzeit, Supplemente
 // als Einnahme zur Mahlzeit, Koffein zur Uhrzeit der Mahlzeit. Regeln: `mealBuilder` in pcdomain.js.
+// 1.265.0 (wie PC 1.0.328): Kästchen je Zeile (alle angehakt) für „Gericht anlegen“ und „Split Meal“;
+// Split Meal nimmt einen Anteil (Hauptregler, je Zeile nachziehbar) heraus und trägt ihn als neue Mahlzeit
+// „Split Meal (N)“ an einem wählbaren Tag zu einer wählbaren Uhrzeit ein (`D.mealSplit`).
 
 import * as D from "./pcdomain.js";
 import * as N from "./nutrition.js";
@@ -47,7 +50,7 @@ const norm = (s) =>
     .replace(/ß/g, "ss");
 
 export function emptyPlate() {
-  return { items: [], extras: [], quick: MB().emptyQuickForm(), quickValues: {}, quickNames: [], tab: "search", tried: false, taken: null, takenIds: {}, recipeOpen: false, recipeName: "", recipePortions: "1", recipeDone: "" };
+  return { items: [], extras: [], quick: MB().emptyQuickForm(), quickValues: {}, quickNames: [], tab: "search", tried: false, taken: null, takenIds: {}, recipeOpen: false, recipeName: "", recipePortions: "1", recipeDone: "", quickOff: false, splitOpen: false, splitMaster: 50, splitOver: {}, splitDate: "", splitTime: "" };
 }
 
 const P = () => {
@@ -223,14 +226,14 @@ function plateHtml(p) {
     const a = num(it.amount);
     const kcal = f && a ? (f.energy_kcal * a) / 100 : null;
     const mg = foodMg(f, a);
-    rows.push(`<li class="plt-row"><div class="plt-row__main"><b>${esc(f ? N.foodLabel(f) : "Unbekannt")}</b>${tagHtml("meal")}${mg > 0 ? tagHtml("caffeine") : ""}
+    rows.push(`<li class="plt-row">${checkHtml(`i|${i}`, !it.off, f ? N.foodLabel(f) : "Lebensmittel")}<div class="plt-row__main"><b>${esc(f ? N.foodLabel(f) : "Unbekannt")}</b>${tagHtml("meal")}${mg > 0 ? tagHtml("caffeine") : ""}
       <span class="muted small">${f && a ? `E ${r1((f.protein_g * a) / 100)} g · KH ${r1((f.carbs_g * a) / 100)} g · F ${r1((f.fat_g * a) / 100)} g${mg > 0 ? ` · ${r0(mg)} mg Koffein` : ""}` : "Menge fehlt"}</span></div>
       ${stepper(i, "i", it.amount, f?.basis_unit ?? "g")}<span class="plt-row__right">${kcal === null ? "–" : `${r0(kcal)} kcal`}</span>
       <button class="plt-row__x" data-act="plt-del" data-arg="i|${i}" aria-label="Entfernen">✕</button></li>`);
   });
   if (Object.keys(p.quickValues).length) {
     const q = p.quickValues;
-    rows.push(`<li class="plt-row"><div class="plt-row__main"><b>${esc(p.quickNames.join(", ") || "Schnelleintrag")}</b>${tagHtml("quick")}
+    rows.push(`<li class="plt-row">${checkHtml("q|0", !p.quickOff, p.quickNames.join(", ") || "Schnelleintrag")}<div class="plt-row__main"><b>${esc(p.quickNames.join(", ") || "Schnelleintrag")}</b>${tagHtml("quick")}
       <span class="muted small">E ${r1(q.protein ?? 0)} g · KH ${r1(q.carbs ?? 0)} g · F ${r1(q.fat ?? 0)} g</span></div>
       <button class="btn sm plt-row__edit" data-act="plt-quick-edit">Bearbeiten</button><span class="plt-row__right">${r0(q.energy ?? 0)} kcal</span>
       <button class="plt-row__x" data-act="plt-del" data-arg="q|0" aria-label="Entfernen">✕</button></li>`);
@@ -238,35 +241,41 @@ function plateHtml(p) {
   p.extras.forEach((x, i) => {
     if (x.kind === "caffeine") {
       const c = caffeineOf(x);
-      rows.push(`<li class="plt-row"><div class="plt-row__main"><b>${esc(c?.label ?? "Getränk")}</b>${tagHtml("caffeine")}
+      rows.push(`<li class="plt-row">${checkHtml(`x|${i}`, !x.off, c?.label ?? "Getränk")}<div class="plt-row__main"><b>${esc(c?.label ?? "Getränk")}</b>${tagHtml("caffeine")}
         <span class="muted small">${c ? `${c.mg} mg Koffein${c.ml !== null ? ` · ${c.ml} ml` : ""}` : "–"}</span></div>
         ${stepper(i, "c", x.portions, "Port.")}<span class="plt-row__right">${c ? `${c.mg} mg` : "–"}</span>
         <button class="plt-row__x" data-act="plt-del" data-arg="x|${i}" aria-label="Entfernen">✕</button></li>`);
       return;
     }
     const sp = ix.supplements.get(x.supplementId);
-    rows.push(`<li class="plt-row"><div class="plt-row__main"><b>${esc(sp?.name ?? "Supplement")}</b>${tagHtml("supplement")}
+    rows.push(`<li class="plt-row">${checkHtml(`x|${i}`, !x.off, sp?.name ?? "Supplement")}<div class="plt-row__main"><b>${esc(sp?.name ?? "Supplement")}</b>${tagHtml("supplement")}
       <span class="muted small">${esc(sp?.manufacturer ?? "")}</span></div>
       ${stepper(i, "s", x.amount, sp?.unit ?? "")}<span class="plt-row__right"></span>
       <button class="plt-row__x" data-act="plt-del" data-arg="x|${i}" aria-label="Entfernen">✕</button></li>`);
   });
   const t = totals(p, foods);
-  const canDish = p.items.length > 0 || p.extras.some((x) => x.kind === "supplement");
+  // nur angehakte Zeilen kommen ins Gericht (1.265.0)
+  const dItems = p.items.filter((x) => !x.off);
+  const dExtras = p.extras.filter((x) => !x.off);
+  const dQuick = p.quickOff ? {} : p.quickValues;
+  const canDish = dItems.length > 0 || dExtras.some((x) => x.kind === "supplement");
   let dish = "";
   if (!H.F().planAt && canDish) {
     if (p.recipeDone && !p.recipeOpen) dish = `<p class="ok small">${esc(p.recipeDone)}</p>`;
     else if (!p.recipeOpen) dish = `<button class="btn block plt-dish-open" data-act="plt-dish-open">📖 Aus den Zutaten ein Gericht anlegen</button>`;
     else {
       const n = num(p.recipePortions) || 1;
-      const sups = p.extras.filter((x) => x.kind === "supplement").length;
-      const other = Object.keys(p.quickValues).length || p.extras.some((x) => x.kind === "caffeine");
+      const sups = dExtras.filter((x) => x.kind === "supplement").length;
+      const other = Object.keys(dQuick).length || dExtras.some((x) => x.kind === "caffeine");
+      const dt = totals({ ...p, items: dItems, extras: dExtras, quickValues: dQuick }, foods);
       dish = `<div class="plt-dish"><div class="plt-dish__grid"><label for="plt-dish-name">Name des Gerichts</label><label for="plt-dish-port">Portionen</label>
         <input id="plt-dish-name" type="text" maxlength="80" data-pltd="recipeName" value="${esc(p.recipeName)}"><input id="plt-dish-port" type="text" inputmode="decimal" data-pltd="recipePortions" value="${esc(p.recipePortions)}"></div>
-        <p class="muted small">${p.items.length} Zutat${p.items.length === 1 ? "" : "en"}${sups ? ` + ${sups} Supplement${sups === 1 ? "" : "e"}` : ""} · ${r0(t.kcal / n)} kcal je Portion${other ? " · Schnelleintrag und Koffein kommen nicht ins Gericht" : ""}</p>
+        <p class="muted small">${dItems.length} Zutat${dItems.length === 1 ? "" : "en"}${sups ? ` + ${sups} Supplement${sups === 1 ? "" : "e"}` : ""} · ${r0(dt.kcal / n)} kcal je Portion${other ? " · Schnelleintrag und Koffein kommen nicht ins Gericht" : ""}</p>
         <div class="row"><button class="btn sm" data-act="plt-dish-cancel">Abbrechen</button><button class="btn sm primary" data-act="plt-dish-save">Unter Gerichte speichern</button></div></div>`;
     }
   }
   return `<ul class="plt-list">${rows.join("") || `<li class="muted small plt-empty">Noch leer – oben suchen, „Wie immer?“ oder einen Favoriten antippen oder den Schnelleintrag nutzen.</li>`}</ul>
+    ${!H.F().planAt ? splitHtml(p) : ""}
     ${dish}
     <div class="plt-sum"><div><span>kcal</span><b>${r0(t.kcal)}</b></div><div><span>Protein</span><b>${r1(t.protein)} g</b></div><div><span>KH</span><b>${r1(t.carbs)} g</b></div><div><span>Fett</span><b>${r1(t.fat)} g</b></div></div>
     <p class="muted small">davon ges. Fettsäuren ${r1(t.sat)} g · Zucker ${r1(t.sugar)} g · Ballaststoffe ${r1(t.fiber)} g · ${r0(t.kcal * 4.184)} kJ${t.mg ? ` · Koffein ${r0(t.mg)} mg` : ""}${t.supps ? ` · ${t.supps} Supplement${t.supps === 1 ? "" : "e"}` : ""}</p>`;
@@ -442,7 +451,63 @@ function takeQuick() {
 
 // ------------------------------------------------------------------ Speichern
 
-async function save(skipTime = false) {
+/**
+ * Teller-Inhalt in eine Mahlzeit eintragen (Lebensmittel, Schnelleintrag, Supplemente, Koffein). Gemeinsam für
+ * „Eintragen“ und „Split Meal“ (1.265.0). Gibt die Teile für die Meldung zurück (ohne Lebensmittel).
+ */
+async function storePlate({ date, mealKey, time, items, quickValues, extras }) {
+  const s = H.F();
+  const X = H.X;
+  const caffeine = extras.filter((x) => x.kind === "caffeine");
+  const opts = { uuid: () => X.uuid(), now: new Date() };
+  let mealId;
+  if (items.length) {
+    const meal = N.addToMeal(X.S.catalog, s.local, { date, mealType: mealKey, items, time: time || null }, opts);
+    mealId = meal.row.id;
+  } else {
+    mealId = N.ensureMeal(X.S.catalog, s.local, date, mealKey, opts);
+    const row = s.local.meals[mealId]?.row;
+    if (row && time && !row.time) row.time = time;
+  }
+  await H.persist();
+  let db = buildDb();
+  const parts = [];
+  // Schnelleintrag: Nährwerte der Mahlzeit (zu vorhandenen addiert)
+  if (Object.keys(quickValues).length) {
+    const target = { kind: "meal", mealId };
+    const values = { ...FT.currentValues(db, target).values };
+    for (const [k, v] of Object.entries(quickValues)) values[k] = Math.round(((values[k] ?? 0) + v) * 1000) / 1000;
+    X.S.fast = FT.normFast(X.S.fast);
+    FT.saveFast(db, X.S.fast, target, values, "", { ...opts, knownKeys: new Set(nutrientCatalog(db).nutrients.map((n) => n.key)), pcIds: FT.pcFastIds(X.S.catalog) });
+    await X.store.set("fast", X.S.fast);
+    parts.push("Schnelleintrag");
+  }
+  // Supplemente als Einnahme zur Mahlzeit
+  const supps = extras.filter((x) => x.kind === "supplement");
+  if (supps.length) {
+    db = buildDb();
+    const draft = { ...SP.emptyDraft(date, `meal:${mealId}`, time), items: supps.map((x) => ({ id: null, supplementId: x.supplementId, amount: x.amount })) };
+    SP.saveIntake(db, X.S.supp, draft, { ...opts, timingLabel: N.mealLabel(mealKey), ensureMeal: (d, t) => N.ensureMeal(X.S.catalog, s.local, d, t, opts) });
+    await X.store.set("supp", X.S.supp);
+    parts.push(`${supps.length} Supplement${supps.length === 1 ? "" : "e"}`);
+  }
+  // Koffein zur Uhrzeit der Mahlzeit
+  let mg = 0;
+  for (const x of caffeine) {
+    const c = caffeineOf(x);
+    if (!c || c.mg < 1) continue;
+    CF.addIntake(X.S.catalog, X.S.caffeine, { date, time, drinkId: x.drinkId, label: c.label, ml: c.ml, mg: c.mg }, opts);
+    mg += c.mg;
+  }
+  if (mg) {
+    await X.store.set("caffeine", X.S.caffeine);
+    parts.push(`${mg} mg Koffein`);
+  }
+  await H.persist();
+  return parts;
+}
+
+async function save(skipTime = false, lead = "") {
   const s = H.F();
   const X = H.X;
   const p = P();
@@ -474,54 +539,10 @@ async function save(skipTime = false) {
   }
   if (!time && caffeine.length) return X.toast("Für Koffein bitte eine Uhrzeit angeben.", true);
   s.askTime = null;
-  const opts = { uuid: () => X.uuid(), now: new Date() };
-  let mealId;
   try {
-    if (items.length) {
-      const meal = N.addToMeal(X.S.catalog, s.local, { date, mealType: s.mealType, items, time: time || null }, opts);
-      mealId = meal.row.id;
-    } else {
-      mealId = N.ensureMeal(X.S.catalog, s.local, date, s.mealType, opts);
-      const row = s.local.meals[mealId]?.row;
-      if (row && time && !row.time) row.time = time;
-    }
-    await H.persist();
-    let db = buildDb();
-    const parts = [];
-    // Schnelleintrag: Nährwerte der Mahlzeit (zu vorhandenen addiert)
-    if (Object.keys(p.quickValues).length) {
-      const target = { kind: "meal", mealId };
-      const values = { ...FT.currentValues(db, target).values };
-      for (const [k, v] of Object.entries(p.quickValues)) values[k] = Math.round(((values[k] ?? 0) + v) * 1000) / 1000;
-      X.S.fast = FT.normFast(X.S.fast);
-      FT.saveFast(db, X.S.fast, target, values, "", { ...opts, knownKeys: new Set(nutrientCatalog(db).nutrients.map((n) => n.key)), pcIds: FT.pcFastIds(X.S.catalog) });
-      await X.store.set("fast", X.S.fast);
-      parts.push("Schnelleintrag");
-    }
-    // Supplemente als Einnahme zur Mahlzeit
-    const supps = p.extras.filter((x) => x.kind === "supplement");
-    if (supps.length) {
-      db = buildDb();
-      const draft = { ...SP.emptyDraft(date, `meal:${mealId}`, time), items: supps.map((x) => ({ id: null, supplementId: x.supplementId, amount: x.amount })) };
-      SP.saveIntake(db, X.S.supp, draft, { ...opts, timingLabel: N.mealLabel(s.mealType), ensureMeal: (d, t) => N.ensureMeal(X.S.catalog, s.local, d, t, opts) });
-      await X.store.set("supp", X.S.supp);
-      parts.push(`${supps.length} Supplement${supps.length === 1 ? "" : "e"}`);
-    }
-    // Koffein zur Uhrzeit der Mahlzeit
-    let mg = 0;
-    for (const x of caffeine) {
-      const c = caffeineOf(x);
-      if (!c || c.mg < 1) continue;
-      CF.addIntake(X.S.catalog, X.S.caffeine, { date, time, drinkId: x.drinkId, label: c.label, ml: c.ml, mg: c.mg }, opts);
-      mg += c.mg;
-    }
-    if (mg) {
-      await X.store.set("caffeine", X.S.caffeine);
-      parts.push(`${mg} mg Koffein`);
-    }
-    await H.persist();
+    const parts = await storePlate({ date, mealKey: s.mealType, time, items, quickValues: p.quickValues, extras: p.extras });
     const label = [items.length ? `${items.length} Lebensmittel` : "", ...parts].filter(Boolean).join(" · ");
-    X.toast(`Eingetragen bei ${N.mealLabel(s.mealType)}: ${label}`);
+    X.toast(`${lead ? `${lead} · ` : ""}Eingetragen bei ${N.mealLabel(s.mealType)}: ${label}`);
   } catch (e) {
     X.toast(e.message, true);
     return X.rerender();
@@ -555,6 +576,144 @@ function scanMenuHtml() {
       <label class="btn" for="scan-values">Nährwerte aus Bild oder Video (Y-Tracking)</label><input id="scan-values" type="file" accept="image/*,video/*" multiple hidden>
       <p class="muted small card__note">Gefunden oder neu angelegt → Menge wählen → eintragen. Das Mahlzeit-Foto geht erst nach „Mit KI erkennen“ an Google (eigener Gemini-Schlüssel).</p>
     </div>`;
+}
+
+// ------------------------------------------------------------------ Kästchen und Split Meal (1.265.0)
+
+const SPL = () => D.mealSplit;
+const checkHtml = (key, on, label) =>
+  `<input type="checkbox" class="plt-row__check" data-pltc="${key}" ${on ? "checked" : ""} aria-label="${esc(label)} auswählen (Gericht, Split Meal)">`;
+
+/** Angehakte Zeilen mit Schlüssel (wie data-arg), Name und kcal der ganzen Zeile. */
+function chosenRows(p) {
+  const { foods } = H.quickData();
+  const ix = extraIndex();
+  const rows = [];
+  p.items.forEach((it, i) => {
+    if (it.off) return;
+    const f = foods.get(it.foodId);
+    const a = num(it.amount);
+    rows.push({ key: `i|${i}`, label: f ? N.foodLabel(f) : "Lebensmittel", kcal: f && a ? (f.energy_kcal * a) / 100 : 0 });
+  });
+  if (Object.keys(p.quickValues).length && !p.quickOff) rows.push({ key: "q|0", label: p.quickNames.join(", ") || "Schnelleintrag", kcal: p.quickValues.energy ?? 0 });
+  p.extras.forEach((x, i) => {
+    if (x.off) return;
+    if (x.kind === "caffeine") rows.push({ key: `x|${i}`, label: caffeineOf(x)?.label ?? "Getränk", kcal: 0 });
+    else rows.push({ key: `x|${i}`, label: ix.supplements.get(x.supplementId)?.name ?? "Supplement", kcal: 0 });
+  });
+  return rows;
+}
+
+function splitShares(p, rows) {
+  const keys = rows.map((r) => r.key);
+  return SPL().splitShares(keys, new Set(keys), p.splitMaster, p.splitOver);
+}
+
+function splitSummary(p, rows) {
+  const sh = splitShares(p, rows);
+  const part = rows.reduce((s, r) => s + (r.kcal * (sh[r.key] ?? 0)) / 100, 0);
+  const all = rows.reduce((s, r) => s + r.kcal, 0);
+  const when = `${p.splitDate ? ` am ${D.formatDate(p.splitDate)}` : ""}${SPL().validSplitTime(p.splitTime ?? "") ? ` um ${p.splitTime} Uhr` : ""}`;
+  return `Split Meal${when}: ${r0(part)} kcal · hier bleiben ${r0(Math.max(0, all - part))} kcal`;
+}
+
+function splitHtml(p) {
+  const rows = chosenRows(p);
+  if (!rows.length) return "";
+  if (!p.splitOpen) return `<button class="btn block plt-dish-open" data-act="plt-split-open">✂️ Split Meal</button>`;
+  const sh = splitShares(p, rows);
+  return `<div class="plt-dish plt-split">
+    <div class="plt-split__row plt-split__row--master"><label for="plt-split-master">Anteil fürs Split Meal</label><input id="plt-split-master" type="range" min="0" max="100" step="${SPL().SPLIT_STEP}" value="${p.splitMaster}" data-plts="master"><b id="plt-split-pm">${p.splitMaster} %</b></div>
+    ${rows
+      .map(
+        (r, n) => `<div class="plt-split__row"><label for="plt-split-${n}" class="plt-split__name">${esc(r.label)}</label><input id="plt-split-${n}" type="range" min="0" max="100" step="${SPL().SPLIT_STEP}" value="${sh[r.key]}" data-plts="${r.key}"><span class="plt-split__pct" data-plts-pct="${r.key}">${sh[r.key]} %</span></div>`,
+      )
+      .join("")}
+    <div class="plt-dish__grid"><label for="plt-split-date">Tag</label><label for="plt-split-time">Uhrzeit</label>
+      <input id="plt-split-date" type="date" data-pltd="splitDate" value="${esc(p.splitDate)}"><input id="plt-split-time" type="time" data-pltd="splitTime" value="${esc(p.splitTime)}"></div>
+    <p class="muted small" id="plt-split-sum">${esc(splitSummary(p, rows))}</p>
+    <div class="row"><button class="btn sm" data-act="plt-split-cancel">Abbrechen</button><button class="btn sm primary" data-act="plt-split-run">Split Meal anlegen und eintragen</button></div></div>`;
+}
+
+/** Namen der Mahlzeiten eines Tages (Handy und PC) – für die Nummer des nächsten Split Meal. */
+function mealNamesOn(date) {
+  const s = H.F();
+  const own = Object.values(s.local.meals).filter((m) => m.row.date === date).map((m) => m.row.name);
+  const pc = (H.X.S.catalog?.nutrition?.meals ?? []).filter((m) => m.date === date).map((m) => m.name);
+  return [...own, ...pc];
+}
+
+/** Split Meal anlegen: Anteil in die neue Mahlzeit, der Rest wird wie gewohnt eingetragen. */
+async function runSplit() {
+  const p = P();
+  const s = H.F();
+  const X = H.X;
+  const rows = chosenRows(p);
+  const sh = splitShares(p, rows);
+  const date = String(p.splitDate ?? "").trim();
+  const time = String(p.splitTime ?? "").trim();
+  if (!date) return X.toast("Bitte einen Tag fürs Split Meal wählen.", true);
+  if (!SPL().validSplitTime(time)) return X.toast("Bitte eine Uhrzeit fürs Split Meal wählen.", true);
+  if (!Object.values(sh).some((v) => v > 0)) return X.toast("Bitte mindestens bei einer Zeile mehr als 0 % wählen.", true);
+  if (!MB().quickIsEmpty(p.quick)) return X.toast("Bitte den Schnelleintrag zuerst übernehmen oder leeren, dann Split Meal.", true);
+  const partItems = [];
+  const restItems = [];
+  for (const [i, it] of p.items.entries()) {
+    const pct = sh[`i|${i}`] ?? 0;
+    if (pct <= 0) {
+      restItems.push(it);
+      continue;
+    }
+    const a = num(it.amount);
+    if (!a) return X.toast("Bitte zuerst bei allen Lebensmitteln eine Menge eingeben.", true);
+    const sp = SPL().splitAmount(a, pct, 1);
+    if (sp.part >= SPL().MIN_FOOD_AMOUNT) partItems.push({ foodId: it.foodId, amount: sp.part });
+    if (sp.rest >= SPL().MIN_FOOD_AMOUNT) restItems.push({ ...it, amount: r1(sp.rest) });
+  }
+  const qpct = sh["q|0"] ?? 0;
+  const qs = SPL().splitValues(p.quickValues, qpct);
+  const partQuick = qpct > 0 ? qs.part : {};
+  const restQuick = qpct > 0 ? qs.rest : p.quickValues;
+  const partExtras = [];
+  const restExtras = [];
+  for (const [i, x] of p.extras.entries()) {
+    const pct = sh[`x|${i}`] ?? 0;
+    if (pct <= 0) {
+      restExtras.push(x);
+      continue;
+    }
+    const sp = SPL().splitAmount(num(x.kind === "caffeine" ? x.portions : x.amount), pct, 2);
+    const txt = (v) => String(v).replace(".", ",");
+    if (x.kind === "caffeine") {
+      if (sp.part > 0) partExtras.push({ ...x, portions: txt(sp.part) });
+      if (sp.rest > 0) restExtras.push({ ...x, portions: txt(sp.rest) });
+    } else {
+      if (sp.part > 0) partExtras.push({ ...x, amount: txt(sp.part) });
+      if (sp.rest > 0) restExtras.push({ ...x, amount: txt(sp.rest) });
+    }
+  }
+  if (!partItems.length && !Object.keys(partQuick).length && !partExtras.length) return X.toast("Der Anteil ist zu klein – bitte mehr Prozent wählen.", true);
+  const name = SPL().nextSplitMealName(mealNamesOn(date));
+  let label;
+  try {
+    const parts = await storePlate({ date, mealKey: N.extraKey(name), time, items: partItems, quickValues: partQuick, extras: partExtras });
+    label = `${name} am ${D.formatDate(date)} um ${time} Uhr: ${[partItems.length ? `${partItems.length} Lebensmittel` : "", ...parts].filter(Boolean).join(" · ") || "eingetragen"}`;
+  } catch (e) {
+    X.toast(`Split Meal nicht angelegt: ${e.message}`, true);
+    return X.rerender();
+  }
+  p.items = restItems;
+  p.quickValues = restQuick;
+  if (!Object.keys(restQuick).length) p.quickNames = [];
+  p.extras = restExtras;
+  p.splitOpen = false;
+  p.splitOver = {};
+  if (plateEmpty(p)) {
+    X.toast(`${label} · hier blieb nichts übrig.`);
+    s.plate = emptyPlate();
+    return X.rerender();
+  }
+  return save(true, label);
 }
 
 export const plateActions = {
@@ -687,8 +846,8 @@ export const plateActions = {
       const dish = {
         name: p.recipeName,
         servings: p.recipePortions,
-        items: p.items.map((i) => ({ foodId: i.foodId, amount: i.amount, unit: "base" })),
-        supplements: p.extras.filter((x) => x.kind === "supplement").map((x) => ({ supplementId: x.supplementId, amount: num(x.amount) })),
+        items: p.items.filter((i) => !i.off).map((i) => ({ foodId: i.foodId, amount: i.amount, unit: "base" })),
+        supplements: p.extras.filter((x) => x.kind === "supplement" && !x.off).map((x) => ({ supplementId: x.supplementId, amount: num(x.amount) })),
       };
       const row = N.saveDishAsRecipe(X.S.catalog, s.local, dish, { uuid: () => X.uuid(), now: new Date() });
       await H.persist();
@@ -699,6 +858,20 @@ export const plateActions = {
     }
     X.rerender();
   },
+  "plt-split-open": () => {
+    const p = P();
+    p.splitOpen = true;
+    p.splitOver = {};
+    const date = H.trackDate();
+    p.splitDate = date;
+    p.splitTime = String(H.F().time ?? "").trim() || N.mealTimeFor(H.X.S.catalog, H.F().local, date, H.F().mealType) || H.defaultTime(date) || "";
+    refreshPlate();
+  },
+  "plt-split-cancel": () => {
+    P().splitOpen = false;
+    refreshPlate();
+  },
+  "plt-split-run": () => runSplit(),
   "plt-save": () => save(false),
   "plt-clear": (el) => {
     if (!H.X.confirmTwice(el, "Nochmal tippen: Teller leeren")) return;
@@ -727,8 +900,39 @@ export function plateInput(el) {
     else if (kind === "s" && p.extras[Number(i)]) p.extras[Number(i)].amount = el.value;
     return true;
   }
+  if (el.dataset.pltc) {
+    const [kind, i] = el.dataset.pltc.split("|");
+    if (kind === "i" && p.items[Number(i)]) p.items[Number(i)].off = !el.checked;
+    else if (kind === "x" && p.extras[Number(i)]) p.extras[Number(i)].off = !el.checked;
+    else if (kind === "q") p.quickOff = !el.checked;
+    refreshPlate();
+    return true;
+  }
+  if (el.dataset.plts) {
+    // Regler ohne Neuzeichnen (sonst bricht das Ziehen ab)
+    const v = SPL().clampPct(Number(el.value));
+    const rows = chosenRows(p);
+    if (el.dataset.plts === "master") {
+      p.splitMaster = v;
+      p.splitOver = {};
+      const pm = document.getElementById("plt-split-pm");
+      if (pm) pm.textContent = `${v} %`;
+      for (const r of document.querySelectorAll("[data-plts]")) if (r !== el) r.value = String(v);
+      for (const t of document.querySelectorAll("[data-plts-pct]")) t.textContent = `${v} %`;
+    } else {
+      p.splitOver = { ...p.splitOver, [el.dataset.plts]: v };
+      for (const t of document.querySelectorAll("[data-plts-pct]")) if (t.dataset.pltsPct === el.dataset.plts) t.textContent = `${v} %`;
+    }
+    const sum = document.getElementById("plt-split-sum");
+    if (sum) sum.textContent = splitSummary(p, rows);
+    return true;
+  }
   if (el.dataset.pltd) {
     p[el.dataset.pltd] = el.value;
+    if (el.dataset.pltd === "splitDate" || el.dataset.pltd === "splitTime") {
+      const sum = document.getElementById("plt-split-sum");
+      if (sum) sum.textContent = splitSummary(p, chosenRows(p));
+    }
     return true;
   }
   return false;

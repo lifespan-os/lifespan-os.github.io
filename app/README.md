@@ -3687,3 +3687,23 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
 - `icons/funktionstest-sit-and-reach.webp` neu: Skala und Texte wie die Normwerte der App (am Kasten abgelesen,
   Fußsohlen bei 26 cm, bester von zwei Versuchen) statt „cm ab Fußsohle“; Bildbeschreibung in `functionguide.js`.
 - `sw.js` 1.264.0.
+
+## Version 1.265.0 (09.12.2026): Split Meal, Reiter-Regel, Trainingseinheiten nach Entwurf A (wie PC 1.0.328)
+
+- **Split Meal und Kästchen** (`mealplate.js`): Jede Zeile auf dem Teller (Lebensmittel, Schnelleintrag, Supplement,
+  Koffein) hat ein Kästchen, beim Öffnen alle angehakt. „Aus den Zutaten ein Gericht anlegen“ nimmt nur angehakte Zeilen.
+  „✂️ Split Meal“: Hauptregler (5-%-Schritte) und je Zeile ein Regler, Tag und Uhrzeit; der Anteil geht als neue
+  Mahlzeit „Split Meal“ (bzw. „Split Meal 2“ …, `D.mealSplit.nextSplitMealName` über die Mahlzeiten des Tages am
+  Handy und vom PC) mit `N.extraKey(name)`, der Rest wird wie gewohnt eingetragen. Gemeinsames Speichern in
+  `storePlate()` (Lebensmittel, Schnelleintrag, Supplemente, Koffein). Regler zeichnen beim Ziehen nicht neu.
+- **Reiter-Regel** (`tabreset.js`, `app.js`, `navshell.js`): Ein Tipp auf den schon offenen Reiter oder Unterreiter
+  (auch im Fach) verwirft offene Bearbeitungen, Entwürfe, Auswahl und Detailansichten (`S.*Edit|Draft|Open|Pick|Form|
+  Sel|Detail|More`, ohne Menü, Fächer und Settings-Gruppen) und zeichnet die Seite neu; ebenso der Bereich im Menü
+  bzw. in der unteren Leiste, wenn er schon offen ist.
+- **Training → Einheiten, Entwurf A** (`training.js`): Startkarte mit „Heute“/„Nächstes Training“, Titel, Plan, Grund,
+  Erholung der Zielmuskeln als Chips, „Training starten“, Gym, Restday und Krankheit in der Karte; darunter die Kacheln
+  „Anderer Plan-Tag“, „Freies Training“, „Nachtragen“, „Cardio erfassen“. Liste nach Tagen gruppiert
+  (`D.workoutDayGroups`), ganze Zeile öffnet die Einheit, „♥ HF“ rechts; keine Sortierauswahl mehr. Die ersten 20
+  Einheiten sind sichtbar (`data-limit-sel` in `infonotes.js`).
+- `pcdomain.js`: `mealSplit`, `workoutDayGroups`; `todayStart` liefert `lead` und `title`.
+- `sw.js` 1.265.0.

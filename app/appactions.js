@@ -58,10 +58,11 @@ import { quickGo, renderNav, rerenderKeepScroll, setMenu } from "./navshell.js";
 import { adjustRest, startRest, stopRest, wakeLock } from "./resttimer.js";
 import { accountName, createAccount, switchAccount } from "./accounts.js";
 import { addExercise, applyDivisionWeights, exComplete, findSet, findWe, focusExId, isOpen, pcWorkout, planDayMatchOf, setFocus, startWorkout } from "./workoutview.js";
-import { backupActions, exportAccount, markSent, sendFile } from "./transferview.js";
+import { backupActions, exportAccount, markSent, sendFile, transferRowActions } from "./transferview.js";
 
 export const actions = {
   ...backupActions,
+  ...transferRowActions,
   ...alcoholActions,
   ...wearableActions,
   ...polarExportActions,

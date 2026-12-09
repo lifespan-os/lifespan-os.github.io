@@ -3742,3 +3742,13 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
 - Alle sichtbaren Texte nennen die sieben Bände „Ultima Edition“: Kopf in iCoach.me (`icoach.js`), Buch-Verweis am
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
+
+## Version 1.268.0 (09.12.2026): Import/Export nach Vorschlag A (wie PC 1.0.332)
+
+- `transferview.js`: Statusleiste `.xstat` mit vier Kacheln (Letzte Sicherung, An den PC, Daten vom PC,
+  Maschinenbilder; Logik `D.transferStatus`), darunter `.xrows` mit je einer Zeile `.xrow` (Beschriftung, Pfeil,
+  Stand, Knopf). Inhalt erst beim Öffnen (`xrow-toggle`, Kachel → `xrow-pick`, offene Zeilen in `S.transferOpen`).
+  Datensicherung als Zeile mit „Jetzt sichern“ (`backupCard({ inRow: true })`), Rückfrage beim Wiederherstellen
+  öffnet die Zeile von selbst.
+- `mealtimeline.js`: Naps (`db.naps`, `D.workoutTimeline.napBars`) als Balken `.mtl-train--nap` im Tagesverlauf.
+- Dunkler Modus: Karte „Nächstes Training“ bleibt dunkel (`--ci-recovery` wird im dunklen Modus hell), Gym-Auswahl lesbar.

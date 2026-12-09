@@ -35,6 +35,7 @@ import { fileButton } from "./homeview.js";
 import * as BK from "./backup.js";
 import * as MS from "./machinesync.js";
 import { refreshCatalog } from "./appbase.js";
+import * as D from "./pcdomain.js";
 
 /**
  * Import/Export (1.45.6): alles zum Datenaustausch an einer Stelle (vorher unter Settings) – An den PC
@@ -45,76 +46,167 @@ export function viewTransfer() {
   const c = S.catalog;
   if (!c) return `${header("Import/Export")}<main class="wrap">${backupCard()}<section class="card"><h3>Daten aus der Desktop-App</h3>${fileButton("Exportdatei laden")}</section></main>`;
   const total = unsent().length + unsentFood() + unsentBodyCount();
-  // Reihenfolge und ausgeblendete Karten wie am PC (Import/Export → Seite anpassen, 1.47.0);
-  // Karten ohne Gegenstück am PC folgen ihrem Vorgänger
-  const cards = [
-    { id: "import", node: `<section class="card">
-      <div class="wo-head"><h3>An den PC senden</h3><span class="tag">${total} offen</span></div>
-      <p class="muted small card-info">Trainings, Lebensmittel und Körperwerte als Dateien für den Import am PC (Import/Export → Daten importieren → „Abgleichen“).</p>
-      <button class="btn block" data-go="pending" ${total ? "" : "disabled"}>${total ? "Offene Daten ansehen und bearbeiten" : "Keine offenen Daten"}</button>
-      <button class="btn primary block" data-go="send">An den PC senden</button>
-    </section>` },
-    { id: "phone", node: `<section class="card">
-      <h3>${c.startpaket ? "Grunddaten" : "Daten vom PC"}</h3>
-      <p class="muted small">Stand: ${fmtDateTime(c.exportedAt)} · ${c.machines.length.toLocaleString("de-DE")} Maschinen · ${c.exercises.length} Übungen · ${c.plans.length} Pläne</p>
-      ${c.startpaket ? "" : fileButton("Neue Exportdatei laden")}
-      ${
+  const now = new Date();
+  const TS = D.transferStatus;
+  // Vorschlag A (1.268.0, wie PC 1.0.332): Statusleiste mit vier Kacheln, darunter je Aufgabe eine Zeile
+  // (Beschriftung, Stand, Knopf); der Inhalt klappt erst beim Öffnen auf.
+  const tiles = [
+    { row: "backup", label: "Letzte Sicherung", tile: TS.backupTile(S.prefs.lastBackupAt ? [S.prefs.lastBackupAt] : [], now, 7) },
+    { row: "import", label: "An den PC", tile: TS.sendTile(S.prefs.lastSentAt ?? null, total, now) },
+    { row: "phone", label: "Daten vom PC", tile: TS.pcDataTile(c.exportedAt ?? null, Boolean(c.startpaket), now) },
+    {
+      row: "mimages",
+      label: "Maschinenbilder",
+      tile: MI.imageCount()
+        ? { value: `${MI.imageCount().toLocaleString("de-DE")} mit Bild`, note: "auf dem Gerät", tone: "ok" }
+        : { value: "noch keine", note: "laden", tone: "muted" },
+    },
+  ];
+  const statusBar = `<ul class="xstat" aria-label="Stand von Sicherung, Senden, Daten vom PC und Bildern">${tiles
+    .map(
+      (t) => `<li><button class="xstat__tile" data-act="xrow-pick" data-arg="${t.row}"><span class="xstat__label">${esc(t.label)}</span><span class="xstat__value">${esc(t.tile.value)}</span><span class="xstat__note xstat__note--${t.tile.tone}">${t.tile.tone === "ok" ? "✓" : t.tile.tone === "warn" ? "!" : "○"} ${esc(t.tile.note)}</span></button></li>`,
+    )
+    .join("")}</ul>`;
+  const b = S.backupUi ?? {};
+  // Reihenfolge und ausgeblendete Zeilen wie am PC (Import/Export → Seite anpassen, 1.47.0);
+  // Zeilen ohne Gegenstück am PC folgen ihrem Vorgänger
+  const rows = [
+    {
+      id: "import",
+      label: "An den PC senden",
+      status: total ? `${total} offen` : "keine offenen Daten",
+      action: `<button class="btn primary xrow__action" data-go="send">An den PC senden</button>`,
+      body: `<p class="muted small card-info">Trainings, Lebensmittel und Körperwerte als Dateien für den Import am PC (Import/Export → Daten importieren → „Abgleichen“).</p>
+      <button class="btn block" data-go="pending" ${total ? "" : "disabled"}>${total ? "Offene Daten ansehen und bearbeiten" : "Keine offenen Daten"}</button>`,
+    },
+    {
+      id: "phone",
+      label: c.startpaket ? "Grunddaten" : "Daten vom PC",
+      status: `${fmtDateTime(c.exportedAt)} · ${c.machines.length.toLocaleString("de-DE")} Maschinen · ${c.exercises.length} Übungen · ${c.plans.length} Pläne`,
+      action: c.startpaket
+        ? `<button class="btn primary xrow__action" data-act="machines-update" ${S.machinesBusy ? "disabled" : ""}>${S.machinesBusy ? "Wird geladen …" : "Maschinen aktualisieren"}</button>`
+        : fileButton("Neue Exportdatei laden").replace('class="btn', 'class="btn xrow__action'),
+      extra: c.startpaket && S.machinesReport ? `<p class="ok-note small">${esc(S.machinesReport)}</p>` : "",
+      body: `${
         c.startpaket
-          ? `<button class="btn primary block" data-act="machines-update" ${S.machinesBusy ? "disabled" : ""}>${S.machinesBusy ? "Maschinen werden geladen …" : "Maschinen aktualisieren"}</button>
-      <label class="btn block" for="master-in" title="maschinen_master.json importieren">Maschinen-Datei importieren …</label>
+          ? `<label class="btn block" for="master-in" title="maschinen_master.json importieren">Maschinen-Datei importieren …</label>
       <input id="master-in" type="file" accept=".json,application/json" hidden>
-      ${S.machinesReport ? `<p class="ok-note small">${esc(S.machinesReport)}</p>` : ""}
       <p class="muted small card-info">„Maschinen aktualisieren“ holt die aktuelle Maschinendatenbank von der Website (bei jedem Release neu). Mit „Maschinen-Datei importieren“ liest du eine eigene maschinen_master.json wie am PC ein (fehlende Maschinen werden archiviert). Eigene Nummern, Notizen, Schlagworte und Fotos bleiben erhalten.</p>`
           : ""
       }
-      <p class="muted small card-info">Am PC unter Import/Export entweder <b>„Für die Handy-App exportieren“</b> (kleiner, lädt schneller – keine Sicherung) oder den vollständigen Export „Daten exportieren“ wählen. Beide Dateien lassen sich hier laden.</p>
-    </section>` },
-    { id: "account", node: c.startpaket
-        ? `<section class="card">
-      <h3>Ganzes Konto an den PC</h3>
-      <p class="muted small card__note">Eine Datei mit allem, was in diesem Konto steht – am PC als neuer Benutzer („Ersetzen“) oder zum Abgleich mit einem bestehenden Benutzer.</p>
-      <button class="btn primary block" data-act="account-export">Ganzes Konto an den PC</button>
-      <div id="account-result"></div>
-    </section>`
-        : "" },
-    { id: "vendor", node: `<section class="card">
-      <h3>Herstellerpakete</h3>
-      <p class="muted small card-info">Lebensmittel und Supplements von Herstellern (PEAK, GymBeam, IronMaxx, #sinob, Proteini.si …) mit einem Tipp installieren – wie am PC.</p>
-      <button class="btn block" data-act="vendor-open">Herstellerpakete</button>
-    </section>` },
-    { id: "mimages", node: `<section class="card">
-      <h3>Maschinenbilder</h3>
-      <p class="muted small card-info">Alle Maschinenbilder (auch deine eigenen Fotos) in einem Paket von der Website laden – für Maschinensuche, Training, Verlauf und Datenbank. ${MI.imageCount() ? `${MI.imageCount().toLocaleString("de-DE")} Maschinen mit Bild auf diesem Gerät.` : "Noch keine Bilder auf diesem Gerät."}</p>
-      <button class="btn block" data-act="mimg-open">Maschinenbilder</button>
-    </section>` },
-    { id: "catalog", node: catalogCard() },
-    { id: "bls", node: blsCard() },
-    { id: "off", node: offCard() },
-    { id: "glucose", node: `<section class="card">
-      <h3>Blutzucker-Dateien</h3>
-      <p class="muted small card-info">Dateien von LibreView, Dexcom Clarity oder eine eigene CSV liest du unter Health → Blutzucker ein. Die Werte gehen mit „Körperwerte … senden“ an den PC.</p>
-      <button class="btn block" data-act="transfer-glucose">Zu Health → Blutzucker</button>
-    </section>` },
-  ];
-  let arranged = cards;
+      <p class="muted small card-info">Am PC unter Import/Export entweder <b>„Datei erstellen“</b> in der Zeile Handy-App (kleiner, lädt schneller – keine Sicherung) oder den vollständigen Export wählen. Beide Dateien lassen sich hier laden.</p>`,
+    },
+    c.startpaket
+      ? {
+          id: "account",
+          label: "Ganzes Konto an den PC",
+          status: "eine Datei mit allem aus diesem Konto",
+          action: `<button class="btn xrow__action" data-act="account-export">Datei erstellen</button>`,
+          extra: `<div id="account-result"></div>`,
+          body: `<p class="muted small card-info">Am PC als neuer Benutzer („Ersetzen“) oder zum Abgleich mit einem bestehenden Benutzer.</p>`,
+        }
+      : null,
+    {
+      id: "vendor",
+      label: "Herstellerpakete",
+      status: "PEAK, GymBeam, IronMaxx, WIBERG …",
+      action: `<button class="btn xrow__action" data-act="vendor-open">Öffnen</button>`,
+      body: `<p class="muted small card-info">Lebensmittel und Supplements von Herstellern mit einem Tipp installieren – wie am PC.</p>`,
+    },
+    {
+      id: "mimages",
+      label: "Maschinenbilder",
+      status: MI.imageCount() ? `${MI.imageCount().toLocaleString("de-DE")} Maschinen mit Bild` : "noch keine Bilder",
+      action: `<button class="btn xrow__action" data-act="mimg-open">Öffnen</button>`,
+      body: `<p class="muted small card-info">Alle Maschinenbilder (auch deine eigenen Fotos) in einem Paket von der Website laden – für Maschinensuche, Training, Verlauf und Datenbank.</p>`,
+    },
+    { id: "catalog", label: "Lebensmittel- und Supplementdatenbank", status: "nur die Datenbanken", action: openBtn("catalog"), body: catalogCard() },
+    { id: "bls", label: "BLS 4.0", status: S.blsInfo ? "auf dem Gerät" : "Bundeslebensmittelschlüssel", action: openBtn("bls"), body: blsCard() },
+    { id: "off", label: "Open Food Facts", status: "Produkte mit Strichcode", action: openBtn("off"), body: offCard() },
+    {
+      id: "glucose",
+      label: "Blutzucker-Dateien",
+      status: "LibreView, Dexcom Clarity, CSV",
+      action: `<button class="btn xrow__action" data-act="transfer-glucose">Zu Blutzucker</button>`,
+      body: `<p class="muted small card-info">Dateien von LibreView, Dexcom Clarity oder eine eigene CSV liest du unter Health → Blutzucker ein. Die Werte gehen mit „Körperwerte … senden“ an den PC.</p>`,
+    },
+  ]
+    .filter(Boolean)
+    .map((r) => ({ ...r, node: `<h3>${esc(r.label)}</h3>` }));
+  let arranged = rows;
   try {
-    arranged = arrangeCards(buildDb(), "ui.transfer_layout", cards, { emptyLast: false });
+    arranged = arrangeCards(buildDb(), "ui.transfer_layout", rows, { emptyLast: false });
   } catch {
     // ohne Daten vom PC: feste Reihenfolge
   }
+  const more = [
+    { id: "wearable", label: "Uhr, Ring oder Waage", status: "Apple Health, Garmin, Oura, Withings …", action: openBtn("wearable", "Datei wählen"), body: wearableImportHtml() },
+    { id: "polarzip", label: "Polar-Datenexport", status: "ZIP aus account.polar.com", action: openBtn("polarzip", "ZIP wählen"), body: polarExportHtml() },
+    { id: "activity", label: "Aktivitäten (FIT/TCX)", status: "Trainings aus Dateien", action: openBtn("activity", "Datei wählen"), body: activityImportHtml() },
+    {
+      id: "backup",
+      label: "Datensicherung",
+      status: S.prefs.lastBackupAt ? `zuletzt ${fmtDateTime(S.prefs.lastBackupAt)}` : "noch keine Sicherung",
+      action: `<button class="btn primary xrow__action" data-act="backup-create" ${b.busy ? "disabled" : ""}>${b.busy === "create" ? "Wird erstellt …" : "Jetzt sichern"}</button>`,
+      extra: `<div id="backup-result">${b.result ?? ""}</div>`,
+      body: backupCard({ inRow: true }),
+      forceOpen: Boolean(b.pending),
+    },
+  ];
+  // Seite anpassen: der Editor ersetzt die Zeilen
+  if (arranged[0]?.id === "__layout") return `${header("Import/Export")}<main class="wrap transfer-page">${arranged[0].node}</main>`;
   return `${header("Import/Export")}<main class="wrap transfer-page">
-    ${arranged.map((x) => x.node).join("")}
-    ${wearableImportHtml()}
-    ${polarExportHtml()}
-    ${activityImportHtml()}
-    ${backupCard()}
+    ${statusBar}
+    <section class="xrows" aria-label="Aufgaben von Import/Export">${[...arranged, ...more].map(xrow).join("")}</section>
   </main>`;
 }
+
+/** Offene Zeilen (1.268.0); ein Tipp auf eine Kachel oder den Pfeil öffnet eine Zeile. */
+function isOpen(id) {
+  return (S.transferOpen ?? []).includes(id);
+}
+
+function openBtn(id, label = "Öffnen") {
+  return `<button class="btn xrow__action" data-act="xrow-toggle" data-arg="${id}">${esc(label)}</button>`;
+}
+
+/** Eine Zeile: Beschriftung und Pfeil, Stand, Knopf; darunter der Inhalt, wenn offen. */
+function xrow(r) {
+  const open = isOpen(r.id) || r.forceOpen;
+  return `<div class="xrow${open ? " is-open" : ""}" id="xrow-${r.id}">
+    <div class="xrow__head">
+      <button class="xrow__name" data-act="xrow-toggle" data-arg="${r.id}" aria-expanded="${open}">${esc(r.label)}</button>
+      <button class="xrow__chev" data-act="xrow-toggle" data-arg="${r.id}" aria-expanded="${open}" aria-label="${esc(r.label)} ${open ? "zuklappen" : "öffnen"}">▾</button>
+      <span class="xrow__status muted small">${esc(r.status)}</span>
+      ${open && r.action.includes('data-act="xrow-toggle"') ? "" : r.action}
+    </div>
+    ${r.extra ?? ""}
+    ${open ? `<div class="xrow__body">${r.body}</div>` : ""}
+  </div>`;
+}
+
+/** Aktionen der Zeilen (1.268.0) */
+export const transferRowActions = {
+  "xrow-toggle": (el) => {
+    const id = el.dataset.arg;
+    const cur = new Set(S.transferOpen ?? []);
+    if (cur.has(id)) cur.delete(id);
+    else cur.add(id);
+    S.transferOpen = [...cur];
+    X_rerender();
+  },
+  "xrow-pick": (el) => {
+    const id = el.dataset.arg;
+    S.transferOpen = [...new Set([...(S.transferOpen ?? []), id])];
+    X_rerender();
+    requestAnimationFrame(() => document.getElementById(`xrow-${id}`)?.scrollIntoView({ block: "start" }));
+  },
+};
 
 // ------------------------------------------------------------------ Datensicherung (1.99.0)
 
 /** Karte ganz unten: Sicherung erstellen, wiederherstellen (mit Rückfrage), rückgängig machen. */
-function backupCard() {
+function backupCard({ inRow = false } = {}) {
   const b = S.backupUi ?? {};
   if (b.undo === undefined && !b.undoLoading) {
     b.undoLoading = true;
@@ -127,12 +219,12 @@ function backupCard() {
   }
   const pending = b.pending;
   const last = S.prefs.lastBackupAt;
-  return `<section class="card" id="backup-card">
-    <h3>Datensicherung</h3>
-    <p class="small">${last ? `Letzte Sicherung: <b>${esc(fmtDateTime(last))}</b>` : "<b>Noch keine Sicherung erstellt.</b>"}</p>
+  return `<section class="${inRow ? "xrow__plain" : "card"}" id="backup-card">
+    ${inRow ? "" : `<h3>Datensicherung</h3>
+    <p class="small">${last ? `Letzte Sicherung: <b>${esc(fmtDateTime(last))}</b>` : "<b>Noch keine Sicherung erstellt.</b>"}</p>`}
     <p class="muted small card-info">Alles, was in diesem Konto auf dem Handy gespeichert ist – Trainings, Ernährung, Supplements, Schlaf und Erholung, Body, Gyms, Checklisten, Einstellungen und die Daten vom PC – als eine Datei. Sichere sie z. B. in iCloud Drive oder Dateien. Maschinenbilder gehören nicht dazu (sie kommen aus den Bilderpaketen).</p>
-    <button class="btn primary block" data-act="backup-create" ${b.busy ? "disabled" : ""}>${b.busy === "create" ? "Sicherung wird erstellt …" : "Sicherung erstellen"}</button>
-    <div id="backup-result">${b.result ?? ""}</div>
+    ${inRow ? "" : `<button class="btn primary block" data-act="backup-create" ${b.busy ? "disabled" : ""}>${b.busy === "create" ? "Sicherung wird erstellt …" : "Sicherung erstellen"}</button>
+    <div id="backup-result">${b.result ?? ""}</div>`}
     <label class="btn block" for="backup-in">Sicherung wiederherstellen …</label>
     <input id="backup-in" type="file" accept=".json,application/json" hidden>
     ${

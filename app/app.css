@@ -2407,6 +2407,9 @@ html[data-theme="dark"] .mtl-mark--water { background: #12324a; }
 /* Trainings im Tagesverlauf (1.107.0): hellgrauer Balken über alle Spalten, Hinweise */
 .mtl-train { position: absolute; right: 0; z-index: 0; border-radius: 8px; background: color-mix(in srgb, var(--fg) 9%, transparent); border-left: 3px solid color-mix(in srgb, var(--fg) 28%, transparent); box-sizing: border-box; }
 .mtl-train--planned { background: color-mix(in srgb, var(--fg) 5%, transparent); border-left-style: dashed; }
+/* Nap (1.268.0, wie PC 1.0.332): wie ein Training, in der Farbe von Sleep */
+.mtl-train--nap { background: color-mix(in srgb, var(--blue) 12%, transparent); border-left-color: var(--blue); }
+.mtl-train-label--nap { color: var(--blue); }
 .mtl-train.is-editing { z-index: 2; background: color-mix(in srgb, var(--blue) 16%, transparent); border: 2px dashed var(--blue); touch-action: none; cursor: grab; }
 .mtl-train-size { position: absolute; left: 0; right: 0; bottom: -8px; height: 16px; touch-action: none; }
 .mtl-train-size::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--blue); }
@@ -3107,6 +3110,12 @@ body.is-searching #quick-meal .plt-mini { display: flex; }
 .start-card__row select option {
   color: #0b2a4a;
 }
+
+/* Dunkler Modus (1.268.0): --ci-recovery wird dort hell – die Karte bleibt dunkel, damit die weiße Schrift
+   lesbar ist; die Gym-Auswahl bekommt die Farben der übrigen Felder im dunklen Modus. */
+html[data-theme="dark"] .start-card { background: var(--surface-2); border: 1px solid var(--line); }
+html[data-theme="dark"] .start-card__row select { background-color: var(--surface); border-color: var(--line); color: var(--fg); -webkit-text-fill-color: var(--fg); }
+html[data-theme="dark"] .start-card__row select option { color: var(--fg); }
 
 /* Kacheln: zwei Spalten, Name über einem kurzen Zusatz */
 .start-tiles {
@@ -4404,4 +4413,27 @@ html[data-theme="dark"] .plt-tag--dish { color: #e0aa55; }
 .food-category { color: #9a6210; }
 html[data-theme="dark"] .food-category { color: #e0aa55; }
 /* Import/Export nach Vorschlag A (1.266.1): alle Knöpfe der Seite gleich groß */
-.transfer-page .card .btn:not(.linkbtn) { width: 100%; min-height: 52px; }
+.transfer-page .card .btn:not(.linkbtn), .transfer-page .xrow .btn:not(.linkbtn) { width: 100%; min-height: 52px; }
+/* Import/Export nach Vorschlag A (1.268.0, wie PC 1.0.332): Statusleiste, darunter Zeilen mit Stand und Knopf */
+.xstat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 12px; padding: 0; list-style: none; }
+.xstat__tile { display: grid; justify-items: start; gap: 2px; width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--fg); text-align: left; font: inherit; }
+.xstat__label { color: var(--muted); font-size: .8rem; }
+.xstat__value { font-weight: 750; font-size: 1.02rem; }
+.xstat__note { font-size: .8rem; font-weight: 600; }
+.xstat__note--ok { color: var(--ok-text); }
+.xstat__note--warn { color: var(--orange-text); }
+.xstat__note--muted { color: var(--muted); }
+.xrows { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 2px 14px; }
+.xrow { border-top: 1px solid var(--line); padding: 10px 0; }
+.xrow:first-child { border-top: 0; }
+.xrow__head { display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: 4px 8px; align-items: center; }
+.xrow__name { padding: 4px 0; border: 0; background: none; color: var(--fg); font: inherit; font-weight: 750; text-align: left; }
+.xrow__chev { width: 40px; height: 40px; border: 0; border-radius: 10px; background: none; color: var(--muted); font-size: 1rem; transition: rotate .15s ease; }
+.xrow.is-open .xrow__chev { rotate: 180deg; }
+.xrow__status { grid-column: 1 / -1; }
+.xrow__action { grid-column: 1 / -1; margin-top: 4px; }
+.xrow__body { padding: 10px 0 4px; }
+.xrow__body > .card { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.xrow__body > .card > h3:first-child { font-size: .95rem; }
+.xrow__plain { display: grid; gap: 10px; }
+.xrow__body .card-collapse { display: none; }

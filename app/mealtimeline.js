@@ -507,6 +507,21 @@ export function timelineHtml(db, date, slots, glucoseOf = () => "") {
   }
   const te = trainEdit(date);
   const shown = bars.map((b) => (te && te.key === b.key ? { ...b, from: te.from, to: te.from + te.dur } : b));
+  // Naps (1.268.0, wie PC 1.0.332): im Verlauf wie Trainings zu sehen, nur zum Ansehen
+  const nd0 = new Date(`${date}T12:00:00`);
+  nd0.setDate(nd0.getDate() + 1);
+  const nextDay = `${nd0.getFullYear()}-${String(nd0.getMonth() + 1).padStart(2, "0")}-${String(nd0.getDate()).padStart(2, "0")}`;
+  let naps = [];
+  try {
+    naps = WT().napBars(
+      (db.naps ?? []).map((n) => ({ id: n.id, date: n.date, startTime: n.start_time, endTime: n.end_time, notes: n.notes ?? null })),
+      date,
+      nextDay,
+      dayStart,
+    );
+  } catch {
+    naps = [];
+  }
   const fuel = [
     ...meals.map((m) =>
       m.kind === "meal"
@@ -549,7 +564,7 @@ export function timelineHtml(db, date, slots, glucoseOf = () => "") {
     const logs = (db.sleep ?? []).filter((r) => r.date === date || r.date === next).map((r) => ({ date: r.date, bedTime: r.bed_time, wakeTime: r.wake_time }));
     const busy = [...meals, ...icons.supplement, ...icons.water, ...icons.caffeine].map((e) => e.minute);
     // Trainings bleiben sichtbar (alle 30 Minuten ein Punkt)
-    for (const b of shown) {
+    for (const b of [...shown, ...naps]) {
       for (let m = b.from; m < b.to; m += 30) busy.push(m);
       busy.push(b.to);
     }
@@ -656,6 +671,15 @@ export function timelineHtml(db, date, slots, glucoseOf = () => "") {
       }</div><span class="mtl-train-label${covered(ly) ? " is-over" : ""}" style="top:${ly.toFixed(1)}px;left:${MEALS_LEFT + 2}px" ${b.kind === "planned" ? `data-train="${esc(b.key)}"` : ""}>🏋️ ${esc(b.title)} · ${clockOf(b.from)}–${clockOf(b.to)}${b.kind === "planned" ? " · geplant" : b.running ? " · läuft" : ""}${bh.length ? ` <span class="mtl-train-warn" aria-label="${esc(bh.map((x) => x.text).join(" "))}">⚠</span>` : ""}</span>`;
     })
     .join("");
+  const napsHtml = naps
+    .map((n) => {
+      const top = scale.y(n.from);
+      const hh = Math.max(20, scale.y(n.to) - top);
+      const ly = !covered(top + 2) ? top + 2 : hh >= 40 && !covered(top + hh - 20) ? top + hh - 20 : top + 2;
+      const tip = `Nap · ${clockOf(n.from)}–${clockOf(n.to)} · ${WT().durationText(n.to - n.from)}${n.notes ? ` · ${n.notes}` : ""}`;
+      return `<div class="mtl-train mtl-train--nap" style="top:${top.toFixed(1)}px;height:${hh.toFixed(1)}px;left:${AXIS_X + 3}px" aria-label="${esc(tip)}"></div><span class="mtl-train-label mtl-train-label--nap${covered(ly) ? " is-over" : ""}" style="top:${ly.toFixed(1)}px;left:${MEALS_LEFT + 2}px">☾ Nap · ${clockOf(n.from)}–${clockOf(n.to)}</span>`;
+    })
+    .join("");
   const hintsHtml =
     hintText && hints.length
       ? `<ul class="mtl-hints">${hints
@@ -746,7 +770,7 @@ export function timelineHtml(db, date, slots, glucoseOf = () => "") {
       ${hours.filter((x) => Math.abs(x.y - hy) >= 24).map((x) => `<span class="mtl-hour" style="top:${x.y.toFixed(1)}px" aria-hidden="true">${x.label}</span>`).join("")}
       ${scale.folds.map((f) => `<div class="mtl-fold" style="top:${f.y.toFixed(1)}px;height:${f.h}px;right:0"><span aria-hidden="true">☾</span><span>Schlaf ${esc(f.bed)}–${esc(f.wake)}</span><button class="linkbtn" data-act="mtl-showall">Einblenden</button></div>`).join("")}
       ${now !== null ? `<span class="mtl-now" style="top:${scale.y(now).toFixed(1)}px;right:0" aria-hidden="true"></span>` : ""}
-      ${barsHtml}
+      ${barsHtml}${napsHtml}
       <svg class="mtl-links" aria-hidden="true">${links}</svg>
       ${stacked.map((x) => `<span class="mtl-dot mtl-dot--${x.kind}" style="top:${x.timeY.toFixed(1)}px" aria-hidden="true"></span>`).join("")}
       ${stacked.map((x) => `<div class="mtl-slot" style="top:${x.y.toFixed(1)}px;left:${MEALS_LEFT}px;right:${lanesW}px" data-swipe="${esc(swipeKey(x))}" data-move="${esc(moveKey(x))}" data-minute="${x.minute}">${cardHtml(x)}</div>`).join("")}

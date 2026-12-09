@@ -1614,6 +1614,7 @@ __export(workoutTimeline_exports, {
   isIntensePlanDay: () => isIntensePlanDay,
   isIntenseWorkout: () => isIntenseWorkout,
   linkedEntries: () => linkedEntries,
+  napBars: () => napBars,
   parseDurations: () => parseDurations,
   parseSkips: () => parseSkips,
   parseWorkoutTargets: () => parseWorkoutTargets,
@@ -1779,6 +1780,28 @@ function localMinute(iso3) {
   return Number.isNaN(d.getTime()) ? null : d.getHours() * 60 + d.getMinutes();
 }
 var INTENSE_WORDS = /hiit|intervall|interval|sprint|tempo|schwelle|threshold|hyrox|vo2|crossfit/i;
+function napBars(naps, date, nextDate, dayStart) {
+  const out = [];
+  for (const n3 of naps) {
+    const start = minuteOf(n3.startTime);
+    const end = minuteOf(n3.endTime);
+    if (start === null || end === null) continue;
+    const today = n3.date === date && start >= dayStart;
+    const early = n3.date === nextDate && start < dayStart;
+    if (!today && !early) continue;
+    const from = axis(start, dayStart);
+    let to = end + (from >= DAY ? DAY : 0);
+    if (to <= from) to += DAY;
+    out.push({
+      key: `nap:${n3.id}`,
+      from,
+      to: Math.min(to, dayStart + DAY - 1),
+      title: "Nap",
+      notes: n3.notes?.trim() ? n3.notes.trim() : null
+    });
+  }
+  return out.sort((a2, b) => a2.from - b.from);
+}
 function isIntenseWorkout(w) {
   if ((w.exercises ?? []).some((e) => e.exerciseCategory === "strength")) return true;
   if ((w.perceivedExertion ?? 0) >= 7) return true;
@@ -12557,7 +12580,7 @@ function dashboardTile(decimals, values, { today, range }) {
     outOfRange: inRange9.length === 0
   };
 }
-function sparkline(points2, width, height, pad11 = 3) {
+function sparkline(points2, width, height, pad12 = 3) {
   const p0 = points2[0];
   const pn = points2[points2.length - 1];
   if (points2.length < 2 || !p0 || !pn) return null;
@@ -12569,12 +12592,12 @@ function sparkline(points2, width, height, pad11 = 3) {
     lo -= 1;
     hi += 1;
   }
-  const x = (d) => pad11 + (t1 === t0 ? 0.5 : (toDay(d) - t0) / (t1 - t0)) * (width - 2 * pad11);
-  const y = (v) => pad11 + (1 - (v - lo) / (hi - lo)) * (height - 2 * pad11);
+  const x = (d) => pad12 + (t1 === t0 ? 0.5 : (toDay(d) - t0) / (t1 - t0)) * (width - 2 * pad12);
+  const y = (v) => pad12 + (1 - (v - lo) / (hi - lo)) * (height - 2 * pad12);
   const f = (n3) => Math.round(n3 * 10) / 10;
   const xy = points2.map((p) => [f(x(p.date)), f(y(p.value))]);
   const line = xy.map(([a2, b], i) => `${i ? "L" : "M"}${a2} ${b}`).join(" ");
-  const base = f(height - pad11);
+  const base = f(height - pad12);
   const [fx] = xy[0] ?? [0, 0];
   const [lx, ly] = xy[xy.length - 1] ?? [0, 0];
   const area = `${line} L${lx} ${base} L${fx} ${base} Z`;
@@ -23014,19 +23037,19 @@ var clean = (s) => s.replace(/\s+/g, " ").trim().replace(/:$/, "");
 function parseDateCell(text3) {
   const t = clean(text3);
   if (t === "") return null;
-  const pad11 = (n3) => String(n3).padStart(2, "0");
+  const pad12 = (n3) => String(n3).padStart(2, "0");
   const make = (y, m2, d) => {
     const dt = new Date(Date.UTC(y, m2 - 1, d));
     if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m2 - 1 || dt.getUTCDate() !== d)
       return null;
-    return `${y}-${pad11(m2)}-${pad11(d)}`;
+    return `${y}-${pad12(m2)}-${pad12(d)}`;
   };
   const timeOf = (rest) => {
     const m2 = /^(\d{1,2}):(\d{2})/.exec((rest ?? "").trim());
     if (!m2) return null;
     const h = Number(m2[1]);
     const min2 = Number(m2[2]);
-    return h < 24 && min2 < 60 ? `${pad11(h)}:${pad11(min2)}` : null;
+    return h < 24 && min2 < 60 ? `${pad12(h)}:${pad12(min2)}` : null;
   };
   let m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ](.*))?$/.exec(t);
   if (m) {
@@ -23044,11 +23067,11 @@ function parseDateCell(text3) {
     if (serial < 2e4 || serial > 8e4) return null;
     const ms = Math.round((serial - 25569) * 864e5);
     const dt = new Date(ms);
-    const date = `${dt.getUTCFullYear()}-${pad11(dt.getUTCMonth() + 1)}-${pad11(dt.getUTCDate())}`;
+    const date = `${dt.getUTCFullYear()}-${pad12(dt.getUTCMonth() + 1)}-${pad12(dt.getUTCDate())}`;
     const minutes3 = dt.getUTCHours() * 60 + dt.getUTCMinutes();
     return {
       date,
-      time: minutes3 > 0 ? `${pad11(dt.getUTCHours())}:${pad11(dt.getUTCMinutes())}` : null
+      time: minutes3 > 0 ? `${pad12(dt.getUTCHours())}:${pad12(dt.getUTCMinutes())}` : null
     };
   }
   return null;
@@ -23056,15 +23079,15 @@ function parseDateCell(text3) {
 function parseTimeCell(text3) {
   const t = clean(text3);
   const m = /^(\d{1,2}):(\d{2})/.exec(t);
-  const pad11 = (n3) => String(n3).padStart(2, "0");
+  const pad12 = (n3) => String(n3).padStart(2, "0");
   if (m) {
     const h = Number(m[1]);
     const min2 = Number(m[2]);
-    return h < 24 && min2 < 60 ? `${pad11(h)}:${pad11(min2)}` : null;
+    return h < 24 && min2 < 60 ? `${pad12(h)}:${pad12(min2)}` : null;
   }
   if (/^0?\.\d+$/.test(t)) {
     const minutes3 = Math.round(Number(t) * 1440);
-    return minutes3 > 0 && minutes3 < 1440 ? `${pad11(Math.floor(minutes3 / 60))}:${pad11(minutes3 % 60)}` : null;
+    return minutes3 > 0 && minutes3 < 1440 ? `${pad12(Math.floor(minutes3 / 60))}:${pad12(minutes3 % 60)}` : null;
   }
   return null;
 }
@@ -23993,8 +24016,8 @@ function daysUntil(date, today) {
 function reminderStart(a2) {
   if (a2.remindDays === null) return null;
   const d = new Date((dayNumber2(a2.date) - a2.remindDays) * 864e5);
-  const pad11 = (n3) => String(n3).padStart(2, "0");
-  return `${d.getUTCFullYear()}-${pad11(d.getUTCMonth() + 1)}-${pad11(d.getUTCDate())}`;
+  const pad12 = (n3) => String(n3).padStart(2, "0");
+  return `${d.getUTCFullYear()}-${pad12(d.getUTCMonth() + 1)}-${pad12(d.getUTCDate())}`;
 }
 function dueReminders2(appointments, today) {
   return appointments.filter((a2) => {
@@ -41025,8 +41048,8 @@ function bedAxis(time2) {
 }
 function axisClock(value3) {
   const total = ((Math.round(value3) + NOON) % DAY3 + DAY3) % DAY3;
-  const pad11 = (n3) => String(n3).padStart(2, "0");
-  return `${pad11(Math.floor(total / 60))}:${pad11(total % 60)}`;
+  const pad12 = (n3) => String(n3).padStart(2, "0");
+  return `${pad12(Math.floor(total / 60))}:${pad12(total % 60)}`;
 }
 function mean9(values) {
   return values.reduce((s, v) => s + v, 0) / values.length;
@@ -44859,6 +44882,14 @@ var APP_FAQ = [
       "eine zeile",
       "wird eingetragen"
     ]
+  },
+  {
+    id: "import-export-status",
+    area: "Handy & PC",
+    device: "beide",
+    question: "Was bedeuten die vier Kacheln oben unter Import/Export?",
+    answer: "Seit 1.0.332 zeigt Import/Export oben den Stand: am PC Letzte Sicherung, Letzter Export, Polar und Handy, am Handy Letzte Sicherung, An den PC, Daten vom PC und Maschinenbilder. Gr\xFCn hei\xDFt aktuell, Orange alt oder offen (z. B. Export \xE4lter als 7 Tage, offene R\xFCckgabedateien), Grau nicht eingerichtet. Ein Klick auf eine Kachel \xF6ffnet die passende Zeile. Jede Zeile hat rechts ihren Knopf (Jetzt sichern, Exportieren, Abrufen \u2026); Tabellen und Formulare klappen erst mit dem Pfeil auf.",
+    keywords: ["import", "export", "sicherung", "backup", "kacheln", "status", "polar", "handy"]
   },
   {
     id: "rubriken-lebensmittel",
@@ -65958,6 +65989,140 @@ function matchesCategory(category, filter) {
   if (filter === "-") return c === null;
   return c !== null && c.toLocaleLowerCase("de-DE") === filter.toLocaleLowerCase("de-DE");
 }
+
+// src/domain/transferStatus.ts
+var transferStatus_exports = {};
+__export(transferStatus_exports, {
+  BACKUP_FRESH_DAYS: () => BACKUP_FRESH_DAYS,
+  EXPORT_FRESH_DAYS: () => EXPORT_FRESH_DAYS,
+  POLAR_FRESH_HOURS: () => POLAR_FRESH_HOURS,
+  agoText: () => agoText2,
+  backupTile: () => backupTile,
+  daysAgo: () => daysAgo,
+  exportTile: () => exportTile,
+  megabytes: () => megabytes,
+  parseLocal: () => parseLocal,
+  pcDataTile: () => pcDataTile,
+  phoneTile: () => phoneTile,
+  polarTile: () => polarTile,
+  relativeStamp: () => relativeStamp,
+  rowsFromHash: () => rowsFromHash,
+  sendTile: () => sendTile
+});
+var BACKUP_FRESH_DAYS = 2;
+var EXPORT_FRESH_DAYS = 7;
+var POLAR_FRESH_HOURS = 24;
+var pad11 = (n3) => String(n3).padStart(2, "0");
+function parseLocal(value3) {
+  if (!value3) return null;
+  const d = new Date(value3);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+function dayIndex(d) {
+  return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+}
+function daysAgo(then, now) {
+  return Math.max(0, dayIndex(now) - dayIndex(then));
+}
+function relativeStamp(then, now) {
+  const days3 = daysAgo(then, now);
+  const time2 = `${pad11(then.getHours())}:${pad11(then.getMinutes())}`;
+  if (days3 === 0) return `heute ${time2}`;
+  if (days3 === 1) return `gestern ${time2}`;
+  const date = `${pad11(then.getDate())}.${pad11(then.getMonth() + 1)}.`;
+  return then.getFullYear() === now.getFullYear() ? date : `${date}${then.getFullYear()}`;
+}
+function agoText2(days3) {
+  if (days3 <= 0) return "heute";
+  return `vor ${days3} ${days3 === 1 ? "Tag" : "Tagen"}`;
+}
+function backupTile(createdAt, now, freshDays = BACKUP_FRESH_DAYS) {
+  const dates = createdAt.map(parseLocal).filter((d) => d !== null);
+  if (!dates.length) return { value: "noch keine", note: "jetzt sichern", tone: "warn" };
+  const newest = dates.reduce((a2, b) => b.getTime() > a2.getTime() ? b : a2);
+  const days3 = daysAgo(newest, now);
+  return {
+    value: relativeStamp(newest, now),
+    note: days3 < freshDays ? "aktuell" : agoText2(days3),
+    tone: days3 < freshDays ? "ok" : "warn"
+  };
+}
+function exportTile(lastExportAt, now) {
+  const last = parseLocal(lastExportAt);
+  if (!last) return { value: "noch nie", note: "exportieren", tone: "warn" };
+  const days3 = daysAgo(last, now);
+  return {
+    value: relativeStamp(last, now),
+    note: days3 < EXPORT_FRESH_DAYS ? "aktuell" : agoText2(days3),
+    tone: days3 < EXPORT_FRESH_DAYS ? "ok" : "warn"
+  };
+}
+function polarTile(connected, lastSyncAt, now) {
+  if (!connected) return { value: "nicht verbunden", note: "einrichten", tone: "muted" };
+  const last = parseLocal(lastSyncAt);
+  if (!last) return { value: "noch kein Abruf", note: "verbunden", tone: "warn" };
+  const hours = (now.getTime() - last.getTime()) / 36e5;
+  const fresh = hours < POLAR_FRESH_HOURS;
+  return {
+    value: relativeStamp(last, now),
+    note: fresh ? "verbunden" : agoText2(daysAgo(last, now)),
+    tone: fresh ? "ok" : "warn"
+  };
+}
+function phoneTile(phoneWrittenAt, openFiles, phoneDue, now) {
+  const last = parseLocal(phoneWrittenAt);
+  const value3 = last ? relativeStamp(last, now) : "noch keine Datei";
+  if (openFiles > 0) {
+    return {
+      value: value3,
+      note: `${openFiles} ${openFiles === 1 ? "Datei" : "Dateien"} offen`,
+      tone: "warn"
+    };
+  }
+  if (!last) return { value: value3, note: "Datei erstellen", tone: "muted" };
+  return phoneDue ? { value: value3, note: "Datei veraltet", tone: "warn" } : { value: value3, note: "aktuell", tone: "ok" };
+}
+function sendTile(lastSentAt, open, now) {
+  const last = parseLocal(lastSentAt);
+  const value3 = last ? relativeStamp(last, now) : "noch nie gesendet";
+  if (open > 0) return { value: value3, note: `${open} offen`, tone: "warn" };
+  return { value: value3, note: "alles gesendet", tone: last ? "ok" : "muted" };
+}
+function pcDataTile(exportedAt, startpaket, now) {
+  if (startpaket) return { value: "Konto ohne PC", note: "Grunddaten", tone: "muted" };
+  const last = parseLocal(exportedAt);
+  if (!last) return { value: "noch nicht geladen", note: "Exportdatei laden", tone: "warn" };
+  const days3 = daysAgo(last, now);
+  return {
+    value: relativeStamp(last, now),
+    note: days3 < EXPORT_FRESH_DAYS ? "aktuell" : agoText2(days3),
+    tone: days3 < EXPORT_FRESH_DAYS ? "ok" : "warn"
+  };
+}
+function megabytes(bytes2) {
+  return `${(Math.round(bytes2 / 1048576 * 10) / 10).toFixed(1).replace(".", ",")} MB`;
+}
+var ANCHOR_ROWS = {
+  backup: "backup",
+  export: "export",
+  "polar-title": "polar",
+  "polar-export-title": "polar",
+  "phone-export-title": "phone",
+  "exchange-title": "exchange",
+  "import-title": "import",
+  "geraete-import": "wearable",
+  "wearable-title": "wearable",
+  "activity-import-title": "activity",
+  "vendor-title": "vendor",
+  "share-title": "share",
+  freigabe: "share",
+  "storage-title": "storage"
+};
+function rowsFromHash(hash) {
+  const q = hash.includes("?") ? new URLSearchParams(hash.slice(hash.indexOf("?") + 1)) : null;
+  const keys = [q?.get("anchor"), q?.get("panel")].filter((k) => Boolean(k));
+  return new Set(keys.map((k) => ANCHOR_ROWS[k] ?? k.replace(/^toc-/, "")));
+}
 export {
   AKH_REFERENCES,
   ANS_INFO,
@@ -66354,6 +66519,7 @@ export {
   trainingRules_exports as trainingRules,
   trainingScheme_exports as trainingScheme,
   trainingVolume_exports as trainingVolume,
+  transferStatus_exports as transferStatus,
   trends_exports as trends,
   unpackZipEntry,
   validTime,

@@ -3644,3 +3644,13 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
 - Geplante Termine eines Plantags erst nach Tipp auf 🗓 (`trainingplans.js`); Hinweise außerhalb von Karten hinter ⓘ
   (`infonotes.js`); Trennstrich über „Blutdruck“ (`body.js`).
 - `sw.js` 1.260.0.
+
+## Version 1.261.0 (09.12.2026): alkoholfrei, Trainings in den To-dos, Ziel-Umrandung, ein Bilderpaket (wie PC 1.0.324)
+
+- **Alkoholfrei** (`settingsview.js` Profil, `ui.alcohol_free`): Prime-Kernwerte ohne Alkohol-Kachel, 0,0 g je Tag.
+- **Geplante Trainings in den To-dos** (`todos.js` `plannedTodosFor`, Regeln `D.plannedTodos`): unter „Automatisch aus
+  der App“, abgehakt durch die erfasste Einheit oder von Hand (`ui.training_checked`, geht an den PC); „Heute
+  einzutragen“ ohne Trainings; offene Punkte (`openitems.js`) nach derselben Regel.
+- **Kernwerte**: Schritte und Eiweiß unter Tagesziel orange umrandet (`is-partial`).
+- **Maschinenbilder**: wieder ein Gesamtpaket „Alle Maschinen“ statt Gesamtpaket plus Nachträge.
+- `sw.js` 1.261.0.

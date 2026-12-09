@@ -69,15 +69,19 @@ function compute() {
   try {
     const plans = TR.plansOf(S.catalogRaw, S.train, S.catalog?.exercises ?? []);
     const skips = WT().parseSkips(db.settings?.get?.(WT().TRAINING_SKIPS_SETTING) ?? null);
-    planned = WT()
-      .plannedEntries(plans, t, t, { skips })
-      .map((e) => ({ key: e.key, title: e.dayName, time: e.time }));
+    // wie in den To-dos (1.260.x, wie PC 1.0.324): offen, solange weder erfasst noch abgehakt
+    const PT = D.plannedTodos;
+    const done = P.workoutsBetween(db, t, t).map((w) => ({ id: w.id, date: w.date, title: w.title ?? "", planDayId: w.plan_day_id ?? null }));
+    planned = PT.plannedTodos(WT().plannedEntries(plans, t, t, { skips }), done, PT.parsePlannedChecks(db.settings?.get?.(PT.PLANNED_CHECKS_SETTING) ?? null), t)
+      .filter((p) => !p.done)
+      .map((p) => ({ key: p.key, title: p.dayName, time: p.time }));
   } catch {
     planned = [];
   }
   let workoutsToday = 0;
   try {
-    workoutsToday = P.workoutsBetween(db, t, t).length + (S.active ? 1 : 0);
+    // erfasste Einheiten sind schon abgezogen; eine laufende Einheit zählt für den ersten offenen Termin
+    workoutsToday = S.active ? 1 : 0;
   } catch {
     workoutsToday = 0;
   }

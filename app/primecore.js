@@ -51,6 +51,8 @@ export function primeCoreHtml(db, data, todayInput) {
   const st = X.S.primeCore ?? { open: null };
   const lastWeight = data.weightLast30Days?.at(-1) ?? null;
   const next = todayInput.training.next;
+  // Settings → Profil „Ich lebe alkoholfrei“ (1.260.x, wie PC 1.0.324): keine Kachel, 0,0 g
+  const alcoholFree = C().isAlcoholFree(db.settings.get(C().ALCOHOL_FREE_KEY) ?? null);
   const result = C().coreValues({
     date: data.date,
     sleepMin: todayInput.sleepMin,
@@ -65,10 +67,11 @@ export function primeCoreHtml(db, data, todayInput) {
     mealCount: data.nutritionToday?.mealCount ?? 0,
     training: { done: data.workoutsToday.map((w) => w.title), plannedToday: next && next.date === data.date ? next.name : null },
     bp: bpOf(db, data.date),
-    alcoholG: alcoholOn(db, data.date),
+    alcoholG: alcoholFree ? 0 : alcoholOn(db, data.date),
+    alcoholFree,
   });
   const tile = (t) => {
-    const cls = `prime-core__tile ${t.ok ? "is-ok" : "is-open"}${t.edit && st.open === t.edit ? " is-selected" : ""}`;
+    const cls = `prime-core__tile ${t.ok ? (t.partial ? "is-ok is-partial" : "is-ok") : "is-open"}${t.edit && st.open === t.edit ? " is-selected" : ""}`;
     const body = `<span class="prime-core__label">${esc(t.label)}</span><span class="prime-core__value">${esc(t.value)}</span><span class="prime-core__meta">${esc(t.meta)}</span>`;
     return t.edit
       ? `<li><button type="button" class="${cls}" data-act="pc-open" data-arg="${t.edit}" aria-expanded="${st.open === t.edit}">${body}</button></li>`

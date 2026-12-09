@@ -1298,20 +1298,20 @@ function withDayMacros(goal, macros) {
 var MACRO_SHORT = { protein: "Protein", carbs: "KH", fat: "Fett" };
 function describeMacroGoals(m) {
   const parts2 = [];
-  const shift4 = (r2) => r2.key === "carbs" ? m.carbCycle?.carbs ?? 0 : r2.key === "fat" ? m.carbCycle?.fat ?? 0 : 0;
+  const shift5 = (r2) => r2.key === "carbs" ? m.carbCycle?.carbs ?? 0 : r2.key === "fat" ? m.carbCycle?.fat ?? 0 : 0;
   const pct2 = m.rows.filter((r2) => r2.unit === "pct" && r2.grams !== null);
   if (pct2.length > 0 && m.needKcal !== null) {
     parts2.push(
-      `${pct2.map((r2) => `${MACRO_SHORT[r2.key]} ${formatNumber(r2.set, r2.set % 1 === 0 ? 0 : 1)} % = ${formatNumber(r2.grams - shift4(r2), 0)} g`).join(" \xB7 ")} (vom Tagesbedarf ${kcal(m.needKcal)})`
+      `${pct2.map((r2) => `${MACRO_SHORT[r2.key]} ${formatNumber(r2.set, r2.set % 1 === 0 ? 0 : 1)} % = ${formatNumber(r2.grams - shift5(r2), 0)} g`).join(" \xB7 ")} (vom Tagesbedarf ${kcal(m.needKcal)})`
     );
   }
   const grown = m.rows.filter(
-    (r2) => r2.unit === "g" && r2.grams !== null && r2.grams - shift4(r2) !== r2.set
+    (r2) => r2.unit === "g" && r2.grams !== null && r2.grams - shift5(r2) !== r2.set
   );
   if (grown.length > 0 && m.baseKcal !== null && m.needKcal !== null) {
     const plus = Math.round((m.factor - 1) * 100);
     parts2.push(
-      `${grown.map((r2) => `${MACRO_SHORT[r2.key]} ${formatNumber(r2.set, 0)} \u2192 ${formatNumber(r2.grams - shift4(r2), 0)} g`).join(" \xB7 ")} (+${plus} % Mehrverbrauch: ${kcal(m.needKcal)} statt ${kcal(m.baseKcal)})`
+      `${grown.map((r2) => `${MACRO_SHORT[r2.key]} ${formatNumber(r2.set, 0)} \u2192 ${formatNumber(r2.grams - shift5(r2), 0)} g`).join(" \xB7 ")} (+${plus} % Mehrverbrauch: ${kcal(m.needKcal)} statt ${kcal(m.baseKcal)})`
     );
   }
   if (m.carbCycle && m.carbCycle.carbs !== 0)
@@ -44003,6 +44003,14 @@ var APP_FAQ = [
     keywords: ["prime", "kernwerte", "kacheln", "check-in", "raster", "heute", "zwei minuten"]
   },
   {
+    id: "alkoholfrei",
+    area: "Settings",
+    device: "beide",
+    question: "Ich trinke keinen Alkohol \u2013 kann die Alkohol-Kachel weg?",
+    answer: "Ja. Unter Settings \u2192 Profil \u201EIch lebe alkoholfrei\u201C einschalten (am Handy ebenso im Profil). Seit 1.0.324 zeigen die Kernwerte in Prime dann keine Alkohol-Kachel mehr, jeder Tag z\xE4hlt mit 0,0 g Alkohol, und das Raster hat neun statt zehn Werte. Die Einstellung geht mit dem Abgleich zwischen PC und Handy mit.",
+    keywords: ["alkohol", "alkoholfrei", "abstinent", "kernwerte", "prime", "profil"]
+  },
+  {
     id: "funktionstests-longevity",
     area: "Body & Longevity",
     device: "beide",
@@ -45030,7 +45038,7 @@ var APP_FAQ = [
     area: "Checklisten",
     device: "beide",
     question: "Wie lege ich eine Checkliste oder ein To-do an?",
-    answer: "Unter Checklisten oben den Tag in der Wochenleiste w\xE4hlen. In der Karte To-dos \u201ENeue Aufgabe\u201C eintragen und mit den Kn\xF6pfen festlegen, wann sie erscheint: Nur heute, T\xE4glich, W\xF6chentlich, Monatlich oder Tage w\xE4hlen \u2026 (bei Wiederholungen bis zu einem Enddatum). Der Ring zeigt, wie viel erledigt ist; Erledigtes steht aufklappbar darunter, HRT-Gaben unter \u201EAutomatisch aus der App\u201C. Eigene Checklisten legst du unten an oder importierst sie aus Excel bzw. Apple Notizen. Was offen bleibt, wandert automatisch in den n\xE4chsten Tag; Bearbeiten und L\xF6schen gehen \xFCber die Symbole in der Zeile.",
+    answer: "Unter Checklisten oben den Tag in der Wochenleiste w\xE4hlen. In der Karte To-dos \u201ENeue Aufgabe\u201C eintragen und mit den Kn\xF6pfen festlegen, wann sie erscheint: Nur heute, T\xE4glich, W\xF6chentlich, Monatlich oder Tage w\xE4hlen \u2026 (bei Wiederholungen bis zu einem Enddatum). Der Ring zeigt, wie viel erledigt ist; Erledigtes steht aufklappbar darunter, geplante Trainings und HRT-Gaben unter \u201EAutomatisch aus der App\u201C (ein Training hakt sich ab, sobald die Einheit erfasst ist, oder du hakst es von Hand ab). Eigene Checklisten legst du unten an oder importierst sie aus Excel bzw. Apple Notizen. Was offen bleibt, wandert automatisch in den n\xE4chsten Tag; Bearbeiten und L\xF6schen gehen \xFCber die Symbole in der Zeile.",
     keywords: [
       "checkliste",
       "todo",
@@ -47310,10 +47318,10 @@ function startTabOrder(o) {
     for (let i = 0; i < drag.list.length; i++) {
       const other = drag.list[i];
       if (!other || i === drag.from) continue;
-      let shift4 = 0;
-      if (to > drag.from && i > drag.from && i <= to) shift4 = -drag.step;
-      if (to < drag.from && i >= to && i < drag.from) shift4 = drag.step;
-      const want = shift4 === 0 ? "" : `${Math.round(shift4)}px 0`;
+      let shift5 = 0;
+      if (to > drag.from && i > drag.from && i <= to) shift5 = -drag.step;
+      if (to < drag.from && i >= to && i < drag.from) shift5 = drag.step;
+      const want = shift5 === 0 ? "" : `${Math.round(shift5)}px 0`;
       if (other.el.style.translate !== want) other.el.style.translate = want;
     }
   }
@@ -52041,15 +52049,15 @@ var FORECAST_LABELS = {
 };
 function hrvForecast(base, effects, chosen) {
   if (!base) return null;
-  let shift4 = 0;
+  let shift5 = 0;
   for (const e of effects) {
     const yes = chosen[e.key];
     if (yes === void 0 || e.pct === null || e.meanWith === null || e.meanWithout === null)
       continue;
     const mid = (e.meanWith + e.meanWithout) / 2;
-    shift4 += ((yes ? e.meanWith : e.meanWithout) - mid) * 0.5;
+    shift5 += ((yes ? e.meanWith : e.meanWithout) - mid) * 0.5;
   }
-  const expected = base.mean + shift4;
+  const expected = base.mean + shift5;
   return { expected, low: expected - base.sd / 2, high: expected + base.sd / 2, base };
 }
 function hrvBaselineUntil(inp, today) {
@@ -58241,14 +58249,24 @@ function primeHint(openLabels, action) {
 // src/domain/coreValues.ts
 var coreValues_exports = {};
 __export(coreValues_exports, {
+  ALCOHOL_FREE_KEY: () => ALCOHOL_FREE_KEY,
   BP_DIA_METRIC_ID: () => BP_DIA_METRIC_ID,
   BP_SYS_METRIC_ID: () => BP_SYS_METRIC_ID,
   BP_VALID_DAYS: () => BP_VALID_DAYS,
   CORE_TOTAL: () => CORE_TOTAL,
   WEIGHT_METRIC_ID: () => WEIGHT_METRIC_ID,
+  alcoholOfDay: () => alcoholOfDay,
   checkBloodPressure: () => checkBloodPressure,
-  coreValues: () => coreValues
+  coreValues: () => coreValues,
+  isAlcoholFree: () => isAlcoholFree
 });
+var ALCOHOL_FREE_KEY = "ui.alcohol_free";
+function isAlcoholFree(raw) {
+  return raw === "1";
+}
+function alcoholOfDay(alcoholG, alcoholFree) {
+  return alcoholFree ? 0 : alcoholG;
+}
 var BP_SYS_METRIC_ID = "00000000-0000-7000-8000-000000000014";
 var BP_DIA_METRIC_ID = "00000000-0000-7000-8000-000000000015";
 var BP_VALID_DAYS = 7;
@@ -58301,6 +58319,7 @@ function coreValues(i) {
     value: stepsOk ? formatNumber(i.steps, 0) : OPEN,
     meta: stepsOk && i.stepGoal !== null && i.stepGoal > 0 ? `Ziel ${formatNumber(i.stepGoal, 0)}` : stepsOk ? "l\xE4uft" : "noch keine",
     ok: stepsOk,
+    partial: stepsOk && i.stepGoal !== null && i.stepGoal > 0 && i.steps < i.stepGoal,
     edit: null,
     link: { section: "training", tab: "neat" }
   });
@@ -58330,6 +58349,7 @@ function coreValues(i) {
     value: ate ? `${formatNumber(i.proteinG ?? 0, 0)}${i.proteinTarget ? ` / ${formatNumber(i.proteinTarget, 0)}` : ""} g` : OPEN,
     meta: ate ? "aus dem Tagebuch" : "noch keine Mahlzeit",
     ok: ate,
+    partial: ate && i.proteinTarget !== null && i.proteinTarget > 0 && (i.proteinG ?? 0) < i.proteinTarget,
     edit: null,
     link: { section: "nutrition" }
   });
@@ -58354,16 +58374,17 @@ function coreValues(i) {
     edit: "bp",
     link: { section: "body" }
   });
-  add({
-    key: "alcohol",
-    label: "Alkohol",
-    value: ate && i.alcoholG !== null ? `${formatNumber(i.alcoholG, 0)} g` : OPEN,
-    meta: ate ? "aus dem Tagebuch" : "noch keine Mahlzeit",
-    ok: ate && i.alcoholG !== null,
-    edit: null,
-    link: { section: "nutrition" }
-  });
-  return { tiles, done: tiles.filter((t) => t.ok).length, total: CORE_TOTAL };
+  if (!i.alcoholFree)
+    add({
+      key: "alcohol",
+      label: "Alkohol",
+      value: ate && i.alcoholG !== null ? `${formatNumber(i.alcoholG, 0)} g` : OPEN,
+      meta: ate ? "aus dem Tagebuch" : "noch keine Mahlzeit",
+      ok: ate && i.alcoholG !== null,
+      edit: null,
+      link: { section: "nutrition" }
+    });
+  return { tiles, done: tiles.filter((t) => t.ok).length, total: tiles.length };
 }
 function checkBloodPressure(sys, dia) {
   if (sys === null || dia === null) return "Bitte beide Werte eintragen.";
@@ -62852,6 +62873,80 @@ var WEEK_KIND_LABELS = {
   mixed: "gemischt"
 };
 
+// src/domain/plannedTodos.ts
+var plannedTodos_exports = {};
+__export(plannedTodos_exports, {
+  PLANNED_CHECKS_KEEP_DAYS: () => PLANNED_CHECKS_KEEP_DAYS,
+  PLANNED_CHECKS_SETTING: () => PLANNED_CHECKS_SETTING,
+  parsePlannedChecks: () => parsePlannedChecks,
+  plannedTodoDetail: () => plannedTodoDetail,
+  plannedTodos: () => plannedTodos,
+  serializePlannedChecks: () => serializePlannedChecks,
+  togglePlannedCheck: () => togglePlannedCheck
+});
+var PLANNED_CHECKS_SETTING = "ui.training_checked";
+var PLANNED_CHECKS_KEEP_DAYS = 120;
+var ISO6 = /^\d{4}-\d{2}-\d{2}$/;
+function parsePlannedChecks(raw) {
+  if (!raw) return {};
+  try {
+    const v = JSON.parse(raw);
+    if (!v || typeof v !== "object" || Array.isArray(v)) return {};
+    const out = {};
+    for (const [date, keys] of Object.entries(v)) {
+      if (!ISO6.test(date) || !Array.isArray(keys)) continue;
+      const list3 = keys.filter((k) => typeof k === "string" && k.length > 0);
+      if (list3.length) out[date] = [...new Set(list3)];
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+function shift4(iso3, days3) {
+  const d = /* @__PURE__ */ new Date(`${iso3}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days3);
+  return d.toISOString().slice(0, 10);
+}
+function togglePlannedCheck(checks, date, key, on, today) {
+  const keep = shift4(today, -PLANNED_CHECKS_KEEP_DAYS);
+  const out = {};
+  for (const [d, keys] of Object.entries(checks)) if (d >= keep) out[d] = [...keys];
+  const cur = new Set(out[date] ?? []);
+  if (on) cur.add(key);
+  else cur.delete(key);
+  if (cur.size) out[date] = [...cur];
+  else delete out[date];
+  return out;
+}
+function serializePlannedChecks(checks) {
+  return Object.keys(checks).length ? JSON.stringify(checks) : null;
+}
+function plannedTodos(planned, workouts, checks, date) {
+  const day2 = planned.filter((p) => p.date === date);
+  const match = matchPlannedDone(day2, workouts);
+  const manual = new Set(checks[date] ?? []);
+  return [...day2].sort((a2, b) => (a2.time ?? "99").localeCompare(b.time ?? "99")).map((p) => {
+    const workoutId = match.get(p.key) ?? null;
+    return {
+      key: p.key,
+      date: p.date,
+      dayName: p.dayName,
+      planName: p.planName,
+      time: p.time,
+      done: workoutId !== null || manual.has(p.key),
+      auto: workoutId !== null,
+      workoutId
+    };
+  });
+}
+function plannedTodoDetail(t) {
+  const at = t.time ? `${t.time} Uhr` : null;
+  if (t.auto) return `Einheit erfasst${at ? ` (geplant ${at})` : ""}`;
+  if (t.done) return `von Hand abgehakt${at ? ` (geplant ${at})` : ""}`;
+  return `${at ? `geplant ${at}` : "geplant"} \xB7 ${t.planName}`;
+}
+
 // src/domain/supplementCompare.ts
 var supplementCompare_exports = {};
 __export(supplementCompare_exports, {
@@ -62961,7 +63056,7 @@ var PLANNED_REST_SETTING = "ui.training_planned_rest";
 var KEEP_PAST_DAYS = 60;
 var SCHEME_DAYS = 30;
 var HISTORY_DAYS = 56;
-var ISO6 = /^\d{4}-\d{2}-\d{2}$/;
+var ISO7 = /^\d{4}-\d{2}-\d{2}$/;
 function addDays6(iso3, n3) {
   const [y, m, d] = iso3.split("-").map(Number);
   const t = new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, (d ?? 1) + n3));
@@ -62972,7 +63067,7 @@ function parsePlannedRest(json2) {
   try {
     const v = JSON.parse(json2);
     if (!Array.isArray(v)) return [];
-    return [...new Set(v.filter((x) => typeof x === "string" && ISO6.test(x)))].sort();
+    return [...new Set(v.filter((x) => typeof x === "string" && ISO7.test(x)))].sort();
   } catch {
     return [];
   }
@@ -64133,6 +64228,7 @@ export {
   planSchedule_exports as planSchedule,
   planTodos,
   plannedDone_exports as plannedDone,
+  plannedTodos_exports as plannedTodos,
   polarExportRows_exports as polarExportRows,
   portionsFromAmount,
   posing_exports as posing,

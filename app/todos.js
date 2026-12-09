@@ -61,22 +61,11 @@ function dayStatusCard(date) {
   const db = buildDb();
   const o = O.overviewFor(db, date);
   const base = D.dayStatus(o, P.intakesOn(db, date).length);
-  // Geplante Trainings des Tages (1.109.0, wie PC 1.0.183): erledigt, sobald Einheiten erfasst sind
-  let planned = [];
-  try {
-    const WT = D.workoutTimeline;
-    const plans = TR.plansOf(S.catalogRaw, S.train, S.catalog?.exercises ?? []);
-    const skips = WT.parseSkips(db.settings?.get?.(WT.TRAINING_SKIPS_SETTING) ?? null);
-    const n = P.workoutsBetween(db, date, date).length;
-    planned = WT.plannedEntries(plans, date, date, { skips }).map((e, i) => ({ ...e, done: i < n }));
-  } catch {
-    planned = [];
-  }
-  const pOpen = planned.filter((p) => !p.done).length;
+  // Geplante Trainings stehen seit 1.260.x (wie PC 1.0.324) in den To-dos des Tages (plannedTodosFor)
   // Punkt „HRT“ bei eingestelltem Injektionsintervall (1.126.0, wie PC 1.0.201)
   const hrt = hrtItemsFor(date);
   const hOpen = hrt.filter((h) => !h.done).length;
-  const st = { ...base, done: base.done + planned.length - pOpen + hrt.length - hOpen, open: base.open + pOpen + hOpen };
+  const st = { ...base, done: base.done + hrt.length - hOpen, open: base.open + hOpen };
   const isToday = date === today();
   // Aufklappbar (Vorschlag A, 1.248.0): zu, solange alles eingetragen ist
   return `<details class="card day-status" ${st.open ? "open" : ""}><summary class="wo-head"><h3>${isToday ? "Heute einzutragen" : `Einträge am ${esc(D.formatDate(date))}`}</h3>
@@ -86,12 +75,6 @@ function dayStatusCard(date) {
         (r) => `<li class="${r.done ? "is-done" : ""}"><span class="status-icon ${r.done ? "" : "status-icon--open"}" aria-label="${r.done ? "eingetragen" : "offen"}">${r.done ? "✓" : ""}</span>
         <span><button class="linkbtn" data-act="menu-go" data-arg="${SECTION_OF[r.section] ?? "overview"}">${esc(r.label)}</button>${r.optional ? ` <span class="muted small">(optional)</span>` : ""}
         <span class="muted small">${r.value ? esc(r.value) : esc(r.where)}</span></span></li>`,
-      )
-      .join("")}${planned
-      .map(
-        (p) => `<li class="${p.done ? "is-done" : ""}"><span class="status-icon ${p.done ? "" : "status-icon--open"}" aria-label="${p.done ? "erledigt" : "offen"}">${p.done ? "✓" : ""}</span>
-        <span><button class="linkbtn" data-act="menu-go" data-arg="training" data-tab="plans">Training „${esc(p.dayName)}“</button>
-        <span class="muted small">${p.done ? `Einheit erfasst${p.time ? ` (geplant ${esc(p.time)} Uhr)` : ""}` : `${p.time ? `Geplant um ${esc(p.time)} Uhr` : "Geplant"} · ${esc(p.planName)}`}</span></span></li>`,
       )
       .join("")}${hrt
       .map(
@@ -120,6 +103,40 @@ function hrtItemsFor(date) {
     return [];
   }
 }
+
+/**
+ * Geplante Trainings des Tages in den To-dos (1.260.x, wie PC 1.0.324 `PlannedTodoRows.tsx`): haken
+ * sich ab, sobald die Einheit erfasst ist; von Hand abhaken geht auch (`ui.training_checked`).
+ */
+export function plannedTodosFor(date) {
+  const S = X.S;
+  try {
+    const db = buildDb();
+    const WT = D.workoutTimeline;
+    const PT = D.plannedTodos;
+    const plans = TR.plansOf(S.catalogRaw, S.train, S.catalog?.exercises ?? []);
+    const skips = WT.parseSkips(db.settings?.get?.(WT.TRAINING_SKIPS_SETTING) ?? null);
+    const done = P.workoutsBetween(db, date, date).map((w) => ({ id: w.id, date: w.date, title: w.title ?? "", planDayId: w.plan_day_id ?? null }));
+    const checks = PT.parsePlannedChecks(db.settings?.get?.(PT.PLANNED_CHECKS_SETTING) ?? null);
+    return PT.plannedTodos(WT.plannedEntries(plans, date, date, { skips }), done, checks, date);
+  } catch (e) {
+    console.error(e);
+    return [];
+  }
+}
+
+const plannedTodoRows = (items) =>
+  items
+    .map(
+      (p) => `<li class="todo-item todo-item--hrt ${p.done ? "is-done" : ""}">
+        ${
+          p.auto
+            ? `<span class="todo-check is-done" aria-label="erledigt durch die erfasste Einheit">✓</span>`
+            : `<button class="todo-check ${p.done ? "is-done" : ""}" data-act="todo-plan-toggle" data-arg="${esc(p.key)}|${p.done ? 0 : 1}" aria-label="Training ${esc(p.dayName)} ${p.done ? "wieder öffnen" : "abhaken"}">${p.done ? "✓" : ""}</button>`
+        }
+        <button class="linkbtn todo-item__text" data-act="menu-go" data-arg="training" data-tab="plans">🏋 Training „${esc(p.dayName)}“ <span class="muted small">· ${esc(D.plannedTodos.plannedTodoDetail(p))}</span></button></li>`,
+    )
+    .join("");
 
 /** HRT-Zeilen in den To-dos: Haken zeigt nur den Stand, Antippen öffnet Superhuman → HRT. */
 const hrtTodoRows = (hrt) =>
@@ -159,8 +176,10 @@ function todosCard(date) {
   const list = T.todosFor(S.catalog, S.todos, date, null);
   // HRT-Gaben des Tages im Intervall (1.231.0, wie PC 1.0.300) zählen mit
   const hrt = hrtItemsFor(date);
-  const total = list.length + hrt.length;
-  const open = list.filter((t) => !Number(t.done)).length + hrt.filter((h) => !h.done).length;
+  // Geplante Trainings (1.260.x, wie PC 1.0.324) zählen ebenfalls mit
+  const planned = plannedTodosFor(date);
+  const total = list.length + hrt.length + planned.length;
+  const open = list.filter((t) => !Number(t.done)).length + hrt.filter((h) => !h.done).length + planned.filter((p) => !p.done).length;
   const add = S.todoAdd ?? { text: "", when: "day", end: "" };
   const repeating = add.when === "daily" || add.when === "weekly" || add.when === "monthly";
   const doneN = total - open;
@@ -188,7 +207,7 @@ function todosCard(date) {
       <button class="btn primary block" data-act="todo-add">Hinzufügen</button>
     </div>
     ${openList.length ? `<p class="todo-section">Offen · ${openList.length}</p><ul class="todo-list">${todoRows(openList)}</ul>` : ""}
-    ${hrt.length ? `<p class="todo-section">Automatisch aus der App</p><ul class="todo-list">${hrtTodoRows(hrt)}</ul>` : ""}
+    ${hrt.length || planned.length ? `<p class="todo-section">Automatisch aus der App</p><ul class="todo-list">${plannedTodoRows(planned)}${hrtTodoRows(hrt)}</ul>` : ""}
     ${total && !open ? `<p class="todo-all-done">Alles erledigt.</p>` : ""}
     ${!total ? `<p class="muted">Für diesen Tag sind keine To-dos eingetragen.</p>` : ""}
     ${doneList.length ? `<details class="todo-done"><summary class="todo-section">Erledigt · ${doneList.length}</summary><ul class="todo-list">${todoRows(doneList)}</ul></details>` : ""}
@@ -644,6 +663,15 @@ export const todoActions = {
   "todo-day": (el) => {
     X.S.todoDate = el.dataset.arg;
     X.S.todoEdit = null;
+    X.rerender();
+  },
+  "todo-plan-toggle": async (el) => {
+    const [key, on] = String(el.dataset.arg).split("|");
+    const PT = D.plannedTodos;
+    const db = buildDb();
+    const next = PT.togglePlannedCheck(PT.parsePlannedChecks(db.settings?.get?.(PT.PLANNED_CHECKS_SETTING) ?? null), dateOf(), key, on === "1", today());
+    X.S.pcsettings = PS.normSync(X.S.pcsettings);
+    if (PS.setSetting(X.S.pcsettings, PT.PLANNED_CHECKS_SETTING, PT.serializePlannedChecks(next) ?? "{}", db.settings?.get?.(PT.PLANNED_CHECKS_SETTING) ?? null)) await X.store.set("pcsettings", X.S.pcsettings);
     X.rerender();
   },
   "todo-toggle": (el) => {

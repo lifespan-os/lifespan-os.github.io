@@ -4268,6 +4268,8 @@ html[data-arranging] .card-collapse { display: none; }
 .prime-core__tile { display: grid; justify-items: start; align-content: start; gap: 2px; width: 100%; min-height: 66px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--fg); text-align: left; font: inherit; }
 .prime-core__tile.is-ok { border-left: 4px solid var(--ok); }
 .prime-core__tile.is-open { border-color: var(--orange); background: color-mix(in srgb, var(--orange) 12%, var(--surface)); }
+/* vorhanden, Tagesziel noch nicht erreicht: orange umrandet (wie PC 1.0.324) */
+.prime-core__tile.is-partial { border-color: var(--orange); border-left-color: var(--orange); }
 .prime-core__tile.is-selected { outline: 2px solid var(--orange); outline-offset: 1px; }
 .prime-core__label, .prime-core__meta { color: var(--muted); font-size: .78rem; overflow-wrap: anywhere; }
 .prime-core__value { font-weight: 700; font-size: 1rem; overflow-wrap: anywhere; }

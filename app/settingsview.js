@@ -240,7 +240,8 @@ function profileCard(db) {
       e?.birthDate ? errOf(e, "birthDate") : !f.birthDate && p.birth_year ? `<p class="muted small">Bisher nur das Geburtsjahr ${esc(String(p.birth_year))} eingetragen.</p>` : ""
     }</div>
     ${f.sex === "female" ? `<div class="field"><label for="prof-phase">Schwangerschaft/Stillzeit</label><select id="prof-phase" data-prof="lifePhase">${opt(D.LIFE_PHASE_OPTIONS, f.lifePhase)}</select>${errOf(e, "lifePhase")}</div>` : ""}
-    <p class="muted small card-info">Geschlecht, Alter und Größe braucht die App für Energiebedarf und Referenzwerte – wie am PC.</p>
+    <label class="toggle"><input type="checkbox" data-alcfree="1" ${setting(db, "ui.alcohol_free") === "1" ? "checked" : ""}> <span>Ich lebe alkoholfrei</span></label>
+    <p class="muted small card-info">Geschlecht, Alter und Größe braucht die App für Energiebedarf und Referenzwerte – wie am PC. Alkoholfrei: Die Kernwerte in Prime zeigen keine Alkohol-Kachel, jeder Tag zählt mit 0,0 g.</p>
     ${autoNote("profile", Boolean(e && Object.values(e).some(Boolean)))}
     ${syncNote}
   </section>`;
@@ -889,6 +890,13 @@ export function settingsChange(el) {
   if (el.dataset?.transfer === "autoMark") {
     S.prefs.transfer = { ...S.prefs.transfer, autoMark: el.checked };
     void savePrefs();
+    return true;
+  }
+  if (el.dataset?.alcfree) {
+    void putSetting("ui.alcohol_free", el.checked ? "1" : "0").then(() => {
+      X.toast(el.checked ? "Alkoholfrei gespeichert" : "Alkohol wird wieder gezählt");
+      X.rerender();
+    });
     return true;
   }
   if (el.dataset?.secret) {

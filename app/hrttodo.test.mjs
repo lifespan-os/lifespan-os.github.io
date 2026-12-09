@@ -16,11 +16,11 @@ test("Vorschau: jede Gabe im Intervall bis 60 Tage nach heute", () => {
 
 test("To-do-Karte zeigt die HRT-Zeilen des Tages", () => {
   const t = readFileSync(new URL("todos.js", import.meta.url), "utf8");
-  // seit 1.248.0 („Tagesfokus“) im eigenen Abschnitt „Automatisch aus der App“
-  assert.match(t, /\$\{hrt\.length \? `<p class="todo-section">Automatisch aus der App<\/p><ul class="todo-list">\$\{hrtTodoRows\(hrt\)\}<\/ul>`/);
+  // seit 1.248.0 („Tagesfokus“) im eigenen Abschnitt „Automatisch aus der App“, seit 1.260.x mit den geplanten Trainings
+  assert.match(t, /\$\{hrt\.length \|\| planned\.length \? `<p class="todo-section">Automatisch aus der App<\/p><ul class="todo-list">\$\{plannedTodoRows\(planned\)\}\$\{hrtTodoRows\(hrt\)\}<\/ul>`/);
   assert.match(t, /const hrt = hrtItemsFor\(date\);/);
-  // HRT-Gaben zählen beim Fortschritt mit
-  assert.match(t, /const total = list\.length \+ hrt\.length;/);
+  // HRT-Gaben und geplante Trainings zählen beim Fortschritt mit
+  assert.match(t, /const total = list\.length \+ hrt\.length \+ planned\.length;/);
   assert.match(t, /hrt\.filter\(\(h\) => !h\.done\)\.length/);
 });
 

@@ -19,18 +19,21 @@ export function initPrimeCore(ctx) {
 const C = () => D.coreValues;
 const F = (v, d = 0) => D.formatNumber(v, d);
 
-/** g Alkohol des Tages aus den BLS-Lebensmitteln (null = keine Mahlzeit). */
+/** g Alkohol des Tages aus den BLS-Lebensmitteln und den eingetragenen Getränken (null = weder Mahlzeit noch Getränk). */
 function alcoholOn(db, date) {
   const day = P.mealDay(db, date);
   const meals = day?.meals ?? [];
-  if (!meals.length) return null;
+  // eingetragene Getränke (1.266.0, wie PC 1.0.329)
+  const drinks = (db.alcohol ?? []).filter((a) => a.date === date);
+  const drinkG = drinks.reduce((sum, a) => sum + Number(a.grams), 0);
+  if (!meals.length) return drinks.length ? drinkG : null;
   const items = meals.flatMap((m) => m.items.map((i) => ({ foodId: i.foodId, amount: i.amount }))).filter((i) => i.amount > 0);
-  if (!items.length) return 0;
+  if (!items.length) return drinkG;
   try {
     const { foods, bls } = blsEntries(db, items);
-    return D.blsMicro.foodMicro(items, foods, bls).extra?.ALC ?? 0;
+    return (D.blsMicro.foodMicro(items, foods, bls).extra?.ALC ?? 0) + drinkG;
   } catch {
-    return 0;
+    return drinkG;
   }
 }
 

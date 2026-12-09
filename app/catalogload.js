@@ -14,6 +14,7 @@ import * as HD from "./healthdata.js";
 import * as SD from "./superdata.js";
 import * as CD from "./checklistdata.js";
 import * as CF from "./caffeinedata.js";
+import * as AL from "./alcoholdata.js";
 import * as GLD from "./glucosedata.js";
 import * as PS from "./pcsettings.js";
 import * as TR from "./trainingdata.js";
@@ -82,6 +83,8 @@ export async function applyCatalog(catalog) {
     await store.set("checklists", S.checklists);
     S.caffeine = CF.pruneCaffeine(catalog, S.caffeine);
     await store.set("caffeine", S.caffeine);
+    S.alcohol = AL.pruneAlcohol(catalog, S.alcohol);
+    await store.set("alcohol", S.alcohol);
     S.glucose = GLD.pruneGlucose(catalog, S.glucose);
     await store.set("glucose", S.glucose);
     S.health = HD.pruneHealth(catalog, S.health);

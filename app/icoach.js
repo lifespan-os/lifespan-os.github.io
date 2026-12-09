@@ -7,6 +7,7 @@
 
 import * as D from "./pcdomain.js";
 import * as CF from "./caffeinedata.js";
+import { alcoholWidgetHtml } from "./alcoholview.js";
 import { buildDb, today } from "./diary.js";
 import * as P from "./pcdb.js";
 
@@ -1081,7 +1082,12 @@ function nowLine(t, now, x, y, top, bottom, width) {
  * iCoach.me → Widgets: Koffein-Simulation (1.256.0, wie PC 1.0.319, Wunsch 08.12.2026). Hier wird
  * nichts eingetragen; per Häkchen laufen die echten Werte von heute samt Rest vom Vortag mit.
  */
+/** Widgets: Koffein-Simulation und darunter die Alkohol-Simulation (1.266.0, wie PC 1.0.329; nur ohne „alkoholfrei“) */
 function widgetsTab() {
+  return `${caffeineWidgetHtml()}${alcoholWidgetHtml() ?? ""}`;
+}
+
+function caffeineWidgetHtml() {
   const S = X.S;
   const f = caffeineForm();
   const date = today();

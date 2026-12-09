@@ -51,8 +51,10 @@ import { initSuper, superChange, superInput, viewHrtEdit, viewProtocolEdit, view
 import * as SD from "./superdata.js";
 import * as CD from "./checklistdata.js";
 import * as CF from "./caffeinedata.js";
+import * as AL from "./alcoholdata.js";
 import * as GLD from "./glucosedata.js";
 import { icoachChange, icoachInput, initICoach, overviewCaffeine, viewICoach } from "./icoach.js";
+import { alcoholChange } from "./alcoholview.js";
 import { initSettings, layoutChange, settingsChange, settingsInput, viewSettings } from "./settingsview.js";
 import * as PS from "./pcsettings.js";
 import * as DP from "./devprefs.js";
@@ -347,6 +349,7 @@ app.addEventListener("change", async (ev) => {
   if (protocolsChange(el)) return;
   if (bodyChange(el)) return;
   if (diaryCaffeineChange(el)) return;
+  if (alcoholChange(el)) return;
   if (timelineChange(el)) return;
   if (diaryChange(el)) return;
   if (vendorChange(el)) return;
@@ -658,6 +661,7 @@ const RELOAD = {
   todos: async () => (S.todos = TD.todosState(await store.get("todos"))),
   checklists: async () => (S.checklists = CD.checklistState(await store.get("checklists"))),
   caffeine: async () => (S.caffeine = CF.caffeineState(await store.get("caffeine"))),
+  alcohol: async () => (S.alcohol = AL.alcoholState(await store.get("alcohol"))),
   caffeineSettings: async () => (S.caffeineSettings = (await store.get("caffeineSettings")) ?? null),
   glucose: async () => (S.glucose = GLD.glucoseState(await store.get("glucose"))),
   health: async () => (S.health = HD.healthState(await store.get("health"))),
@@ -753,7 +757,7 @@ function startCardCollapse() {
 }
 
 /** Schlüssel, die der Start auf einmal liest (Reihenfolge egal). */
-const BOOT_KEYS = ["catalog", "train", "localExercises", "workouts", "active", "prefs", "nutrition", "body", "water", "fast", "supp", "goals", "parity", "pcsettings", `${store.GLOBAL}blsInfo`, `${store.GLOBAL}offInfo`, "gyms", "logs", "todos", "checklists", "caffeine", "caffeineSettings", "weekReview", "glucose", "health", "super"];
+const BOOT_KEYS = ["catalog", "train", "localExercises", "workouts", "active", "prefs", "nutrition", "body", "water", "fast", "supp", "goals", "parity", "pcsettings", `${store.GLOBAL}blsInfo`, `${store.GLOBAL}offInfo`, "gyms", "logs", "todos", "checklists", "caffeine", "alcohol", "caffeineSettings", "weekReview", "glucose", "health", "super"];
 
 async function boot() {
   fixSafeTop();
@@ -789,6 +793,7 @@ async function boot() {
     S.todos = TD.todosState(v.todos);
     S.checklists = CD.checklistState(v.checklists);
     S.caffeine = CF.caffeineState(v.caffeine);
+    S.alcohol = AL.alcoholState(v.alcohol); // 1.266.0: Getränke mit Alkohol
     S.caffeineSettings = v.caffeineSettings ?? null; // 1.47.0: Einschlafzeit, Halbwertszeit
     S.weekAck = v.weekReview ?? null; // 1.47.0: quittierte To-dos im Wochenabschluss
     S.glucose = GLD.glucoseState(v.glucose);

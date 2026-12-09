@@ -60,6 +60,7 @@ export const KEEP_TABLES = [
   "supplement_stack",
   "water_intake",
   "caffeine_intake",
+  "alcohol_intake",
   "daily_goal",
   "profile",
   "neat_day",
@@ -322,6 +323,8 @@ export function makeDb(catalog, phone = {}) {
     waterByDate: groupBy(waterRows, "date"),
     // Koffein (Wasserhaushalt): Einträge vom Handy ersetzen die vom PC, Löschvermerke blenden aus (1.219.0)
     caffeine: merge(t("caffeine_intake"), phone.caffeine?.rows ?? [], new Set(phone.caffeine?.deleted ?? [])),
+    // Alkohol (1.266.0, wie PC 1.0.329): Getränke vom Handy ersetzen die vom PC; ihre kcal zählen in die Tagessumme
+    alcohol: merge(t("alcohol_intake"), phone.alcohol?.rows ?? [], new Set(phone.alcohol?.deleted ?? [])),
     // Tagesziele (1.28.0): Zielstände vom Handy ersetzen bzw. löschen die vom PC
     goals: merge(t("daily_goal"), phone.goals?.rows ?? [], new Set(phone.goals?.deleted ?? [])).sort((a, b) => cmp(b.valid_from, a.valid_from)),
     // Profil: am Handy geändert (1.48.0) gilt vor dem Stand vom PC
@@ -570,6 +573,14 @@ export function dailyTotals(db, from, to) {
     const d = day(date);
     d.supplements = true;
     for (const k of Object.keys(sums)) d[k] += sums[k];
+  }
+  // Getränke mit Alkohol: 7 kcal je g (1.266.0, wie `daily_totals` am PC seit 1.0.329)
+  for (const a of db.alcohol ?? []) {
+    if (a.date < from || a.date > to) continue;
+    const d = day(a.date);
+    const kcal = Number(a.grams) * 7;
+    d.energyKcal += kcal;
+    d.alcoholKcal = (d.alcoholKcal ?? 0) + kcal;
   }
   return [...days.values()].sort((a, b) => cmp(a.date, b.date));
 }

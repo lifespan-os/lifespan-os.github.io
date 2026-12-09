@@ -12,6 +12,7 @@ import { barTrendSvg, COLOR, dayChartHtml, esc, trendSvg } from "./pcview.js";
 import { REGIONS } from "./musclemap/regions.js";
 import { stepsDayHtml } from "./heart.js";
 import { overviewCaffeine } from "./icoach.js";
+import { alcoholDayBody } from "./alcoholview.js";
 import * as CM from "./cardiomap.js";
 import * as PS from "./pcsettings.js";
 import * as store from "./store.js";
@@ -1223,6 +1224,13 @@ function overviewGridHtml(db, catalog, date, today, data, week, widgets, layout,
     live.push({ id: "caffeine-status", empty: caf.empty, node: card("caffeine-status", "Koffein", "Modellrechnung", caf.body, { area: "nutrition" }) });
   } catch {
     // ohne Koffein-Daten keine Kachel
+  }
+  // Alkohol über den Tag (1.266.0, wie PC 1.0.329); mit „Ich lebe alkoholfrei“ ausgeblendet
+  try {
+    const alc = alcoholDayBody(date, date === today ? minutesSince(date, now) : null);
+    if (alc) live.push({ id: "alcohol-status", empty: alc.empty, node: card("alcohol-status", "Alkohol", "Modellrechnung", alc.body, { area: "nutrition" }) });
+  } catch {
+    // ohne Alkohol-Daten keine Kachel
   }
   const cards = arrangeCards(db, D.OVERVIEW_LAYOUT_KEY, live);
   return `<div class="ov-grid${todayHtml ? " ov-grid--reduced" : ""}">${todayHtml}${cards.map((c) => (c.empty && layout.emptyLast ? `<div class="overview-card--empty">${c.node}</div>` : c.node)).join("")}</div>`;

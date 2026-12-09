@@ -21,6 +21,7 @@ import { foodActions } from "./food.js";
 import { bodyActions, bodyOpenEntry } from "./body.js";
 import { SECTIONS } from "./nav.js";
 import { diaryActions, diaryCaffeineActions, timelineActions, today as todayIso } from "./diary.js";
+import { alcoholActions } from "./alcoholview.js";
 import { vendorActions } from "./vendorui.js";
 import * as MI from "./machineimages.js";
 import { catalogActions } from "./catalogui.js";
@@ -61,6 +62,7 @@ import { backupActions, exportAccount, markSent, sendFile } from "./transferview
 
 export const actions = {
   ...backupActions,
+  ...alcoholActions,
   ...wearableActions,
   ...polarExportActions,
   ...cockpitActions,

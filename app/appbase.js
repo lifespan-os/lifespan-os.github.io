@@ -16,6 +16,7 @@ import * as HD from "./healthdata.js";
 import * as SD from "./superdata.js";
 import * as CD from "./checklistdata.js";
 import * as CF from "./caffeinedata.js";
+import * as AL from "./alcoholdata.js";
 import * as GLD from "./glucosedata.js";
 import { LAYOUT_PAGES, layoutEditing, setLayoutEditing } from "./layoutedit.js";
 import * as PS from "./pcsettings.js";
@@ -140,7 +141,7 @@ export const unsent = () => S.workouts.filter((w) => w.status === "done" && !w.e
 export const unsentFood = () => (S.food ? N.unsentCount(S.food.local) : 0) + P.unsentWater(S.water) + SP.unsentSupp(S.supp) + FT.unsentFast(S.fast);
 
 // Körperwerte plus Schlaf und Regeneration (gehen zusammen in die Datei „Körperwerte“, 1.7.0)
-export const unsentBodyCount = () => (S.body ? BD.unsentBody(S.body.local) : 0) + LG.unsentLogs(S.logs) + TD.unsentTodos(S.todos) + HD.unsentHealth(S.health) + SD.unsentSuper(S.super) + CD.unsentChecklists(S.checklists) + CF.unsentCaffeine(S.caffeine) + GLD.unsentGlucose(S.glucose) + TR.unsentTrain(S.train) + GL.unsentGoals(S.goals) + PS.unsentSync(S.pcsettings) + GD.unsentGyms(S.gyms) + PR.unsentParity(S.parity);
+export const unsentBodyCount = () => (S.body ? BD.unsentBody(S.body.local) : 0) + LG.unsentLogs(S.logs) + TD.unsentTodos(S.todos) + HD.unsentHealth(S.health) + SD.unsentSuper(S.super) + CD.unsentChecklists(S.checklists) + CF.unsentCaffeine(S.caffeine) + AL.unsentAlcohol(S.alcohol) + GLD.unsentGlucose(S.glucose) + TR.unsentTrain(S.train) + GL.unsentGoals(S.goals) + PS.unsentSync(S.pcsettings) + GD.unsentGyms(S.gyms) + PR.unsentParity(S.parity);
 
 export function go(view, arg = null) {
   // Seite anpassen (1.48.0): Bearbeiten endet, wenn eine andere Seite geöffnet wird

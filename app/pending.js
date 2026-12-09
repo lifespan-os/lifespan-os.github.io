@@ -24,6 +24,7 @@ export const SOURCES = [
   { store: "goals", area: "settings", maps: { rows: "daily_goal" }, delTable: "daily_goal" },
   { store: "supp", area: "nutrition", maps: { intakes: "supplement_intake", items: "supplement_intake_item" } },
   { store: "caffeine", area: "icoach", maps: { rows: "caffeine_intake" }, delTable: "caffeine_intake" },
+  { store: "alcohol", area: "nutrition", maps: { rows: "alcohol_intake" }, delTable: "alcohol_intake" },
   { store: "gyms", area: "training", maps: { gyms: "gym", entries: "gym_machine" } },
 ];
 
@@ -74,6 +75,7 @@ export const TABLE_LABELS = {
   protocol_substance: "Substanz",
   protocol_entry: "Protokolleintrag",
   caffeine_intake: "Koffein",
+  alcohol_intake: "Alkohol",
   supplement_intake: "Supplements",
   daily_goal: "Tagesziele",
   supplement_intake_item: "Supplement",
@@ -337,6 +339,8 @@ export function titleOf(table, row, names) {
       return `${n(row.supplement_id) || label} ${fmtNum(row.amount ?? "")}`.trim();
     case "caffeine_intake":
       return `${row.label ?? "Koffein"}${row.mg ? ` · ${fmtNum(row.mg)} mg` : ""}`;
+    case "alcohol_intake":
+      return `${row.label ?? "Alkohol"}${row.grams ? ` · ${fmtNum(row.grams)} g Alkohol` : ""}`;
     case "hrt_product":
       return [row.hormone, row.manufacturer].filter(Boolean).join(" ") || label;
     case "neat_day":
@@ -412,6 +416,8 @@ export function editTarget(table, row) {
       return { view: "super", set: { superTab: "log" }, act: "proto-edit", arg: id };
     case "caffeine_intake":
       return { view: "icoach", set: { icTab: "widgets" } };
+    case "alcohol_intake":
+      return { view: "diary" };
     default:
       return null;
   }

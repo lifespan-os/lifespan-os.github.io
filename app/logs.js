@@ -19,6 +19,7 @@ import { buildDb, today } from "./diary.js";
 import { measuredSleepHtml, wearableOf } from "./heart.js";
 import { sleepVizCards } from "./sleepviz.js";
 import { caffeineIntakesOn, caffeineSettings, sleepCaffeineHtml } from "./icoach.js";
+import { sleepAlcoholHtml } from "./alcoholview.js";
 import { autoAttrs, autoSaveHtml } from "./autosave.js";
 import { initChestStrap, strapActions, strapPanelHtml } from "./cheststrap.js";
 
@@ -257,6 +258,8 @@ export function viewSleep() {
   }, S.nightInfo ?? null) });
   // Koffein vor dem Schlafen (1.45.5, wie SleepCaffeineCard am PC)
   cards.push({ id: "caffeine", node: sleepCaffeineHtml(logs, t) });
+  // Alkohol vor dem Schlafen (1.266.0, wie SleepAlcoholCard am PC); mit „Ich lebe alkoholfrei“ ausgeblendet
+  cards.push({ id: "alcohol", node: sleepAlcoholHtml(logs, t) });
   // Verbindungen: Schlaf-Hebel am Vorabend und Alkohol (1.185.0, wie PC 1.0.254; auch in Insights)
   if (logs.length) cards.push({ id: "connections-sleep", node: connectionsCard((id, title, meta, body, o = {}) => card(title, meta, body, o.area ?? ""), "sleep", connData(db, t), t) });
   if (logs.length) cards.push({ id: "influence-matrix", node: influenceCard((id, title, meta, body, o = {}) => card(title, meta, body, o.area ?? ""), connData(db, t), t) });

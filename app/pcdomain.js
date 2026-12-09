@@ -16894,7 +16894,7 @@ function parseCycleProfile(raw) {
   if (!raw) return { ...EMPTY_PROFILE };
   try {
     const p = JSON.parse(raw);
-    const num11 = (v, min2, max) => typeof v === "number" && Number.isFinite(v) && v >= min2 && v <= max ? Math.round(v) : null;
+    const num12 = (v, min2, max) => typeof v === "number" && Number.isFinite(v) && v >= min2 && v <= max ? Math.round(v) : null;
     const str6 = (v) => typeof v === "string" ? v : "";
     const date = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "";
     return {
@@ -16906,8 +16906,8 @@ function parseCycleProfile(raw) {
       lastChange: date(p.lastChange),
       changeDue: date(p.changeDue),
       diagnoses: Array.isArray(p.diagnoses) ? p.diagnoses.filter((d) => DIAGNOSES.some((x) => x.key === d)) : [],
-      typicalCycle: num11(p.typicalCycle, 15, 90),
-      typicalPeriod: num11(p.typicalPeriod, 1, 15)
+      typicalCycle: num12(p.typicalCycle, 15, 90),
+      typicalPeriod: num12(p.typicalPeriod, 1, 15)
     };
   } catch {
     return { ...EMPTY_PROFILE };
@@ -20599,10 +20599,10 @@ function findPdfImage(bytes2) {
   const re = /<<((?:(?!>>\s*stream)[\s\S])*?\/Subtype\s*\/Image[\s\S]*?)>>\s*stream\r?\n/g;
   for (let m = re.exec(text3); m; m = re.exec(text3)) {
     const dict = m[1] ?? "";
-    const num11 = (key) => Number(new RegExp(`/${key}\\s+(\\d+)`).exec(dict)?.[1] ?? NaN);
-    const width = num11("Width");
-    const height = num11("Height");
-    const bitsPerComponent = num11("BitsPerComponent");
+    const num12 = (key) => Number(new RegExp(`/${key}\\s+(\\d+)`).exec(dict)?.[1] ?? NaN);
+    const width = num12("Width");
+    const height = num12("Height");
+    const bitsPerComponent = num12("BitsPerComponent");
     const filter = /\/Filter\s*\/(\w+)/.exec(dict)?.[1];
     if (!Number.isFinite(width) || !Number.isFinite(height)) continue;
     if (filter !== "DCTDecode" && filter !== "FlateDecode") continue;
@@ -28772,7 +28772,7 @@ function chartSvg(chart, label) {
 var list = (items, cls = "wr-list") => items.length ? `<ul class="${cls}">${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : "";
 var box = (title, body, kind = "") => `<div class="wr-box${kind ? ` wr-box--${kind}` : ""}"><h4>${esc(title)}</h4>${body}</div>`;
 var card = (title, body, note = "") => `<div class="wr-card"><h4>${esc(title)}</h4>${body}${note ? `<p class="wr-note">${esc(note)}</p>` : ""}</div>`;
-var head = (num11, title, sub) => `<div class="wr-head"><span class="wr-head__num">${num11}</span><div><h3>${esc(title)}</h3><p>${esc(sub)}</p></div></div>`;
+var head = (num12, title, sub) => `<div class="wr-head"><span class="wr-head__num">${num12}</span><div><h3>${esc(title)}</h3><p>${esc(sub)}</p></div></div>`;
 var table = (cols, rows3, cls = "") => `<table class="wr-table${cls ? ` ${cls}` : ""}"><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows3.map((r2) => `<tr>${r2.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 function nutritionDetailHtml(r2) {
   const d = r2.nutrition.detail;
@@ -29098,10 +29098,10 @@ var Writer = class {
     if (this.y + h > BOTTOM2) this.newPage();
   }
   // ------------------------------------------------------------ Bausteine
-  section(num11, title, sub) {
+  section(num12, title, sub) {
     this.newPage();
     const p = this.page;
-    p.text(M2, this.y + 30, num11, { size: 32, bold: true, color: C.orange });
+    p.text(M2, this.y + 30, num12, { size: 32, bold: true, color: C.orange });
     p.text(M2 + 56, this.y + 16, safe(title), { size: 18, bold: true, color: C.navy });
     p.text(M2 + 56, this.y + 30, safe(sub), { size: 8.5, color: C.muted });
     this.y += 50;
@@ -31258,17 +31258,17 @@ var numberIn = (t) => {
 function parseOneInput(text3, ctx) {
   const t = norm5(text3);
   if (t === "") return { ok: false, error: `Beispiele: ${ONE_INPUT_EXAMPLES}` };
-  const num11 = numberIn(t);
+  const num12 = numberIn(t);
   if (/\bkg\b/.test(t) || /^gewicht\b/.test(t) || /^\d+(?:[.,]\d+)?$/.test(t)) {
-    if (num11 === null) return { ok: false, error: "Bitte ein Gewicht eingeben, z. B. 82,4 kg." };
-    const w = parseWeight(String(num11));
+    if (num12 === null) return { ok: false, error: "Bitte ein Gewicht eingeben, z. B. 82,4 kg." };
+    const w = parseWeight(String(num12));
     return w.ok ? { ok: true, intent: { kind: "weight", kg: w.kg } } : { ok: false, error: w.error };
   }
   for (const d of ctx.drinks ?? CAFFEINE_DRINKS) {
     const words2 = DRINK_WORDS[d.id] ?? [norm5(d.label)];
     if (!words2.some((w) => t.includes(w))) continue;
     const free = d.portionMl === null;
-    const amount = num11 ?? (free ? d.portionMg : d.portionMl);
+    const amount = num12 ?? (free ? d.portionMg : d.portionMl);
     if (amount === null || !(amount > 0))
       return { ok: false, error: `${d.label}: bitte die Menge angeben.` };
     return { ok: true, intent: { kind: "caffeine", drinkId: d.id, label: d.label, amount } };
@@ -31279,21 +31279,21 @@ function parseOneInput(text3, ctx) {
     if (ml) {
       const v = Number(ml[1].replace(",", ".")) * (ml[2] === "l" ? 1e3 : 1);
       glasses = Math.max(1, Math.round(v / Math.max(1, ctx.glassMl)));
-    } else glasses = num11 !== null ? Math.round(num11) : 1;
+    } else glasses = num12 !== null ? Math.round(num12) : 1;
     if (!(glasses >= 1 && glasses <= 20))
       return { ok: false, error: "Wasser: 1 bis 20 Gl\xE4ser auf einmal." };
     return { ok: true, intent: { kind: "water", glasses } };
   }
-  if (num11 !== null) {
+  if (num12 !== null) {
     const words2 = t.replace(/(\d+(?:[.,]\d+)?)\s*(g|mg|µg|kcal)?/g, " ").trim();
     const hit2 = ctx.nutrients.find((n3) => {
       const l = norm5(n3.label);
       return words2.length >= 3 && (l === words2 || l.startsWith(words2) || words2.startsWith(l));
     });
-    if (hit2 && num11 > 0)
+    if (hit2 && num12 > 0)
       return {
         ok: true,
-        intent: { kind: "fast", key: hit2.key, label: hit2.label, unit: hit2.unit, amount: num11 }
+        intent: { kind: "fast", key: hit2.key, label: hit2.label, unit: hit2.unit, amount: num12 }
       };
   }
   const stacks = ctx.stacks.filter((s) => norm5(s.name).includes(t) || t.includes(norm5(s.name)));
@@ -31779,7 +31779,7 @@ function quickIsEmpty(f) {
 var round12 = (x) => Math.round(x * 10) / 10;
 function checkQuick(f, strict = false) {
   const errors = {};
-  const num11 = {};
+  const num12 = {};
   const missing = [];
   for (const d of QUICK_FIELDS) {
     const text3 = f[d.field].trim();
@@ -31794,30 +31794,30 @@ function checkQuick(f, strict = false) {
     if (!Number.isFinite(v)) errors[d.field] = "keine Zahl";
     else if (v < 0) errors[d.field] = "nicht negativ";
     else if (v > QUICK_MAX) errors[d.field] = "zu gro\xDF";
-    else num11[d.field] = v;
+    else num12[d.field] = v;
   }
-  if (num11.saturatedFat !== void 0 && num11.fat !== void 0 && num11.saturatedFat > num11.fat) {
+  if (num12.saturatedFat !== void 0 && num12.fat !== void 0 && num12.saturatedFat > num12.fat) {
     errors.saturatedFat = "mehr als Fett";
   }
-  if (num11.sugar !== void 0 && num11.carbs !== void 0 && num11.sugar > num11.carbs) {
+  if (num12.sugar !== void 0 && num12.carbs !== void 0 && num12.sugar > num12.carbs) {
     errors.sugar = "mehr als KH";
   }
-  let kcal3 = num11.kcal ?? null;
+  let kcal3 = num12.kcal ?? null;
   let kcalDerived = false;
-  if (kcal3 === null && num11.kj !== void 0) {
-    kcal3 = round12(num11.kj / KJ_PER_KCAL);
+  if (kcal3 === null && num12.kj !== void 0) {
+    kcal3 = round12(num12.kj / KJ_PER_KCAL);
     kcalDerived = true;
   }
-  if (kcal3 === null && num11.fat !== void 0 && num11.carbs !== void 0 && num11.protein !== void 0) {
-    kcal3 = Math.round(9 * num11.fat + 4 * num11.carbs + 4 * num11.protein + 2 * (num11.fiber ?? 0));
+  if (kcal3 === null && num12.fat !== void 0 && num12.carbs !== void 0 && num12.protein !== void 0) {
+    kcal3 = Math.round(9 * num12.fat + 4 * num12.carbs + 4 * num12.protein + 2 * (num12.fiber ?? 0));
     kcalDerived = true;
   }
-  const kj = num11.kj ?? (kcal3 !== null ? Math.round(kcal3 * KJ_PER_KCAL) : null);
+  const kj = num12.kj ?? (kcal3 !== null ? Math.round(kcal3 * KJ_PER_KCAL) : null);
   const ok = missing.length === 0 && Object.keys(errors).length === 0;
   const values = {};
   if (ok) {
     for (const d of QUICK_FIELDS) {
-      const v = num11[d.field];
+      const v = num12[d.field];
       if (d.key && d.key !== "energy" && v !== void 0) values[d.key] = v;
     }
     if (kcal3 !== null) values.energy = kcal3;
@@ -44856,6 +44856,23 @@ var APP_FAQ = [
     ]
   },
   {
+    id: "alkohol",
+    area: "Ern\xE4hrung",
+    device: "beide",
+    question: "Wie trage ich Alkohol ein und wie wird der Promillewert berechnet?",
+    answer: "Seit 1.0.329 steht die Karte \u201EAlkohol\u201C in Overview, im Tagebuch (unter Koffein) und unter Sleep (\u201EAlkohol vor dem Schlafen\u201C). Getr\xE4nk w\xE4hlen, Uhrzeit, Menge in ml, Vol-% und \u201Ezum Essen\u201C angeben. Die App rechnet Gramm = ml \xD7 Vol-% \xD7 0,789 / 100 und verteilt den Alkohol im K\xF6rperwasser nach Watson (Gewicht, Gr\xF6\xDFe, Alter, Geschlecht; sonst Widmark-Faktor). Aufnahme \xFCber 40 Minuten n\xFCchtern bzw. 90 Minuten zum Essen, Abbau 0,15 \u2030 je Stunde (im Widget unter iCoach.me einstellbar). Die kcal (7 je Gramm) z\xE4hlen in die Tagessumme. Es ist eine Modellrechnung \u2013 keine Messung und keine Aussage zur Fahrt\xFCchtigkeit. Hinter dem \u24D8 stehen die Zusammenh\xE4nge mit Schlaf, Erholung, Muskelaufbau und mehr. Mit \u201EIch lebe alkoholfrei\u201C (Settings \u2192 Profil) ist alles ausgeblendet.",
+    keywords: [
+      "alkohol",
+      "promille",
+      "blutalkohol",
+      "bier",
+      "wein",
+      "getr\xE4nk",
+      "widmark",
+      "alkoholfrei"
+    ]
+  },
+  {
     id: "cardio-live-aufzeichnen",
     area: "Training",
     device: "beide",
@@ -47190,8 +47207,8 @@ function findCandidates(theirs, mine, {
   theirNumber = null,
   numberOf = () => null
 } = {}) {
-  const num11 = theirNumber?.trim() || null;
-  return mine.filter((m) => !m.archived && m.id !== theirs.id).map((m) => similarity(theirs, m, !!num11 && numberOf(m.id)?.trim() === num11)).filter((c) => c.score >= MIN_SCORE).sort((a2, b) => b.score - a2.score || a2.id.localeCompare(b.id)).slice(0, limit);
+  const num12 = theirNumber?.trim() || null;
+  return mine.filter((m) => !m.archived && m.id !== theirs.id).map((m) => similarity(theirs, m, !!num12 && numberOf(m.id)?.trim() === num12)).filter((c) => c.score >= MIN_SCORE).sort((a2, b) => b.score - a2.score || a2.id.localeCompare(b.id)).slice(0, limit);
 }
 function defaultAction(candidates) {
   const best = candidates[0];
@@ -56835,7 +56852,7 @@ function alcoholNights(inp) {
     id: "V16b",
     area: "sleep",
     title: "Alkohol am Vorabend",
-    method: "Alkohol wird nicht eigens erfasst: Er kommt aus den Lebensmitteln des Tagebuchs mit BLS-Bezug (Stoff \u201EAlkohol (Ethanol)\u201C). Letzte 8 Wochen: N\xE4chte nach Tagen mit mindestens 10 g Alkohol gegen die \xFCbrigen N\xE4chte \u2013 HRV am Morgen und Wachzeit in der Nacht, je Gruppe mindestens 3 N\xE4chte. Getr\xE4nke ohne BLS-Bezug fehlen in der Rechnung.",
+    method: "Alkohol aus den eingetragenen Getr\xE4nken (Karte \u201EAlkohol\u201C, seit 1.0.329) und aus den Lebensmitteln des Tagebuchs mit BLS-Bezug (Stoff \u201EAlkohol (Ethanol)\u201C). Letzte 8 Wochen: N\xE4chte nach Tagen mit mindestens 10 g Alkohol gegen die \xFCbrigen N\xE4chte \u2013 HRV und Ruhepuls am Morgen sowie Wachzeit in der Nacht, je Gruppe mindestens 3 N\xE4chte.",
     sources: [CONN_SOURCES.alcoholNight]
   };
   if (!inp.micro)
@@ -56850,9 +56867,12 @@ function alcoholNights(inp) {
   if (drinkDays.length < ALCOHOL.minNights)
     return noData(
       base,
-      `Im Tagebuch stehen an ${drinkDays.length} Tagen mindestens ${ALCOHOL.gramsMin} g Alkohol aus Lebensmitteln mit BLS-Bezug \u2013 f\xFCr einen Vergleich braucht es ${ALCOHOL.minNights}.`
+      `Im Tagebuch stehen an ${drinkDays.length} Tagen mindestens ${ALCOHOL.gramsMin} g Alkohol (Getr\xE4nke und Lebensmittel mit BLS-Bezug) \u2013 f\xFCr einen Vergleich braucht es ${ALCOHOL.minNights}.`
     );
   const hrv2 = new Map(metricByDay(inp.measurements, HRV_METRIC_ID).map((p) => [p.date, p.value]));
+  const rhr = new Map(
+    metricByDay(inp.measurements, RESTING_HR_METRIC_ID).map((p) => [p.date, p.value])
+  );
   const logged = new Set(inp.micro.map((d) => d.date));
   const group = (drank) => {
     const dates = [...logged].filter(
@@ -56860,11 +56880,12 @@ function alcoholNights(inp) {
     );
     const next = dates.map((d) => shiftDays(d, 1));
     const h = next.flatMap((d) => hrv2.has(d) ? [hrv2.get(d)] : []);
+    const r2 = next.flatMap((d) => rhr.has(d) ? [rhr.get(d)] : []);
     const a2 = next.flatMap((d) => {
       const s = inp.sleep.find((x) => x.date === d);
       return s && s.awakeMin !== null ? [s.awakeMin] : [];
     });
-    return { n: dates.length, hrv: h, awake: a2 };
+    return { n: dates.length, hrv: h, rhr: r2, awake: a2 };
   };
   const yes = group(true);
   const no = group(false);
@@ -56882,9 +56903,10 @@ function alcoholNights(inp) {
     parts2.push(`${label} ${formatSigned(ma - mb, 0)} ${unit}`);
   };
   add("HRV am Morgen", yes.hrv, no.hrv, "ms");
+  add("Ruhepuls am Morgen", yes.rhr, no.rhr, "bpm");
   add("Wachzeit in der Nacht", yes.awake, no.awake, "min");
   if (!rows3.length)
-    return noData(base, "F\xFCr die N\xE4chte nach Alkohol fehlen HRV- oder Schlafwerte.");
+    return noData(base, "F\xFCr die N\xE4chte nach Alkohol fehlen HRV-, Ruhepuls- oder Schlafwerte.");
   return {
     ...base,
     status: "info",
@@ -57727,7 +57749,7 @@ function factorsOf(inp, nights, extra) {
     {
       id: "alcohol",
       label: "Alkohol am Vorabend",
-      detail: `Ab ${MATRIX.alcoholMinG} g Alkohol (aus Lebensmitteln mit BLS-Bezug) gegen weniger`
+      detail: `Ab ${MATRIX.alcoholMinG} g Alkohol (eingetragene Getr\xE4nke und Lebensmittel mit BLS-Bezug) gegen weniger`
     },
     (_n, eve) => {
       const m = micro.get(eve);
@@ -59729,7 +59751,7 @@ function fillCardioBlock(draft, isCardio, t) {
   if (!target || !first || first.duration.trim() !== "" || first.distance.trim() !== "")
     return draft;
   const v = cardioFromWatch(t);
-  const num11 = (n3) => n3 === null ? "" : String(n3);
+  const num12 = (n3) => n3 === null ? "" : String(n3);
   return {
     ...draft,
     exercises: draft.exercises.map(
@@ -59743,9 +59765,9 @@ function fillCardioBlock(draft, isCardio, t) {
             isDone: true,
             cardio: {
               ...first.cardio,
-              hrAvg: first.cardio.hrAvg || num11(v.hrAvg),
-              hrMax: first.cardio.hrMax || num11(v.hrMax),
-              deviceKcal: first.cardio.deviceKcal || num11(v.kcal)
+              hrAvg: first.cardio.hrAvg || num12(v.hrAvg),
+              hrMax: first.cardio.hrMax || num12(v.hrMax),
+              deviceKcal: first.cardio.deviceKcal || num12(v.kcal)
             }
           },
           ...e.sets.slice(1)
@@ -59758,7 +59780,7 @@ function applyWatchToExercise(draft, exerciseKey, t) {
   const target = draft.exercises.find((e) => e.key === exerciseKey);
   if (!target) return { draft, multi: false };
   const v = cardioFromWatch(t);
-  const num11 = (n3, old) => n3 === null ? old : String(n3);
+  const num12 = (n3, old) => n3 === null ? old : String(n3);
   const multi = target.sets.length > 1;
   const first = target.sets[0] ?? emptySet();
   const block = {
@@ -59770,9 +59792,9 @@ function applyWatchToExercise(draft, exerciseKey, t) {
     },
     cardio: {
       ...first.cardio,
-      hrAvg: num11(v.hrAvg, first.cardio.hrAvg),
-      hrMax: num11(v.hrMax, first.cardio.hrMax),
-      deviceKcal: num11(v.kcal, first.cardio.deviceKcal)
+      hrAvg: num12(v.hrAvg, first.cardio.hrAvg),
+      hrMax: num12(v.hrMax, first.cardio.hrMax),
+      deviceKcal: num12(v.kcal, first.cardio.deviceKcal)
     }
   };
   return {
@@ -63349,8 +63371,8 @@ function findPortion(rawRows) {
     for (const [i, re] of patterns.entries()) {
       const m = re.exec(row2);
       if (!m) continue;
-      const [word, num11, unit] = i === 2 ? [m[3], m[1], m[2]] : [m[1], m[2], m[3]];
-      const amount = toNumber2(num11);
+      const [word, num12, unit] = i === 2 ? [m[3], m[1], m[2]] : [m[1], m[2], m[3]];
+      const amount = toNumber2(num12);
       if (!(amount > 0 && amount <= 2e3) || amount === 100) continue;
       const name = /gr(ö|o)(ß|ss)e|serving size/i.test(word) || /^serving$/i.test(word) ? "Portion" : capital(word);
       return {
@@ -64843,7 +64865,7 @@ async function readFile(bytes2, inflateRaw) {
   const re = /(\d+)\s+(\d+)\s+obj\b/g;
   let m;
   while (m = re.exec(raw)) {
-    const num11 = Number(m[1]);
+    const num12 = Number(m[1]);
     const begin = m.index + m[0].length;
     const end = raw.indexOf("endobj", begin);
     if (end < 0) break;
@@ -64855,14 +64877,14 @@ async function readFile(bytes2, inflateRaw) {
       const stop = len ? Math.min(sb.start + Number(len[1]), sb.end) : sb.end;
       const data = await decodeStream(dict, bytes2.subarray(sb.start, stop), inflateRaw);
       body = dict;
-      if (data) streams.set(num11, data);
+      if (data) streams.set(num12, data);
     }
-    objects.set(num11, body);
+    objects.set(num12, body);
     re.lastIndex = end;
   }
-  for (const [num11, body] of [...objects]) {
+  for (const [num12, body] of [...objects]) {
     if (!/\/Type\s*\/ObjStm/.test(body)) continue;
-    const data = streams.get(num11);
+    const data = streams.get(num12);
     if (!data) continue;
     const text3 = latin(data);
     const n3 = Number(/\/N\s+(\d+)/.exec(body)?.[1] ?? 0);
@@ -65137,8 +65159,8 @@ async function fontsOf(f, page) {
 }
 function pagesOf(f) {
   const pages = [];
-  const walk = (num11, depth) => {
-    const o = f.objects.get(num11);
+  const walk = (num12, depth) => {
+    const o = f.objects.get(num12);
     if (!o || depth > 30) return;
     if (/\/Type\s*\/Pages\b/.test(o)) {
       const kids = value2(o, "Kids") ?? "";
@@ -65536,6 +65558,299 @@ function groupWorkoutDays(rows3, today) {
   }
   return groups;
 }
+
+// src/domain/alcohol.ts
+var alcohol_exports = {};
+__export(alcohol_exports, {
+  AFTER_TRAINING_H: () => AFTER_TRAINING_H,
+  ALCOHOL_DRINKS: () => ALCOHOL_DRINKS,
+  ALCOHOL_EFFECTS: () => ALCOHOL_EFFECTS,
+  ALCOHOL_SETTINGS_KEY: () => ALCOHOL_SETTINGS_KEY,
+  ALCOHOL_SOURCES: () => ALCOHOL_SOURCES,
+  CARRY_DAYS: () => CARRY_DAYS2,
+  CLEARED_BELOW: () => CLEARED_BELOW,
+  DEFAULT_ALCOHOL_SETTINGS: () => DEFAULT_ALCOHOL_SETTINGS,
+  DEFAULT_BETA: () => DEFAULT_BETA,
+  ETHANOL_DENSITY: () => ETHANOL_DENSITY,
+  KCAL_PER_GRAM: () => KCAL_PER_GRAM2,
+  LIMIT_PER_MILLE: () => LIMIT_PER_MILLE,
+  MAX_ABV: () => MAX_ABV,
+  MAX_BETA: () => MAX_BETA,
+  MAX_ML: () => MAX_ML2,
+  MIN_BETA: () => MIN_BETA,
+  afterTrainingNote: () => afterTrainingNote,
+  ageOn: () => ageOn2,
+  alcoholTimeline: () => alcoholTimeline,
+  buildAlcoholIntake: () => buildAlcoholIntake,
+  distribution: () => distribution,
+  findAlcoholDrink: () => findAlcoholDrink,
+  formatAlcoholTime: () => formatAlcoholTime,
+  formatGrams: () => formatGrams2,
+  formatPerMille: () => formatPerMille,
+  gramsOf: () => gramsOf2,
+  parseAlcoholSettings: () => parseAlcoholSettings,
+  perMilleAt: () => perMilleAt,
+  serializeAlcoholSettings: () => serializeAlcoholSettings,
+  watsonTbw: () => watsonTbw,
+  withPreviousAlcohol: () => withPreviousAlcohol
+});
+var ALCOHOL_DRINKS = [
+  { id: "beer-500", label: "Bier (0,5 l)", ml: 500, abv: 5 },
+  { id: "beer-330", label: "Bier (0,33 l)", ml: 330, abv: 5 },
+  { id: "wheat-beer", label: "Wei\xDFbier (0,5 l)", ml: 500, abv: 5.4 },
+  { id: "radler", label: "Radler (0,5 l)", ml: 500, abv: 2.5 },
+  { id: "beer-free", label: "Bier alkoholfrei (0,5 l)", ml: 500, abv: 0.4 },
+  { id: "white-wine", label: "Wei\xDFwein (0,125 l)", ml: 125, abv: 12 },
+  { id: "red-wine", label: "Rotwein (0,125 l)", ml: 125, abv: 13.5 },
+  { id: "spritzer", label: "Spritzer (0,25 l)", ml: 250, abv: 6 },
+  { id: "sparkling", label: "Sekt / Prosecco (0,1 l)", ml: 100, abv: 11 },
+  { id: "aperol-spritz", label: "Aperol Spritz (0,2 l)", ml: 200, abv: 8 },
+  { id: "cider", label: "Cider (0,33 l)", ml: 330, abv: 5 },
+  { id: "longdrink", label: "Longdrink (4 cl + Mixer)", ml: 250, abv: 6.4 },
+  { id: "cocktail", label: "Cocktail (0,2 l)", ml: 200, abv: 10 },
+  { id: "shot-2", label: "Schnaps (2 cl)", ml: 20, abv: 40 },
+  { id: "shot-4", label: "Schnaps / Whisky (4 cl)", ml: 40, abv: 40 },
+  { id: "liqueur", label: "Lik\xF6r (2 cl)", ml: 20, abv: 25 },
+  { id: "custom", label: "Eigenes Getr\xE4nk", ml: 250, abv: 5 }
+];
+var ETHANOL_DENSITY = 0.789;
+var KCAL_PER_GRAM2 = 7;
+var DEFAULT_BETA = 0.15;
+var MIN_BETA = 0.1;
+var MAX_BETA = 0.2;
+var LIMIT_PER_MILLE = 0.5;
+var CLEARED_BELOW = 5e-3;
+var MAX_ML2 = 3e3;
+var MAX_ABV = 80;
+var DAY_MIN3 = 1440;
+var CARRY_DAYS2 = 2;
+function findAlcoholDrink(id6) {
+  return ALCOHOL_DRINKS.find((d) => d.id === id6);
+}
+function gramsOf2(ml, abv) {
+  if (!(ml > 0) || !(abv > 0)) return 0;
+  return ml * abv * ETHANOL_DENSITY / 100;
+}
+function watsonTbw(weightKg, heightCm, ageYears, sex) {
+  const male = 2.447 - 0.09516 * ageYears + 0.1074 * heightCm + 0.3362 * weightKg;
+  const female = -2.097 + 0.1069 * heightCm + 0.2466 * weightKg;
+  if (sex === "male") return male;
+  if (sex === "female") return female;
+  return (male + female) / 2;
+}
+function distribution(body) {
+  const w = body.weightKg !== null && body.weightKg >= 30 && body.weightKg <= 300 ? body.weightKg : null;
+  if (w === null) {
+    const r3 = body.sex === "male" ? 0.68 : body.sex === "female" ? 0.55 : 0.62;
+    return { r: r3, weightKg: 75, method: "default" };
+  }
+  const h = body.heightCm !== null && body.heightCm >= 120 && body.heightCm <= 230 ? body.heightCm : null;
+  const a2 = body.ageYears !== null && body.ageYears >= 14 && body.ageYears <= 110 ? body.ageYears : null;
+  if (h !== null && a2 !== null) {
+    const tbw = watsonTbw(w, h, a2, body.sex);
+    const r3 = 1.055 * tbw / (0.8 * w);
+    if (r3 > 0.3 && r3 < 1.1) return { r: r3, weightKg: w, method: "watson" };
+  }
+  const r2 = body.sex === "male" ? 0.68 : body.sex === "female" ? 0.55 : 0.62;
+  return { r: r2, weightKg: w, method: "widmark" };
+}
+function ageOn2(birthDate, date) {
+  if (!birthDate || !/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) return null;
+  const [by, bm, bd] = birthDate.split("-").map(Number);
+  const [y, m, d] = date.split("-").map(Number);
+  let age = y - by;
+  if (m < bm || m === bm && d < bd) age -= 1;
+  return age >= 0 ? age : null;
+}
+var num11 = (t) => Number(String(t).trim().replace(",", "."));
+function buildAlcoholIntake(input) {
+  const errors = {};
+  const drink2 = findAlcoholDrink(input.drinkId);
+  if (!drink2) errors.drinkId = "Bitte ein Getr\xE4nk w\xE4hlen.";
+  if (parseClock(input.time) === null) errors.time = "Bitte eine Uhrzeit (HH:MM) eingeben.";
+  const ml = num11(input.ml);
+  if (!(ml > 0 && ml <= MAX_ML2)) errors.ml = `Menge zwischen 1 und ${formatNumber(MAX_ML2, 0)} ml.`;
+  const abv = num11(input.abv);
+  if (!(abv > 0 && abv <= MAX_ABV)) errors.abv = `Alkoholgehalt zwischen 0,1 und ${MAX_ABV} Vol-%.`;
+  const label = input.label.trim() || drink2?.label || "";
+  if (label.length > 80) errors.label = "H\xF6chstens 80 Zeichen.";
+  if (Object.keys(errors).length) return { ok: false, errors };
+  return {
+    ok: true,
+    intake: {
+      time: input.time,
+      drinkId: input.drinkId,
+      label,
+      ml: Math.round(ml * 10) / 10,
+      abv: Math.round(abv * 10) / 10,
+      grams: Math.round(gramsOf2(ml, abv) * 10) / 10,
+      withFood: input.withFood
+    }
+  };
+}
+function withPreviousAlcohol(today, previous) {
+  return [
+    ...previous.flatMap((list3, k) => list3.map((i) => ({ ...i, dayOffset: -(k + 1) }))),
+    ...today.map((i) => ({ ...i, dayOffset: 0 }))
+  ];
+}
+function perMilleAt(t, offset) {
+  const k = Math.round(offset) - t.from;
+  if (k < 0 || k >= t.values.length) return 0;
+  return t.values[k] ?? 0;
+}
+function alcoholTimeline(intakes, body, betaPerHour = DEFAULT_BETA, step2 = 5) {
+  const dist = distribution(body);
+  const beta = Number.isFinite(betaPerHour) ? Math.min(MAX_BETA, Math.max(MIN_BETA, betaPerHour)) : DEFAULT_BETA;
+  const placed = intakes.map((i) => {
+    const clock8 = parseClock(i.time);
+    const day2 = Math.min(1, Math.trunc(i.dayOffset ?? 0));
+    return { ...i, offset: clock8 === null ? null : clock8 + day2 * DAY_MIN3 };
+  }).filter((i) => i.offset !== null && i.grams > 0).sort((a2, b) => a2.offset - b.offset);
+  const today = placed.filter((i) => i.offset >= 0);
+  const from = Math.min(0, placed[0]?.offset ?? 0);
+  const perGram = 1 / (dist.r * dist.weightKg);
+  const betaMin = beta / 60;
+  const lastAbsorb = placed.reduce((m, i) => Math.max(m, i.offset + (i.withFood ? 90 : 40)), from);
+  const totalIn = placed.reduce((s, i) => s + i.grams * (i.withFood ? 0.8 : 0.9) * perGram, 0);
+  const end = Math.min(
+    DAY_MIN3 * 3,
+    Math.max(DAY_MIN3, Math.ceil(lastAbsorb + totalIn / betaMin + 1))
+  );
+  const n3 = end - from + 1;
+  const rate = new Array(n3).fill(0);
+  for (const i of placed) {
+    const minutes3 = i.withFood ? 90 : 40;
+    const pm = i.grams * (i.withFood ? 0.8 : 0.9) * perGram;
+    for (let k = 0; k < minutes3; k += 1) {
+      const idx = i.offset - from + k;
+      if (idx >= 0 && idx < n3) rate[idx] = (rate[idx] ?? 0) + pm / minutes3;
+    }
+  }
+  const values = new Array(n3).fill(0);
+  let level = 0;
+  for (let k = 0; k < n3; k += 1) {
+    level = Math.max(0, level + (rate[k] ?? 0) - (level > 0 ? betaMin : 0));
+    values[k] = level;
+  }
+  const t = {
+    distribution: dist,
+    betaPerHour: beta,
+    intakes: today,
+    from,
+    values,
+    points: [],
+    carryPerMille: 0,
+    totalGrams: today.reduce((s, i) => s + i.grams, 0),
+    kcal: 0,
+    peak: null,
+    clearedOffset: null,
+    belowLimitOffset: null
+  };
+  t.kcal = t.totalGrams * KCAL_PER_GRAM2;
+  t.carryPerMille = perMilleAt(t, 0) > CLEARED_BELOW ? perMilleAt(t, 0) : 0;
+  for (let m = 0; m <= DAY_MIN3; m += step2) t.points.push({ offset: m, perMille: perMilleAt(t, m) });
+  let peak = null;
+  for (let m = 0; m <= end; m += 1) {
+    const v = perMilleAt(t, m);
+    if (v > CLEARED_BELOW && (!peak || v > peak.perMille + 1e-9)) peak = { offset: m, perMille: v };
+  }
+  t.peak = peak;
+  if (peak) {
+    for (let m = peak.offset; m <= end; m += 1) {
+      if (perMilleAt(t, m) <= CLEARED_BELOW) {
+        t.clearedOffset = m;
+        break;
+      }
+    }
+    if (peak.perMille >= LIMIT_PER_MILLE) {
+      for (let m = peak.offset; m <= end; m += 1) {
+        if (perMilleAt(t, m) < LIMIT_PER_MILLE) {
+          t.belowLimitOffset = m;
+          break;
+        }
+      }
+    }
+  }
+  return t;
+}
+function formatPerMille(v) {
+  return `${formatNumber(Math.max(0, v), 2)} \u2030`;
+}
+function formatGrams2(g2) {
+  return `${formatNumber(g2, g2 < 10 ? 1 : 0)} g`;
+}
+function formatAlcoholTime(offset) {
+  const day2 = Math.floor(offset / DAY_MIN3);
+  const clock8 = `um ${formatClock2(offset)} Uhr`;
+  if (day2 <= 0) return clock8;
+  if (day2 === 1) return `am Folgetag ${clock8}`;
+  return `\xFCbermorgen ${clock8}`;
+}
+var ALCOHOL_SETTINGS_KEY = "ui.alcohol";
+var DEFAULT_ALCOHOL_SETTINGS = { betaPerHour: DEFAULT_BETA };
+function parseAlcoholSettings(raw) {
+  if (!raw) return DEFAULT_ALCOHOL_SETTINGS;
+  try {
+    const v = JSON.parse(raw);
+    const b = typeof v.betaPerHour === "number" ? v.betaPerHour : NaN;
+    return { betaPerHour: b >= MIN_BETA && b <= MAX_BETA ? b : DEFAULT_BETA };
+  } catch {
+    return DEFAULT_ALCOHOL_SETTINGS;
+  }
+}
+function serializeAlcoholSettings(s) {
+  return JSON.stringify({ betaPerHour: s.betaPerHour });
+}
+var AFTER_TRAINING_H = 6;
+function afterTrainingNote(intakes, workouts) {
+  for (const w of workouts) {
+    const start = parseClock(w.startTime ?? "");
+    if (start === null) continue;
+    const end = start + (w.durationMin ?? 60);
+    const hit2 = intakes.find((i) => {
+      const t = parseClock(i.time);
+      return t !== null && t >= start && t - end <= AFTER_TRAINING_H * 60 && i.grams > 0;
+    });
+    if (hit2) {
+      const h = Math.max(0, (parseClock(hit2.time) - end) / 60);
+      const when2 = h < 1 ? "in der ersten Stunde" : `etwa ${formatNumber(h, 0)} Stunden`;
+      return `Getrunken ${when2} nach dem Training (${w.title}, Ende ${formatClock2(end)} Uhr): In den Stunden nach dem Training d\xE4mpft Alkohol den Muskelaufbau \u2013 in einer Studie sank die Muskelproteinsynthese bei viel Alkohol trotz Protein um etwa ein Viertel. Wenn, dann wenig und erst nach einer eiwei\xDFreichen Mahlzeit.`;
+    }
+  }
+  return null;
+}
+var ALCOHOL_EFFECTS = [
+  {
+    area: "Schlaf",
+    text: "Alkohol l\xE4sst schneller einschlafen, verz\xF6gert und verk\xFCrzt aber den REM-Schlaf \u2013 schon ab etwa zwei Gl\xE4sern, mit jeder weiteren Menge st\xE4rker. Die zweite Nachth\xE4lfte wird unruhiger, weil der Abbau dann noch l\xE4uft."
+  },
+  {
+    area: "Erholung",
+    text: "Nachtpuls steigt und HRV sinkt, je mehr getrunken wurde \u2013 auch bei Trainierten und J\xFCngeren. In gro\xDFen Wearable-Auswertungen war schon ein Glas \xFCber dem eigenen Durchschnitt messbar."
+  },
+  {
+    area: "Muskelaufbau",
+    text: "Viel Alkohol nach dem Training senkte die Muskelproteinsynthese um etwa ein Viertel \u2013 auch wenn Protein dazu gegessen wurde. Kraft und Muskelkater am n\xE4chsten Tag \xE4nderten sich in Studien mit \xFCblichen Mengen dagegen kaum."
+  },
+  {
+    area: "Glykogen",
+    text: "Ersetzt Alkohol die Kohlenhydrate nach einer langen Einheit, f\xFCllen sich die Speicher langsamer (nach 8 Stunden etwa halb so viel). Mit genug Kohlenhydraten dazu war der Unterschied nach 24 Stunden klein."
+  },
+  {
+    area: "Fettverbrennung",
+    text: "Solange der K\xF6rper Alkohol abbaut, verbrennt er weniger Fett \u2013 \xFCber 24 Stunden etwa ein Drittel weniger. Die kcal aus Alkohol (7 je Gramm) z\xE4hlen voll."
+  },
+  {
+    area: "Fl\xFCssigkeit",
+    text: "St\xE4rkeres Bier (um 4 %) nach dem Sport f\xFChrt zu mehr Urin als alkoholfreies; leichte Biere bis 2 % kaum. Zum Auff\xFCllen nach dem Training eignen sich Wasser, Schorle oder alkoholfreies Bier besser."
+  },
+  {
+    area: "Herz und Blutdruck",
+    text: "Schon etwa 12 g am Tag (ein Glas) h\xE4ngen mit h\xF6herem Blutdruck zusammen, das Risiko f\xFCr Vorhofflimmern steigt mit der Menge. Laut WHO gibt es keine Menge ohne Gesundheitsrisiko."
+  }
+];
+var ALCOHOL_SOURCES = "Quellen: Gardiner u. a. 2025 (Sleep Med Rev, Meta-Analyse Alkohol und Schlaf); Ebrahim u. a. 2013 (Alcohol Clin Exp Res); Pietil\xE4 u. a. 2018 (JMIR Ment Health, 4.098 Personen); PLOS Digital Health 2026 (20.968 Personen, Wearables); Parr u. a. 2014 (PLoS One); Haugvad u. a. 2014 (Med Sci Sports Exerc); Burke u. a. 2003 (J Appl Physiol); Suter u. a. 1992 (N Engl J Med); Hobson und Maughan 2010 (Alcohol Alcohol); Wijnen u. a. 2016 (Front Nutr); AHA/Hypertension 2023 (Blutdruck); WHO 2023 (Lancet Public Health). Watson u. a. 1980 (K\xF6rperwasser).";
 export {
   AKH_REFERENCES,
   ANS_INFO,
@@ -65594,6 +65909,7 @@ export {
   addNutrientValues,
   addNutrients,
   ageOn,
+  alcohol_exports as alcohol,
   amountFromPortions,
   ansPercent,
   appFaq_exports as appFaq,

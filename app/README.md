@@ -3707,3 +3707,17 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Einheiten sind sichtbar (`data-limit-sel` in `infonotes.js`).
 - `pcdomain.js`: `mealSplit`, `workoutDayGroups`; `todayStart` liefert `lead` und `title`.
 - `sw.js` 1.265.0.
+
+## Version 1.266.0 (09.12.2026): Alkohol (wie PC 1.0.329)
+
+- **Daten** (`alcoholdata.js`, neu, mit Test): Tabelle `alcohol_intake` vom PC, am Handy eingetragene Getränke in
+  `S.alcohol` (Speicher „alcohol“), Löschvermerke; gehen mit „Körperwerte … senden“ an den PC (`transferview.js`,
+  `pending.js`, `appbase.js`), nach neuen Daten vom PC aufgeräumt (`catalogload.js`). `core.js` TABLE_SINCE 105,
+  `accountexport.js` DATA_TABLES, `pcsettings.js` „ui.alcohol“.
+- **Ansicht** (`alcoholview.js`, neu): Karte „Alkohol“ in Overview (`alcohol-status`) und im Tagebuch unter Koffein,
+  Sleep „Alkohol vor dem Schlafen“, iCoach.me → Widgets „Alkohol-Simulation“ (nichts gespeichert, Abbau je Stunde als
+  Einstellung). Rechnung aus `D.alcohol` (pcdomain). Mit „Ich lebe alkoholfrei“ alles ausgeblendet.
+- **Zusammenhänge**: kcal der Getränke in der Tagessumme (`diary.js`) und in `P.dailyTotals` (`pcdb.js`, `db.alcohol`),
+  Gramm in Prime-Kernwerten (`primecore.js`) und Verbindungen (`connMicro`), Hinweis „Gestern … g Alkohol“ auf der
+  Startkarte im Training ab 20 g (`training.js`).
+- `sw.js` 1.266.0.

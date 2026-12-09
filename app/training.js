@@ -269,6 +269,13 @@ export function workoutsTab() {
   }
   // HRV-Regel wie am PC: heute mehr als 20 % unter dem Mittel der 7 Vortage → leichter starten
   const hrvRule = D.hrvRuleToday(O.measurementsBetween(db, O.HRV_METRIC_ID, P.addDays(day0, -8), day0), day0);
+  // Alkohol am Vorabend ab 20 g (1.266.0, wie PC 1.0.329); mit „Ich lebe alkoholfrei“ nie
+  const alcoholFree = D.coreValues.isAlcoholFree(db.settings.get(D.coreValues.ALCOHOL_FREE_KEY) ?? null);
+  const alcYesterday = alcoholFree ? 0 : (db.alcohol ?? []).filter((r) => r.date === P.addDays(day0, -1)).reduce((sum, r) => sum + Number(r.grams), 0);
+  const alcChip =
+    alcYesterday >= 20
+      ? `<p class="start-card__alcohol"><span class="start-chip start-chip--alcohol" title="Alkohol am Vorabend hebt den Nachtpuls, senkt die HRV und verkürzt den REM-Schlaf – die Erholung kann eingeschränkt sein.">Gestern ${esc(D.formatNumber(alcYesterday, 0))} g Alkohol</span></p>`
+      : "";
   // Entwurf A (1.265.0, wie PC 1.0.328): Startkarte mit dem nächsten Training, Erholung als Chips,
   // Restday und Krankheit in der Karte; darunter vier Kacheln (Plan-Tag, Frei, Nachtragen, Cardio).
   const rest = todayStatus?.kind === "rest";
@@ -319,6 +326,7 @@ export function workoutsTab() {
                <h3 class="start-card__title">${esc(start.title)}</h3>
                <p class="start-card__plan">${esc(start.planName)}</p>
                <p class="start-card__sub">${esc(start.reason)}</p>
+               ${alcChip}
                ${chips}
                ${soreInfo ? `<p class="start-card__note" role="note">${esc(soreInfo)}</p>` : ""}
                ${hrvRule ? `<p class="start-card__warn" role="status">${esc(D.hrvRuleText(hrvRule))}</p>` : ""}
@@ -330,6 +338,7 @@ export function workoutsTab() {
             : `<p class="start-card__eyebrow">Kein Plan-Tag vorgeschlagen</p>
                <h3 class="start-card__title">Freies Training</h3>
                <p class="start-card__sub">Kein Plan hinterlegt – starte frei und wähle die Übungen beim Training.</p>
+               ${alcChip}
                ${hrvRule ? `<p class="start-card__warn" role="status">${esc(D.hrvRuleText(hrvRule))}</p>` : ""}
                <button class="btn primary block start-hero__main" data-act="start-free">▶ Freies Training starten</button>`
       }

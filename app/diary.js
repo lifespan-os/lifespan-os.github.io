@@ -22,6 +22,8 @@ import * as GLD from "./glucosedata.js";
 import { fastCard, supplementsCard } from "./diarysupp.js";
 import { caffeineSlotHtml } from "./diarycaffeine.js";
 import { diaryCaffeineCardHtml } from "./icoach.js";
+import { diaryAlcoholCardHtml } from "./alcoholview.js";
+import * as AL from "./alcoholdata.js";
 import { timelineHtml } from "./mealtimeline.js";
 import { withCarbCycle } from "./carbcycle.js";
 export { initTimelineDrag, timelineActions, timelineChange } from "./mealtimeline.js";
@@ -108,6 +110,11 @@ export function buildDb() {
     caffeine: {
       rows: Object.values(S.caffeine?.rows ?? {}).map((e) => e.row),
       deleted: Object.keys(S.caffeine?.deleted ?? {}),
+    },
+    // Alkohol vom Handy (1.266.0): kcal in der Tagessumme
+    alcohol: {
+      rows: Object.values(S.alcohol?.rows ?? {}).map((e) => e.row),
+      deleted: Object.keys(S.alcohol?.deleted ?? {}),
     },
   });
   // Mahlzeitenliste wie am PC (Settings → Mahlzeiten: meal_name.*, meal_hidden, meal_extra)
@@ -259,7 +266,9 @@ export function viewDiary() {
     date,
   );
   const hasSuppMacros = Object.values(suppMacros).some((v) => v > 0);
-  const totals = D.sumNutrients([...meals, D.fastNutrients(fast), suppMacros]);
+  // Seit 1.266.0 (wie PC 1.0.329) zählen auch die kcal der eingetragenen Getränke (7 kcal je g Alkohol)
+  const alcoholKcal = AL.alcoholOn(S.catalog, S.alcohol, date).reduce((sum, a) => sum + a.grams * D.alcohol.KCAL_PER_GRAM, 0);
+  const totals = D.sumNutrients([...meals, D.fastNutrients(fast), suppMacros, { energyKcal: alcoholKcal, proteinG: 0, carbsG: 0, fatG: 0 }]);
   // Geplante Mahlzeiten hellgrau hinter der Tagessumme, nach Uhrzeit (1.102.0)
   const plannedForSum = plannedMealsForSum(date);
   const weightKg = energy.step.weightKg;
@@ -325,6 +334,8 @@ export function viewDiary() {
     { id: "meals", node: mealsCard(slots, fast, date, db) },
     // Koffein im Körper unter den Mahlzeiten (1.256.0, wie PC 1.0.319)
     { id: "caffeine", node: diaryCaffeineCardHtml(date, date === today() ? D.caffeine.minuteOfDay(date, new Date()) : null) },
+    // Alkohol (1.266.0, wie PC 1.0.329); mit „Ich lebe alkoholfrei“ ausgeblendet
+    { id: "alcohol", node: diaryAlcoholCardHtml(date, date === today() ? D.caffeine.minuteOfDay(date, new Date()) : null) },
     { id: "supplements", node: supplementsCard(intakes, suppMacros, hasSuppMacros) },
   ];
   // Prime (1.219.0, wie PC 1.0.285): Tagebuch ohne Mikronährstoffe, auch im Anpassen-Fenster
@@ -681,7 +692,14 @@ export function connMicro(db, dates) {
     for (const i of items) amounts.set(i.foodId, [...(amounts.get(i.foodId) ?? []), i.amount]);
     const supps = D.addNutrientValues(P.intakesOn(db, date).map((i) => i.nutrients));
     const fast = P.fastDay(db, date);
-    if (!items.length && !Object.values(supps).some((v) => v > 0) && !fast) continue;
+    // eingetragene Getränke mit Alkohol (1.266.0, wie PC 1.0.329)
+    const drinkG = (db.alcohol ?? []).filter((a) => a.date === date).reduce((sum, a) => sum + Number(a.grams), 0);
+    const hasDrinks = (db.alcohol ?? []).some((a) => a.date === date);
+    if (!items.length && !Object.values(supps).some((v) => v > 0) && !fast) {
+      // nur Getränke eingetragen: Tag trotzdem mit seinem Alkohol
+      if (hasDrinks) micro.push({ date, values: {}, alcoholG: drinkG, coverage: 1 });
+      continue;
+    }
     const values = {};
     const add = (rec) => {
       for (const [k, v] of Object.entries(rec ?? {})) if (Number.isFinite(v)) values[k] = (values[k] ?? 0) + v;
@@ -701,7 +719,7 @@ export function connMicro(db, dates) {
       const code = f ? D.blsMicro.blsCodeOf(f) : null;
       if (code && bls.has(code)) covered += i.energyKcal ?? 0;
     }
-    micro.push({ date, values, alcoholG: fm.extra?.ALC ?? 0, coverage: total > 0 ? covered / total : 1 });
+    micro.push({ date, values, alcoholG: (fm.extra?.ALC ?? 0) + drinkG, coverage: total > 0 ? covered / total : 1 });
   }
   const ownFoods = [];
   const b = ensureBls();

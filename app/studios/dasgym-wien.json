@@ -5,7 +5,7 @@
   "name": "dasGym Wien",
   "address": "Handelskai 340 1020 Wien Österreich",
   "website": "https://www.dasgym.com/",
-  "created": "2026-11-24",
+  "created": "2026-12-09",
   "machines": [
     {
       "machine": "eigen-mw54m4na-m97lg",
@@ -20,12 +20,12 @@
     {
       "machine": "eigen-mw54fps7-77iv4",
       "number": "3",
-      "name": "Abduktion Maschine"
+      "name": "Plate Loaded | Abduktion Maschine"
     },
     {
       "machine": "eigen-mwcn0mty-q8in0",
       "number": "4",
-      "name": "Adduktion"
+      "name": "Plate Loaded | Adduktion"
     },
     {
       "machine": "eigen-mwcmyaka-ocp34",
@@ -80,7 +80,7 @@
     {
       "machine": "eigen-mw0y25o7-6izcw",
       "number": "15",
-      "name": "Glute Drive"
+      "name": "Plate Loaded | Glute Drive"
     },
     {
       "machine": "eigen-mwkrpw9w-o0l0d",
@@ -120,7 +120,7 @@
     {
       "machine": "eigen-mwm6vjpp-ubq4f",
       "number": "23",
-      "name": "Plate Loaded Leg Press"
+      "name": "Plate Loaded | Plate Loaded Leg Press"
     },
     {
       "machine": "elitefts-elitefts-deluxe-lever-squat-press-machine-with-weight-storage",
@@ -150,7 +150,7 @@
     {
       "machine": "eigen-mwm6yn6a-masun",
       "number": "29",
-      "name": "Plate Loaded Iso Lateral Leg Press"
+      "name": "Plate Loaded | Plate Loaded Iso Lateral Leg Press"
     },
     {
       "machine": "eigen-mwm73wjp-3bglu",
@@ -165,7 +165,7 @@
     {
       "machine": "eigen-mwm79x6z-xrbk7",
       "number": "32",
-      "name": "XPload Leg Press Beinpresse"
+      "name": "XPload | XPload Leg Press Beinpresse"
     },
     {
       "machine": "eigen-mwm7e5gx-ddp77",
@@ -180,7 +180,7 @@
     {
       "machine": "eigen-mw0y0u36-cs9e6",
       "number": "35",
-      "name": "Duo Squat"
+      "name": "1st Gen | Duo Squat"
     },
     {
       "machine": "eigen-mwm7gb68-nxown",
@@ -200,12 +200,12 @@
     {
       "machine": "eigen-mw4wccvs-7pyn0",
       "number": "39",
-      "name": "Eagle Leg Curl"
+      "name": "Eagle | Seated Leg Curl (11061)"
     },
     {
-      "machine": "eigen-mw54tyl0-joncq",
-      "number": "40",
-      "name": "Overhead Triceps Extension"
+      "machine": "gym80-3003",
+      "number": "40 / 147",
+      "name": "3003 Beinbeuger Sitzend"
     },
     {
       "machine": "eigen-mwm7htq8-sx7ro",
@@ -235,7 +235,7 @@
     {
       "machine": "eigen-mwm7lchj-b0xxf",
       "number": "47",
-      "name": "Eagle | Beinstrecker Leg Extension"
+      "name": "Eagle | Leg Extension (11051)"
     },
     {
       "machine": "eigen-mwm7mpw3-bu9u9",
@@ -280,7 +280,7 @@
     {
       "machine": "eigen-mwmo87h2-21b23",
       "number": "57",
-      "name": "Eagle | NX Glute Kickback"
+      "name": "Eagle | Glute (11170)"
     },
     {
       "machine": "eigen-mwmoa3ja-9aavl",
@@ -340,7 +340,7 @@
     {
       "machine": "eigen-mw1b17h1-4eqyr",
       "number": "69",
-      "name": "Lat Pulldown"
+      "name": "Leverage | Lat Pulldown"
     },
     {
       "machine": "prime-plate-loaded-seated-row",
@@ -370,12 +370,12 @@
     {
       "machine": "eigen-mw4viggu-r24n7",
       "number": "75",
-      "name": "Eagle Row"
+      "name": "Eagle | Row (11030)"
     },
     {
       "machine": "eigen-mw4w0rj6-3demt",
       "number": "76",
-      "name": "Iso Lateral D.Y. Row"
+      "name": "Plate Loaded | Iso Lateral D.Y. Row"
     },
     {
       "machine": "eigen-mvwxzejn-g00rq",
@@ -385,12 +385,12 @@
     {
       "machine": "eigen-mwayk3xt-vn0km",
       "number": "78",
-      "name": "Chain Driven SPO-3 Pullover"
+      "name": "1st Gen | Chain Driven SPO-3 Pullover"
     },
     {
       "machine": "eigen-mw1bgko8-z25w4",
       "number": "79",
-      "name": "Seated Row"
+      "name": "Next Gen | Seated Row"
     },
     {
       "machine": "eigen-mw1bjw39-qaipd",
@@ -415,7 +415,7 @@
     {
       "machine": "eigen-mw1bol46-s7z4y",
       "number": "84",
-      "name": "Double Chest"
+      "name": "Next Gen | Double Chest"
     },
     {
       "machine": "lifefitness-insignia-series-lateral-raise",
@@ -430,7 +430,7 @@
     {
       "machine": "eigen-mwai0qx5-sthlv",
       "number": "87",
-      "name": "Lateral Raise"
+      "name": "Strength | Lateral Raise"
     },
     {
       "machine": "eigen-mwai25cv-ezhva",
@@ -485,7 +485,7 @@
     {
       "machine": "eigen-mwaiadif-154hi",
       "number": "98",
-      "name": "XPload ISO Lateral Plate Loaded Overhead Shoulder Press"
+      "name": "XPload | XPload ISO Lateral Plate Loaded Overhead Shoulder Press"
     },
     {
       "machine": "lifefitness-mts-iso-lateral-shoulder-press",
@@ -545,12 +545,12 @@
     {
       "machine": "eigen-mw2f8zz4-zskih",
       "number": "110",
-      "name": "Pendulum Chest Press"
+      "name": "Pendulum | Pendulum Chest Press"
     },
     {
       "machine": "eigen-mw2exhw2-5cp3y",
       "number": "111",
-      "name": "XPload Chest Press"
+      "name": "XPload | XPload Chest Press"
     },
     {
       "machine": "lifefitness-plate-loaded-iso-lateral-decline-chest-press",
@@ -610,7 +610,7 @@
     {
       "machine": "eigen-mwmoiyio-22pk7",
       "number": "123",
-      "name": "Eagle | Bauchmuskulatur Maschine"
+      "name": "Eagle | Abdominal (11090)"
     },
     {
       "machine": "gym80-3007",
@@ -640,7 +640,7 @@
     {
       "machine": "eigen-mwahwsy9-w7v6s",
       "number": "129",
-      "name": "Multi Biceps"
+      "name": "1st Gen | Multi Biceps"
     },
     {
       "machine": "eigen-mwaynche-e9oxg",
@@ -650,7 +650,7 @@
     {
       "machine": "eigen-mwahuvvw-bamcd",
       "number": "131",
-      "name": "Triceps Extension"
+      "name": "Strength | Triceps Extension"
     },
     {
       "machine": "eigen-mwo1f62a-3n2kv",
@@ -721,11 +721,6 @@
       "machine": "gym80-3225",
       "number": "146",
       "name": "3225 Rotationsmaschine"
-    },
-    {
-      "machine": "gym80-3003",
-      "number": "147",
-      "name": "3003 Beinbeuger Sitzend"
     },
     {
       "machine": "gym80-4374",
@@ -840,7 +835,7 @@
     {
       "machine": "eigen-mwahoir7-3v7rv",
       "number": "171",
-      "name": "Superforearm"
+      "name": "Next Gen | Superforearm"
     },
     {
       "machine": "citadel-lat-pulldown",
@@ -923,14 +918,64 @@
       "name": "55 Grad Rudermaschine"
     },
     {
+      "machine": "five-five-pro-glut",
+      "number": "970",
+      "name": "Five Pro | Glut"
+    },
+    {
+      "machine": "five-five-pro-hip",
+      "number": "972",
+      "name": "Five Pro | Hip"
+    },
+    {
+      "machine": "five-five-pro-chest",
+      "number": "973",
+      "name": "Five Pro | Chest"
+    },
+    {
+      "machine": "five-five-pro-spagat",
+      "number": "974",
+      "name": "Five Pro | Spagat"
+    },
+    {
+      "machine": "five-five-pro-adductor",
+      "number": "975",
+      "name": "Five Pro | Adductor"
+    },
+    {
+      "machine": "five-five-faszien-faszienstimulator-2-0",
+      "number": "976",
+      "name": "Five Faszien | Faszienstimulator 2.0"
+    },
+    {
       "machine": "gym80-4112",
       "number": "980",
       "name": "4112 Basic Universalbank light"
     },
     {
+      "machine": "technogym-dfc-dge",
+      "number": "981",
+      "name": "Excite+ Bike"
+    },
+    {
+      "machine": "technogym-dfe-dge",
+      "number": "982",
+      "name": "Excite+ Climb"
+    },
+    {
+      "machine": "technogym-djj-skr",
+      "number": "983",
+      "name": "Skillrun"
+    },
+    {
+      "machine": "prime-specialty-functional-trainer",
+      "number": "984",
+      "name": "Specialty | Functional Trainer"
+    },
+    {
       "machine": "eigen-mwuyoto9-ml4q9",
       "number": "989",
-      "name": "Next Generation R3 | Torso Arm Pull Down"
+      "name": "Next Gen | Torso Arm Pull Down"
     },
     {
       "machine": "glutebuilder-dual-45-hip-extension",
@@ -981,6 +1026,11 @@
       "machine": "gym80-4034",
       "number": "999",
       "name": "4034 Dual Verstellbarer Seilzug"
+    },
+    {
+      "machine": "five-five-pro-ischio",
+      "number": null,
+      "name": "Five Pro | Ischio"
     }
   ]
 }

@@ -9,6 +9,7 @@ import * as D from "./pcdomain.js";
 import { appDay } from "./appday.js";
 import { longevityTabHtml } from "./longevityview.js";
 import { spiroCardHtml } from "./spiroview.js";
+import { guideFigureHtml } from "./functionguide.js";
 import { protocolsTabHtml } from "./protocolsview.js";
 import { dotHtml, openTabsOf } from "./openitems.js";
 import { autoAttrs, autoSaveHtml } from "./autosave.js";
@@ -311,6 +312,7 @@ export function viewBodyMetric() {
   const l = B.latestOf(m, values);
   return `${X.header(m.name, { back: "body" })}<main class="wrap">
     ${hint ? `<section class="card"><p class="small">${esc(hint)}</p></section>` : ""}
+    ${guideFigureHtml(m.id)}
     <section class="card"><div class="wo-head"><h3>Verlauf</h3>${l ? `<span class="tag">${fmtNum(l.value, m.decimals)} ${esc(m.unit)}</span>` : ""}</div>
       ${values.length > 1 ? chart(m, values) : `<p class="muted small">Für einen Verlauf werden mindestens zwei Werte benötigt.</p>`}
       ${values.length > 1 ? facts(m, values) : ""}

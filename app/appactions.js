@@ -37,6 +37,7 @@ import { weeklyReportsActions } from "./weeklyreports.js";
 import { todoActions } from "./todos.js";
 import { healthActions } from "./health.js";
 import { longevityActions } from "./longevityview.js";
+import { functionGuideActions } from "./functionguide.js";
 import { spiroActions } from "./spiroview.js";
 import { protocolsActions } from "./protocolsview.js";
 import { superActions } from "./super.js";
@@ -109,6 +110,7 @@ export const actions = {
   ...icoachActions,
   ...healthActions,
   ...longevityActions,
+  ...functionGuideActions,
   ...spiroActions,
   ...protocolsActions,
   ...superActions,

@@ -44816,7 +44816,7 @@ var APP_FAQ = [
     area: "Body & Longevity",
     device: "beide",
     question: "Wie trage ich Sitting-Rising-Test, Einbeinstand und Sit-and-Reach ein?",
-    answer: "Seit 1.0.323 gibt es drei Funktionstests als Messgr\xF6\xDFen unter Fitness: Sitting-Rising-Test (0 bis 10 Punkte in halben Punkten), Einbeinstand (Sekunden, Augen offen, bester von drei Versuchen) und Sit-and-Reach (cm, Fu\xDFsohlen bei 26 cm). Du tr\xE4gst sie unter Body & Longevity \u2192 Erfassen ein. Im \xDCberblick zeigt jede Kachel Wert, Verlauf und Einordnung: Sit-and-Reach gegen Menschen gleichen Alters und Geschlechts, der Einbeinstand mit dem 10-Sekunden-Test und dem Mittel deiner Altersgruppe, der Sitting-Rising-Test nach den Punktgruppen einer Sterblichkeitsstudie. Wie getestet wird und die Quellen stehen in jeder Kachel unter \u24D8.",
+    answer: "Seit 1.0.323 gibt es drei Funktionstests als Messgr\xF6\xDFen unter Fitness: Sitting-Rising-Test (0 bis 10 Punkte in halben Punkten), Einbeinstand (Sekunden, Augen offen, bester von drei Versuchen) und Sit-and-Reach (cm, Fu\xDFsohlen bei 26 cm). Du tr\xE4gst sie unter Body & Longevity \u2192 Erfassen ein. Im \xDCberblick zeigt jede Kachel Wert, Verlauf und Einordnung: Sit-and-Reach gegen Menschen gleichen Alters und Geschlechts, der Einbeinstand mit dem 10-Sekunden-Test und dem Mittel deiner Altersgruppe, der Sitting-Rising-Test nach den Punktgruppen einer Sterblichkeitsstudie. Wie getestet wird und die Quellen stehen in jeder Kachel unter \u24D8; seit 1.0.326 zeigt \u201ESo wird getestet\u201C an der Kachel je eine Erkl\xE4rgrafik (Ausf\xFChrung, Messung, Wertung), auch am Eingabefeld hinter dem \u201Ei\u201C und am Handy oben im Verlauf der Messgr\xF6\xDFe.",
     keywords: [
       "funktionstest",
       "sitting-rising",
@@ -44825,7 +44825,9 @@ var APP_FAQ = [
       "balance",
       "sit-and-reach",
       "beweglichkeit",
-      "longevity"
+      "longevity",
+      "erkl\xE4rgrafik",
+      "anleitung"
     ]
   },
   {

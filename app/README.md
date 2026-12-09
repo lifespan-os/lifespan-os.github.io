@@ -21,6 +21,7 @@ damit die Dateien direkt auf GitHub Pages laufen.
 | `cardiomap.js` | Cardio in der Muskel-Körperkarte: Satz-Äquivalente, Schalter „Kraft + Cardio“, Schraffur, Kennzahlen (1.85.0) |
 | `longevityview.js` | Body & Longevity → Überblick: Leitwerte gegen Altersnormen, Laborwerte (1.77.0) |
 | `spiroview.js` | Body & Longevity → Überblick: Spiroergometrie eintragen, einlesen, auswerten, Zonen übernehmen (1.262.0) |
+| `functionguide.js` | Erklärgrafiken der Funktionstests (Kachel „So wird getestet“, Verlauf der Messgröße, Zoom) (1.263.0) |
 | `primemode.js` | Prime \| Charged (1.219.0): Ansicht dieses Handys, Filter für Reiter und Karten, Schalter |
 | `store.js` | Speicher auf dem Gerät (IndexedDB) |
 | `sw.js` | Service Worker: App offline verfügbar (nur App-Dateien, nie Nutzerdaten); seit 1.158.0 Start aus dem Speicher (cache first) |
@@ -3671,3 +3672,12 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
 - **Messmethoden** (`settingsview.js`, Vorschlag A): je Thema eine Zeile mit Chips und „+ Add“ (kleines Feld in der
   Zeile, gespeichert beim Verlassen).
 - `sw.js` 1.262.0.
+
+## Version 1.263.0 (09.12.2026): Erklärgrafiken der Funktionstests (wie PC 1.0.326)
+
+- **Funktionstests** (`functionguide.js`, neu): Sitting-Rising-Test, Einbeinstand und Sit-and-Reach haben je eine
+  Erklärgrafik (vom Nutzer, auf 1600 px WebP verkleinert, je ~85 KB, `icons/funktionstest-*.webp`, in `sw.js`
+  vorgehalten). Kachel im Longevity-Überblick: „🖼 So wird getestet“ (`longevityview.js`); Verlauf der Messgröße
+  (`body.js` `viewBodyMetric`): Vorschau über die ganze Breite. Antippen öffnet die Grafik groß mit Zoom
+  (`openImageZoom`, Aktion `ft-guide` in `appactions.js`).
+- `sw.js` 1.263.0.

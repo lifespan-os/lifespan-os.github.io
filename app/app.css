@@ -2139,6 +2139,11 @@ html[data-theme="dark"] .muscle-map__hatch-line { stroke: #e8eef6; }
 .lab-values li > .lab-values__row, .lng-labs__list li > .lng-labs__row { flex: 1; min-width: 0; }
 .lng-tile__mc { display: flex; justify-content: flex-start; padding: 0 12px 2px; }
 .lng-tile__mc .linkbtn, .lng-tile__mc a { padding-left: 0; }
+.ft-guide-btn { font-size: .85rem; }
+.ft-guide { padding: 8px; }
+.ft-guide__open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.ft-guide__open img { display: block; width: 100%; height: auto; border-radius: 10px; }
+.ft-guide p { margin: 6px 4px 0; }
 .lab-trend .wo-head .mc-link { margin-left: auto; }
 .dose-ctx__sub { display: block; font-weight: 400; }
 .dose-ctx th, .dose-ctx td { white-space: nowrap; vertical-align: top; }

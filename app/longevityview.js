@@ -8,11 +8,13 @@
 // mit KI-Einwilligung (`ui.ai_consent`), sonst nur Werte und Grenzen.
 // 1.260.0 (wie am PC 1.0.323): Funktionstests Sitting-Rising-Test, Einbeinstand und Sit-and-Reach als
 // weitere Kacheln (`D.functionTests`, Messgrößen aus Migration 0102).
+// 1.263.0 (wie am PC 1.0.326): Erklärgrafik je Funktionstest („So wird getestet“, `functionguide.js`).
 
 import * as D from "./pcdomain.js";
 import * as H from "./healthdata.js";
 import { buildDb, today } from "./diary.js";
 import { masterclassLinkHtml } from "./parity.js";
+import { guideButtonHtml } from "./functionguide.js";
 
 let X = null; // { S, esc, header, toast, store, uuid, rerender, go, confirmTwice }
 
@@ -217,6 +219,7 @@ function tileHtml(tile) {
       ${body}
     </button>
     ${masterclassLinkHtml(tile.label, { withText: true }) ? `<div class="lng-tile__mc">${masterclassLinkHtml(tile.label, { withText: true })}</div>` : ""}
+    ${guideButtonHtml(tile.metricId) ? `<div class="lng-tile__mc">${guideButtonHtml(tile.metricId)}</div>` : ""}
     <details class="lng-tile__src"><summary>Quelle</summary><p class="small">${tile.rank?.median ? `${esc(tile.rank.median)}. ` : ""}${tile.source ? `Quelle: ${esc(tile.source)}. ` : ""}${esc(tile.caveat)}</p></details>
   </article>`;
 }

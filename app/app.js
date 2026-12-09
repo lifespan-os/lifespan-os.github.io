@@ -212,7 +212,7 @@ sheetRoot.addEventListener("click", (ev) => {
   if (el.dataset.go) return go(el.dataset.go, el.dataset.arg ?? null);
   actions[el.dataset.act]?.(el);
 });
-// Eingaben in Fächern (1.228.0: Quiz im Evolve-Modul – Masterclass-Auswahl und Suche)
+// Eingaben in Fächern (1.228.0: Quiz im Evolve-Modul – Ultima-Edition-Auswahl und Suche)
 sheetRoot.addEventListener("input", (ev) => {
   if (ev.target.dataset?.ic) icoachInput(ev.target);
 });

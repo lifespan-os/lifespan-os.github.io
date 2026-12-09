@@ -1,5 +1,5 @@
 // LIFESPAN OS Mobil – Angleichung an den PC (1.89.0, Paket A): Bausteine, die es am PC schon gibt.
-// - Masterclass-Verweis am Messwert (PC `MasterclassLink.tsx`, `domain/masterclassLinks.ts`)
+// - Ultima-Edition-Verweis am Messwert (PC `MasterclassLink.tsx`, `domain/masterclassLinks.ts`)
 // - Superhuman → Wirkstoffspiegel: „Blutwerte und Hormongabe“ (PC `LabDoseContextCard.tsx`, `domain/labDoseContext.ts`)
 // - Superhuman → Zeitachse (PC `TimelineTab.tsx`, `domain/superhumanTimeline.ts`)
 // - Training → NEAT: „Schritte über 24 Stunden“ (PC `StepsTimelineCard.tsx`, `domain/stepsByTime.ts`)
@@ -17,7 +17,7 @@ import { heartOn } from "./trainingstats.js";
 const esc = (v) => X.esc(v);
 const F = (v, d = 0) => D.formatNumber(v, d);
 
-// ------------------------------------------------------------------ Masterclass-Verweis
+// ------------------------------------------------------------------ Ultima-Edition-Verweis
 
 const BOOK_ICON = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>`;
 
@@ -25,8 +25,8 @@ const BOOK_ICON = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" s
 export function masterclassLinkHtml(name, { withText = false } = {}) {
   const topic = D.masterclassLinks?.masterclassTopic(name) ?? null;
   if (!topic) return "";
-  const label = `Masterclass Ultima: Fragen und Antworten zu ${topic}`;
-  return `<button type="button" class="mc-link" data-act="mc-search" data-arg="${esc(topic)}" title="${esc(label)}" aria-label="${esc(label)}">${BOOK_ICON}${withText ? "<span>Masterclass</span>" : ""}</button>`;
+  const label = `Ultima Edition: Fragen und Antworten zu ${topic}`;
+  return `<button type="button" class="mc-link" data-act="mc-search" data-arg="${esc(topic)}" title="${esc(label)}" aria-label="${esc(label)}">${BOOK_ICON}${withText ? "<span>Ultima Edition</span>" : ""}</button>`;
 }
 
 // ------------------------------------------------------------------ Blutwerte und Hormongabe

@@ -3736,3 +3736,9 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
 - **Vorschlag A**: „+ Add“ (eigene Mahlzeit, Einschränkung), „✎“ für „Ausschnitt ändern“; Import/Export
   (`main.transfer-page`) mit gleich großen Knöpfen, „Maschinen-Datei importieren …“.
 - Test `dish.test.mjs`; `sw.js` 1.266.1.
+
+## Version 1.267.0 (09.12.2026): „Ultima Edition“ statt „Masterclass“ (wie PC 1.0.331)
+
+- Alle sichtbaren Texte nennen die sieben Bände „Ultima Edition“: Kopf in iCoach.me (`icoach.js`), Buch-Verweis am
+  Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
+  Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.

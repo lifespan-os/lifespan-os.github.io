@@ -66,7 +66,7 @@ export function viewICoach() {
   const tab = S.icTab ?? "evolve";
   const views = { evolve: evolveTab, ask: askTab, downloads: downloadsTab, magazin: magazineTab, widgets: widgetsTab };
   return `${X.header("iCoach.me")}<main class="wrap icoach">
-    <p class="icoach__brand">iCoach.Me · Die Masterclass Ultima</p>
+    <p class="icoach__brand">iCoach.Me · Ultima Edition</p>
     <nav class="tabs" aria-label="iCoach.me">${TABS.map(
       ([v, l]) => `<button class="tab ${v === tab ? "active" : ""}" data-act="ic-tab" data-arg="${v}" ${v === tab ? 'aria-current="page"' : ""}>${l}</button>`,
     ).join("")}</nav>

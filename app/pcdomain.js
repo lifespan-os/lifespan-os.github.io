@@ -24675,80 +24675,80 @@ function highlight(text3, query) {
 var BOOKS = {
   ultima1: {
     id: "ultima1",
-    title: "Die Masterclass Ultima \xB7 Band 1",
+    title: "Ultima Edition \xB7 Band 1",
     brand: "iCoach.Me",
     subtitle: "Fundament: Altern, Gene und wie du Wissen pr\xFCfst",
     description: "3 Teile mit 15 Kapiteln: was Altern ist, die zw\xF6lf Kennzeichen, die Schaltzentrale aus mTOR, AMPK, Sirtuinen und Insulin/IGF-1, Autophagie, Mitochondrien, Seneszenz und Senolytika, Glykierung, biologisches Alter und seine Uhren, Selbstheilung der Organe, Genetik und Epigenetik sowie Evidenz lesen und Denkfehler erkennen.",
     pages: 108,
     parts: 3,
     edition: "Ultima-Edition, Stand Dezember 2026",
-    collection: "Ultima \xB7 Band 1 Fundament"
+    collection: "Ultima Edition \xB7 Band 1 Fundament"
   },
   ultima2: {
     id: "ultima2",
-    title: "Die Masterclass Ultima \xB7 Band 2",
+    title: "Ultima Edition \xB7 Band 2",
     brand: "iCoach.Me",
     subtitle: "Bewegung und K\xF6rper: Training, Biomechanik, Muskeln, Regeneration",
     description: "8 Teile mit 46 Kapiteln: warum Training wirkt, die Physik des Trainings mit Hebeln und Widerstandskurven, Muskelaufbau von den Grundlagen bis f\xFCr Fortgeschrittene, Kraftger\xE4te verstehen, alle \xDCbungen nach Muskelgruppe, Ausdauer, Alltagsbewegung und Beweglichkeit, Verletzungen und Regeneration sowie Planung, Zielgruppen und Wettkampf.",
     pages: 284,
     parts: 8,
     edition: "Ultima-Edition, Stand Dezember 2026",
-    collection: "Ultima \xB7 Band 2 Bewegung und K\xF6rper"
+    collection: "Ultima Edition \xB7 Band 2 Bewegung und K\xF6rper"
   },
   ultima3: {
     id: "ultima3",
-    title: "Die Masterclass Ultima \xB7 Band 3",
+    title: "Ultima Edition \xB7 Band 3",
     brand: "iCoach.Me",
     subtitle: "Ern\xE4hrung und Stoffwechsel: von den Grundlagen bis zur Fettleber",
     description: "6 Teile mit 42 Kapiteln: Grundlagen der Ern\xE4hrung mit Kalorien, Eiwei\xDF, Fetten und Kohlenhydraten, Ern\xE4hrungsformen und Timing samt Fasten und Carb Cycling, Hunger und S\xE4ttigung, Fettabbau mit Defizit, Stagnation und Bestform, Blutzucker und Insulinresistenz sowie Darm, Mikrobiom und Leber.",
     pages: 306,
     parts: 6,
     edition: "Ultima-Edition, Stand Dezember 2026",
-    collection: "Ultima \xB7 Band 3 Ern\xE4hrung und Stoffwechsel"
+    collection: "Ultima Edition \xB7 Band 3 Ern\xE4hrung und Stoffwechsel"
   },
   ultima4: {
     id: "ultima4",
-    title: "Die Masterclass Ultima \xB7 Band 4",
+    title: "Ultima Edition \xB7 Band 4",
     brand: "iCoach.Me",
     subtitle: "Hormone und Blut: Achsen, Laborwerte und Blutgruppen",
     description: "3 Teile mit 27 Kapiteln: das Hormonsystem mit allen Achsen von Schilddr\xFCse \xFCber Nebenniere bis zu den Geschlechtshormonen und der Hormontherapie, jeder wichtige Blutwert einzeln und in Alltagssprache erkl\xE4rt mit Mustern und Fallbeispielen sowie die Blutgruppen ABO, Rhesus und Kell.",
     pages: 162,
     parts: 3,
     edition: "Ultima-Edition, Stand Dezember 2026",
-    collection: "Ultima \xB7 Band 4 Hormone und Blut"
+    collection: "Ultima Edition \xB7 Band 4 Hormone und Blut"
   },
   ultima5: {
     id: "ultima5",
-    title: "Die Masterclass Ultima \xB7 Band 5",
+    title: "Ultima Edition \xB7 Band 5",
     brand: "iCoach.Me",
     subtitle: "Schlaf, Nervensystem und Geist",
     description: "10 Teile mit 47 Kapiteln: Grundlagen und Architektur der Nacht, was Schlaf leistet, Tr\xE4ume, alle wichtigen Schlafst\xF6rungen, Schlaf messen mit jedem Wert aus Schlaflabor und Wearables, was den Schlaf st\xF6rt und f\xF6rdert, besser schlafen mit Verhaltenstherapie und Entspannung, Atmung, Stress und Nervensystem, Psyche und Kognition sowie Sinn und Gemeinschaft.",
     pages: 269,
     parts: 10,
     edition: "Ultima-Edition, Stand Dezember 2026",
-    collection: "Ultima \xB7 Band 5 Schlaf, Nervensystem und Geist"
+    collection: "Ultima Edition \xB7 Band 5 Schlaf, Nervensystem und Geist"
   },
   ultima6: {
     id: "ultima6",
-    title: "Die Masterclass Ultima \xB7 Band 6",
+    title: "Ultima Edition \xB7 Band 6",
     brand: "iCoach.Me",
     subtitle: "Organe, Abwehr und Substanzen",
     description: "6 Teile mit 30 Kapiteln: die Organe einzeln von Herz und Gef\xE4\xDFen \xFCber Leber, Niere und Lunge bis zu Haut, Haaren und Knochen, das Immunsystem, Reize und Umwelt mit K\xE4lte, Hitze und Licht, Supplemente der Reihe nach eingeordnet, Medikamente, Peptide und Injektionen sowie Protokolle und Ausblick.",
     pages: 207,
     parts: 6,
     edition: "Ultima-Edition, Stand Dezember 2026",
-    collection: "Ultima \xB7 Band 6 Organe, Abwehr und Substanzen"
+    collection: "Ultima Edition \xB7 Band 6 Organe, Abwehr und Substanzen"
   },
   ultima7: {
     id: "ultima7",
-    title: "Die Masterclass Ultima \xB7 Band 7",
+    title: "Ultima Edition \xB7 Band 7",
     brand: "iCoach.Me",
     subtitle: "Praxis und Nachschlagen",
     description: "3 Teile mit 14 Kapiteln: Standortbestimmung \xFCber alle Bereiche, das 12-Wochen-Gesamtprogramm, Wochenpl\xE4ne f\xFCr jede Lebenslage, Beispieltage, Rezepte, Fallbeispiele und alle Checklisten, dazu das Nachschlagewerk mit Gesamt-FAQ, Mythen-Check, Lexikon der Blutwerte von A bis Z, Gesamtglossar, Quellen- und Stichwortverzeichnis.",
     pages: 265,
     parts: 3,
     edition: "Ultima-Edition, Stand Dezember 2026",
-    collection: "Ultima \xB7 Band 7 Praxis und Nachschlagen"
+    collection: "Ultima Edition \xB7 Band 7 Praxis und Nachschlagen"
   }
 };
 var BOOK_ORDER = [
@@ -25298,7 +25298,7 @@ var MAGAZINES = [
     category: "ausgabe",
     pages: 20,
     issued: "November 2026",
-    summary: "Aufw\xE4rmen, Cortisol, Vitamin D und Infekte \u2013 was in der dunklen Jahreszeit wirklich sch\xFCtzt und was nur gut klingt. Jedes Thema aus der Masterclass, mit Studien gepr\xFCft und alltagstauglich erkl\xE4rt.",
+    summary: "Aufw\xE4rmen, Cortisol, Vitamin D und Infekte \u2013 was in der dunklen Jahreszeit wirklich sch\xFCtzt und was nur gut klingt. Jedes Thema aus der Ultima Edition, mit Studien gepr\xFCft und alltagstauglich erkl\xE4rt.",
     learn: [
       "Warum Krafttraining dein Verletzungsrisiko deutlich st\xE4rker senkt als Dehnen",
       "Cortisol: wann es schadet, was es wirklich senkt \u2013 und warum es keine \u201ENebennierenschw\xE4che\u201C gibt",
@@ -25314,7 +25314,7 @@ var MAGAZINES = [
     category: "ausgabe",
     pages: 20,
     issued: "November 2026",
-    summary: "Die gro\xDFen Hebel aus der Masterclass in einem Heft: Training, Ern\xE4hrung, Fettabbau, Kreatin und Schlaf. Jeder Artikel trennt Belegtes von Behauptetem und endet mit \u201ESo setzt du es um\u201C.",
+    summary: "Die gro\xDFen Hebel aus der Ultima Edition in einem Heft: Training, Ern\xE4hrung, Fettabbau, Kreatin und Schlaf. Jeder Artikel trennt Belegtes von Behauptetem und endet mit \u201ESo setzt du es um\u201C.",
     learn: [
       "Warum Training in der Dehnung mehr Muskel bringt und wie nah du ans Muskelversagen musst",
       "Wie viel Protein du wirklich brauchst \u2013 und warum du dein Fett zum gr\xF6\xDFten Teil ausatmest",
@@ -30057,7 +30057,7 @@ function serializeMainGoals(goals) {
 var AI_CONSENT_KEY = "ui.ai_consent";
 var CONSENT_VERSION = "1";
 var CONSENT_TEXT = [
-  "LIFESPAN OS wertet deine erfassten Werte aus und gibt dir dazu Empfehlungen und Bewertungen. Sie stammen aus festen Regeln, deren Grenzwerte aus \u201EiCoach.Me \u2013 Die Masterclass\u201C \xFCbernommen sind; jede Empfehlung nennt die verwendeten Werte und die Fundstelle im Buch.",
+  "LIFESPAN OS wertet deine erfassten Werte aus und gibt dir dazu Empfehlungen und Bewertungen. Sie stammen aus festen Regeln, deren Grenzwerte aus \u201EiCoach.Me \u2013 Ultima Edition\u201C \xFCbernommen sind; jede Empfehlung nennt die verwendeten Werte und die Fundstelle im Buch.",
   "Die Auswertung l\xE4uft nur auf diesem PC. Es werden keine Daten verschickt.",
   "Die Empfehlungen sind allgemein und ersetzen keine \xE4rztliche Diagnose, Therapie oder individuelle Beratung. Sprich bei Beschwerden, Vorerkrankungen oder Fragen zu Medikamenten mit deiner \xC4rztin oder deinem Arzt.",
   "Ohne Einwilligung zeigt die App weiterhin nur Werte, Rechnungen und die passenden Buchstellen. Du kannst die Einwilligung jederzeit widerrufen."
@@ -30240,7 +30240,7 @@ function energyAdvice(input, inside) {
       goals: ["fat_loss", "muscle_gain"],
       status: "info",
       title: "Fettabbau und Muskelaufbau gleichzeitig",
-      text: "Beides zugleich hei\xDFt Rekomposition: laut Masterclass bei Einsteigern oder h\xF6herem K\xF6rperfettanteil auch bei Erhaltungskalorien m\xF6glich. Sonst entscheide dich phasenweise \u2013 Defizit (300\u2013500 kcal) zum Abnehmen, kleiner \xDCberschuss (+5\u201310 %) zum Aufbau.",
+      text: "Beides zugleich hei\xDFt Rekomposition: laut der Ultima Edition bei Einsteigern oder h\xF6herem K\xF6rperfettanteil auch bei Erhaltungskalorien m\xF6glich. Sonst entscheide dich phasenweise \u2013 Defizit (300\u2013500 kcal) zum Abnehmen, kleiner \xDCberschuss (+5\u201310 %) zum Aufbau.",
       basis: b.diff === null ? "keine Tage mit Zufuhr und berechnetem Verbrauch" : `\xD8 Bilanz ${formatSigned(b.diff, 0)} kcal an ${days2(b.n)}`,
       source: SOURCES.surplus
     };
@@ -45912,8 +45912,8 @@ var APP_FAQ = [
     id: "icoach-masterclass",
     area: "iCoach.me",
     device: "beide",
-    question: "Wo finde ich die Masterclass und die Lerngrafiken?",
-    answer: "Unter iCoach.me: Downloads enth\xE4lt die sieben B\xE4nde der Masterclass Ultima-Edition (lesen, \xF6ffnen, speichern), Ask iCoach.me 4.128 Fragen und Antworten mit Band und Seite, Evolve 28 Module mit Lerngrafiken und das Quiz mit 992 Fragen. Die Lerngrafiken l\xE4dst du einmal mit \u201EEvolve-Pakete laden\u201C (am Handy \u201EAlle Module laden\u201C, am besten im WLAN).",
+    question: "Wo finde ich die Ultima Edition und die Lerngrafiken?",
+    answer: "Unter iCoach.me: Downloads enth\xE4lt die sieben B\xE4nde der Ultima Edition (lesen, \xF6ffnen, speichern), Ask iCoach.me 4.128 Fragen und Antworten mit Band und Seite, Evolve 28 Module mit Lerngrafiken und das Quiz mit 992 Fragen. Die Lerngrafiken l\xE4dst du einmal mit \u201EEvolve-Pakete laden\u201C (am Handy \u201EAlle Module laden\u201C, am besten im WLAN).",
     keywords: ["masterclass", "ultima", "buch", "evolve", "quiz", "ask icoach", "lerngrafiken"]
   },
   {
@@ -48674,7 +48674,7 @@ var trainingsregeln_default = {
       masterclassRef: "Band 2, Teil II Kap. 23 (S. 45); Teil V Kap. 44 (S. 146)",
       evidence: "mittel",
       dataNote: "vorhanden",
-      review: "ENTSCHEIDEN: Die Masterclass empfiehlt als zweite Beinbeuger-\xDCbung das Rum\xE4nische Kreuzheben (TR-UE-003), nicht den liegenden Beinbeuger. Regel behalten (Wunsch: beide Richtungen) oder sperren? Der liegende Beinbeuger ist ebenfalls eine Option die angboten werden kann. Liegender Beinbeuger (Lying Leg Curl)\n\n* H\xFCftposition: Die H\xFCfte ist weitgehend gestreckt.\n* Muskelspannung: Die Hamstrings starten in einer weniger stark vorgedehnten, eher verk\xFCrzten Position.\n* Praxis & Komfort: Oft angenehm f\xFCr Einsteiger, im Deload oder wenn eine sitzende Maschine nicht optimal passt.\n* Einsatz im Plan: Gut geeignet als Erg\xE4nzung im Trainingsplan oder f\xFCr einseitiges (unilaterales) Arbeiten, je nach Ger\xE4t.",
+      review: "ENTSCHEIDEN: Die Ultima Edition empfiehlt als zweite Beinbeuger-\xDCbung das Rum\xE4nische Kreuzheben (TR-UE-003), nicht den liegenden Beinbeuger. Regel behalten (Wunsch: beide Richtungen) oder sperren? Der liegende Beinbeuger ist ebenfalls eine Option die angboten werden kann. Liegender Beinbeuger (Lying Leg Curl)\n\n* H\xFCftposition: Die H\xFCfte ist weitgehend gestreckt.\n* Muskelspannung: Die Hamstrings starten in einer weniger stark vorgedehnten, eher verk\xFCrzten Position.\n* Praxis & Komfort: Oft angenehm f\xFCr Einsteiger, im Deload oder wenn eine sitzende Maschine nicht optimal passt.\n* Einsatz im Plan: Gut geeignet als Erg\xE4nzung im Trainingsplan oder f\xFCr einseitiges (unilaterales) Arbeiten, je nach Ger\xE4t.",
       approvedOn: "2026-11-28",
       note: null
     },
@@ -48912,7 +48912,7 @@ var trainingsregeln_default = {
       masterclassRef: "Band 2, Teil V Kap. 37 (S. 115\u2013116)",
       evidence: "gering",
       dataNote: "vorhanden",
-      review: "Hinweis: Vergleichsstudien zum Wachstum fehlen hier, die Regel folgt der Funktionslogik der Masterclass.",
+      review: "Hinweis: Vergleichsstudien zum Wachstum fehlen hier, die Regel folgt der Funktionslogik der Ultima Edition.",
       approvedOn: "2026-11-28",
       note: null
     },
@@ -49458,7 +49458,7 @@ var trainingsregeln_default = {
       threshold: "> 2 Wdh. weniger",
       period: "letzte 3 Einheiten",
       recommendation: "Pause verl\xE4ngern \u2013 sie ist lang genug, wenn du im n\xE4chsten Satz h\xF6chstens 1\u20132 Wiederholungen weniger schaffst.",
-      reason: "Faustregel der Masterclass; kurze Pausen senken das effektive Volumen.",
+      reason: "Faustregel der Ultima Edition; kurze Pausen senken das effektive Volumen.",
       alternative: null,
       display: "Training (Hinweis beim n\xE4chsten Mal)",
       appliesTo: "alle Ziele",
@@ -50019,7 +50019,7 @@ var trainingsregeln_default = {
       masterclassRef: "Band 2, Teil VII Kap. 53 (S. 218)",
       evidence: "mittel",
       dataNote: "NEU: Schmerzwert je \xDCbung (eigenes Feld n\xF6tig)",
-      review: "ENTSCHEIDEN: Schmerz-Feld (0\u201310) je \xDCbung im Training einbauen? Grundsatz 4: nur Hinweis auf die Regel der Masterclass, keine Diagnose.",
+      review: "ENTSCHEIDEN: Schmerz-Feld (0\u201310) je \xDCbung im Training einbauen? Grundsatz 4: nur Hinweis auf die Regel der Ultima Edition, keine Diagnose.",
       approvedOn: "2026-11-28",
       note: null
     },
@@ -50071,7 +50071,7 @@ var trainingsregeln_default = {
       masterclassRef: "Band 2, Teil VII Kap. 53 (S. 218)",
       evidence: "gering",
       dataNote: "vorhanden",
-      review: "Faustregel der Masterclass; App zeigt nur Hinweis.",
+      review: "Faustregel der Ultima Edition; App zeigt nur Hinweis.",
       approvedOn: "2026-11-28",
       note: null
     },
@@ -50755,7 +50755,7 @@ var trainingsregeln_default = {
       detection: "Folge aus PPL und UL innerhalb einer Woche",
       daysPerWeek: "5",
       frequency: "2 \xD7",
-      classification: "Beispielplan C der Masterclass",
+      classification: "Beispielplan C der Ultima Edition",
       source: "Q-MC Kap. 16 (S. 53)",
       review: null,
       approvedOn: "2026-11-28"
@@ -50768,7 +50768,7 @@ var trainingsregeln_default = {
       detection: "PPL-Folge + eine Ganzk\xF6rper-Einheit",
       daysPerWeek: "4",
       frequency: "2 \xD7",
-      classification: "Masterclass-Vorschlag f\xFCr 4 Tage",
+      classification: "Ultima-Edition-Vorschlag f\xFCr 4 Tage",
       source: "Q-MC Kap. 16 (S. 51)",
       review: null,
       approvedOn: "2026-11-28"
@@ -50781,7 +50781,7 @@ var trainingsregeln_default = {
       detection: "je eine UL-Einheit + eine GK-Einheit",
       daysPerWeek: "3",
       frequency: "2 \xD7",
-      classification: "Masterclass-Vorschlag f\xFCr 3 Tage",
+      classification: "Ultima-Edition-Vorschlag f\xFCr 3 Tage",
       source: "Q-MC Kap. 16 (S. 51)",
       review: null,
       approvedOn: "2026-11-28"
@@ -50796,7 +50796,7 @@ var trainingsregeln_default = {
       frequency: "2 \xD7",
       classification: "gleichwertig, wenn das Wochenvolumen stimmt",
       source: "Q-MC Kap. 16 (Prinzip)",
-      review: "ENTSCHEIDEN: nicht in der Masterclass beschrieben \u2013 Erkennungsregel von Claude",
+      review: "ENTSCHEIDEN: nicht in der Ultima Edition beschrieben \u2013 Erkennungsregel von Claude",
       approvedOn: "2026-11-28"
     },
     {
@@ -50861,7 +50861,7 @@ var trainingsregeln_default = {
       frequency: "2 \xD7",
       classification: "Kraft + Muskelaufbau kombiniert; passt zu \u201EKraft \xF6fter \xFCben\u201C",
       source: "Q-MC Kap. 9/16 (Prinzip)",
-      review: "ENTSCHEIDEN: nicht in der Masterclass beschrieben \u2013 Erkennungsregel von Claude",
+      review: "ENTSCHEIDEN: nicht in der Ultima Edition beschrieben \u2013 Erkennungsregel von Claude",
       approvedOn: "2026-11-28"
     },
     {
@@ -50874,7 +50874,7 @@ var trainingsregeln_default = {
       frequency: "2 \xD7",
       classification: "Kraft + Muskelaufbau kombiniert",
       source: "Q-MC Kap. 9/16 (Prinzip)",
-      review: "ENTSCHEIDEN: nicht in der Masterclass beschrieben \u2013 Erkennungsregel von Claude",
+      review: "ENTSCHEIDEN: nicht in der Ultima Edition beschrieben \u2013 Erkennungsregel von Claude",
       approvedOn: "2026-11-28"
     }
   ],
@@ -50906,7 +50906,7 @@ var trainingsregeln_default = {
       frequency: "sehr niedrig (je Muskel alle 5\u20137+ Tage)",
       detection: "HIT erkannt UND je Muskel \u2264 1 \xD7 pro Woche, \u2264 2 \xDCbungen je Muskel",
       recommendation: "Mindestdosis pr\xFCfen (TR-MO-002); Forced Reps nicht empfehlen (TR-NO-007)",
-      classification: "in der Masterclass nicht eigens beschrieben; niedrige Frequenz ist bei gleichem Volumen kein Nachteil, das Volumen bleibt aber sehr niedrig",
+      classification: "in der Ultima Edition nicht eigens beschrieben; niedrige Frequenz ist bei gleichem Volumen kein Nachteil, das Volumen bleibt aber sehr niedrig",
       source: "Q-58; Q-MC Kap. 4/9",
       review: "ENTSCHEIDEN: Frequenwechsel auf 3 mal w\xF6chentlich empfehlen.",
       approvedOn: "2026-11-28"
@@ -50922,7 +50922,7 @@ var trainingsregeln_default = {
       frequency: "1 \xD7 je Muskel (4er-Split)",
       detection: "HIT erkannt UND 4er-Split UND 3\u20134 \xDCbungen je Muskel",
       recommendation: "Aufw\xE4rmen beibehalten (TR-AW-001); Forced Reps nicht empfehlen (TR-NO-007)",
-      classification: "in der Masterclass nicht eigens beschrieben",
+      classification: "in der Ultima Edition nicht eigens beschrieben",
       source: "Q-59; Q-MC Kap. 4/12",
       review: "ENTSCHEIDEN: Frequenwechsel auf 3 mal w\xF6chentlich empfehlen.",
       approvedOn: "2026-11-28"
@@ -51527,8 +51527,8 @@ var trainingsregeln_default = {
   sources: [
     {
       id: "Q-MC",
-      type: "Masterclass-Buch",
-      title: "iCoach.Me \u2013 Die Masterclass (Teil I Training, Teil IV Verletzungen & Regeneration)",
+      type: "Ultima-Edition-Buch",
+      title: "iCoach.Me \u2013 Ultima Edition (Teil I Training, Teil IV Verletzungen & Regeneration)",
       author: "iCoach.Me",
       year: "2026",
       journal: "474 Seiten, Stand 30.10.2026",
@@ -52123,7 +52123,7 @@ var trainingsregeln_default = {
       year: "1993",
       journal: null,
       ref: null,
-      note: "nicht Teil der Masterclass \u2013 bitte pr\xFCfen"
+      note: "nicht Teil der Ultima Edition \u2013 bitte pr\xFCfen"
     },
     {
       id: "Q-59",
@@ -52133,7 +52133,7 @@ var trainingsregeln_default = {
       year: null,
       journal: null,
       ref: null,
-      note: "nicht Teil der Masterclass \u2013 genaue Quelle bitte erg\xE4nzen"
+      note: "nicht Teil der Ultima Edition \u2013 genaue Quelle bitte erg\xE4nzen"
     },
     {
       id: "Q-62",
@@ -55567,13 +55567,13 @@ var CONN_AREA_TITLES = {
   health: "Verbindungen: Gesundheit"
 };
 var CONN_BOOK_LABELS = {
-  ultima1: "Ultima \xB7 Band 1 Fundament",
-  ultima2: "Ultima \xB7 Band 2 Bewegung und K\xF6rper",
-  ultima3: "Ultima \xB7 Band 3 Ern\xE4hrung und Stoffwechsel",
-  ultima4: "Ultima \xB7 Band 4 Hormone und Blut",
-  ultima5: "Ultima \xB7 Band 5 Schlaf, Nervensystem und Geist",
-  ultima6: "Ultima \xB7 Band 6 Organe, Abwehr und Substanzen",
-  ultima7: "Ultima \xB7 Band 7 Praxis und Nachschlagen"
+  ultima1: "Ultima Edition \xB7 Band 1 Fundament",
+  ultima2: "Ultima Edition \xB7 Band 2 Bewegung und K\xF6rper",
+  ultima3: "Ultima Edition \xB7 Band 3 Ern\xE4hrung und Stoffwechsel",
+  ultima4: "Ultima Edition \xB7 Band 4 Hormone und Blut",
+  ultima5: "Ultima Edition \xB7 Band 5 Schlaf, Nervensystem und Geist",
+  ultima6: "Ultima Edition \xB7 Band 6 Organe, Abwehr und Substanzen",
+  ultima7: "Ultima Edition \xB7 Band 7 Praxis und Nachschlagen"
 };
 var MICRO_MIN_COVERAGE = 0.8;
 var src2 = (book, question, title, pages) => ({

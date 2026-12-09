@@ -338,7 +338,7 @@ function infoHtml(h) {
   const actions = (h.actions ?? []).length
     ? `<div class="gs-info__actions">${h.actions.map((a, i) => `<button class="btn sm${i === 0 ? " primary" : ""}" data-act="gs-go" data-arg="${esc(a.href)}">${esc(a.label)}</button>`).join("")}</div>`
     : "";
-  const mc = info.masterclass ? `<button class="linkbtn small" data-act="mc-search" data-arg="${esc(info.masterclass)}">Masterclass Ultima: Fragen und Antworten zu ${esc(info.masterclass)}</button>` : "";
+  const mc = info.masterclass ? `<button class="linkbtn small" data-act="mc-search" data-arg="${esc(info.masterclass)}">Ultima Edition: Fragen und Antworten zu ${esc(info.masterclass)}</button>` : "";
   return `<div class="gs-info">${rows}${text}${actions}${mc}</div>`;
 }
 

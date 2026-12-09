@@ -475,7 +475,7 @@ export function goalAdviceCard(db, card, t = today()) {
       "goal-advice",
       title,
       labels,
-      `<p class="muted small card__note">Empfehlungen und Bewertungen deiner Werte gibt es erst mit Einwilligung unter Settings → Hauptziele. Bis dahin die passenden Stellen aus der Masterclass Ultima-Edition:</p>
+      `<p class="muted small card__note">Empfehlungen und Bewertungen deiner Werte gibt es erst mit Einwilligung unter Settings → Hauptziele. Bis dahin die passenden Stellen aus der Ultima Edition:</p>
       ${G.goalReading(goals)
         .map((r) => `<h4 class="logs-sub">${esc(G.MAIN_GOAL_LABELS[r.goal])}</h4><ul class="plain-list">${r.sources.map((s) => `<li>${link(s)}</li>`).join("")}</ul>`)
         .join("")}`,
@@ -506,7 +506,7 @@ export function goalAdviceCard(db, card, t = today()) {
         <p>${esc(a.text)}</p><p class="muted small">Deine Werte: ${esc(a.basis)}</p>${link(a.source)}</div>`,
       )
       .join("")}</div>
-    <p class="card__note">Feste Regeln mit Grenzwerten aus der Masterclass Ultima-Edition, gerechnet aus deinen Werten der letzten ${G.ADVICE_DAYS} Tage (mind. 4 Tage je Regel), wie am PC. Ersetzt keine ärztliche Beratung. Einwilligung vom ${esc(D.formatDate(consent.acceptedAt.slice(0, 10)))}.</p>`,
+    <p class="card__note">Feste Regeln mit Grenzwerten aus der Ultima Edition, gerechnet aus deinen Werten der letzten ${G.ADVICE_DAYS} Tage (mind. 4 Tage je Regel), wie am PC. Ersetzt keine ärztliche Beratung. Einwilligung vom ${esc(D.formatDate(consent.acceptedAt.slice(0, 10)))}.</p>`,
     { wide: true },
   );
 }

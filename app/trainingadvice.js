@@ -175,7 +175,7 @@ function hitHtml(esc, h, consent) {
     r.threshold ? `Grenze: ${r.threshold}` : "",
     r.period ? `Zeitraum: ${r.period}` : "",
     r.evidence ? `Evidenz: ${r.evidence}` : "",
-    r.masterclassRef ? `Masterclass Ultima: ${r.masterclassRef}` : "",
+    r.masterclassRef ? `Ultima Edition: ${r.masterclassRef}` : "",
   ]
     .filter(Boolean)
     .join(" · ");

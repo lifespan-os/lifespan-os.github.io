@@ -17,6 +17,12 @@ export const FASTED_LABEL = "Nüchtern";
 export const INDEPENDENT_LABEL = "Unabhängig";
 export const MAX_AMOUNT = 100000;
 
+/** Gericht eines Supplements als Spalten (1.266.1, wie PC 1.0.330); leer ohne Gericht. */
+function dishCols(dish) {
+  if (!dish || !dish.key || !String(dish.name ?? "").trim() || !(dish.portions > 0)) return {};
+  return { dish_key: String(dish.key).slice(0, 40), dish_name: [...String(dish.name).trim()].slice(0, 80).join(""), dish_portions: Math.round(dish.portions * 1000) / 1000 };
+}
+
 export function emptySupp() {
   return { intakes: {}, items: {}, deleted: {}, supplements: {}, fields: {}, packages: {}, stacks: {} };
 }
@@ -266,7 +272,7 @@ export function saveIntake(db, local, draft, { timingLabel, ensureMeal, uuid, no
     keep.add(itemId);
     const old = before.find((b) => b.id === itemId);
     l.items[itemId] = {
-      row: { id: itemId, intake_id: id, supplement_id: it.supplementId, amount: it.amount, position, created_at: old?.created_at ?? iso, updated_at: iso },
+      row: { id: itemId, intake_id: id, supplement_id: it.supplementId, amount: it.amount, position, created_at: old?.created_at ?? iso, updated_at: iso, ...dishCols(it.dish) },
       sent: false,
     };
     delete l.deleted[`supplement_intake_item:${itemId}`];

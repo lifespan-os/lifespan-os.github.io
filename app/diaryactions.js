@@ -87,7 +87,9 @@ export const diaryActions = {
     if (!e || !r) return X.toast("Planeintrag nicht gefunden.", true);
     const foods = N.allFoods(X.S.catalog, X.S.food.local);
     const recipeItems = (db.pc.recipe_item ?? []).filter((i) => i.recipe_id === r.id).map((i) => ({ foodId: i.food_id, amount: i.amount }));
-    const items = QM.onlyKnown(QM.Q.planItems({ servings: r.servings, items: recipeItems }, e.servings), foods);
+    // Gericht aus dem Plan als eine Zeile (1.266.1, wie PC 1.0.330)
+    const dish = { key: X.uuid(), name: r.name, portions: Number(e.servings) > 0 ? Number(e.servings) : 1 };
+    const items = QM.onlyKnown(QM.Q.planItems({ servings: r.servings, items: recipeItems }, e.servings), foods).map((i) => ({ ...i, dish }));
     if (!items.length) return X.toast("Zu diesem Rezept fehlen die Lebensmittel – bitte am PC neu exportieren.", true);
     const choices = fastTargets(db, date).map((t) => ({ key: t.key, label: t.title }));
     const key = QM.Q.planSlotKey(e.slot, choices);
@@ -98,7 +100,7 @@ export const diaryActions = {
     const factor = r.servings > 0 ? e.servings / r.servings : e.servings;
     const opts = { uuid: X.uuid, now: new Date() };
     try {
-      const draft = { ...SP.emptyDraft(date, `meal:${res.mealId}`, ""), items: sups.map((i) => ({ id: null, supplementId: i.supplement_id, amount: Math.round(i.amount * factor * 1000) / 1000 })) };
+      const draft = { ...SP.emptyDraft(date, `meal:${res.mealId}`, ""), items: sups.map((i) => ({ id: null, supplementId: i.supplement_id, amount: Math.round(i.amount * factor * 1000) / 1000, dish })) };
       SP.saveIntake(buildDb(), X.S.supp, draft, { ...opts, timingLabel: N.mealLabel(key), ensureMeal: (d, t) => N.ensureMeal(X.S.catalog, X.S.food.local, d, t, opts) });
       await persistSupp();
       X.rerender();

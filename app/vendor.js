@@ -138,6 +138,9 @@ export function foodRow(r, id, iso) {
     created_at: iso,
     updated_at: iso,
   };
+  // Rubrik, z. B. „Gewürze“ (1.266.1, wie PC 1.0.330: Schema 106) – nur wenn gesetzt
+  const category = optTxt(String(r.category ?? "").replace(/\s+/g, " "), 40);
+  if (category) row.category = category;
   if ((row.portion_name === null) !== (row.portion_amount === null)) throw new Error("Portion braucht Name und Menge");
   if (row.sugar_g !== null && row.sugar_g > row.carbs_g) throw new Error("Zucker kann nicht mehr sein als Kohlenhydrate");
   if (row.saturated_fat_g !== null && row.saturated_fat_g > row.fat_g) throw new Error("Gesättigte Fettsäuren können nicht mehr sein als Fett");
@@ -202,7 +205,7 @@ const isCustomKey = (k) => typeof k === "string" && k.length <= 60 && k.startsWi
  * Ergebnis: Bericht wie am PC plus die neuen Zeilen.
  */
 /** Werte, die eine neue Paketversion bei vorhandenen Lebensmitteln ergänzt (1.165.0, wie PC 1.0.230). */
-const FILL_COLS = ["fiber_g", "sugar_g", "saturated_fat_g", "salt_g", "caffeine_mg", "mono_fat_g", "poly_fat_g", "trans_fat_g", "starch_g", "water_g"];
+const FILL_COLS = ["fiber_g", "sugar_g", "saturated_fat_g", "salt_g", "caffeine_mg", "mono_fat_g", "poly_fat_g", "trans_fat_g", "starch_g", "water_g", "category"];
 
 /** Wie `completing_notes` am PC: Quelle (Link) und Herkunft der Aminosäuren anhängen, wenn sie fehlen. */
 export function completingNotes(current, fromFile) {

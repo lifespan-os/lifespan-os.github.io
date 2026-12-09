@@ -10,7 +10,7 @@ import * as PDB from "./pcdb.js";
 import * as L from "./label.js";
 import { buildDb, nutritionTabs } from "./diary.js";
 import * as QM from "./quickmeal.js";
-import { extraResultsHtml, initPlate, plateActions, plateCardHtml, plateInput, saveWithoutTime, tagHtml } from "./mealplate.js";
+import { extraResultsHtml, initPlate, plateActions, plateCardHtml, plateChange, plateInput, saveWithoutTime, tagHtml } from "./mealplate.js";
 import { autoAttrs, autoSaveHtml } from "./autosave.js";
 import { decodeFile, openBarcodeScanner } from "./barcodescan.js";
 import { askMeal, createFromGuess, hasGeminiKey, linesFromGuesses, shrinkPhoto } from "./mealai.js";
@@ -243,7 +243,7 @@ const resultAct = () => "plt-add";
 
 function foodItem(f, act) {
   const portion = f.portion_amount ? ` · ${esc(f.portion_name)} ${num(f.portion_amount)} ${f.basis_unit}` : "";
-  return `<button class="item${act === "plt-add" ? " plt-hit" : ""}" data-act="${act}" data-arg="${esc(f.id)}"><span class="main">${act === "plt-add" ? tagHtml("meal") : ""}<span class="src-tag src-tag--own">Eigene</span><b>${esc(N.foodLabel(f))}</b>
+  return `<button class="item${act === "plt-add" ? " plt-hit" : ""}" data-act="${act}" data-arg="${esc(f.id)}"><span class="main">${act === "plt-add" ? (f.category ? `<span class="plt-tag plt-tag--meal">${esc(f.category)}</span>` : tagHtml("meal")) : ""}<span class="src-tag src-tag--own">Eigene</span><b>${esc(N.foodLabel(f))}</b>
     <span class="muted small">${Math.round(f.energy_kcal)} kcal · E ${num(f.protein_g)} g je 100 ${f.basis_unit}${portion}</span></span><span class="chev">+</span></button>`;
 }
 
@@ -342,6 +342,8 @@ function formCard() {
     <div class="nf-grid">
       ${field("name", "Name", f.name, { mode: "text", wide: true })}
       ${field("brand", "Marke (optional)", f.brand, { mode: "text" })}
+      <div class="field"><label for="ff-category">Rubrik (optional)</label><input id="ff-category" type="text" data-ff="category" list="ff-category-list" value="${esc(f.category ?? "")}" placeholder="z. B. Gewürze" autocomplete="off">${e.category ? `<p class="err small">${esc(e.category)}</p>` : ""}
+        <datalist id="ff-category-list">${D.foodCategory.categoryChoices([...N.allFoods(X.S.catalog, F().local).values()]).map((c) => `<option value="${esc(c)}"></option>`).join("")}</datalist></div>
       <p class="field-warn small wide" id="ff-dup" ${dupHint() ? "" : "hidden"}>${esc(dupHint())}</p>
       <div class="field"><label for="ff-basis">Werte je</label>
         <select id="ff-basis" data-ff="basis"><option value="g" ${f.basis === "g" ? "selected" : ""}>100 g</option><option value="ml" ${f.basis === "ml" ? "selected" : ""}>100 ml</option></select></div>
@@ -1439,6 +1441,7 @@ async function sendAi() {
 
 /** Auswahl von Fotos; true = behandelt. */
 export function foodChange(el) {
+  if (plateChange(el)) return true;
   if (el.id === "ai-pick" && el.files?.[0]) {
     const file = el.files[0];
     el.value = "";

@@ -102,6 +102,16 @@
    "bytes": 292630
   },
   {
+   "key": "kuechengewuerze",
+   "manufacturer": "Küchengewürze",
+   "title": "Küchengewürze – Gewürze, Kräuter, Gewürzmischungen, Würzmittel",
+   "version": "2026.12.09",
+   "file": "Gewuerze.json",
+   "foods": 156,
+   "supplements": 0,
+   "bytes": 93108
+  },
+  {
    "key": "lidl-backwaren",
    "manufacturer": "Lidl",
    "title": "Lebensmittel Backwaren – Lidl Österreich (backfrisch)",
@@ -220,6 +230,16 @@
    "foods": 31,
    "supplements": 321,
    "bytes": 317154
+  },
+  {
+   "key": "wiberg",
+   "manufacturer": "WIBERG",
+   "title": "WIBERG – Gewürze, Kräuter, Mischungen, Essige, Öle, Saucen, Suppen …",
+   "version": "2026.12.09",
+   "file": "Wiberg.json",
+   "foods": 340,
+   "supplements": 0,
+   "bytes": 253604
   }
  ]
 }

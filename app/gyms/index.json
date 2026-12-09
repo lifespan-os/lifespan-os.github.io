@@ -8,7 +8,7 @@
    "address": "Wilhelmstraße 44 Innenstadt 72074 Tübingen Deutschland",
    "file": "anytime-tuebingen.json",
    "machines": 40,
-   "created": "2026-12-02",
+   "created": "2026-12-09",
    "size": 18580
   },
   {
@@ -16,9 +16,9 @@
    "name": "dasGym Wien",
    "address": "Handelskai 340 1020 Wien Österreich",
    "file": "dasgym-wien.json",
-   "machines": 197,
-   "created": "2026-12-02",
-   "size": 447784,
+   "machines": 205,
+   "created": "2026-12-09",
+   "size": 450638,
    "own": 100
   },
   {
@@ -26,9 +26,9 @@
    "name": "Fitness First Backnang",
    "address": "Stuttgarter Straße 135 71552 Backnang",
    "file": "fitness-first-backnang.json",
-   "machines": 73,
-   "created": "2026-12-02",
-   "size": 385668,
+   "machines": 74,
+   "created": "2026-12-09",
+   "size": 386000,
    "own": 1
   },
   {
@@ -37,7 +37,7 @@
    "address": "Berg am Laim 111 81673 München",
    "file": "golds-gym-muenchen.json",
    "machines": 67,
-   "created": "2026-12-02",
+   "created": "2026-12-09",
    "size": 249240
   },
   {
@@ -46,7 +46,7 @@
    "address": "Meiereistraße 14 1020 Wien, Austria",
    "file": "gruenblick-private-gym.json",
    "machines": 9,
-   "created": "2026-12-02",
+   "created": "2026-12-09",
    "size": 423243
   },
   {
@@ -55,7 +55,7 @@
    "address": "Kaiserstraße 48 74072 Heilbronn",
    "file": "mcfit-heilbronn-kiliansplatz.json",
    "machines": 61,
-   "created": "2026-12-02",
+   "created": "2026-12-09",
    "size": 26619
   },
   {
@@ -63,10 +63,10 @@
    "name": "Stefans Gym Möhringen",
    "address": "Albstadtweg 6\n70567 Stuttgart Möhringen",
    "file": "stefans-gym-moehringen.json",
-   "machines": 4,
-   "created": "2026-12-02",
-   "size": 6423,
-   "own": 2
+   "machines": 52,
+   "created": "2026-12-09",
+   "size": 24946,
+   "own": 4
   }
  ]
 }

@@ -50,7 +50,7 @@ const norm = (s) =>
     .replace(/ß/g, "ss");
 
 export function emptyPlate() {
-  return { items: [], extras: [], quick: MB().emptyQuickForm(), quickValues: {}, quickNames: [], tab: "search", tried: false, taken: null, takenIds: {}, recipeOpen: false, recipeName: "", recipePortions: "1", recipeDone: "", quickOff: false, splitOpen: false, splitMaster: 50, splitOver: {}, splitDate: "", splitTime: "" };
+  return { items: [], extras: [], quick: MB().emptyQuickForm(), quickValues: {}, quickNames: [], tab: "search", tried: false, taken: null, takenIds: {}, recipeOpen: false, recipeName: "", recipePortions: "1", recipeDone: "", quickOff: false, splitOpen: false, splitMaster: 50, splitOver: {}, splitDate: "", splitTime: "", dishOpen: {}, dishText: {} };
 }
 
 const P = () => {
@@ -64,8 +64,8 @@ const plateEmpty = (p) => !p.items.length && !p.extras.length && !Object.keys(p.
 
 // ------------------------------------------------------------------ Etiketten
 
-const TAGS = { meal: "Mahlzeit", recipe: "Gericht · Mahlzeit", quick: "⚡ Schnelleintrag", supplement: "Supplement", stack: "Supplemente", caffeine: "Koffein" };
-const tagCls = { meal: "meal", recipe: "meal", quick: "quick", supplement: "supplement", stack: "supplement", caffeine: "caffeine" };
+const TAGS = { meal: "Mahlzeit", dish: "Gericht · Mahlzeit", recipe: "Gericht · Mahlzeit", quick: "⚡ Schnelleintrag", supplement: "Supplement", stack: "Supplemente", caffeine: "Koffein" };
+const tagCls = { meal: "meal", dish: "dish", recipe: "meal", quick: "quick", supplement: "supplement", stack: "supplement", caffeine: "caffeine" };
 export const tagHtml = (kind) => `<span class="plt-tag plt-tag--${tagCls[kind]}">${esc(TAGS[kind])}</span>`;
 
 // ------------------------------------------------------------------ Weitere Treffer der Suche
@@ -221,15 +221,49 @@ function plateHtml(p) {
   const { foods } = H.quickData();
   const ix = extraIndex();
   const rows = [];
-  p.items.forEach((it, i) => {
+  const itemRow = (it, i, sub = false) => {
     const f = foods.get(it.foodId);
     const a = num(it.amount);
     const kcal = f && a ? (f.energy_kcal * a) / 100 : null;
     const mg = foodMg(f, a);
-    rows.push(`<li class="plt-row">${checkHtml(`i|${i}`, !it.off, f ? N.foodLabel(f) : "Lebensmittel")}<div class="plt-row__main"><b>${esc(f ? N.foodLabel(f) : "Unbekannt")}</b>${tagHtml("meal")}${mg > 0 ? tagHtml("caffeine") : ""}
+    return `<li class="plt-row${sub ? " plt-row--sub" : ""}">${checkHtml(`i|${i}`, !it.off, f ? N.foodLabel(f) : "Lebensmittel")}<div class="plt-row__main"><b>${esc(f ? N.foodLabel(f) : "Unbekannt")}</b>${sub ? "" : tagHtml("meal")}${mg > 0 ? tagHtml("caffeine") : ""}
       <span class="muted small">${f && a ? `E ${r1((f.protein_g * a) / 100)} g · KH ${r1((f.carbs_g * a) / 100)} g · F ${r1((f.fat_g * a) / 100)} g${mg > 0 ? ` · ${r0(mg)} mg Koffein` : ""}` : "Menge fehlt"}</span></div>
       ${stepper(i, "i", it.amount, f?.basis_unit ?? "g")}<span class="plt-row__right">${kcal === null ? "–" : `${r0(kcal)} kcal`}</span>
-      <button class="plt-row__x" data-act="plt-del" data-arg="i|${i}" aria-label="Entfernen">✕</button></li>`);
+      <button class="plt-row__x" data-act="plt-del" data-arg="i|${i}" aria-label="Entfernen">✕</button></li>`;
+  };
+  const suppRow = (x, i, sub = false) => {
+    const sp = ix.supplements.get(x.supplementId);
+    return `<li class="plt-row${sub ? " plt-row--sub" : ""}">${checkHtml(`x|${i}`, !x.off, sp?.name ?? "Supplement")}<div class="plt-row__main"><b>${esc(sp?.name ?? "Supplement")}</b>${tagHtml("supplement")}
+      <span class="muted small">${esc(sp?.manufacturer ?? "")}</span></div>
+      ${stepper(i, "s", x.amount, sp?.unit ?? "")}<span class="plt-row__right"></span>
+      <button class="plt-row__x" data-act="plt-del" data-arg="x|${i}" aria-label="Entfernen">✕</button></li>`;
+  };
+  // Gericht: eine Zeile an der Stelle des ersten Eintrags, Zutaten zugeklappt (1.266.1)
+  const dishRow = (key) => {
+    const members = p.items.map((it, i) => ({ it, i })).filter((m) => sameDish(m.it.dish, key));
+    const supps = p.extras.map((x, i) => ({ x, i })).filter((m) => sameDish(m.x.dish, key));
+    const dish = members[0]?.it.dish ?? supps[0]?.x.dish;
+    const t = totals({ items: members.map((m) => m.it), extras: [], quickValues: {} }, foods);
+    const open = Boolean(p.dishOpen?.[key]);
+    const on = [...members.map((m) => m.it), ...supps.map((m) => m.x)].every((y) => !y.off);
+    const text = p.dishText?.[key] ?? String(dish.portions).replace(".", ",");
+    const info = [`${members.length} ${members.length === 1 ? "Zutat" : "Zutaten"}`, ...(supps.length ? [`${supps.length} Supplement${supps.length === 1 ? "" : "e"}`] : []), `E ${r1(t.protein)} g · KH ${r1(t.carbs)} g · F ${r1(t.fat)} g`].join(" · ");
+    return `<li class="plt-dishrow"><div class="plt-row plt-row--dish">${checkHtml(`d|${key}`, on, dish.name)}<div class="plt-row__main"><button type="button" class="plt-dish__toggle" data-act="plt-dish-toggle" data-arg="${esc(key)}" aria-expanded="${open}"><span class="plt-dish__chev" aria-hidden="true">▸</span><b>${esc(dish.name)}</b></button>${tagHtml("dish")}
+      <span class="muted small">${esc(info)}</span></div>
+      ${stepper(key, "d", text, "Port.")}<span class="plt-row__right">${r0(t.kcal)} kcal</span>
+      <button class="plt-row__x" data-act="plt-del" data-arg="d|${esc(key)}" aria-label="${esc(dish.name)} entfernen">✕</button></div>
+      ${open ? `<ul class="plt-dish__members">${members.map((m) => itemRow(m.it, m.i, true)).join("")}${supps.map((m) => suppRow(m.x, m.i, true)).join("")}<li class="plt-dish__actions"><button type="button" class="btn sm" data-act="plt-dish-loose" data-arg="${esc(key)}">Als einzelne Zeilen eintragen</button></li></ul>` : ""}</li>`;
+  };
+  const shown = new Set();
+  p.items.forEach((it, i) => {
+    if (it.dish) {
+      if (!shown.has(it.dish.key)) {
+        shown.add(it.dish.key);
+        rows.push(dishRow(it.dish.key));
+      }
+      return;
+    }
+    rows.push(itemRow(it, i));
   });
   if (Object.keys(p.quickValues).length) {
     const q = p.quickValues;
@@ -247,11 +281,15 @@ function plateHtml(p) {
         <button class="plt-row__x" data-act="plt-del" data-arg="x|${i}" aria-label="Entfernen">✕</button></li>`);
       return;
     }
-    const sp = ix.supplements.get(x.supplementId);
-    rows.push(`<li class="plt-row">${checkHtml(`x|${i}`, !x.off, sp?.name ?? "Supplement")}<div class="plt-row__main"><b>${esc(sp?.name ?? "Supplement")}</b>${tagHtml("supplement")}
-      <span class="muted small">${esc(sp?.manufacturer ?? "")}</span></div>
-      ${stepper(i, "s", x.amount, sp?.unit ?? "")}<span class="plt-row__right"></span>
-      <button class="plt-row__x" data-act="plt-del" data-arg="x|${i}" aria-label="Entfernen">✕</button></li>`);
+    if (x.dish) {
+      // Supplement eines Gerichts: steht in dessen Zeile (eigene Zeile nur ohne Zutaten)
+      if (!shown.has(x.dish.key)) {
+        shown.add(x.dish.key);
+        rows.push(dishRow(x.dish.key));
+      }
+      return;
+    }
+    rows.push(suppRow(x, i));
   });
   const t = totals(p, foods);
   // nur angehakte Zeilen kommen ins Gericht (1.265.0)
@@ -410,7 +448,7 @@ export function addFood(foodId, amount = null) {
   if (!f) return;
   const p = P();
   const a = amount ?? H.startAmount(f, history);
-  const same = p.items.find((i) => i.foodId === foodId);
+  const same = p.items.find((i) => i.foodId === foodId && !i.dish);
   if (same) same.amount = r1(num(same.amount) + a);
   else p.items.push({ foodId, amount: r1(a) });
   p.recipeDone = "";
@@ -419,7 +457,7 @@ export function addFood(foodId, amount = null) {
 function addExtras(list) {
   const p = P();
   for (const x of list) {
-    const same = p.extras.find((y) => y.kind === x.kind && (x.kind === "supplement" ? y.supplementId === x.supplementId : y.drinkId === x.drinkId));
+    const same = x.dish ? null : p.extras.find((y) => y.kind === x.kind && !y.dish && (x.kind === "supplement" ? y.supplementId === x.supplementId : y.drinkId === x.drinkId));
     if (same && x.kind === "supplement") same.amount = r1(num(same.amount) + num(x.amount));
     else if (same) same.portions = r1(num(same.portions) + num(x.portions));
     else p.extras.push(x);
@@ -429,9 +467,40 @@ function addExtras(list) {
 function addRecipe(r) {
   const factor = r.servings > 0 ? 1 / r.servings : 1;
   const { foods } = H.quickData();
-  for (const i of r.items) if (foods.has(i.foodId)) addFood(i.foodId, i.amount * factor);
-  if (!H.F().planAt) addExtras(r.supplements.map((x) => ({ kind: "supplement", supplementId: x.supplementId, amount: r1(x.amount * factor) })));
+  const p = P();
+  // 1.266.1 (wie PC 1.0.330): als ein Gericht – eine Zeile unter „Wird eingetragen“, Zutaten aufklappbar
+  const dish = { key: H.X.uuid(), name: r.name, portions: 1 };
+  for (const i of r.items) if (foods.has(i.foodId)) p.items.push({ foodId: i.foodId, amount: r1(i.amount * factor), dish });
+  if (!H.F().planAt) addExtras(r.supplements.map((x) => ({ kind: "supplement", supplementId: x.supplementId, amount: r1(x.amount * factor), dish })));
+  p.recipeDone = "";
   H.X.toast(`„${r.name}“ (1 Portion) auf den Teller gelegt.`);
+}
+
+// ------------------------------------------------------------------ Gericht als eine Zeile (1.266.1, wie PC 1.0.330)
+
+const sameDish = (d, key) => Boolean(d) && d.key === key;
+/** Portionen eines Gerichts ändern: alle Mengen im Verhältnis neu / alt umrechnen. */
+function scaleDish(p, key, portions) {
+  const old = p.items.find((i) => sameDish(i.dish, key))?.dish ?? p.extras.find((x) => sameDish(x.dish, key))?.dish;
+  if (!old || !(portions > 0) || !(old.portions > 0) || portions > 1000) return false;
+  const f = portions / old.portions;
+  const dish = { ...old, portions: Math.round(portions * 1000) / 1000 };
+  const sc = (t, d) => String(Math.round(num(t) * f * 10 ** d) / 10 ** d).replace(".", ",");
+  for (const it of p.items) if (sameDish(it.dish, key)) Object.assign(it, { dish, amount: sc(it.amount, 1) });
+  for (const x of p.extras) if (sameDish(x.dish, key)) Object.assign(x, { dish, amount: sc(x.amount, 3) });
+  return true;
+}
+/** Gericht entfernen bzw. in einzelne Zeilen auflösen. */
+function dropDish(p, key, keepRows = false) {
+  if (keepRows) {
+    for (const it of p.items) if (sameDish(it.dish, key)) it.dish = null;
+    for (const x of p.extras) if (sameDish(x.dish, key)) x.dish = null;
+  } else {
+    p.items = p.items.filter((i) => !sameDish(i.dish, key));
+    p.extras = p.extras.filter((x) => !sameDish(x.dish, key));
+  }
+  delete p.dishOpen?.[key];
+  delete p.dishText?.[key];
 }
 
 /** Schnelleintrag übernehmen; false = Pflichtfelder fehlen. */
@@ -486,7 +555,7 @@ async function storePlate({ date, mealKey, time, items, quickValues, extras }) {
   const supps = extras.filter((x) => x.kind === "supplement");
   if (supps.length) {
     db = buildDb();
-    const draft = { ...SP.emptyDraft(date, `meal:${mealId}`, time), items: supps.map((x) => ({ id: null, supplementId: x.supplementId, amount: x.amount })) };
+    const draft = { ...SP.emptyDraft(date, `meal:${mealId}`, time), items: supps.map((x) => ({ id: null, supplementId: x.supplementId, amount: x.amount, ...(x.dish ? { dish: x.dish } : {}) })) };
     SP.saveIntake(db, X.S.supp, draft, { ...opts, timingLabel: N.mealLabel(mealKey), ensureMeal: (d, t) => N.ensureMeal(X.S.catalog, s.local, d, t, opts) });
     await X.store.set("supp", X.S.supp);
     parts.push(`${supps.length} Supplement${supps.length === 1 ? "" : "e"}`);
@@ -521,7 +590,7 @@ async function save(skipTime = false, lead = "") {
   for (const it of p.items) {
     const a = num(it.amount);
     if (!(a > 0 && a <= 10000)) return X.toast(`${foods.get(it.foodId)?.name ?? "Eintrag"}: bitte eine Menge zwischen 0 und 10.000 eingeben.`, true);
-    items.push({ foodId: it.foodId, amount: a });
+    items.push(it.dish ? { foodId: it.foodId, amount: a, dish: it.dish } : { foodId: it.foodId, amount: a });
   }
   if (s.planAt) {
     if (!items.length) return X.toast("Bitte mindestens ein Lebensmittel wählen.", true);
@@ -667,8 +736,9 @@ async function runSplit() {
     const a = num(it.amount);
     if (!a) return X.toast("Bitte zuerst bei allen Lebensmitteln eine Menge eingeben.", true);
     const sp = SPL().splitAmount(a, pct, 1);
-    if (sp.part >= SPL().MIN_FOOD_AMOUNT) partItems.push({ foodId: it.foodId, amount: sp.part });
-    if (sp.rest >= SPL().MIN_FOOD_AMOUNT) restItems.push({ ...it, amount: r1(sp.rest) });
+    const dd = SPL().splitDish(it.dish, pct);
+    if (sp.part >= SPL().MIN_FOOD_AMOUNT) partItems.push(dd.part ? { foodId: it.foodId, amount: sp.part, dish: dd.part } : { foodId: it.foodId, amount: sp.part });
+    if (sp.rest >= SPL().MIN_FOOD_AMOUNT) restItems.push({ ...it, amount: r1(sp.rest), dish: dd.rest });
   }
   const qpct = sh["q|0"] ?? 0;
   const qs = SPL().splitValues(p.quickValues, qpct);
@@ -688,8 +758,9 @@ async function runSplit() {
       if (sp.part > 0) partExtras.push({ ...x, portions: txt(sp.part) });
       if (sp.rest > 0) restExtras.push({ ...x, portions: txt(sp.rest) });
     } else {
-      if (sp.part > 0) partExtras.push({ ...x, amount: txt(sp.part) });
-      if (sp.rest > 0) restExtras.push({ ...x, amount: txt(sp.rest) });
+      const dd = SPL().splitDish(x.dish, pct);
+      if (sp.part > 0) partExtras.push({ ...x, amount: txt(sp.part), dish: dd.part });
+      if (sp.rest > 0) restExtras.push({ ...x, amount: txt(sp.rest), dish: dd.rest });
     }
   }
   if (!partItems.length && !Object.keys(partQuick).length && !partExtras.length) return X.toast("Der Anteil ist zu klein – bitte mehr Prozent wählen.", true);
@@ -788,11 +859,28 @@ export const plateActions = {
     refreshPlate();
   },
   "plt-search-done": () => endSearch(),
+  "plt-dish-toggle": (el) => {
+    const p = P();
+    p.dishOpen = p.dishOpen ?? {};
+    p.dishOpen[el.dataset.arg] = !p.dishOpen[el.dataset.arg];
+    refreshPlate();
+  },
+  "plt-dish-loose": (el) => {
+    dropDish(P(), el.dataset.arg, true);
+    refreshPlate();
+  },
   "plt-step": (el) => {
     const [kind, i, d] = el.dataset.arg.split("|");
     const p = P();
     const dir = Number(d);
-    if (kind === "i") {
+    if (kind === "d") {
+      const cur = num(p.dishText?.[i] ?? p.items.find((x) => sameDish(x.dish, i))?.dish.portions ?? p.extras.find((x) => sameDish(x.dish, i))?.dish.portions ?? 1);
+      const next = Math.max(0.5, Math.round((cur + dir * 0.5) * 1000) / 1000);
+      if (scaleDish(p, i, next)) {
+        p.dishText = p.dishText ?? {};
+        p.dishText[i] = String(next).replace(".", ",");
+      }
+    } else if (kind === "i") {
       const it = p.items[Number(i)];
       if (it) it.amount = r1(QM.Q.stepAmount(num(it.amount), dir * 10));
     } else {
@@ -805,7 +893,8 @@ export const plateActions = {
   "plt-del": (el) => {
     const [kind, i] = el.dataset.arg.split("|");
     const p = P();
-    if (kind === "i") p.items.splice(Number(i), 1);
+    if (kind === "d") dropDish(p, i);
+    else if (kind === "i") p.items.splice(Number(i), 1);
     else if (kind === "x") p.extras.splice(Number(i), 1);
     else {
       p.quickValues = {};
@@ -895,14 +984,20 @@ export function plateInput(el) {
   }
   if (el.dataset.plta) {
     const [kind, i] = el.dataset.plta.split("|");
-    if (kind === "i" && p.items[Number(i)]) p.items[Number(i)].amount = el.value;
+    if (kind === "d") {
+      p.dishText = p.dishText ?? {};
+      p.dishText[i] = el.value;
+      scaleDish(p, i, num(el.value));
+    } else if (kind === "i" && p.items[Number(i)]) p.items[Number(i)].amount = el.value;
     else if (kind === "c" && p.extras[Number(i)]) p.extras[Number(i)].portions = el.value;
     else if (kind === "s" && p.extras[Number(i)]) p.extras[Number(i)].amount = el.value;
     return true;
   }
   if (el.dataset.pltc) {
     const [kind, i] = el.dataset.pltc.split("|");
-    if (kind === "i" && p.items[Number(i)]) p.items[Number(i)].off = !el.checked;
+    if (kind === "d") {
+      for (const y of [...p.items, ...p.extras]) if (sameDish(y.dish, i)) y.off = !el.checked;
+    } else if (kind === "i" && p.items[Number(i)]) p.items[Number(i)].off = !el.checked;
     else if (kind === "x" && p.extras[Number(i)]) p.extras[Number(i)].off = !el.checked;
     else if (kind === "q") p.quickOff = !el.checked;
     refreshPlate();
@@ -940,3 +1035,12 @@ export function plateInput(el) {
 
 /** Uhrzeit-Hinweis „Ohne Uhrzeit eintragen“ für den Teller. */
 export const saveWithoutTime = () => save(true);
+
+/** Änderung abgeschlossen (Feld verlassen): Portionen eines Gerichts → Teller neu zeichnen (1.266.1). */
+export function plateChange(el) {
+  if (!String(el.dataset?.plta ?? "").startsWith("d|")) return false;
+  const p = H.F()?.plate;
+  if (p) delete p.dishText?.[el.dataset.plta.slice(2)];
+  refreshPlate();
+  return true;
+}

@@ -61,10 +61,10 @@ export function viewTransfer() {
       ${
         c.startpaket
           ? `<button class="btn primary block" data-act="machines-update" ${S.machinesBusy ? "disabled" : ""}>${S.machinesBusy ? "Maschinen werden geladen …" : "Maschinen aktualisieren"}</button>
-      <label class="btn block" for="master-in">maschinen_master.json importieren …</label>
+      <label class="btn block" for="master-in" title="maschinen_master.json importieren">Maschinen-Datei importieren …</label>
       <input id="master-in" type="file" accept=".json,application/json" hidden>
       ${S.machinesReport ? `<p class="ok-note small">${esc(S.machinesReport)}</p>` : ""}
-      <p class="muted small card-info">„Maschinen aktualisieren“ holt die aktuelle Maschinendatenbank von der Website (bei jedem Release neu). Eine eigene maschinen_master.json liest du wie am PC ein (fehlende Maschinen werden archiviert). Eigene Nummern, Notizen, Schlagworte und Fotos bleiben erhalten.</p>`
+      <p class="muted small card-info">„Maschinen aktualisieren“ holt die aktuelle Maschinendatenbank von der Website (bei jedem Release neu). Mit „Maschinen-Datei importieren“ liest du eine eigene maschinen_master.json wie am PC ein (fehlende Maschinen werden archiviert). Eigene Nummern, Notizen, Schlagworte und Fotos bleiben erhalten.</p>`
           : ""
       }
       <p class="muted small card-info">Am PC unter Import/Export entweder <b>„Für die Handy-App exportieren“</b> (kleiner, lädt schneller – keine Sicherung) oder den vollständigen Export „Daten exportieren“ wählen. Beide Dateien lassen sich hier laden.</p>
@@ -102,7 +102,7 @@ export function viewTransfer() {
   } catch {
     // ohne Daten vom PC: feste Reihenfolge
   }
-  return `${header("Import/Export")}<main class="wrap">
+  return `${header("Import/Export")}<main class="wrap transfer-page">
     ${arranged.map((x) => x.node).join("")}
     ${wearableImportHtml()}
     ${polarExportHtml()}

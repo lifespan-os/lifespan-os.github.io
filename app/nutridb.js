@@ -80,7 +80,7 @@ function foodRowHtml(r, openId = null) {
   return `<div class="fdb-row${f.archived ? " is-archived" : ""}">
     <button class="item fdb-row__main${open ? " is-open" : ""}" data-act="fdb-open" data-arg="${esc(f.id)}" aria-expanded="${open}"><span class="main"><b>${esc(f.name)}</b>${f.brand ? ` <span class="muted small">${esc(f.brand)}</span>` : ""}
       <span class="muted small">${F(f.energy_kcal, 0)} kcal · P ${F(f.protein_g, 1)} g · KH ${F(f.carbs_g, 1)} g · F ${F(f.fat_g, 1)} g je 100 ${esc(f.basis_unit)}${portion}</span>
-      <span class="fdb-tags">${r.used ? `<span class="tag">${r.used}× benutzt</span>` : ""}${f.archived ? `<span class="tag">Archiviert</span>` : ""}${r.unsent ? `<span class="tag tag--phone">noch nicht am PC</span>` : ""}</span></span><span class="chev">${open ? "⌄" : "›"}</span></button>
+      <span class="fdb-tags">${f.category ? `<span class="tag food-category">${esc(f.category)}</span>` : ""}${r.used ? `<span class="tag">${r.used}× benutzt</span>` : ""}${f.archived ? `<span class="tag">Archiviert</span>` : ""}${r.unsent ? `<span class="tag tag--phone">noch nicht am PC</span>` : ""}</span></span><span class="chev">${open ? "⌄" : "›"}</span></button>
     <button class="btn sm ghost fdb-row__arch" data-act="fdb-archive" data-arg="${esc(f.id)}" aria-label="${f.archived ? "Zurückholen" : "Archivieren"}">${f.archived ? "Zurückholen" : "Archivieren"}</button>
   </div>${open ? foodOpenHtml(f) : ""}`;
 }
@@ -92,12 +92,18 @@ export function viewFoodDb() {
   const db = buildDb();
   const foods = foodsAll(db);
   const unsent = new Set(Object.values(S.food.local.foods).filter((x) => !x.sent).map((x) => x.row.id));
-  const rows = N.foodRows(foods, { query: st.query, archived: st.archived, sort: st.sort, usedBy: usedByFood(db), unsent });
+  const rows = N.foodRows(foods, { query: st.query, archived: st.archived, sort: st.sort, usedBy: usedByFood(db), unsent }).filter((r) => D.foodCategory.matchesCategory(r.f.category, st.category ?? ""));
+  // Rubrik-Filter (1.266.1, wie PC 1.0.330): nur, wenn es Rubriken gibt
+  const cats = D.foodCategory.usedCategories([...foods.values()]);
+  const catSelect = cats.length
+    ? `<div class="field"><label for="fdb-cat">Rubrik</label><select id="fdb-cat" data-fdb="category"><option value="">Alle</option>${cats.map((c) => `<option value="${esc(c.name)}" ${c.name === st.category ? "selected" : ""}>${esc(c.name)} (${c.count})</option>`).join("")}<option value="-" ${st.category === "-" ? "selected" : ""}>Ohne Rubrik</option></select></div>`
+    : "";
   return `${X.header("Nutrition")}<main class="wrap">
     ${nutritionTabs("food-db")}
     <section class="card">
       <div class="wo-head"><h3>Lebensmitteldatenbank</h3><span class="tag" id="fdb-count">${entries(rows.length)}</span></div>
-      <div class="field"><label for="fdb-q">Suchen</label><input id="fdb-q" type="search" data-fdb="query" value="${esc(st.query)}" placeholder="Name oder Marke" autocomplete="off"></div>
+      <div class="field"><label for="fdb-q">Suchen</label><input id="fdb-q" type="search" data-fdb="query" value="${esc(st.query)}" placeholder="Name, Marke oder Rubrik" autocomplete="off"></div>
+      ${catSelect}
       <div class="field"><label for="fdb-sort">Sortieren</label><select id="fdb-sort" data-fdb="sort">${N.FOOD_SORTS.map(([v, l]) => `<option value="${v}" ${v === st.sort ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div>
       <label class="goal-check"><input type="checkbox" data-fdb="archived" ${st.archived ? "checked" : ""}> Archivierte anzeigen</label>
       <p class="muted small card__note">Archivierte vom PC kennt das Handy nur, soweit Mahlzeiten sie verwenden. Neue Lebensmittel: Etikett scannen oder Werte selbst eintragen.</p>
@@ -121,7 +127,7 @@ function refreshFoodList() {
   if (!box || !st) return false;
   const db = buildDb();
   const unsent = new Set(Object.values(X.S.food.local.foods).filter((x) => !x.sent).map((x) => x.row.id));
-  const rows = N.foodRows(foodsAll(db), { query: st.query, archived: st.archived, sort: st.sort, usedBy: usedByFood(db), unsent });
+  const rows = N.foodRows(foodsAll(db), { query: st.query, archived: st.archived, sort: st.sort, usedBy: usedByFood(db), unsent }).filter((r) => D.foodCategory.matchesCategory(r.f.category, st.category ?? ""));
   box.innerHTML = foodListHtml(rows, st);
   const tag = document.getElementById("fdb-count");
   if (tag) tag.textContent = entries(rows.length);
@@ -718,6 +724,7 @@ export function nutriDbChange(el) {
   if (el.dataset?.fdb && S.foodDb) {
     if (el.dataset.fdb === "archived") S.foodDb.archived = el.checked;
     else if (el.dataset.fdb === "sort") S.foodDb.sort = el.value;
+    else if (el.dataset.fdb === "category") S.foodDb.category = el.value;
     else return el.dataset.fdb === "query";
     S.foodDb.shown = PAGE;
     X.rerender();

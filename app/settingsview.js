@@ -229,7 +229,7 @@ function profileCard(db) {
     <h3>Profil</h3>
     <div class="prof-photo"><span class="prof-photo__img">${p.photo ? `<img src="${esc(p.photo)}" alt="Profilbild">` : "👤"}</span><div>
       <button class="btn sm" data-act="prof-photo-pick">${p.photo ? "Anderes Bild" : "Profilbild aufnehmen oder wählen"}</button>
-      ${p.photo ? '<button class="linkbtn" data-act="prof-photo-crop">Ausschnitt ändern</button> <button class="linkbtn danger" data-act="prof-photo-remove">Entfernen</button>' : ""}
+      ${p.photo ? '<button class="btn sm ghost" data-act="prof-photo-crop" aria-label="Ausschnitt ändern" title="Ausschnitt ändern">✎</button> <button class="linkbtn danger" data-act="prof-photo-remove">Entfernen</button>' : ""}
     </div></div>
     <div class="field"><label for="prof-name">Name</label><input id="prof-name" data-prof="name" type="text" maxlength="60" autocomplete="off" value="${esc(f.name)}" ${e?.name ? 'aria-invalid="true"' : ""}>${errOf(e, "name")}</div>
     <div class="grid2">
@@ -280,7 +280,7 @@ function mealsCard(db) {
     <ul class="set-list">${rows}${extras}${workout}</ul>
     ${errOf(e, "hidden")}${errOf(e, "extras")}
     <div class="row-actions">
-      <button class="btn sm" data-act="meal-extra-add" ${f.extras.length >= 2 * PS.MAX_MEALS ? "disabled" : ""}>+ Eigene Mahlzeit</button>
+      <button class="btn sm" data-act="meal-extra-add" aria-label="Eigene Mahlzeit hinzufügen" ${f.extras.length >= 2 * PS.MAX_MEALS ? "disabled" : ""}>+ Add</button>
       ${e ? `<button class="btn sm ghost" data-act="meal-discard">Verwerfen</button>` : ""}
     </div>
     ${autoNote("meals", Boolean(e && Object.values(e).some(Boolean)))}

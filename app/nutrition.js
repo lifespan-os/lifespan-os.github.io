@@ -180,7 +180,7 @@ export function searchFoods(catalog, local, query, limit = 30) {
   const words = q.split(/\s+/);
   return foods
     .map((f) => {
-      const hay = norm(`${f.name} ${f.brand ?? ""}`);
+      const hay = norm(`${f.name} ${f.brand ?? ""} ${f.category ?? ""}`);
       if (!words.every((w) => hay.includes(w))) return null;
       const name = norm(f.name);
       return { f, score: (name.startsWith(words[0]) ? 0 : 1) + (local.foods[f.id] ? -1 : 0) };
@@ -222,6 +222,7 @@ export function emptyForm() {
     aminos: {},
     barcode: "",
     notes: "",
+    category: "",
   };
 }
 
@@ -278,6 +279,7 @@ export function foodToForm(food, barcode = "") {
     ),
     barcode,
     notes: food.notes ?? "",
+    category: food.category ?? "",
   };
 }
 
@@ -338,6 +340,9 @@ export function checkForm(f) {
   }
   const notes = f.notes.trim();
   if (notes.length > 1000) errors.notes = "Höchstens 1000 Zeichen.";
+  // Rubrik (1.266.1, wie PC 1.0.330): höchstens 40 Zeichen
+  const category = String(f.category ?? "").replace(/\s+/g, " ").trim();
+  if ([...category].length > 40) errors.category = "Höchstens 40 Zeichen.";
   const code = f.barcode.replace(/[\s-]/g, "");
   if (code && !validBarcode(code)) errors.barcode = "Ungültiger Strichcode (8, 12, 13 oder 14 Ziffern mit Prüfziffer).";
   if (Object.keys(errors).length) return { ok: false, errors };
@@ -362,6 +367,7 @@ export function checkForm(f) {
       ...details,
       aminos: aminosText(aminos),
       notes: notes || null,
+      ...(category ? { category } : {}),
     },
   };
 }
@@ -382,6 +388,8 @@ export function saveFood(catalog, local, form, { uuid, now = new Date() }) {
   const row = {
     id: existing?.id ?? uuid(),
     ...checked.values,
+    // Rubrik gelöscht: leer machen (sonst bleibt die Spalte weg, für ältere PC-Stände)
+    ...(!checked.values.category && existing?.category ? { category: null } : {}),
     // beim Bearbeiten bleibt „archiviert“ erhalten (1.147.0)
     archived: form.id && existing?.archived ? 1 : 0,
     created_at: existing?.created_at ?? iso,
@@ -419,7 +427,7 @@ export function foodRows(foods, { query = "", archived = false, sort = "name", u
     .filter((f) => archived || !f.archived)
     .filter((f) => {
       if (!words.length) return true;
-      const hay = norm(`${f.name} ${f.brand ?? ""}`);
+      const hay = norm(`${f.name} ${f.brand ?? ""} ${f.category ?? ""}`);
       return words.every((w) => hay.includes(w));
     })
     .map((f) => ({ f, used: usedBy.get(f.id) ?? 0, unsent: unsent.has(f.id) }));
@@ -494,11 +502,21 @@ export function addToMeal(catalog, local, { date, mealType, items, time }, { uui
       position: 1000 + meal.items.length,
       created_at: iso,
       updated_at: iso,
+      ...dishColumns(it.dish),
       sent: false,
     });
   }
   meal.sent = false;
   return meal;
+}
+
+/**
+ * Gericht eines Eintrags als Spalten (1.266.1, wie PC 1.0.330, Schema 106): `dish_key`, `dish_name`,
+ * `dish_portions` – nur wenn gesetzt (ältere PC-Stände kennen die Spalten nicht).
+ */
+export function dishColumns(dish) {
+  if (!dish || !dish.key || !String(dish.name ?? "").trim() || !(dish.portions > 0)) return {};
+  return { dish_key: String(dish.key).slice(0, 40), dish_name: [...String(dish.name).trim()].slice(0, 80).join(""), dish_portions: Math.round(dish.portions * 1000) / 1000 };
 }
 
 /**
@@ -1104,7 +1122,7 @@ export function plannedOn(catalog, local, date) {
           const f = foods.get(it.food_id);
           if (!f) return [];
           const n = nutrientsFor(f, it.amount);
-          return [{ id: it.id, foodId: it.food_id, foodName: f.name, basisUnit: f.basis_unit ?? "g", amount: it.amount, energyKcal: n.kcal, proteinG: n.protein, carbsG: n.carbs, fatG: n.fat }];
+          return [{ id: it.id, foodId: it.food_id, foodName: f.name, basisUnit: f.basis_unit ?? "g", amount: it.amount, energyKcal: n.kcal, proteinG: n.protein, carbsG: n.carbs, fatG: n.fat, dish: it.dish_key ? { key: it.dish_key, name: it.dish_name, portions: Number(it.dish_portions) } : null }];
         });
       const sum = (k) => its.reduce((s, i) => s + i[k], 0);
       return {
@@ -1162,7 +1180,7 @@ export function savePlanned(catalog, local, input, { uuid, now = new Date() }) {
   }
   p.row = { ...p.row, date: input.date, meal_type: type, name, time, updated_at: iso };
   for (const it of items) {
-    p.items.push({ id: uuid(), planned_meal_id: p.row.id, food_id: it.foodId, amount: Math.round(it.amount * 10) / 10, position: p.items.length, created_at: iso, updated_at: iso });
+    p.items.push({ id: uuid(), planned_meal_id: p.row.id, food_id: it.foodId, amount: Math.round(it.amount * 10) / 10, position: p.items.length, created_at: iso, updated_at: iso, ...dishColumns(it.dish) });
   }
   p.sent = false;
   return p;
@@ -1223,7 +1241,7 @@ export function deletePlanned(catalog, local, id, now = new Date()) {
 export function confirmPlanned(catalog, local, id, { time = null, uuid, now = new Date() }) {
   const plan = plannedOn(catalog, local, plannedEntry(catalog, local, id)?.row.date ?? "").find((p) => p.id === id);
   if (!plan) throw new Error("Die geplante Mahlzeit gibt es nicht mehr.");
-  const meal = addToMeal(catalog, local, { date: plan.date, mealType: plan.key, items: plan.items.map((i) => ({ foodId: i.foodId, amount: i.amount })), time: time || plan.time }, { uuid, now });
+  const meal = addToMeal(catalog, local, { date: plan.date, mealType: plan.key, items: plan.items.map((i) => ({ foodId: i.foodId, amount: i.amount, dish: i.dish ?? null })), time: time || plan.time }, { uuid, now });
   deletePlanned(catalog, local, id, now);
   return meal;
 }

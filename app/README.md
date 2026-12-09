@@ -3721,3 +3721,18 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Gramm in Prime-Kernwerten (`primecore.js`) und Verbindungen (`connMicro`), Hinweis „Gestern … g Alkohol“ auf der
   Startkarte im Training ab 20 g (`training.js`).
 - `sw.js` 1.266.0.
+
+## Version 1.266.1 (09.12.2026): Gericht als eine Zeile, Rubriken, Vorschlag A (wie PC 1.0.330)
+
+- **Gericht als eine Zeile** (`mealplate.js`): Ein Gericht aus der Suche liegt als eine Zeile auf dem Teller
+  (`plt-dishrow`, Etikett „Gericht · Mahlzeit“), Zutaten zugeklappt (`plt-dish-toggle`), Portionen rechnen alle
+  Zutaten und Supplemente um, „Als einzelne Zeilen eintragen“ (`plt-dish-loose`), „✕“ entfernt das Gericht. Die
+  Gruppe geht mit `dish_key`/`dish_name`/`dish_portions` an den PC (`nutrition.dishColumns`, `supplements.js`,
+  geplante Mahlzeiten in `diaryactions.js`, Gerichte in `recipesui.js`).
+- **Rubriken** (`food.category`): Feld „Rubrik“ im Lebensmittel-Formular (`food.js`, Vorschläge über
+  `D.foodCategory`), Etikett in der Suche statt „Mahlzeit“, Suche findet die Rubrik, Filter „Rubrik“ in der
+  Lebensmitteldatenbank (`nutridb.js`). Hersteller-Pakete (`vendor.js`) und Datenbank-Dateien (`catalogfile.js`)
+  übernehmen die Rubrik.
+- **Vorschlag A**: „+ Add“ (eigene Mahlzeit, Einschränkung), „✎“ für „Ausschnitt ändern“; Import/Export
+  (`main.transfer-page`) mit gleich großen Knöpfen, „Maschinen-Datei importieren …“.
+- Test `dish.test.mjs`; `sw.js` 1.266.1.

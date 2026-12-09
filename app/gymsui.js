@@ -907,7 +907,7 @@ function editorHtml(d) {
     <div class="gym-head">${photoHtml(d, "gym-photo gym-photo--large")}<div>
       <label class="btn sm" for="ge-photo">${d.photo ? "Anderes Foto" : "Foto aufnehmen oder wählen"}</label>
       <input id="ge-photo" type="file" accept="image/*" data-gym="photo" data-autosave-skip hidden>
-      ${d.photo ? '<button class="linkbtn" data-act="gym-photo-crop">Ausschnitt ändern</button> <button class="linkbtn" data-act="gym-photo-remove" data-autosave-click>Foto entfernen</button>' : ""}
+      ${d.photo ? '<button class="btn sm ghost" data-act="gym-photo-crop" aria-label="Ausschnitt ändern" title="Ausschnitt ändern">✎</button> <button class="linkbtn" data-act="gym-photo-remove" data-autosave-click>Foto entfernen</button>' : ""}
       <p class="muted small">Du wählst den Ausschnitt; das Bild wird verkleinert gespeichert.</p>
       ${err.photo ? `<p class="warn small">${esc(err.photo)}</p>` : ""}
     </div></div>

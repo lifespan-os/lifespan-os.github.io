@@ -410,8 +410,10 @@ async function logRecipe(id) {
   const opts = { uuid: () => X.uuid(), now: new Date() };
   try {
     let mealId = null;
+    // als ein Gericht (1.266.1, wie PC 1.0.330): eine Zeile im Mahlzeit-Editor
+    const dish = { key: X.uuid(), name: r.name, portions: Number(portion.count) > 0 ? Number(portion.count) : 1 };
     if (portion.items.length) {
-      const meal = N.addToMeal(S.catalog, S.food.local, { date: l.date, mealType: l.mealType, items: portion.items }, opts);
+      const meal = N.addToMeal(S.catalog, S.food.local, { date: l.date, mealType: l.mealType, items: portion.items.map((i) => ({ ...i, dish })) }, opts);
       mealId = meal.row.id;
     } else {
       mealId = N.ensureMeal(S.catalog, S.food.local, l.date, l.mealType, opts);
@@ -420,7 +422,7 @@ async function logRecipe(id) {
     // Supplemente des Gerichts als Einnahme zur Mahlzeit (wie PC 1.0.200)
     let withSupps = false;
     if (portion.supplements.length && mealId) {
-      const draft = { ...SP.emptyDraft(l.date, `meal:${mealId}`, ""), items: portion.supplements.map((x) => ({ id: null, supplementId: x.supplementId, amount: x.amount })) };
+      const draft = { ...SP.emptyDraft(l.date, `meal:${mealId}`, ""), items: portion.supplements.map((x) => ({ id: null, supplementId: x.supplementId, amount: x.amount, dish })) };
       SP.saveIntake(buildDb(), S.supp, draft, { ...opts, timingLabel: N.mealLabel(l.mealType), ensureMeal: (d, t) => N.ensureMeal(S.catalog, S.food.local, d, t, opts) });
       await X.store.set("supp", S.supp);
       withSupps = true;

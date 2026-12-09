@@ -4387,3 +4387,21 @@ html[data-arranging] .card-collapse { display: none; }
 .alc-widget { border-top-color: var(--body); }
 .start-card__alcohol { margin: 6px 0 0; }
 .start-chip--alcohol { display: inline-block; background: var(--surface-2); color: var(--fg); border: 1px solid var(--line); }
+
+/* Gericht als eine Zeile, Zutaten aufklappbar (1.266.1, wie PC 1.0.330) */
+.plt-tag--dish { color: #9a6210; background: var(--surface-2); }
+html[data-theme="dark"] .plt-tag--dish { color: #e0aa55; }
+.plt-dishrow { border-bottom: 1px solid var(--line); }
+.plt-row--dish { border-bottom: 0; }
+.plt-dish__toggle { display: inline-flex; align-items: center; gap: 4px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.plt-dish__chev { display: inline-block; color: var(--muted); transition: transform .15s ease; }
+.plt-dish__toggle[aria-expanded="true"] .plt-dish__chev { transform: rotate(90deg); }
+.plt-dish__members { list-style: none; margin: 0 0 8px 12px; padding: 0 0 0 10px; border-left: 2px solid var(--line); }
+.plt-row--sub { padding: 6px 0; font-size: .92rem; }
+.plt-row--sub:last-of-type { border-bottom: 0; }
+.plt-dish__actions { padding: 6px 0 0; }
+/* Rubrik eines Lebensmittels (1.266.1) */
+.food-category { color: #9a6210; }
+html[data-theme="dark"] .food-category { color: #e0aa55; }
+/* Import/Export nach Vorschlag A (1.266.1): alle Knöpfe der Seite gleich groß */
+.transfer-page .card .btn:not(.linkbtn) { width: 100%; min-height: 52px; }

@@ -421,7 +421,7 @@ export function trainingProfileCard(db) {
     <div class="grid2">${D.muscleMapAll.MUSCLE_GROUPS.map((g) => select(`tp-prio-${esc(g.id)}`, `data-tp-prio="${esc(g.id)}"`, g.label, f.priorities[g.id] ?? "", prio, "normal")).join("")}</div>
     <h4 class="logs-sub">Verletzungen und Einschränkungen</h4>
     ${limits || `<p class="muted small">Keine eingetragen.</p>`}
-    <button type="button" class="btn block" data-act="tp-limit-add" data-autosave-skip>Einschränkung hinzufügen</button>
+    <button type="button" class="btn block" data-act="tp-limit-add" data-autosave-skip aria-label="Einschränkung hinzufügen">+ Add</button>
     <h4 class="logs-sub">Ausgeschlossene Übungen</h4>
     <div class="field"><label for="tp-exclude">Übung ausschließen</label><select id="tp-exclude" data-tp="exclude" ${selectable.length ? "" : "disabled"}><option value="">${selectable.length ? "Übung wählen …" : "keine weiteren Übungen"}</option>${selectable.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select></div>
     ${

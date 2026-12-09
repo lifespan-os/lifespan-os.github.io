@@ -59,6 +59,8 @@ export function buildCatalogFile(kind, db, nutrients, now = new Date()) {
         portionName: opt(f.portion_name),
         portionAmount: opt(f.portion_amount),
         notes: opt(f.notes),
+        // Rubrik (1.266.1, wie PC 1.0.330)
+        ...(f.category ? { category: f.category } : {}),
         archived: !!f.archived,
       }));
     if (!file.foods.length) throw new Error("Die Lebensmitteldatenbank enthält noch keine Einträge.");
@@ -127,7 +129,7 @@ export function parseCatalogFile(content, kind) {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const norm = (s) => String(s ?? "").trim().toLowerCase();
-const FOOD_COLS = ["name", "brand", "basis_unit", "energy_kcal", "protein_g", "carbs_g", "fat_g", "fiber_g", "sugar_g", "saturated_fat_g", "salt_g", "caffeine_mg", "mono_fat_g", "poly_fat_g", "trans_fat_g", "starch_g", "water_g", "aminos", "portion_name", "portion_amount", "notes"];
+const FOOD_COLS = ["name", "brand", "basis_unit", "energy_kcal", "protein_g", "carbs_g", "fat_g", "fiber_g", "sugar_g", "saturated_fat_g", "salt_g", "caffeine_mg", "mono_fat_g", "poly_fat_g", "trans_fat_g", "starch_g", "water_g", "aminos", "portion_name", "portion_amount", "notes", "category"];
 const SUPP_COLS = ["name", "unit", "notes", "manufacturer", "serving_amount", "daily_dose"];
 const same = (a, b) => (a ?? null) === (b ?? null) || (typeof a === "number" && typeof b === "number" && Math.abs(a - b) < 1e-9);
 

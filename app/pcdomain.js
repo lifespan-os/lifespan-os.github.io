@@ -1606,6 +1606,7 @@ __export(workoutTimeline_exports, {
   WORKOUT_TARGET_LIMITS: () => WORKOUT_TARGET_LIMITS,
   addHintOff: () => addHintOff,
   addSkip: () => addSkip,
+  afterText: () => afterText,
   changedSlots: () => changedSlots,
   durationText: () => durationText,
   hintOffKey: () => hintOffKey,
@@ -1971,6 +1972,9 @@ function durationText(min2) {
   if (min2 % 60 === 0) return min2 === 60 ? "1 Stunde" : `${min2 / 60} Stunden`;
   return `${min2} Minuten`;
 }
+function afterText(min2) {
+  return min2 === 60 ? "in der Stunde" : `in den ${durationText(min2)}`;
+}
 var eats = (e) => (e.kind === "meal" || e.kind === "planned") && e.kcal > 0;
 function preFueled(bar, entries, r2 = DEFAULT_RESOLVED) {
   return entries.some((e) => {
@@ -2001,7 +2005,7 @@ function postFuel(bar, entries, r2 = DEFAULT_RESOLVED) {
 function trainingHints(bars, entries, nowMinute, future, r2 = DEFAULT_RESOLVED) {
   const out = [];
   const pre = `${r2.preLight[0]}\u2013${r2.preLight[1]} Minuten`;
-  const win = durationText(r2.windowMin);
+  const after = afterText(r2.windowMin);
   const goal = `Kohlenhydrate (ab ${r2.carbsG} g) und Protein (ab ${r2.proteinG} g)`;
   for (const bar of bars) {
     if (!bar.intense) continue;
@@ -2022,7 +2026,7 @@ function trainingHints(bars, entries, nowMinute, future, r2 = DEFAULT_RESOLVED) 
         barKey: bar.key,
         type: "post",
         minute: bar.to + 20,
-        text: endAhead ? `Post-Workout anlegen: in den ${win} danach vor allem ${goal}.` : `Nach dem Training fehlt ein Post-Workout: in den ${win} danach vor allem ${goal}.`
+        text: endAhead ? `Post-Workout anlegen: ${after} danach vor allem ${goal}.` : `Nach dem Training fehlt ein Post-Workout: ${after} danach vor allem ${goal}.`
       });
       continue;
     }
@@ -31888,6 +31892,7 @@ function recipeFromPlate(name, portions, items, supplements) {
 }
 var PLATE_TAGS = {
   meal: "Mahlzeit",
+  dish: "Gericht \xB7 Mahlzeit",
   quick: "Schnelleintrag \xB7 Mahlzeit",
   supplement: "Supplement",
   caffeine: "Koffein"
@@ -44837,6 +44842,39 @@ var APP_FAQ = [
     question: "Was passiert, wenn ich auf einen Reiter klicke, der schon offen ist?",
     answer: "Seit 1.0.328 gilt: Ein Klick auf einen Reiter oder Unterreiter f\xFChrt immer direkt auf diesen Reiter zur\xFCck, auch wenn er schon offen ist. Alles, was gerade offen ist \u2013 eine Bearbeitung, eine Detailansicht, eine Auswahl oder ein aufgeklapptes Formular \u2013, wird abgebrochen; nicht Gespeichertes geht dabei verloren. Ein Klick auf den schon offenen Bereich im Men\xFC \xF6ffnet den ersten Reiter des Bereichs. Am PC und am Handy gleich.",
     keywords: ["reiter", "tab", "zur\xFCck", "abbrechen", "neu laden", "zur\xFCcksetzen", "men\xFC"]
+  },
+  {
+    id: "gericht-als-eine-zeile",
+    area: "Ern\xE4hrung",
+    device: "beide",
+    question: "Warum steht ein Gericht unter \u201EWird eingetragen\u201C nur als eine Zeile?",
+    answer: "Seit 1.0.330 legt die App ein Gericht als eine Zeile auf den Teller (Etikett \u201EGericht \xB7 Mahlzeit\u201C) \u2013 mit Zahl der Zutaten, N\xE4hrwerten, Portionen und kcal. Die Zutaten sind zugeklappt; der Pfeil vor dem Namen klappt sie auf, dort \xE4nderst du Mengen einzeln. \xC4nderst du die Portionen, rechnet die App alle Zutaten und Supplemente des Gerichts im selben Verh\xE4ltnis um. \u201EAls einzelne Zeilen eintragen\u201C l\xF6st das Gericht auf, \u201E\xD7\u201C entfernt es. Die Gruppe bleibt beim Speichern erhalten. Am PC und am Handy gleich.",
+    keywords: [
+      "gericht",
+      "rezept",
+      "zutaten",
+      "aufklappen",
+      "zuklappen",
+      "portionen",
+      "eine zeile",
+      "wird eingetragen"
+    ]
+  },
+  {
+    id: "rubriken-lebensmittel",
+    area: "Ern\xE4hrung",
+    device: "beide",
+    question: "Wie ordne ich Lebensmittel einer Rubrik wie \u201EGew\xFCrze\u201C zu?",
+    answer: "Seit 1.0.330 hat das Formular eines Lebensmittels das Feld \u201ERubrik\u201C (z. B. Gew\xFCrze, Kr\xE4uter, \xD6le, Saucen; Vorschl\xE4ge aus den vorhandenen Rubriken, h\xF6chstens 40 Zeichen). In der Suche steht die Rubrik als Etikett vor dem Namen, und die Suche nach dem Wort der Rubrik findet alle ihre Lebensmittel. Unter Nutrition \u2192 Datenbanken \u2192 Lebensmitteldatenbank filtert \u201ERubrik\u201C die Liste. Hersteller-Pakete bringen ihre Rubriken mit. Am PC und am Handy gleich.",
+    keywords: [
+      "rubrik",
+      "kategorie",
+      "gew\xFCrze",
+      "kr\xE4uter",
+      "gruppe",
+      "lebensmitteldatenbank",
+      "filter"
+    ]
   },
   {
     id: "split-meal",
@@ -65456,6 +65494,7 @@ __export(mealSplit_exports, {
   clampPct: () => clampPct,
   nextSplitMealName: () => nextSplitMealName,
   splitAmount: () => splitAmount,
+  splitDish: () => splitDish,
   splitMealNumber: () => splitMealNumber,
   splitShares: () => splitShares,
   splitValues: () => splitValues,
@@ -65510,6 +65549,17 @@ function splitShares(keys, checked, master, overrides) {
   return out;
 }
 var validSplitTime = (time2) => /^([01]\d|2[0-3]):[0-5]\d$/.test(time2.trim());
+function splitDish(dish, pct2) {
+  if (!dish) return { part: null, rest: null };
+  const p = clampPct(pct2) / 100;
+  const round16 = (v) => Math.round(v * 1e3) / 1e3;
+  const partPortions = round16(dish.portions * p);
+  const restPortions = round16(dish.portions - partPortions);
+  return {
+    part: partPortions > 0 ? { key: `${dish.key}-s`, name: dish.name, portions: partPortions } : null,
+    rest: restPortions > 0 ? { ...dish, portions: restPortions } : null
+  };
+}
 
 // src/domain/workoutDayGroups.ts
 var workoutDayGroups_exports = {};
@@ -65851,6 +65901,63 @@ var ALCOHOL_EFFECTS = [
   }
 ];
 var ALCOHOL_SOURCES = "Quellen: Gardiner u. a. 2025 (Sleep Med Rev, Meta-Analyse Alkohol und Schlaf); Ebrahim u. a. 2013 (Alcohol Clin Exp Res); Pietil\xE4 u. a. 2018 (JMIR Ment Health, 4.098 Personen); PLOS Digital Health 2026 (20.968 Personen, Wearables); Parr u. a. 2014 (PLoS One); Haugvad u. a. 2014 (Med Sci Sports Exerc); Burke u. a. 2003 (J Appl Physiol); Suter u. a. 1992 (N Engl J Med); Hobson und Maughan 2010 (Alcohol Alcohol); Wijnen u. a. 2016 (Front Nutr); AHA/Hypertension 2023 (Blutdruck); WHO 2023 (Lancet Public Health). Watson u. a. 1980 (K\xF6rperwasser).";
+
+// src/domain/foodCategory.ts
+var foodCategory_exports = {};
+__export(foodCategory_exports, {
+  CATEGORY_MAX: () => CATEGORY_MAX,
+  FOOD_CATEGORIES: () => FOOD_CATEGORIES,
+  categoryChoices: () => categoryChoices,
+  cleanCategory: () => cleanCategory,
+  matchesCategory: () => matchesCategory,
+  usedCategories: () => usedCategories
+});
+var CATEGORY_MAX = 40;
+var FOOD_CATEGORIES = [
+  "Gew\xFCrze",
+  "Kr\xE4uter",
+  "Gew\xFCrzmischungen",
+  "Salz & Pfeffer",
+  "W\xFCrzmittel",
+  "Essige",
+  "Crema di Aceto",
+  "\xD6le",
+  "Saucen",
+  "Suppen",
+  "S\xFC\xDFes & Backen",
+  "Chutneys",
+  "Funktionelle Produkte",
+  "Pilze"
+];
+function cleanCategory(text3) {
+  const t = String(text3 ?? "").replace(/\s+/g, " ").trim();
+  return t === "" ? null : [...t].slice(0, CATEGORY_MAX).join("");
+}
+function categoryChoices(foods) {
+  const seen = /* @__PURE__ */ new Map();
+  for (const c of FOOD_CATEGORIES) seen.set(c.toLocaleLowerCase("de-DE"), c);
+  for (const f of foods) {
+    const c = cleanCategory(f.category);
+    if (c && !seen.has(c.toLocaleLowerCase("de-DE"))) seen.set(c.toLocaleLowerCase("de-DE"), c);
+  }
+  const known = new Set(FOOD_CATEGORIES);
+  const own = [...seen.values()].filter((c) => !known.has(c)).sort((a2, b) => a2.localeCompare(b, "de"));
+  return [...FOOD_CATEGORIES, ...own];
+}
+function usedCategories(foods) {
+  const m = /* @__PURE__ */ new Map();
+  for (const f of foods) {
+    const c = cleanCategory(f.category);
+    if (c) m.set(c, (m.get(c) ?? 0) + 1);
+  }
+  return [...m.entries()].map(([name, count2]) => ({ name, count: count2 })).sort((a2, b) => a2.name.localeCompare(b.name, "de"));
+}
+function matchesCategory(category, filter) {
+  if (filter === "") return true;
+  const c = cleanCategory(category);
+  if (filter === "-") return c === null;
+  return c !== null && c.toLocaleLowerCase("de-DE") === filter.toLocaleLowerCase("de-DE");
+}
 export {
   AKH_REFERENCES,
   ANS_INFO,
@@ -66012,6 +66119,7 @@ export {
   fileStem,
   firstPage,
   foodCaffeine_exports as foodCaffeine,
+  foodCategory_exports as foodCategory,
   foodWater,
   formatAmount,
   formatDate,

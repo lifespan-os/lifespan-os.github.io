@@ -25,7 +25,7 @@ export function functionGuides() {
     [M.sitReach]: {
       src: "icons/funktionstest-sit-and-reach.webp",
       title: "Sit-and-Reach",
-      alt: "Sit-and-Reach: im Langsitz an der Messbox nach vorn reichen, Zentimeter ab Fußsohle, vor den Sohlen negativ, bester von drei Versuchen",
+      alt: "Sit-and-Reach: im Langsitz an der Messbox nach vorn reichen, abgelesen am Kasten mit den Fußsohlen bei 26 cm, bester von zwei Versuchen",
     },
   };
 }

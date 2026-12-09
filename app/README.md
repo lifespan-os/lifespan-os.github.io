@@ -3681,3 +3681,9 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   (`body.js` `viewBodyMetric`): Vorschau über die ganze Breite. Antippen öffnet die Grafik groß mit Zoom
   (`openImageZoom`, Aktion `ft-guide` in `appactions.js`).
 - `sw.js` 1.263.0.
+
+## Version 1.264.0 (09.12.2026): Sit-and-Reach-Grafik passend zur Messung (wie PC 1.0.327)
+
+- `icons/funktionstest-sit-and-reach.webp` neu: Skala und Texte wie die Normwerte der App (am Kasten abgelesen,
+  Fußsohlen bei 26 cm, bester von zwei Versuchen) statt „cm ab Fußsohle“; Bildbeschreibung in `functionguide.js`.
+- `sw.js` 1.264.0.

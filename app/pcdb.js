@@ -117,6 +117,8 @@ export const KEEP_TABLES = [
   "recipe_supplement",
   // seit 1.213.0 (PC-Schema 95): Superhuman → Zyklus
   "cycle_day",
+  // Spiroergometrie (1.262.0, wie PC 1.0.325)
+  "spiro_test",
 ];
 
 /** Einstellungen, die die Ansichten brauchen (keine Strichcodes). */

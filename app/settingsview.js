@@ -343,23 +343,27 @@ function methodsCard(db) {
   const cur = PS.parseMethods(setting(db, "measurement_methods"));
   const f = S.setMethods ?? { list: cur, errors: null };
   const e = f.errors;
+  // 1.262.0 (wie PC 1.0.325, Vorschlag A des Nutzers): je Thema eine Zeile mit Chips und „+ Add“
   const topics = PS.METHOD_TOPICS.map(([k, label]) => {
     const items = f.list[k] ?? [];
-    return `<details class="set-topic" ${S.setMethodsOpen === k || (e && Object.keys(e).some((x) => x === k || x.startsWith(`${k}.`))) ? "open" : ""}>
-      <summary><b>${esc(label)}</b> <span class="muted small">${items.length ? esc(items.join(", ")) : "keine"}</span></summary>
-      <ul class="set-list">${items
-        .map(
-          (m, i) => `<li class="set-meal"><button class="btn sm ghost danger" data-act="method-del" data-arg="${k}.${i}" aria-label="Methode entfernen">✕</button>
-          <div class="field"><input data-method="${k}.${i}" type="text" maxlength="40" value="${esc(m)}" aria-label="${esc(label)} ${i + 1}" ${e?.[`${k}.${i}`] ? 'aria-invalid="true"' : ""}>${errOf(e, `${k}.${i}`)}</div></li>`,
-        )
-        .join("")}</ul>${errOf(e, k)}
-      <button class="btn sm" data-act="method-add" data-arg="${k}" ${items.length >= 30 ? "disabled" : ""}>+ Methode</button>
-    </details>`;
+    const chips = items
+      .map((m, i) => {
+        const err = e?.[`${k}.${i}`];
+        if (!m || err) {
+          return `<span class="method-add"><input data-method="${k}.${i}" type="text" maxlength="40" value="${esc(m)}" placeholder="Neue Methode" aria-label="${esc(label)}: neue Methode" ${err ? 'aria-invalid="true"' : ""} ${!m ? "autofocus" : ""}><button class="method-chip__del" data-act="method-del" data-arg="${k}.${i}" aria-label="${m ? `${esc(m)} entfernen` : "Abbrechen"}">✕</button></span>${errOf(e, `${k}.${i}`)}`;
+        }
+        return `<span class="method-chip">${esc(m)}<button class="method-chip__del" data-act="method-del" data-arg="${k}.${i}" aria-label="${esc(m)} entfernen">✕</button></span>`;
+      })
+      .join("");
+    const adding = items.some((m) => !m);
+    return `<li class="method-row"><span class="method-row__label">${esc(label)}</span><div class="method-row__values">${chips}${
+      adding || items.length >= 30 ? "" : `<button class="method-add-chip" data-act="method-add" data-arg="${k}" aria-label="${esc(label)}: Methode hinzufügen">+ Add</button>`
+    }${errOf(e, k)}</div></li>`;
   }).join("");
   return `<section class="card" id="set-methods">
     <h3>Messmethoden</h3>
-    <p class="muted small card-info">Je Thema die Methoden, die du beim Erfassen wählst (z. B. Waage, Maßband, Polar) – höchstens 30, je bis 40 Zeichen.</p>
-    ${topics}
+    <p class="muted small card-info">Je Thema die Methoden, die du beim Erfassen wählst (z. B. Waage, Maßband, Polar) – höchstens 30, je bis 40 Zeichen. „+ Add“ öffnet ein kleines Feld in der Zeile; gespeichert wird beim Verlassen des Felds.</p>
+    <ul class="method-rows">${topics}</ul>
     ${e ? `<div class="row-actions"><button class="btn sm ghost" data-act="method-discard">Verwerfen</button></div>` : ""}
     ${autoNote("methods", Boolean(e && Object.values(e).some(Boolean)))}
     ${syncNote}

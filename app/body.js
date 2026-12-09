@@ -8,6 +8,7 @@ import * as BP from "./bodyparity.js";
 import * as D from "./pcdomain.js";
 import { appDay } from "./appday.js";
 import { longevityTabHtml } from "./longevityview.js";
+import { spiroCardHtml } from "./spiroview.js";
 import { protocolsTabHtml } from "./protocolsview.js";
 import { dotHtml, openTabsOf } from "./openitems.js";
 import { autoAttrs, autoSaveHtml } from "./autosave.js";
@@ -217,6 +218,8 @@ export function viewBody() {
           : isPrime() && X.S.catalog?.body
             ? dashboardTabHtml({ only: D.appMode.PRIME_BODY_METRICS, title: "Gewicht, Körperfett, Taille" })
             : longevityTabHtml();
+      // Spiroergometrie (1.262.0, wie PC 1.0.325): im Überblick, auch in Prime
+      if (tab === "overview") body += spiroCardHtml();
     } catch (e) {
       console.error(e);
       body = `<section class="card"><p class="warn">Der Reiter konnte nicht angezeigt werden: ${esc(e.message)}</p></section>`;

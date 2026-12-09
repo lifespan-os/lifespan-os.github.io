@@ -357,7 +357,24 @@ input, textarea, select { font-size: max(16px, 1em); }
   --c-protein: #2B59C3; --c-carbs: #9A6210; --c-fat: #1E7A72; --c-nutrition: #9A6210;
   --c-water: #1F6E9C; --c-water-soft: #D6ECF8; --c-success: #1D7048; --c-danger: #B42318;
   --c-sunken: #F5F7FA;
+  /* Herzfrequenz-Zonen 1–5 wie am PC (tokens.ts zone1–zone5, 1.262.0) */
+  --zone1: #6FA8DC; --zone2: #57BB8A; --zone3: #F1C232; --zone4: #E69138; --zone5: #CC4125;
 }
+/* Training der Uhr (1.262.0): Zonenbänder hinter dem Verlauf, Energiequellen wie am PC */
+.pc-chart .hr-band { fill-opacity: .28; }
+.hr-band--z1 { fill: var(--zone1); } .hr-band--z2 { fill: var(--zone2); } .hr-band--z3 { fill: var(--zone3); }
+.hr-band--z4 { fill: var(--zone4); } .hr-band--z5 { fill: var(--zone5); }
+.energy-split { gap: 2px; }
+.energy-split .goal-bar__fill { flex: 0 1 0; min-width: 3px; }
+.energy-split__seg--carbs { background: var(--c-carbs); }
+.energy-split__seg--protein { background: var(--c-protein); }
+.energy-split__seg--fat { background: var(--c-fat); }
+.energy-parts .energy-parts__item { border-left: 4px solid var(--line); }
+.energy-parts span, .watch-ex__stats span { overflow-wrap: normal; -webkit-hyphens: manual; hyphens: manual; }
+.watch-ex__stats b { font-size: 1.05rem; }
+.energy-parts__item--carbs { border-left-color: var(--c-carbs) !important; }
+.energy-parts__item--protein { border-left-color: var(--c-protein) !important; }
+.energy-parts__item--fat { border-left-color: var(--c-fat) !important; }
 .tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
 .tabs::-webkit-scrollbar { display: none; }
 .tab { flex: none; min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font-weight: 600; font-size: .9rem; }
@@ -1401,6 +1418,19 @@ main[data-day-swipe] { touch-action: pan-y pinch-zoom; }
 .set-rem .toggle .small { color: var(--muted); }
 .set-rem input[type="time"] { width: 7.2em; flex: none; }
 .set-topic { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+/* Messmethoden als Zeilen (1.262.0, wie PC 1.0.325): Beschriftung oben, darunter Chips und „+ Add“ */
+.method-rows { list-style: none; margin: 0; padding: 0; }
+.method-row { display: grid; gap: 6px; padding: 10px 0; border-top: 1px solid var(--line); }
+.method-row:first-child { border-top: 0; }
+.method-row__label { font-weight: 600; font-size: .95rem; }
+.method-row__values { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.method-row__values .field-error { flex-basis: 100%; margin: 0; }
+.method-chip { display: inline-flex; align-items: center; gap: 2px; padding: 3px 4px 3px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); font-size: .88rem; }
+.method-chip__del { display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font-size: .8rem; }
+.method-add-chip { display: inline-flex; align-items: center; min-height: 34px; padding: 3px 12px; border: 1px dashed var(--muted); border-radius: 999px; background: transparent; color: var(--muted); font-size: .88rem; font-weight: 600; }
+.method-add { display: inline-flex; align-items: center; padding: 1px 4px; border: 1px solid var(--orange); border-radius: 999px; }
+.method-add input { width: 11rem; min-width: 0; min-height: 32px; padding: 2px 8px; border: 0; background: transparent; font-size: .9rem; }
+html[data-theme="dark"] .method-add input[type="text"] { background: transparent; }
 .set-topic summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
 .set-topic[open] { display: grid; gap: 8px; }
 .account-rename { display: grid; gap: 6px; }
@@ -4278,3 +4308,19 @@ html[data-arranging] .card-collapse { display: none; }
 .prime-core__scale-label { flex-basis: 100%; font-weight: 600; }
 .prime-core__scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; flex: 1 1 100%; }
 .prime-core__error { margin: 0; color: var(--danger); }
+/* Spiroergometrie (1.262.0, wie PC 1.0.325) */
+.spiro-stats { margin: 8px 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.spiro-stats b { font-size: 1.02rem; }
+.spiro-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: 8px 10px; }
+.spiro-import { display: grid; gap: 8px; padding: 10px 12px; margin-bottom: 8px; background: var(--surface-2); border-radius: 12px; }
+.spiro-preview { display: grid; gap: 6px; padding: 10px; border: 1px solid var(--orange); border-radius: 12px; background: var(--surface); }
+.spiro-preview ul { margin: 0; padding-left: 18px; max-height: 200px; overflow: auto; }
+.spiro-stages { border-collapse: collapse; font-size: .85rem; }
+.spiro-stages th { font-size: .72rem; color: var(--muted); font-weight: 600; text-align: right; padding: 2px 4px; white-space: nowrap; }
+.spiro-stages td { padding: 2px 3px; }
+.spiro-stages input { width: 4.6rem; min-height: 34px; padding: 4px 6px; text-align: right; }
+.spiro-zones { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.spiro-zone { padding: 3px 10px; background: var(--surface-2); border: 1px solid var(--line); border-left-width: 4px; font-size: .85rem; white-space: nowrap; }
+.spiro-actions { flex-wrap: wrap; align-items: center; }
+.spiro-list .is-current { background: var(--surface-2); }
+.energy-curve-legend .swatch { margin-right: 2px; }

@@ -520,7 +520,13 @@ function buildReport(analytes, draws) {
   // Messungen der Uhr und Blutzucker (1.45.0)
   const w = wearableOf(X.S.catalog);
   const wearable = { sleep: w.sleep, recovery: w.recovery, glucose: GLD.allReadings(X.S.catalog, X.S.glucose) };
-  return D.doctorReport.buildDoctorReport({ from: r.from, to: r.to, data, draws, analytes, hrt, profile: profileOf(), today: today(), wearable });
+  let spiro = [];
+  try {
+    spiro = H.spiroOf(X.S.catalog, X.S.health);
+  } catch {
+    spiro = [];
+  }
+  return D.doctorReport.buildDoctorReport({ from: r.from, to: r.to, data, draws, analytes, hrt, profile: profileOf(), today: today(), wearable, spiro });
 }
 
 function reportTab({ analytes, draws }) {
@@ -532,7 +538,7 @@ function reportTab({ analytes, draws }) {
   void draws;
   return `<section class="card">
       <h3>Bericht für den Arzttermin</h3>
-      <p class="card__note">Knapp und tabellarisch: Laborwerte mit Referenzbereich und Vorwert, Vitalwerte, Gewicht und Körper, Messungen der Uhr und Blutzucker${secret ? ", auf Wunsch Hormontherapie mit Wirkstoffspiegel" : ""}, Training und Schlaf im gewählten Zeitraum. Das PDF entsteht hier auf dem Handy und verlässt es nur, wenn du es weitergibst.</p>
+      <p class="card__note">Knapp und tabellarisch: Laborwerte mit Referenzbereich und Vorwert, Vitalwerte, Gewicht und Körper, Messungen der Uhr und Blutzucker${secret ? ", auf Wunsch Hormontherapie mit Wirkstoffspiegel" : ""}, Training und Schlaf im gewählten Zeitraum, dazu die letzte Spiroergometrie. Das PDF entsteht hier auf dem Handy und verlässt es nur, wenn du es weitergibst.</p>
       <div class="lab-row__grid">
         <div class="field"><label for="doc-from">Von</label><input id="doc-from" type="date" data-doc="from" value="${esc(r.from)}"></div>
         <div class="field"><label for="doc-to">Bis</label><input id="doc-to" type="date" data-doc="to" value="${esc(r.to)}"></div>
@@ -551,6 +557,7 @@ function reportTab({ analytes, draws }) {
         <li>${rep.drawCount} ${rep.drawCount === 1 ? "Blutabnahme" : "Blutabnahmen"}, ${rep.labs.length} Laborwerte, davon ${rep.flagged.length} außerhalb des Referenzbereichs</li>
         <li>${rep.vitals.length} Vitalwerte, ${rep.body.length} Körperwerte mit Messungen im Zeitraum</li>
         ${(rep.measured?.length || rep.glucose) ? `<li>${rep.measured?.length ? `${rep.measured.length} Messungen der Uhr` : ""}${rep.measured?.length && rep.glucose ? " · " : ""}${rep.glucose ? `Blutzucker: ${rep.glucose.count} Werte, ${D.formatNumber(rep.glucose.ranges.inRange, 0)} % im Bereich 70–180 mg/dl` : ""}</li>` : ""}
+        ${rep.spiro ? `<li>Spiroergometrie vom ${esc(D.formatDate(rep.spiro.date))}: VO2max ${rep.spiro.vo2maxMlKg !== null ? D.formatNumber(rep.spiro.vo2maxMlKg, 1) : "–"} ml/kg/min</li>` : ""}
         <li>Training: ${rep.training.sessions} Einheiten (${esc(D.formatNumber(rep.training.perWeek, 1))} je Woche) · Schlaf: ${rep.sleep.meanMinutes === null ? "keine Einträge" : `Ø ${esc(D.formatDuration(Math.round(rep.sleep.meanMinutes)))}`}</li>
         ${rep.hrt ? `<li>Hormontherapie: ${rep.hrt.rows.length} ${rep.hrt.rows.length === 1 ? "Präparat" : "Präparate"} mit Gaben im Zeitraum</li>` : ""}
       </ul>

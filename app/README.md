@@ -20,6 +20,7 @@ damit die Dateien direkt auf GitHub Pages laufen.
 | `protocolsview.js` | Body & Longevity → Protocols: Longevity-Protokolle, 7-Wochen-Start, Tägliches Dutzend (1.79.0) |
 | `cardiomap.js` | Cardio in der Muskel-Körperkarte: Satz-Äquivalente, Schalter „Kraft + Cardio“, Schraffur, Kennzahlen (1.85.0) |
 | `longevityview.js` | Body & Longevity → Überblick: Leitwerte gegen Altersnormen, Laborwerte (1.77.0) |
+| `spiroview.js` | Body & Longevity → Überblick: Spiroergometrie eintragen, einlesen, auswerten, Zonen übernehmen (1.262.0) |
 | `primemode.js` | Prime \| Charged (1.219.0): Ansicht dieses Handys, Filter für Reiter und Karten, Schalter |
 | `store.js` | Speicher auf dem Gerät (IndexedDB) |
 | `sw.js` | Service Worker: App offline verfügbar (nur App-Dateien, nie Nutzerdaten); seit 1.158.0 Start aus dem Speicher (cache first) |
@@ -3654,3 +3655,19 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
 - **Kernwerte**: Schritte und Eiweiß unter Tagesziel orange umrandet (`is-partial`).
 - **Maschinenbilder**: wieder ein Gesamtpaket „Alle Maschinen“ statt Gesamtpaket plus Nachträge.
 - `sw.js` 1.261.0.
+
+## Version 1.262.0 (09.12.2026): Spiroergometrie, Energiekurve, Trainingsgrafiken, Messmethoden (wie PC 1.0.325)
+
+- **Spiroergometrie** (`spiroview.js`, neu; Tabelle `spiro_test`, Schema 104): Karte im Überblick von Body &
+  Longevity (auch in Prime) mit Kennwerten, kcal/min-Diagramm aus Fett und Kohlenhydraten, Zonen-Vorschlag
+  („Als Zonen übernehmen“ wie am PC), Liste der Tests und Formular mit Einlesen (PDF-Text über `D.pdfToText`, CSV,
+  eingefügter Text; Regeln `D.spiro`). VO2max als Messwert mit Methode „Spiroergometrie“ (`BD.saveValue`/`removeValue`).
+  Befund-PDF bleibt auf dem Handy (IndexedDB `spiroFile:<id>`). `healthdata.js` (`saveSpiro`, `deleteSpiro`,
+  `setSpiroFile`), `pcdb.js` KEEP_TABLES, `pending.js`, `accountexport.js`, `core.js` TABLE_SINCE 104.
+- **Trainings der Uhr** (`heart.js`): Herzfrequenz vor den Zonen der Uhr mit % HFmax rechts, kleinste Herzfrequenz,
+  „Verbrauchte Energie“ (Kohlenhydrate/Eiweiß/Fett laut Polar, Schema 103) und Energiekurve kcal/min (`D.energyCurve`,
+  mit Spiroergometrie aus deren Stufen). `wearabledata.js` neu gebündelt.
+- **Arztbericht** (`health.js`): letzte Spiroergometrie im Zeitraum.
+- **Messmethoden** (`settingsview.js`, Vorschlag A): je Thema eine Zeile mit Chips und „+ Add“ (kleines Feld in der
+  Zeile, gespeichert beim Verlassen).
+- `sw.js` 1.262.0.

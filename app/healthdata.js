@@ -27,16 +27,22 @@ export const RESULT_COLUMNS = [
 ];
 export const LIFETIME_COLUMNS = ["id", "category", "name", "value", "date", "source", "notes", "created_at", "updated_at"];
 export const ANALYTE_COLUMNS = ["id", "name", "unit", "category", "ref_low", "ref_high", "measurand", "position", "builtin", "archived", "created_at", "updated_at"];
+/** Spiroergometrie (1.262.0, wie PC 1.0.325, Schema 104) */
+export const SPIRO_COLUMNS = [
+  "id", "date", "lab", "device", "protocol", "weight_kg", "vo2max_ml_kg", "vo2max_l", "hr_max", "hr_rest",
+  "vt1_hr", "vt1_load", "vt1_pct", "vt2_hr", "vt2_load", "vt2_pct", "rer_max", "lactate_max", "fatmax_hr",
+  "fatmax_g_min", "crossover_hr", "stages", "notes", "file_name", "created_at", "updated_at",
+];
 
 const LIMIT = 1e9;
-const TABLES = { analytes: "lab_analyte", draws: "lab_draw", results: "lab_result", lifetime: "lifetime_record" };
-const COLUMNS = { analytes: ANALYTE_COLUMNS, draws: DRAW_COLUMNS, results: RESULT_COLUMNS, lifetime: LIFETIME_COLUMNS };
+const TABLES = { analytes: "lab_analyte", draws: "lab_draw", results: "lab_result", lifetime: "lifetime_record", spiro: "spiro_test" };
+const COLUMNS = { analytes: ANALYTE_COLUMNS, draws: DRAW_COLUMNS, results: RESULT_COLUMNS, lifetime: LIFETIME_COLUMNS, spiro: SPIRO_COLUMNS };
 
 export const CATEGORIES = ["hormone", "blood", "lipid", "glucose", "liver", "kidney", "thyroid", "inflammation", "vitamin", "electrolyte", "other"];
 export const MEASURANDS = ["testosterone", "estradiol", "progesterone", "hcg", "dheaS", "gh", "ft4", "ft3"];
 
 export function emptyHealthLocal() {
-  return { analytes: {}, draws: {}, results: {}, lifetime: {}, deleted: {} };
+  return { analytes: {}, draws: {}, results: {}, lifetime: {}, spiro: {}, deleted: {} };
 }
 
 export function healthState(saved) {
@@ -319,6 +325,76 @@ export function setBloodGroupField(catalog, local, name, value, opts) {
 
 export function deleteLifetime(catalog, local, id, now = new Date()) {
   remove(catalog, local, "lifetime", id, now.toISOString());
+}
+
+// ------------------------------------------------------------------ Spiroergometrie (wie repo/spiro.rs)
+
+const SNAKE = {
+  weightKg: "weight_kg", vo2maxMlKg: "vo2max_ml_kg", vo2maxL: "vo2max_l", hrMax: "hr_max", hrRest: "hr_rest",
+  vt1Hr: "vt1_hr", vt1Load: "vt1_load", vt1Pct: "vt1_pct", vt2Hr: "vt2_hr", vt2Load: "vt2_load", vt2Pct: "vt2_pct",
+  rerMax: "rer_max", lactateMax: "lactate_max", fatmaxHr: "fatmax_hr", fatmaxGMin: "fatmax_g_min", crossoverHr: "crossover_hr",
+};
+
+/** Tests wie `spiro_list` (neueste zuerst), Felder wie am PC (camelCase, Stufen als Liste). */
+export function spiroOf(catalog, local) {
+  return merged(catalog, local, "spiro")
+    .map((r) => {
+      const t = {
+        id: r.id,
+        date: r.date,
+        lab: r.lab ?? null,
+        device: r.device ?? null,
+        protocol: r.protocol ?? "bike",
+        stages: D.spiro.parseStages(typeof r.stages === "string" ? r.stages : JSON.stringify(r.stages ?? [])),
+        notes: r.notes ?? null,
+        fileName: r.file_name ?? null,
+        createdAt: r.created_at,
+        updatedAt: r.updated_at,
+      };
+      for (const [k, col] of Object.entries(SNAKE)) t[k] = r[col] ?? null;
+      return t;
+    })
+    .sort((a, b) => b.date.localeCompare(a.date) || a.protocol.localeCompare(b.protocol));
+}
+
+/**
+ * Speichern wie `spiro::save` (Eingabe aus `spiroDraftToInput`, schon geprüft). Ein Test je Tag und
+ * Protokoll. Rückgabe: ID. Den VO2max-Körperwert setzt die Oberfläche (bodydata.saveValue).
+ */
+export function saveSpiro(catalog, local, input, { uuid, now = new Date() }) {
+  const all = spiroOf(catalog, local);
+  if (all.some((t) => t.date === input.date && t.protocol === input.protocol && t.id !== input.id)) {
+    throw fieldError("date", "Für diesen Tag gibt es schon einen Test mit diesem Protokoll – bitte dort bearbeiten.");
+  }
+  const old = input.id ? merged(catalog, local, "spiro").find((r) => r.id === input.id) : null;
+  if (input.id && !old) throw new Error("Diesen Test gibt es nicht mehr.");
+  const iso = now.toISOString();
+  const row = {
+    id: old ? old.id : uuid(),
+    date: input.date,
+    lab: input.lab,
+    device: input.device,
+    protocol: input.protocol,
+    stages: JSON.stringify(input.stages ?? []),
+    notes: input.notes,
+    file_name: old?.file_name ?? null,
+    created_at: old ? old.created_at : iso,
+    updated_at: iso,
+  };
+  for (const [k, col] of Object.entries(SNAKE)) row[col] = input[k] ?? null;
+  put(local, "spiro", row);
+  return { id: row.id, oldDate: old?.date ?? null };
+}
+
+/** Dateiname des Befunds (die Datei selbst liegt am Handy im Gerätespeicher bzw. am PC im Befund-Ordner). */
+export function setSpiroFile(catalog, local, id, name, now = new Date()) {
+  const old = merged(catalog, local, "spiro").find((r) => r.id === id);
+  if (!old) throw new Error("Diesen Test gibt es nicht mehr.");
+  put(local, "spiro", { ...old, file_name: name, updated_at: now.toISOString() });
+}
+
+export function deleteSpiro(catalog, local, id, now = new Date()) {
+  remove(catalog, local, "spiro", id, now.toISOString());
 }
 
 // ------------------------------------------------------------------ Parameter pflegen (wie lab.rs)

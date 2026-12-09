@@ -37,6 +37,24 @@ function describeSync(r) {
     parts.push(`${ppiDays} ${ppiDays === 1 ? "Tag" : "Tage"} Herzschlag-Intervalle (PPI)`);
   if ((r.ppiNights ?? 0) > 0)
     added.push(`${r.ppiNights}\xD7 HRV aus den Herzschlag-Intervallen einer Nacht`);
+  const estimated = [
+    (r.estimatedRestingHr ?? 0) > 0 && `${r.estimatedRestingHr}\xD7 Ruhepuls`,
+    (r.estimatedHrv ?? 0) > 0 && `${r.estimatedHrv}\xD7 HRV`
+  ].filter(Boolean);
+  if (estimated.length)
+    added.push(
+      `${estimated.join(" und ")} als Ersatzwert (kein Nightly Recharge von Polar \u2013 wird ersetzt, sobald Polar liefert)`
+    );
+  const created = r.trainingsCreated ?? 0;
+  const linked = r.trainingsLinked ?? 0;
+  if (created > 0)
+    added.push(
+      `${created} ${created === 1 ? "Training der Uhr" : "Trainings der Uhr"} als Einheit unter Training`
+    );
+  if (linked > 0)
+    added.push(
+      `${linked} ${linked === 1 ? "Training der Uhr" : "Trainings der Uhr"} einer eingetragenen Einheit zugeordnet`
+    );
   return `Abgerufen (${formatShort(r.from)}\u2013${formatShort(r.to)}): ${parts.join(", ")}.${added.length ? ` Erg\xE4nzt: ${added.join(", ")}.` : ""}`;
 }
 function formatShort(iso) {
@@ -557,6 +575,60 @@ function exerciseHr(json) {
     const bpm = numOrNull(r[1]);
     return second === null || bpm === null ? [] : [{ second, bpm }];
   });
+}
+function zoneBands(zones) {
+  return zones.flatMap(
+    (z) => z.lower !== null && z.upper !== null && z.upper > z.lower ? [{ zone: z.zone, lower: z.lower, upper: z.upper }] : []
+  ).sort((a, b) => a.lower - b.lower);
+}
+function zoneHrMax(bands) {
+  const top = bands[bands.length - 1];
+  return top ? top.upper : null;
+}
+function percentOfMax(bpm, hrMax) {
+  return hrMax && hrMax > 0 ? Math.round(bpm / hrMax * 100) : null;
+}
+function hrScale(points, bands) {
+  if (!points.length) return null;
+  const values = points.map((p) => p.bpm);
+  const dataLo = Math.min(...values);
+  const dataHi = Math.max(...values);
+  const first = bands[0];
+  const hrMax = zoneHrMax(bands);
+  if (!first || hrMax === null) {
+    const lo2 = dataLo - 5;
+    return { lo: lo2, hi: Math.max(dataHi + 5, lo2 + 1), ticks: [dataLo, dataHi], hrMax: null };
+  }
+  const lo = Math.min(first.lower, Math.floor(dataLo / 5) * 5);
+  const hi = Math.max(hrMax, Math.ceil(dataHi / 5) * 5);
+  const ticks = [.../* @__PURE__ */ new Set([first.lower, ...bands.map((b) => b.upper)])].sort((a, b) => a - b);
+  return { lo, hi, ticks, hrMax };
+}
+function exerciseHrStats(points) {
+  if (!points.length) return null;
+  const values = points.map((p) => p.bpm);
+  return {
+    min: Math.min(...values),
+    avg: Math.round(values.reduce((a, v) => a + v, 0) / values.length),
+    max: Math.max(...values)
+  };
+}
+function energySources(e) {
+  const raw = [e.carbPct, e.proteinPct, e.fatPct];
+  if (raw.every((v) => v === null || v === void 0 || !Number.isFinite(v))) return null;
+  const kcal = e.calories !== null && Number.isFinite(e.calories) && e.calories > 0 ? e.calories : null;
+  const part = (key, label, v) => {
+    const pct = v !== null && v !== void 0 && Number.isFinite(v) ? Math.min(100, Math.max(0, v)) : 0;
+    return { key, label, pct, kcal: kcal === null ? null : Math.round(kcal * pct / 100) };
+  };
+  return {
+    kcal,
+    parts: [
+      part("carbs", "Kohlenhydrate", e.carbPct),
+      part("protein", "Eiwei\xDF", e.proteinPct),
+      part("fat", "Fett", e.fatPct)
+    ]
+  };
 }
 function sportLabel(sport, detailed) {
   const raw = (detailed || sport || "Training").replace(/_/g, " ").toLowerCase();
@@ -1574,9 +1646,12 @@ export {
   describeSync,
   detailSamples,
   energyCompare,
+  energySources,
   exerciseHr,
+  exerciseHrStats,
   exerciseZones,
   glucoseStats,
+  hrScale,
   hypnogramSegments,
   interruptionCountText,
   loadSeries,
@@ -1596,6 +1671,7 @@ export {
   nightTargets,
   normalizeTimestamp,
   parseGlucoseFile,
+  percentOfMax,
   phaseShares,
   polarDayLabels,
   polarLabel,
@@ -1621,6 +1697,8 @@ export {
   supplementComparisons,
   usualLabel,
   workoutGlucoseRows,
+  zoneBands,
+  zoneHrMax,
   zoneMinutes,
   zoneSegments,
   zoneWeeks

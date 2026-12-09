@@ -12,6 +12,7 @@ import { COLOR, esc, trendSvg } from "./pcview.js";
 import { icon } from "./nav.js";
 import { heartOn } from "./trainingstats.js";
 import { watchAdoptHtml } from "./watchparity.js";
+import { spiroTests } from "./spiroview.js";
 
 const DAY_MS = 86400000;
 const shift = (iso, n) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
@@ -138,34 +139,131 @@ export function recoveryTodayHtml(w, day) {
   </section>`;
 }
 
-/** Herzfrequenz eines Trainings (Sekunde, bpm) als kleine Linie. */
-function exerciseSvg(points) {
-  if (points.length < 2) return "";
+/**
+ * Herzfrequenz eines Trainings (Sekunde, bpm) vor den Zonen der Uhr (wie HeartZonesChart am PC, 1.262.0):
+ * links Schläge/min an den Zonengrenzen, rechts % HFmax (HFmax = obere Grenze der höchsten Zone).
+ */
+function exerciseSvg(points, bands = []) {
+  const scale = W.hrScale(points, bands);
+  if (points.length < 2 || !scale) return "";
+  const { lo, hi, ticks, hrMax } = scale;
   const Wd = 340;
-  const H = 120;
+  const H = bands.length ? 170 : 120;
   const L = 34;
-  const R = 6;
+  const R = hrMax ? 36 : 6;
   const T = 8;
   const B = 18;
-  const lo = Math.min(...points.map((p) => p.bpm)) - 5;
-  let hi = Math.max(...points.map((p) => p.bpm)) + 5;
-  if (hi === lo) hi += 1;
   const end = points[points.length - 1].second || 1;
   const x = (sec) => L + (sec / end) * (Wd - L - R);
-  const y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  const y = (v) => T + (1 - (Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo)) * (H - T - B);
   const line = points.map((p) => `${x(p.second).toFixed(1)},${y(p.bpm).toFixed(1)}`).join(" ");
-  return `<svg class="pc-chart" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Herzfrequenz im Training">
-    ${[lo + 5, hi - 5].map((v) => `<line x1="${L}" x2="${Wd - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="grid"/><text x="${L - 4}" y="${(y(v) + 3).toFixed(1)}" text-anchor="end">${num(v)}</text>`).join("")}
-    <polyline points="${line}" fill="none" stroke="${COLOR.training}" stroke-width="1.5" stroke-linejoin="round"/>
+  const label = hrMax
+    ? `Herzfrequenz im Training vor den Zonen der Uhr, maximale Herzfrequenz ${hrMax} Schläge pro Minute`
+    : "Herzfrequenz im Training";
+  return `<svg class="pc-chart" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="${label}">
+    ${bands
+      .map((b) => `<rect class="hr-band hr-band--z${Math.min(5, Math.max(1, b.zone))}" x="${L}" width="${Wd - L - R}" y="${y(b.upper).toFixed(1)}" height="${(y(b.lower) - y(b.upper)).toFixed(1)}"/>`)
+      .join("")}
+    ${ticks
+      .map(
+        (v) =>
+          `<line x1="${L}" x2="${Wd - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="grid"/><text x="${L - 4}" y="${(y(v) + 3).toFixed(1)}" text-anchor="end">${num(v)}</text>${
+            hrMax ? `<text x="${Wd - R + 4}" y="${(y(v) + 3).toFixed(1)}">${W.percentOfMax(v, hrMax)} %</text>` : ""
+          }`,
+      )
+      .join("")}
+    <polyline points="${line}" fill="none" stroke="${COLOR.body}" stroke-width="1.5" stroke-linejoin="round"/>
     <text x="${L}" y="${H - 4}">0 min</text><text x="${Wd - R}" y="${H - 4}" text-anchor="end">${num(end / 60)} min</text>
   </svg>`;
 }
 
-const ZONE_COLOR = ["#6fa8dc", "#57bb8a", "#f1c232", "#e69138", "#cc4125"];
+/** Verbrauchte Energie und ihre Quellen laut Uhr (wie EnergySourcesBlock am PC, 1.262.0). */
+function energySourcesHtml(e) {
+  const energy = W.energySources(e);
+  if (!energy) return "";
+  const shown = energy.parts.filter((p) => p.pct > 0);
+  return `<h4 class="logs-sub">Verbrauchte Energie${energy.kcal !== null ? ` · ${num(energy.kcal)} kcal` : ""}</h4>
+    ${
+      shown.length
+        ? `<div class="goal-bar goal-bar--energy energy-split" role="img" aria-label="${esc(energy.parts.map((p) => `${p.label} ${num(p.pct)} %`).join(", "))}">${shown
+            .map((p) => `<span class="goal-bar__fill energy-split__seg--${p.key}" style="flex-grow:${p.pct}"></span>`)
+            .join("")}</div>`
+        : ""
+    }
+    <div class="stat energy-parts">${energy.parts
+      .map((p) => `<div class="energy-parts__item energy-parts__item--${p.key}"><b>${num(p.pct)} %</b><span>${esc(p.label).replace("Kohlenhydrate", "Kohlen&shy;hydrate")}</span>${p.kcal !== null ? `<span>${num(p.kcal)} kcal</span>` : ""}</div>`)
+      .join("")}</div>
+    <p class="muted small">Anteile laut Polar, geschätzt aus Herzfrequenz und Körperangaben – nicht gemessen. Min. HF liest die App aus dem Verlauf ab.</p>`;
+}
+
+// ------------------------------------------------------------------ Energiekurve (1.262.0, wie PC EnergyCurveChart)
+
+const RESTING_HR_ID = "00000000-0000-7000-8000-000000000018";
+let curveCtx = null;
+
+/** Ruhepuls, VO2max, HFmax, Spiroergometrie und Abstand Lauf ↔ Rad für die Kurve (wie loadCurveContext am PC). */
+function buildCurveCtx(exercises) {
+  try {
+    const db = buildDb();
+    const rows = (id) => (db.bodyByMetric?.get(id) ?? []).map((r) => ({ date: r.date, value: Number(r.value) }));
+    const custom = Number.parseInt(String(db.settings.get("heart.max") ?? "").trim(), 10);
+    let tests = [];
+    try {
+      tests = spiroTests();
+    } catch {
+      tests = [];
+    }
+    return {
+      restingHr: rows(RESTING_HR_ID),
+      vo2max: rows(D.spiro.VO2MAX_METRIC_ID),
+      hrMax: Number.isFinite(custom) ? custom : heartOn(db, today()).zones[4]?.effective?.to ?? null,
+      spiro: tests,
+      disciplineOffset: D.heartDiscipline.parseHeartDiscipline(db.settings.get(D.heartDiscipline.HEART_DISCIPLINE_KEY) ?? null).offset,
+      exercises,
+    };
+  } catch (err) {
+    console.error(err);
+    return null;
+  }
+}
+
+function energyCurveHtml(e) {
+  if (!curveCtx) return "";
+  const c = D.energyCurve.exerciseCurve(e, curveCtx);
+  if (!c || c.minutes.length < 2) return "";
+  const Wd = 340, Hh = 150, L = 28, R = 8, T = 8, B = 18;
+  const mins = c.minutes;
+  const end = mins[mins.length - 1].minute || 1;
+  const start = mins[0].minute;
+  const max = Math.max(1, ...mins.map((m) => Math.max(m.carbs, m.fat, m.protein)));
+  const x = (m) => L + ((m - start) / (end - start || 1)) * (Wd - L - R);
+  const y = (v) => T + (1 - v / max) * (Hh - T - B);
+  const line = (k, color, w = 2) => `<polyline points="${mins.map((m) => `${x(m.minute).toFixed(1)},${y(m[k]).toFixed(1)}`).join(" ")}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linejoin="round"/>`;
+  const hasProtein = c.totals.protein > 0.05;
+  const source = c.spiroDate ? `aus deiner Spiroergometrie vom ${D.formatDate(c.spiroDate)}` : D.energyCurve.CURVE_SOURCE_LABELS[c.source];
+  const facts = [
+    c.crossoverHr !== null && `Wechselpunkt Fett → Kohlenhydrate ca. ${c.crossoverHr} /min`,
+    source,
+    c.source === "spiro" && c.watchKcal !== null && `Summe ${num(c.totals.kcal)} kcal (Uhr: ${num(c.watchKcal)} kcal)`,
+    c.clamped && "Anteil der Uhr nur annähernd erreichbar",
+    ...c.assumed,
+  ].filter(Boolean);
+  return `<h4 class="logs-sub">kcal je Minute nach Quelle (geschätzt)</h4>
+    <svg class="pc-chart" viewBox="0 0 ${Wd} ${Hh}" role="img" aria-label="Geschätzte kcal je Minute aus Kohlenhydraten, Fett und Eiweiß">
+      <line x1="${L}" x2="${Wd - R}" y1="${y(0)}" y2="${y(0)}" class="grid"/><line x1="${L}" x2="${Wd - R}" y1="${y(max / 2).toFixed(1)}" y2="${y(max / 2).toFixed(1)}" class="grid"/>
+      <text x="${L - 4}" y="${y(max) + 3}" text-anchor="end">${num(max)}</text><text x="${L - 4}" y="${(y(max / 2) + 3).toFixed(1)}" text-anchor="end">${num(max / 2, 1)}</text>
+      ${line("carbs", COLOR.carbs)}${line("fat", COLOR.fat)}${hasProtein ? line("protein", COLOR.protein, 1.5) : ""}
+      <text x="${L}" y="${Hh - 4}">${start}′</text><text x="${Wd - R}" y="${Hh - 4}" text-anchor="end">${end}′</text>
+    </svg>
+    <p class="muted small energy-curve-legend"><span class="swatch" style="background:var(--c-carbs)"></span> Kohlenhydrate · <span class="swatch" style="background:var(--c-fat)"></span> Fett${hasProtein ? ` · <span class="swatch" style="background:var(--c-protein)"></span> Eiweiß` : ""} (kcal/min)</p>
+    <p class="muted small">${esc(facts.join(" · "))}</p>
+    <p class="muted small card-info">Schätzung, keine Messung: Belastung je Minute aus der Herzfrequenzreserve, kcal je Minute aus der geschätzten Sauerstoffaufnahme (Summe = kcal der Uhr), Fettanteil als S-Kurve, abgestimmt auf den Anteil der Uhr. Mit eingetragener Spiroergometrie (Body &amp; Longevity → Überblick) gelten deine gemessenen Stufen.</p>`;
+}
 
 function exerciseItem(e) {
   const zones = W.exerciseZones(e.zones);
   const hr = W.exerciseHr(e.hrSamples);
+  const stats = W.exerciseHrStats(hr);
   const total = zones.reduce((a, z) => a + z.seconds, 0);
   const facts = [
     e.device && `Gerät: ${e.device}`,
@@ -173,21 +271,30 @@ function exerciseItem(e) {
     e.cardioLoad != null && `Cardio Load ${num(e.cardioLoad)}`,
     e.muscleLoad != null && `Muskelbelastung ${num(e.muscleLoad)}`,
     e.distanceM != null && e.distanceM > 0 && `${num(e.distanceM / 1000, 2)} km`,
-    e.calories != null && `${num(e.calories)} kcal`,
     e.rrRmssd != null && `HRV im Training (RMSSD) ${num(e.rrRmssd)} ms`,
     e.workoutId && "als Trainingseinheit übernommen",
   ].filter(Boolean);
+  const tiles = [
+    e.durationS != null && [dur(e.durationS / 60), "Dauer"],
+    [`${num(e.hrAvg ?? stats?.avg ?? null)} /min`, "Ø HF"],
+    [`${num(stats?.min ?? null)} /min`, "Min. HF"],
+    [`${num(e.hrMax ?? stats?.max ?? null)} /min`, "Max. HF"],
+    e.calories != null && [`${num(e.calories)} kcal`, "Kalorien"],
+  ].filter(Boolean);
   return `<li><details class="watch-ex"><summary class="meal-item"><span><b>${esc(W.sportLabel(e.sport, e.detailedSport))}</b><br><span class="muted small">${esc(D.formatDate(e.date))}${e.startTime && e.startTime.length >= 16 ? `, ${esc(e.startTime.slice(11, 16))} Uhr` : ""} · ${dur(e.durationS != null ? e.durationS / 60 : null)}</span></span><span class="muted small">Ø ${num(e.hrAvg)} / max ${num(e.hrMax)}</span></summary>
-    ${exerciseSvg(hr)}
+    <div class="stat watch-ex__stats">${tiles.map(([v, l]) => `<div><b>${v}</b><span>${esc(l)}</span></div>`).join("")}</div>
+    ${exerciseSvg(hr, W.zoneBands(zones))}
     ${
       zones.length && total > 0
         ? `<div class="goal-bar goal-bar--energy" role="img" aria-label="Zeit in den Zonen">${zones
-            .map((z) => `<span class="goal-bar__fill" style="width:${((z.seconds / total) * 100).toFixed(1)}%;background:${ZONE_COLOR[Math.min(5, Math.max(1, z.zone)) - 1]}"></span>`)
+            .map((z) => `<span class="goal-bar__fill" style="width:${((z.seconds / total) * 100).toFixed(1)}%;background:var(--zone${Math.min(5, Math.max(1, z.zone))})"></span>`)
             .join("")}</div><p class="muted small">${zones
             .map((z) => `Zone ${z.zone}: ${Math.floor(z.seconds / 60)}:${String(Math.round(z.seconds % 60)).padStart(2, "0")} min (${num((z.seconds / total) * 100)} %)`)
             .join(" · ")}</p>`
         : ""
     }
+    ${energySourcesHtml(e)}
+    ${energyCurveHtml(e)}
     <p class="muted small">${facts.length ? esc(facts.join(" · ")) : "Keine weiteren Angaben der Uhr."}</p>
     ${watchAdoptHtml(e)}
   </details></li>`;
@@ -410,6 +517,7 @@ export function heartTabHtml(catalog, state = {}) {
   const breathSeries = inPeriod(breath).filter((p) => p.value !== null);
   const recovery = [...inPeriod(w.recovery)].reverse();
   const exercises = [...inPeriod(w.exercises)].reverse();
+  curveCtx = buildCurveCtx(w.exercises);
   const stepDays = w.days.filter((d) => d.stepSamples);
   const dayOptions = [
     ...new Set([...w.heart.map((h) => h.date), ...stepDays.map((d) => d.date)]),

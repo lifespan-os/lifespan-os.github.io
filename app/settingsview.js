@@ -6,6 +6,7 @@
 // - Konten am Handy (anlegen, umbenennen, wechseln, löschen) stehen in app.js (`accountsCard`).
 // Tagesziele haben eine eigene Ansicht (goalsui.js); Wochen- und Hauptziele: goalsparity.js (1.91.0).
 
+import { srowHtml, switchInput } from "./rowicons.js";
 import { visionSettingsCard } from "./imagesearch.js";
 import * as N from "./nutrition.js";
 import * as PS from "./pcsettings.js";
@@ -14,6 +15,7 @@ import { cardioSettingsCard, heartDisciplineCard } from "./parity.js";
 import { mainGoalsCard, trainingProfileCard, weekGoalsCard } from "./goalsparity.js";
 import * as DP from "./devprefs.js";
 import * as D from "./pcdomain.js";
+import * as P from "./pcdb.js";
 import { buildDb, today } from "./diary.js";
 import { reminderStatusText } from "./devsettings.js";
 import { cropPhoto } from "./photocrop.js";
@@ -41,6 +43,9 @@ const list = (raw) => (Array.isArray(json(raw)) ? json(raw).filter((x) => typeof
 
 /** Gültige Einstellung (PC, mit Änderungen am Handy). */
 const setting = (db, key) => db.settings.get(key) ?? null;
+
+/** Offene Zeilen (Stift, 1.269.0 nach Vorschlag A wie PC 1.0.333) */
+const isEdit = (key) => (X.S.setEdit ?? []).includes(key);
 
 /** Mahlzeitenliste wie sie gerade gilt. */
 function currentMeals(db) {
@@ -231,16 +236,22 @@ function profileCard(db) {
       <button class="btn sm" data-act="prof-photo-pick">${p.photo ? "Anderes Bild" : "Profilbild aufnehmen oder wählen"}</button>
       ${p.photo ? '<button class="btn sm ghost" data-act="prof-photo-crop" aria-label="Ausschnitt ändern" title="Ausschnitt ändern">✎</button> <button class="linkbtn danger" data-act="prof-photo-remove">Entfernen</button>' : ""}
     </div></div>
-    <div class="field"><label for="prof-name">Name</label><input id="prof-name" data-prof="name" type="text" maxlength="60" autocomplete="off" value="${esc(f.name)}" ${e?.name ? 'aria-invalid="true"' : ""}>${errOf(e, "name")}</div>
-    <div class="grid2">
-      <div class="field"><label for="prof-height">Größe (cm)</label><input id="prof-height" data-prof="height" type="text" inputmode="decimal" value="${esc(f.height)}" ${e?.height ? 'aria-invalid="true"' : ""}>${errOf(e, "height")}</div>
-      <div class="field"><label for="prof-sex">Geschlecht</label><select id="prof-sex" data-prof="sex">${opt(D.SEX_OPTIONS, f.sex)}</select>${errOf(e, "sex")}</div>
+    <div class="srows">
+    ${srowHtml({ icon: "user", label: "Name", value: esc(f.name.trim() || "–"), key: "prof-name", open: isEdit("prof-name") || !!e?.name, editor: `<div class="field"><label for="prof-name">Name</label><input id="prof-name" data-prof="name" type="text" maxlength="60" autocomplete="off" value="${esc(f.name)}" ${e?.name ? 'aria-invalid="true"' : ""}>${errOf(e, "name")}</div>` })}
+    ${srowHtml({
+      icon: "calendar",
+      label: "Geburtsdatum · Geschlecht",
+      value: esc(`${f.birthDate ? `${D.formatDate(f.birthDate)} (${P.ageOn({ birth_date: f.birthDate }, today())} J.)` : p.birth_year ? `Jahrgang ${p.birth_year}` : "–"} · ${D.SEX_OPTIONS.find((o) => o.value === f.sex)?.label ?? "Keine Angabe"}`),
+      key: "prof-birth",
+      open: isEdit("prof-birth") || !!e?.birthDate || !!e?.sex,
+      editor: `<div class="field"><label for="prof-birth">Geburtsdatum</label><input id="prof-birth" data-prof="birthDate" type="date" max="${esc(today())}" value="${esc(f.birthDate)}" ${e?.birthDate ? 'aria-invalid="true"' : ""}>${
+        e?.birthDate ? errOf(e, "birthDate") : !f.birthDate && p.birth_year ? `<p class="muted small">Bisher nur das Geburtsjahr ${esc(String(p.birth_year))} eingetragen.</p>` : ""
+      }</div><div class="field"><label for="prof-sex">Geschlecht</label><select id="prof-sex" data-prof="sex">${opt(D.SEX_OPTIONS, f.sex)}</select>${errOf(e, "sex")}</div>`,
+    })}
+    ${srowHtml({ icon: "ruler", label: "Körpergröße", value: esc(f.height.trim() ? `${f.height.trim()} cm` : "–"), key: "prof-height", open: isEdit("prof-height") || !!e?.height, editor: `<div class="field"><label for="prof-height">Größe (cm)</label><input id="prof-height" data-prof="height" type="text" inputmode="decimal" value="${esc(f.height)}" ${e?.height ? 'aria-invalid="true"' : ""}>${errOf(e, "height")}</div>` })}
+    ${f.sex === "female" ? srowHtml({ icon: "baby", label: "Schwangerschaft/Stillzeit", value: esc(D.LIFE_PHASE_OPTIONS.find((o) => o.value === f.lifePhase)?.label ?? ""), key: "prof-phase", open: isEdit("prof-phase") || !!e?.lifePhase, editor: `<div class="field"><label for="prof-phase">Schwangerschaft/Stillzeit</label><select id="prof-phase" data-prof="lifePhase">${opt(D.LIFE_PHASE_OPTIONS, f.lifePhase)}</select>${errOf(e, "lifePhase")}</div>` }) : ""}
+    ${srowHtml({ icon: "wineOff", label: "Ich lebe alkoholfrei", inline: true, control: switchInput('data-alcfree="1"', setting(db, "ui.alcohol_free") === "1", "Ich lebe alkoholfrei") })}
     </div>
-    <div class="field"><label for="prof-birth">Geburtsdatum</label><input id="prof-birth" data-prof="birthDate" type="date" max="${esc(today())}" value="${esc(f.birthDate)}" ${e?.birthDate ? 'aria-invalid="true"' : ""}>${
-      e?.birthDate ? errOf(e, "birthDate") : !f.birthDate && p.birth_year ? `<p class="muted small">Bisher nur das Geburtsjahr ${esc(String(p.birth_year))} eingetragen.</p>` : ""
-    }</div>
-    ${f.sex === "female" ? `<div class="field"><label for="prof-phase">Schwangerschaft/Stillzeit</label><select id="prof-phase" data-prof="lifePhase">${opt(D.LIFE_PHASE_OPTIONS, f.lifePhase)}</select>${errOf(e, "lifePhase")}</div>` : ""}
-    <label class="toggle"><input type="checkbox" data-alcfree="1" ${setting(db, "ui.alcohol_free") === "1" ? "checked" : ""}> <span>Ich lebe alkoholfrei</span></label>
     <p class="muted small card-info">Geschlecht, Alter und Größe braucht die App für Energiebedarf und Referenzwerte – wie am PC. Alkoholfrei: Die Kernwerte in Prime zeigen keine Alkohol-Kachel, jeder Tag zählt mit 0,0 g.</p>
     ${autoNote("profile", Boolean(e && Object.values(e).some(Boolean)))}
     ${syncNote}
@@ -253,36 +264,38 @@ function mealsCard(db) {
   const f = S.setMeals ?? mealForm(cur);
   const e = f.errors;
   const active = shownCount(f);
-  const rows = PS.DEFAULT_MEALS.map(
-    (s) => `<li class="set-meal">
-      <label class="toggle"><input type="checkbox" data-meal-show="${s}" ${f.hidden.includes(s) ? "" : "checked"}> <span class="sr-only">In der Liste</span></label>
-      <div class="field"><label for="meal-${s}" class="small muted">${esc(PS.MEAL_LABELS[s])}</label><input id="meal-${s}" data-meal-name="${s}" type="text" maxlength="60" placeholder="${esc(PS.MEAL_LABELS[s])}" value="${esc(f.names[s] ?? "")}" ${e?.[s] ? 'aria-invalid="true"' : ""}>${errOf(e, s)}</div>
-    </li>`,
-  ).join("");
-  const workout = N.WORKOUT_MEALS.map(
-    (w) => `<li class="set-meal">
-      <label class="toggle"><input type="checkbox" data-meal-wshow="${esc(w)}" ${f.workout.includes(w) ? "checked" : ""}> <span class="sr-only">Im Tagebuch anzeigen</span></label>
-      <div class="field"><span class="small muted">Workout-Mahlzeit · immer zur Wahl</span><b>${esc(w)}</b></div>
-    </li>`,
-  ).join("");
-  const extras = f.extras
-    .map(
-      (n, i) => `<li class="set-meal">
-      <label class="toggle"><input type="checkbox" data-meal-xshow="${i}" ${f.extraShow[i] === false ? "" : "checked"}> <span class="sr-only">Im Tagebuch anzeigen</span></label>
-      <div class="field"><label for="meal-x${i}" class="small muted">Eigene Mahlzeit ${i + 1}</label><input id="meal-x${i}" data-meal-extra="${i}" type="text" maxlength="60" value="${esc(n)}" ${e?.[`extras.${i}`] ? 'aria-invalid="true"' : ""}>${errOf(e, `extras.${i}`)}</div>
-      <button class="btn sm ghost danger" data-act="meal-extra-del" data-arg="${i}" aria-label="Mahlzeit entfernen">✕</button>
-    </li>`,
-    )
-    .join("");
+  // Zeilen nach Vorschlag A (1.269.0, wie PC 1.0.333): Mahlzeiten als Chips (an/aus) mit „+ Add“,
+  // die Namen hinter dem Stift. Die Chips sind Kontrollkästchen – Speichern wie bisher.
+  const full = active >= PS.MAX_MEALS;
+  const chip = (attr, on, name) =>
+    `<label class="meal-chip${on ? " is-on" : ""}${!on && full ? " is-blocked" : ""}"><input type="checkbox" class="sr-only" ${attr} ${on ? "checked" : ""} ${!on && full ? "disabled" : ""}><span>${on ? "✓ " : ""}${esc(name)}</span></label>`;
+  const chips =
+    PS.DEFAULT_MEALS.map((s) => chip(`data-meal-show="${s}"`, !f.hidden.includes(s), (f.names[s] ?? "").trim() || PS.MEAL_LABELS[s])).join("") +
+    f.extras.map((n, i) => chip(`data-meal-xshow="${i}"`, f.extraShow[i] !== false, n.trim() || "(ohne Namen)")).join("") +
+    `<button class="meal-chip meal-chip--add" data-act="meal-extra-add" aria-label="Eigene Mahlzeit hinzufügen" ${f.extras.length >= 2 * PS.MAX_MEALS ? "disabled" : ""}>+ Add</button>`;
+  const workoutChips = N.WORKOUT_MEALS.map((w) => chip(`data-meal-wshow="${esc(w)}"`, f.workout.includes(w), w)).join("");
+  const nameFields =
+    PS.DEFAULT_MEALS.map(
+      (s) => `<div class="field"><label for="meal-${s}" class="small muted">${esc(PS.MEAL_LABELS[s])}</label><input id="meal-${s}" data-meal-name="${s}" type="text" maxlength="60" placeholder="${esc(PS.MEAL_LABELS[s])}" value="${esc(f.names[s] ?? "")}" ${e?.[s] ? 'aria-invalid="true"' : ""}>${errOf(e, s)}</div>`,
+    ).join("") +
+    f.extras
+      .map(
+        (n, i) => `<div class="set-meal-extra"><div class="field"><label for="meal-x${i}" class="small muted">Eigene Mahlzeit ${i + 1}</label><input id="meal-x${i}" data-meal-extra="${i}" type="text" maxlength="60" value="${esc(n)}" ${e?.[`extras.${i}`] ? 'aria-invalid="true"' : ""}>${errOf(e, `extras.${i}`)}</div>
+        <button class="btn sm ghost danger" data-act="meal-extra-del" data-arg="${i}" aria-label="Mahlzeit entfernen">✕</button></div>`,
+      )
+      .join("");
+  const nameErr = Boolean(e && Object.keys(e).some((k) => k !== "hidden" && e[k]));
+  const names = [...PS.DEFAULT_MEALS.map((s) => (f.names[s] ?? "").trim() || PS.MEAL_LABELS[s]), ...f.extras.map((n) => n.trim() || "(ohne Namen)")];
   return `<section class="card" id="set-meals">
     <div class="wo-head"><h3>Mahlzeiten</h3><span class="tag">${active} von ${PS.MAX_MEALS}</span></div>
-    <p class="muted small card-info">Haken = erscheint jeden Tag im Tagebuch; ohne Haken steht eine eigene oder Workout-Mahlzeit nur zur Wahl (z. B. im Tagesverlauf). Standardmahlzeiten umbenennen (leer = Standardname), eigene Mahlzeiten hinten anhängen. Gilt nur für künftige Einträge.</p>
-    <ul class="set-list">${rows}${extras}${workout}</ul>
-    ${errOf(e, "hidden")}${errOf(e, "extras")}
-    <div class="row-actions">
-      <button class="btn sm" data-act="meal-extra-add" aria-label="Eigene Mahlzeit hinzufügen" ${f.extras.length >= 2 * PS.MAX_MEALS ? "disabled" : ""}>+ Add</button>
-      ${e ? `<button class="btn sm ghost" data-act="meal-discard">Verwerfen</button>` : ""}
+    <p class="muted small card-info">Hervorgehoben = erscheint jeden Tag im Tagebuch; blass = steht nur zur Wahl (z. B. im Tagesverlauf). Tippen blendet ein oder aus. Standardmahlzeiten umbenennen (leer = Standardname), eigene Mahlzeiten mit „+ Add“ hinten anhängen. Gilt nur für künftige Einträge. Workout-Richtwerte: für die Hinweise im Tagesverlauf bei Krafttraining und intensivem Cardio; pro kg rechnet mit deinem letzten Gewicht, ohne Gewicht gelten die festen Gramm.</p>
+    <div class="srows">
+    ${srowHtml({ icon: "utensils", label: "Im Tagebuch", note: `${active} von ${PS.MAX_MEALS}`, control: `<div class="chip-row">${chips}</div>` })}
+    ${srowHtml({ icon: "protein", label: "Workout-Mahlzeiten", note: "stehen immer zur Wahl", control: `<div class="chip-row">${workoutChips}</div>` })}
+    ${srowHtml({ icon: "rows", label: "Namen", value: esc(names.join(" · ")), key: "meal-names", open: isEdit("meal-names") || nameErr, editor: nameFields })}
     </div>
+    ${errOf(e, "hidden")}${errOf(e, "extras")}
+    ${e ? `<div class="row-actions"><button class="btn sm ghost" data-act="meal-discard">Verwerfen</button></div>` : ""}
     ${autoNote("meals", Boolean(e && Object.values(e).some(Boolean)))}
     ${workoutTargetsHtml(db)}
     ${syncNote}
@@ -308,20 +321,31 @@ function workoutTargetsHtml(db) {
   const S = X.S;
   const f = S.setWt ?? { draft: WTL().workoutTargetsDraft(WTL().parseWorkoutTargets(setting(db, WTL().WORKOUT_TARGETS_SETTING))), errors: null };
   const d = f.draft;
-  const fields = WT_FIELDS.filter(([k]) => (d.mode === "perKg" ? k !== "postCarbsG" && k !== "postProteinG" : k !== "postCarbsPerKg" && k !== "postProteinPerKg"))
-    .map(
-      ([k, label, unit, note]) => `<div class="field"><label for="wt-${k}" class="small muted">${esc(label)} (${esc(unit)})${note && note !== "fest" && note !== "pro kg" ? ` · ${esc(note)}` : ""}</label>
-        <input id="wt-${k}" data-wt="${k}" type="text" inputmode="${unit === "g/kg" ? "decimal" : "numeric"}" value="${esc(d[k])}" ${f.errors?.[k] ? 'aria-invalid="true"' : ""}>${errOf(f.errors, k)}</div>`,
-    )
-    .join("");
+  const input = (k) => {
+    const [, label, unit, note] = WT_FIELDS.find(([x]) => x === k);
+    return `<div class="field"><label for="wt-${k}" class="small muted">${esc(label)} (${esc(unit)})${note && note !== "fest" && note !== "pro kg" ? ` · ${esc(note)}` : ""}</label>
+        <input id="wt-${k}" data-wt="${k}" type="text" inputmode="${unit === "g/kg" ? "decimal" : "numeric"}" value="${esc(d[k])}" ${f.errors?.[k] ? 'aria-invalid="true"' : ""}>${errOf(f.errors, k)}</div>`;
+  };
+  const v = (k, unit) => (String(d[k] ?? "").trim() ? `${String(d[k]).trim()} ${unit}` : "–");
+  const perKg = d.mode === "perKg";
+  const err = (...ks) => ks.some((k) => f.errors?.[k]);
+  const carbs = perKg ? "postCarbsPerKg" : "postCarbsG";
+  const protein = perKg ? "postProteinPerKg" : "postProteinG";
+  const u = perKg ? "g/kg" : "g";
+  // Zeilen nach Vorschlag A (1.269.0, wie PC 1.0.333)
   return `<div class="set-wt" id="set-workout-targets">
     <h4 class="set-wt__title">Workout-Richtwerte</h4>
-    <p class="muted small card__note">Richtwerte für die Hinweise im Tagesverlauf bei Krafttraining und intensivem Cardio. Pro kg rechnet mit deinem letzten Gewicht; ohne Gewicht gelten die festen Gramm.</p>
-    <div class="segmented set-wt__mode" role="radiogroup" aria-label="Post-Workout bemessen">
-      <button type="button" role="radio" aria-checked="${d.mode === "fixed"}" class="${d.mode === "fixed" ? "is-active" : ""}" data-act="wt-mode" data-arg="fixed">Feste Gramm</button>
-      <button type="button" role="radio" aria-checked="${d.mode === "perKg"}" class="${d.mode === "perKg" ? "is-active" : ""}" data-act="wt-mode" data-arg="perKg">Pro kg Körpergewicht</button>
+    <div class="srows">
+    ${srowHtml({ icon: "scale", label: "Post-Workout bemessen", control: `<div class="segmented set-wt__mode" role="radiogroup" aria-label="Post-Workout bemessen">
+      <button type="button" role="radio" aria-checked="${!perKg}" class="${!perKg ? "is-active" : ""}" data-act="wt-mode" data-arg="fixed">Feste Gramm</button>
+      <button type="button" role="radio" aria-checked="${perKg}" class="${perKg ? "is-active" : ""}" data-act="wt-mode" data-arg="perKg">Pro kg Körpergewicht</button>
+    </div>` })}
+    ${srowHtml({ icon: "wheat", label: "Kohlenhydrate ab", value: esc(v(carbs, u)), key: "wt-carbs", open: isEdit("wt-carbs") || err(carbs), editor: input(carbs) })}
+    ${srowHtml({ icon: "protein", label: "Protein ab", value: esc(v(protein, u)), key: "wt-protein", open: isEdit("wt-protein") || err(protein), editor: input(protein) })}
+    ${srowHtml({ icon: "clock", label: "Post-Workout innerhalb von", value: esc(`${v("postWindowMin", "min")} nach dem Training`), key: "wt-window", open: isEdit("wt-window") || err("postWindowMin"), editor: input("postWindowMin") })}
+    ${srowHtml({ icon: "clock", label: "Pre-Workout", value: esc(`${String(d.preLightFrom ?? "").trim() || "–"}–${String(d.preLightTo ?? "").trim() || "–"} min vor dem Training`), key: "wt-pre", open: isEdit("wt-pre") || err("preLightFrom", "preLightTo"), editor: input("preLightFrom") + input("preLightTo") })}
+    ${srowHtml({ icon: "utensils", label: "Mahlzeit 1–3 Stunden vorher ab", value: esc(v("preMealKcal", "kcal")), key: "wt-premeal", open: isEdit("wt-premeal") || err("preMealKcal"), editor: input("preMealKcal") })}
     </div>
-    <div class="set-wt__grid">${fields}</div>
     ${f.errors ? `<p class="field-error">Nicht gespeichert – bitte die markierten Felder prüfen.</p>` : ""}
     <div class="row-actions">
       <button class="btn sm ghost" data-act="wt-default">Standardwerte wiederherstellen</button>
@@ -374,22 +398,26 @@ function methodsCard(db) {
 function flowPrefsHtml(p) {
   const hidden = new Set(p.flowHidden ?? []);
   const F = D.dayFlow;
-  return `<fieldset class="field set-flow"><legend class="field-label">Tagesablauf zeigt</legend>${F.FLOW_KEYS.map(
-    (k) => `<label class="check-row"><input type="checkbox" data-flowpref="${k}" ${hidden.has(k) ? "" : "checked"}> ${esc(F.FLOW_LABELS[k])}</label>`,
-  ).join("")}<p class="muted small card-info">Abgewählte Punkte fehlen im Tagesablauf der Overview „Reduziert“. Gilt nur auf diesem Handy.</p></fieldset>`;
+  return srowHtml({
+    icon: "rows",
+    label: "Tagesablauf zeigt",
+    control: `<div class="srow__switches">${F.FLOW_KEYS.map((k) => `<label class="sw-label">${switchInput(`data-flowpref="${k}"`, !hidden.has(k), F.FLOW_LABELS[k])}<span>${esc(F.FLOW_LABELS[k])}</span></label>`).join("")}</div>`,
+  });
 }
 
 function appearanceCard() {
   const p = X.S.prefs;
+  const ov = p.overviewMode ?? "reduced";
   return `<section class="card" id="set-appearance">
     <h3>Darstellung</h3>
-    <div class="field"><span class="field-label">Ansicht der App</span>${modeSwitchHtml()}
-      <p class="muted small card-info">Prime: ${esc(D.appMode.APP_MODE_HINTS.prime)} Charged: ${esc(D.appMode.APP_MODE_HINTS.charged)} Der Schalter steht auch oben im Menü. Gilt nur auf diesem Handy.</p></div>
-    <div class="field"><span class="field-label">Design</span>${segmented("pref-theme", DP.THEMES, p.theme)}</div>
-    <div class="field"><span class="field-label">Untere Leiste zeigt</span>${segmented("pref-barlabels", DP.BAR_LABELS, p.barLabels)}</div>
-    <div class="field"><span class="field-label">Overview</span>${segmented("pref-ovmode", [["reduced", "Reduziert"], ["full", "Ausführlich"]], p.overviewMode ?? "reduced")}
-      <p class="muted small card-info">Reduziert: oben „Heute“ (Erholung, Kalorien und Protein, Training, offene Punkte, Wasser und Schritte), die übrigen Karten zugeklappt mit einer Kennzahl.</p></div>
-    ${(p.overviewMode ?? "reduced") === "reduced" ? flowPrefsHtml(p) : ""}
+    <p class="muted small card-info">Ansicht der App – Prime: ${esc(D.appMode.APP_MODE_HINTS.prime)} Charged: ${esc(D.appMode.APP_MODE_HINTS.charged)} Der Schalter steht auch oben im Menü. Overview „Reduziert“: oben „Heute“ (Erholung, Kalorien und Protein, Training, offene Punkte, Wasser und Schritte), die übrigen Karten zugeklappt mit einer Kennzahl; abgewählte Punkte fehlen im Tagesablauf. Alles gilt nur auf diesem Handy.</p>
+    <div class="srows">
+    ${srowHtml({ icon: "sparkles", label: "Ansicht der App", control: modeSwitchHtml() })}
+    ${srowHtml({ icon: "palette", label: "Design", control: segmented("pref-theme", DP.THEMES, p.theme) })}
+    ${srowHtml({ icon: "bar", label: "Untere Leiste zeigt", control: segmented("pref-barlabels", DP.BAR_LABELS, p.barLabels) })}
+    ${srowHtml({ icon: "grid", label: "Overview", control: segmented("pref-ovmode", [["reduced", "Reduziert"], ["full", "Ausführlich"]], ov) })}
+    ${ov === "reduced" ? flowPrefsHtml(p) : ""}
+    </div>
     ${X.barSlotsHtml()}
     ${deviceNote}
   </section>`;
@@ -397,14 +425,22 @@ function appearanceCard() {
 
 function dayStartCard(db) {
   const v = PS.validDayStart(setting(db, "ui.day_start")) ?? "00:00";
+  const err = X.S.dayStartError;
   return `<section class="card" id="set-daystart">
     <h3>Tageswechsel</h3>
-    <div class="field"><label for="day-start">Neuer Tag beginnt um</label><input id="day-start" type="time" value="${esc(v)}" data-daystart="1">
-      ${X.S.dayStartError ? `<p class="field-error">${esc(X.S.dayStartError)}</p>` : ""}
-      <p class="muted small card-info">Bis zu dieser Uhrzeit zählt alles noch zum Vortag (Voreinstellung 00:00 Uhr, spätestens 12:00 Uhr). „Heute“ ist gerade der ${esc(D.formatDate(today()))}.</p></div>
-    ${v !== "00:00" ? `<button class="btn sm ghost" data-act="daystart-reset">Auf 00:00 Uhr zurücksetzen</button>` : ""}
-    <div class="field"><span class="field-label">Tagesverlauf der Mahlzeiten</span>${segmented("mtl-foldset", [["sleep", "Optimiert (Schlafdaten)"], ["all", "Alles anzeigen"]], setting(db, "ui.meals_sleep_fold") === "all" ? "all" : "sleep")}
-      <p class="muted small card-info">Optimiert: Die Schlafzeit aus dem Schlafprotokoll wird zusammengeklappt, solange dort nichts eingetragen ist.</p></div>
+    <p class="muted small card-info">Bis zu dieser Uhrzeit zählt alles noch zum Vortag (Voreinstellung 00:00 Uhr, spätestens 12:00 Uhr). Tagesverlauf „Optimiert“: Die Schlafzeit aus dem Schlafprotokoll wird zusammengeklappt, solange dort nichts eingetragen ist.</p>
+    <div class="srows">
+    ${srowHtml({
+      icon: "clock",
+      label: "Neuer Tag beginnt um",
+      note: `„Heute“ ist gerade der ${esc(D.formatDate(today()))}`,
+      value: esc(`${v} Uhr`),
+      key: "daystart",
+      open: isEdit("daystart") || !!err,
+      editor: `<div class="field"><label for="day-start">Neuer Tag beginnt um</label><input id="day-start" type="time" value="${esc(v)}" data-daystart="1">${err ? `<p class="field-error">${esc(err)}</p>` : ""}</div>${v !== "00:00" ? `<button class="btn sm ghost" data-act="daystart-reset">Auf 00:00 Uhr zurücksetzen</button>` : ""}`,
+    })}
+    ${srowHtml({ icon: "utensils", label: "Tagesverlauf der Mahlzeiten", control: segmented("mtl-foldset", [["sleep", "Optimiert (Schlafdaten)"], ["all", "Alles anzeigen"]], setting(db, "ui.meals_sleep_fold") === "all" ? "all" : "sleep") })}
+    </div>
     ${syncNote}
   </section>`;
 }
@@ -414,23 +450,39 @@ function statusLine(kind) {
   return text ? `<br><span class="small muted">${esc(text)}</span>` : "";
 }
 
+const REM_ICONS = { weigh: "scale", supplements: "pill", water: "water", hrt: "syringe", holiday: "calendar" };
+
 function remindersCard(db) {
   const p = X.S.prefs;
   const secret = setting(db, "secret_protocols") === "1";
-  const hints = { weigh: "wenn für heute noch kein Gewicht eingetragen ist", supplements: "wenn für heute noch keine Einnahme eingetragen ist", hrt: "am Tag der nächsten Gabe laut bisherigem Abstand, solange sie fehlt", holiday: "am Tag vor einem Feiertag (Auswahl unter Checklisten → Wochenübersicht)" };
+  const hints = { weigh: "wenn für heute noch kein Gewicht eingetragen ist", supplements: "wenn für heute noch keine Einnahme eingetragen ist", water: "im gewählten Abstand, bis das Trinkziel des Tages erreicht ist", hrt: "am Tag der nächsten Gabe laut bisherigem Abstand, solange sie fehlt", holiday: "am Tag vor einem Feiertag (Auswahl unter Checklisten → Wochenübersicht)" };
   const kinds = D.REMINDER_KINDS.filter((k) => k !== "hrt" || secret);
   const perm = typeof Notification === "undefined" ? "none" : Notification.permission;
   return `<section class="card" id="set-reminders">
     <h3>Erinnerungen</h3>
     <p class="muted small card-info">Höchstens einmal am Tag ab der gewählten Uhrzeit – als Hinweis oben in der Overview und, wenn erlaubt, als Benachrichtigung. Ohne Server meldet sich die App nur, solange sie geöffnet ist (auch kurz im Hintergrund), nicht bei geschlossener App.</p>
-    <ul class="set-list">${kinds
-      .map(
-        (k) => `<li class="set-rem">
-        <label class="toggle"><input type="checkbox" data-rem-on="${k}" ${p.reminders[k].on ? "checked" : ""}> <span><b>${esc(D.REMINDER_LABELS[k])}</b><br><span class="small">${esc(hints[k])}</span>${statusLine(k)}</span></label>
-        <input type="time" data-rem-time="${k}" value="${esc(p.reminders[k].time)}" aria-label="Uhrzeit ${esc(D.REMINDER_LABELS[k])}" ${p.reminders[k].on ? "" : "disabled"}>
-      </li>`,
-      )
-      .join("")}</ul>
+    <div class="srows">${kinds
+      .map((k) => {
+        const on = p.reminders[k].on;
+        const status = reminderStatusText(k);
+        return srowHtml({
+          icon: REM_ICONS[k],
+          label: D.REMINDER_LABELS[k],
+          note: esc(status || hints[k]),
+          inline: true,
+          control: switchInput(`data-rem-on="${k}"`, on, D.REMINDER_LABELS[k]),
+          value: `<span class="${on ? "" : "muted"}">${esc(k === "water" ? D.waterRuleText(p.reminders.water) : `täglich ab ${p.reminders[k].time || "–"} Uhr`)}</span>`,
+          key: `rem-${k}`,
+          open: isEdit(`rem-${k}`),
+          editor: `<div class="field"><label for="rem-time-${k}">${k === "water" ? "Ab" : "Uhrzeit"}</label><input id="rem-time-${k}" type="time" data-rem-time="${k}" value="${esc(p.reminders[k].time)}" ${on ? "" : "disabled"}></div>${
+            k === "water"
+              ? `<div class="field"><label for="rem-until">Bis</label><input id="rem-until" type="time" data-rem-until="1" value="${esc(p.reminders.water.until ?? "20:00")}" ${on ? "" : "disabled"}></div>
+                <div class="field"><span class="field-label">Abstand</span>${segmented("rem-every", D.WATER_EVERY_HOURS.map((h) => [String(h), `${h} Std.`]), String(p.reminders.water.everyH ?? 2))}</div>`
+              : ""
+          }`,
+        });
+      })
+      .join("")}</div>
     ${
       perm === "default"
         ? `<button class="btn block" data-act="notify-permit">Benachrichtigungen erlauben</button>`
@@ -450,14 +502,15 @@ function quickCard() {
   return `<section class="card" id="set-quick">
     <h3>Schnellerfassung</h3>
     <p class="muted small card__note">Was das „+“ in der unteren Leiste anbietet und in welcher Reihenfolge.</p>
-    <ul class="set-list">${items
-      .map(
-        (q, i) => `<li class="set-order">
-        <label class="toggle"><input type="checkbox" data-quick-show="${q.id}" ${p.quick.hidden.includes(q.id) ? "" : "checked"}> <span>${esc(q.label)}</span></label>
-        <span class="row-actions"><button class="btn sm ghost" data-act="quick-move" data-arg="${q.id}|-1" ${i === 0 ? "disabled" : ""} aria-label="Nach oben">↑</button><button class="btn sm ghost" data-act="quick-move" data-arg="${q.id}|1" ${i === items.length - 1 ? "disabled" : ""} aria-label="Nach unten">↓</button></span>
-      </li>`,
+    <div class="srows">${items
+      .map((q, i) =>
+        srowHtml({
+          label: q.label,
+          inline: true,
+          control: `<span class="row-actions"><button class="btn sm ghost" data-act="quick-move" data-arg="${q.id}|-1" ${i === 0 ? "disabled" : ""} aria-label="${esc(q.label)} nach oben">↑</button><button class="btn sm ghost" data-act="quick-move" data-arg="${q.id}|1" ${i === items.length - 1 ? "disabled" : ""} aria-label="${esc(q.label)} nach unten">↓</button></span>${switchInput(`data-quick-show="${q.id}"`, !p.quick.hidden.includes(q.id), `${q.label} anzeigen`)}`,
+        }),
       )
-      .join("")}</ul>
+      .join("")}</div>
     ${p.quick.order.length || p.quick.hidden.length ? `<button class="btn sm ghost" data-act="quick-reset">Standard</button>` : ""}
     ${deviceNote}
   </section>`;
@@ -466,7 +519,8 @@ function quickCard() {
 function layoutsCard() {
   return `<section class="card" id="set-layouts">
     <h3>Bereiche anordnen</h3>
-    <p class="muted small card__note">Auf jeder Seite: eine Karte <b>3 Sekunden halten</b> – alle Karten klappen zu und wackeln. Dann ziehen und ablegen, mit dem Auge aus- oder einblenden, oben „Fertig“. „Standard“ stellt die Seite zurück. Gilt für dieses Handy.</p>
+    <p class="muted small card-info">Auf jeder Seite: eine Karte 3 Sekunden halten – alle Karten klappen zu und wackeln. Dann ziehen und ablegen, mit dem Auge aus- oder einblenden, oben „Fertig“. „Standard“ stellt die Seite zurück. Gilt für dieses Handy.</p>
+    <div class="srows">${srowHtml({ icon: "grid", label: "Karten anordnen", note: "eine Karte 3 Sekunden halten, dann ziehen und ablegen" })}</div>
   </section>`;
 }
 
@@ -474,7 +528,7 @@ function secretCard(db) {
   const on = setting(db, "secret_protocols") === "1";
   return `<section class="card" id="set-secret">
     <h3>Secret Protocols</h3>
-    <label class="toggle"><input type="checkbox" data-secret="1" ${on ? "checked" : ""}> <span>Bereich „Superhuman“ (Hormontherapie, Einnahme-Protokoll) anzeigen</span></label>
+    <div class="srows">${srowHtml({ icon: "syringe", label: "Bereich „Superhuman“ anzeigen", note: "Hormontherapie, Einnahme-Protokoll", inline: true, control: switchInput('data-secret="1"', on, "Bereich Superhuman anzeigen") })}</div>
     <p class="muted small card-info">Ausgeschaltet verschwindet der Bereich aus dem Menü; gespeicherte Einträge bleiben erhalten.</p>
     ${syncNote}
   </section>`;
@@ -482,15 +536,16 @@ function secretCard(db) {
 
 function transferCard(db) {
   const p = X.S.prefs;
+  // Zeilen nach Vorschlag A (1.269.0, wie PC 1.0.333)
   return `<section class="card" id="set-transfer">
-    <h3>Import/Export</h3>
-    <div class="field"><label for="send-remind">Erinnerung ans Senden</label>
-      <select id="send-remind" data-transfer="remindDays">${DP.SEND_REMIND_DAYS.map((d) => `<option value="${d}" ${d === p.transfer.remindDays ? "selected" : ""}>${d === 0 ? "aus" : d === 1 ? "nach 1 Tag" : `nach ${d} Tagen`}</option>`).join("")}</select>
-      <p class="muted small card-info">Hinweis in der Overview, wenn Daten offen sind und so lange nichts an den PC gesendet wurde.</p></div>
-    <div class="field"><label for="backup-remind">Erinnerung an die Datensicherung</label>
-      <select id="backup-remind" data-transfer="backupDays">${DP.BACKUP_REMIND_DAYS.map((d) => `<option value="${d}" ${d === p.transfer.backupDays ? "selected" : ""}>${d === 0 ? "aus" : d === 1 ? "täglich" : d === 7 ? "wöchentlich" : `alle ${d} Tage`}</option>`).join("")}</select>
-      <p class="muted small card-info">Hinweis in der Overview, wenn so lange keine Sicherung erstellt wurde. Ohne PC ist die Sicherungsdatei (z. B. in iCloud Drive) der einzige Schutz, falls das Handy verloren geht oder die App gelöscht wird.</p></div>
-    <label class="toggle"><input type="checkbox" data-transfer="autoMark" ${p.transfer.autoMark ? "checked" : ""}> <span>Nach dem Senden automatisch als übertragen markieren (sobald die Datei weitergegeben oder gesichert ist)</span></label>
+    <h3>Datensicherung</h3>
+    <p class="muted small card-info">Erinnerung ans Senden: Hinweis in der Overview, wenn Daten offen sind und so lange nichts an den PC gesendet wurde. Erinnerung an die Datensicherung: Hinweis, wenn so lange keine Sicherung erstellt wurde – ohne PC ist die Sicherungsdatei (z. B. in iCloud Drive) der einzige Schutz, falls das Handy verloren geht oder die App gelöscht wird. Sicherung, Export und Import selbst stehen unter Import/Export.</p>
+    <div class="srows">
+    ${srowHtml({ icon: "bell", label: "Erinnerung ans Senden", control: `<select id="send-remind" data-transfer="remindDays" aria-label="Erinnerung ans Senden">${DP.SEND_REMIND_DAYS.map((d) => `<option value="${d}" ${d === p.transfer.remindDays ? "selected" : ""}>${d === 0 ? "aus" : d === 1 ? "nach 1 Tag" : `nach ${d} Tagen`}</option>`).join("")}</select>` })}
+    ${srowHtml({ icon: "shield", label: "Erinnerung an die Datensicherung", control: `<select id="backup-remind" data-transfer="backupDays" aria-label="Erinnerung an die Datensicherung">${DP.BACKUP_REMIND_DAYS.map((d) => `<option value="${d}" ${d === p.transfer.backupDays ? "selected" : ""}>${d === 0 ? "aus" : d === 1 ? "täglich" : d === 7 ? "wöchentlich" : `alle ${d} Tage`}</option>`).join("")}</select>` })}
+    ${srowHtml({ icon: "rows", label: "Nach dem Senden automatisch als übertragen markieren", note: "sobald die Datei weitergegeben oder gesichert ist", inline: true, control: switchInput('data-transfer="autoMark"', p.transfer.autoMark, "Automatisch als übertragen markieren") })}
+    ${srowHtml({ icon: "rows", label: "Alles zu Import/Export", note: "Sicherung, Datei an den PC, Daten vom PC", inline: true, control: `<button class="btn sm" data-go="transfer">Öffnen</button>` })}
+    </div>
     ${deviceNote}
   </section>`;
 }
@@ -500,12 +555,11 @@ function transferCard(db) {
  * Offene Gruppen merkt sich die Sitzung (`S.setGroupsOpen`), damit sie nach dem Speichern offen bleiben.
  */
 const SET_GROUPS = [
-  ["profil", "Profil und Konten"],
+  ["ich", "Ich"],
   ["ziele", "Ziele"],
-  ["ernaehrung", "Training und Ernährung"],
-  ["anzeige", "Darstellung und Bedienung"],
-  ["daten", "Daten und Datenschutz"],
-  ["hilfe", "Hilfe und FAQ"],
+  ["erfassen", "Erfassen"],
+  ["app", "App"],
+  ["weiteres", "Weiteres"],
 ];
 
 /** Überschriften der Karten einer Gruppe (für die Zeile unter dem Gruppennamen) */
@@ -524,6 +578,123 @@ function groupHtml(id, title, cards, open) {
   </section>`;
 }
 
+/**
+ * Settings → Quick Fill (1.269.0, wie PC `QuickFillPanel`): welche Werte gesammelt nachgetragen werden.
+ * Gleiche Einstellung wie am PC (`ui.quick_fill`), geht mit „An den PC senden“ zurück.
+ */
+function qfMetrics() {
+  return (X.S.catalog?.body?.metrics ?? []).filter((m) => !m.archived);
+}
+
+function quickFillCard(db) {
+  const Q = D.quickFill;
+  const raw = setting(db, Q.QUICK_FILL_KEY);
+  const metrics = qfMetrics();
+  const rules = new Map(Q.effectiveRules(Q.parseFillRules(raw), metrics).map((x) => [x.metricId, x]));
+  const sleep = Q.parseSleepRule(raw);
+  const grip = Q.parseGripRule(raw);
+  const showImported = !!X.S.qfShowImported;
+  const RH = ["off", "daily", "weekly", "biweekly", "monthly"];
+  const rhythm = (attr, value, label) =>
+    `<select ${attr} aria-label="${esc(label)}">${RH.map((x) => `<option value="${x}" ${x === value ? "selected" : ""}>${esc(Q.RHYTHM_LABELS[x])}</option>`).join("")}</select>`;
+  const chosen = [...rules.values()].filter((x) => x.withMeasurement || x.rhythm !== "off").length + (sleep.night ? 1 : 0) + sleep.fields.length + (grip.rhythm !== "off" ? 1 : 0);
+  const visible = metrics.filter((m) => showImported || !Q.IMPORTED_METRIC_IDS.has(m.id));
+  const sections = D.metricSections(visible.map((m) => ({ ...m, category: m.category ?? "other" })))
+    .filter((sec) => sec.groups.some((g) => g.metrics.length))
+    .map(
+      (sec) => `<h4 class="logs-sub">${esc(sec.label)}</h4><div class="srows">${sec.groups
+        .flatMap((g) => g.metrics)
+        .map((m) => {
+          const rule = rules.get(m.id) ?? { withMeasurement: false, rhythm: "off" };
+          return srowHtml({
+            label: m.name,
+            note: esc(`${m.unit ?? ""}${Q.IMPORTED_METRIC_IDS.has(m.id) ? " · kommt per Import" : ""}`),
+            control: `<div class="qfs-ctl"><label class="sw-label">${switchInput(`data-qfs-meas="${esc(m.id)}"`, rule.withMeasurement, `${m.name}: bei Messung abfragen`)}<span>bei Messung</span></label>${rhythm(`data-qfs-rhythm="${esc(m.id)}"`, rule.rhythm, `${m.name}: Rhythmus`)}</div>`,
+          });
+        })
+        .join("")}</div>`,
+    )
+    .join("");
+  return `<section class="card" id="set-quick-fill">
+    <div class="wo-head"><h3>Quick Fill</h3><span class="tag">${chosen} Werte</span></div>
+    <p class="muted small card-info">Werte, die nicht über Waagen-Bild, Polar, Uhr, Ring oder Laborbefund kommen, sammelt die App und fragt sie gesammelt ab – „Nachtragen“ in der Overview. Bei Messung: fehlt der Wert an der letzten Messung der Körperzusammensetzung (höchstens 30 Tage zurück). Rhythmus: der letzte Wert ist älter als gewählt.</p>
+    <div class="srows">
+    ${srowHtml({ icon: "rows", label: "Ausgewählt", note: `${chosen} Werte`, control: `<span class="row-actions"><button class="btn sm" data-go="quickfill">Jetzt nachtragen</button><button class="btn sm ghost" data-act="qfs-default">Standardwerte</button></span>` })}
+    ${srowHtml({ icon: "rows", label: "Auch Werte zeigen, die ein Import liefert", inline: true, control: `<input type="checkbox" class="sw-input" role="switch" data-act="qfs-imported" ${showImported ? "checked" : ""} aria-label="Auch importierte Werte zeigen">` })}
+    </div>
+    <h4 class="logs-sub">Schlaf</h4>
+    <div class="srows">
+    ${srowHtml({ icon: "sleep", label: "Letzte Nacht fehlt ganz", note: "Zubettgehen und Aufstehen abfragen", inline: true, control: switchInput('data-qfs-night="1"', sleep.night, "Letzte Nacht fehlt ganz") })}
+    ${Q.SLEEP_FILL_FIELDS.map((f) => srowHtml({ icon: "moon", label: `${f.label} (${f.unit})`, note: "wenn sie im Eintrag der letzten Nacht fehlt", inline: true, control: switchInput(`data-qfs-sleep="${esc(f.key)}"`, sleep.fields.includes(f.key), f.label) })).join("")}
+    </div>
+    <h4 class="logs-sub">Griffkraft</h4>
+    <div class="srows">${srowHtml({ icon: "protein", label: "Griffkraft (links und rechts, kg) abfragen", control: rhythm('data-qfs-grip="1"', grip.rhythm, "Griffkraft: Rhythmus") })}</div>
+    ${sections}
+    ${syncNote}
+  </section>`;
+}
+
+/** Auswahl aus den Feldern lesen und speichern (nicht sichtbare Werte behalten ihren Stand). */
+async function saveQuickFill({ reset = false } = {}) {
+  const Q = D.quickFill;
+  const db = buildDb();
+  const raw = setting(db, Q.QUICK_FILL_KEY);
+  const metrics = qfMetrics();
+  if (reset) {
+    await saveSettings("quickfill", [[Q.QUICK_FILL_KEY, Q.serializeFillRules(metrics.map((m) => Q.defaultRule(m.id)), Q.DEFAULT_SLEEP_RULE, Q.DEFAULT_GRIP_RULE)]]);
+    return X.rerender();
+  }
+  const rules = new Map(Q.effectiveRules(Q.parseFillRules(raw), metrics).map((x) => [x.metricId, { ...x }]));
+  for (const el of document.querySelectorAll("[data-qfs-meas]")) {
+    const r = rules.get(el.dataset.qfsMeas);
+    if (r) r.withMeasurement = el.checked;
+  }
+  for (const el of document.querySelectorAll("[data-qfs-rhythm]")) {
+    const r = rules.get(el.dataset.qfsRhythm);
+    if (r) r.rhythm = el.value;
+  }
+  const night = document.querySelector("[data-qfs-night]")?.checked ?? Q.parseSleepRule(raw).night;
+  const picked = new Set([...document.querySelectorAll("[data-qfs-sleep]")].filter((el) => el.checked).map((el) => el.dataset.qfsSleep));
+  const sleep = { night, fields: Q.SLEEP_FILL_FIELDS.map((f) => f.key).filter((k) => picked.has(k)) };
+  const grip = { rhythm: document.querySelector("[data-qfs-grip]")?.value ?? Q.parseGripRule(raw).rhythm };
+  await saveSettings("quickfill", [[Q.QUICK_FILL_KEY, Q.serializeFillRules([...rules.values()], sleep, grip)]]);
+  X.rerender();
+}
+
+/** Tagesziele als Zeilen (1.269.0, Vorschlag A): aktueller Stand, der Stift öffnet die Eingabe. */
+function goalsRowsCard(db) {
+  const g = P.goalFor(db, today());
+  const F = D.formatNumber;
+  const pen = (v) => `<span class="srow__text">${v}</span><button type="button" class="srow__edit" data-act="goals-open" aria-label="Tagesziele ändern" title="Ändern">✎</button>`;
+  const row = (icon, label, v) => `<div class="srow">${srowHtml({ icon, label }).replace(/^<div class="srow">|<\/div>$/g, "")}<div class="srow__value">${pen(esc(v))}</div></div>`;
+  // Eiweiß je kg mit dem letzten Gewicht umgerechnet: „2,0 g/kg = 160 g“
+  const kg = P.latestMeasurement(db, P.WEIGHT_METRIC_ID, today())?.value ?? null;
+  const macro = (grams, pct, perKg) =>
+    perKg != null ? `${F(perKg, 1)} g/kg${kg ? ` = ${F(Math.round(perKg * kg), 0)} g` : ""}` : pct != null ? `${F(pct, 0)} %${grams != null ? ` (${F(grams, 0)} g)` : ""}` : grams != null ? `${F(grams, 0)} g` : "–";
+  const energy = !g
+    ? "–"
+    : g.energyMode === "dynamic"
+      ? `Verbrauch dynamisch${g.energyAdjustKcal ? ` · ${g.energyAdjustKcal < 0 ? "Defizit" : "Überschuss"} ${F(Math.abs(g.energyAdjustKcal), 0)} kcal` : g.energyAdjustPercent ? ` · ${g.energyAdjustPercent < 0 ? "Defizit" : "Überschuss"} ${F(Math.abs(g.energyAdjustPercent), 0)} %` : " · Erhalt"}${g.calibrate ? " · kalibriert" : ""}`
+      : g.energyKcal != null
+        ? `${F(g.energyKcal, 0)} kcal · fester Wert`
+        : "–";
+  return `<section class="card" id="set-goals">
+      <h3>Tagesziele</h3>
+      <p class="muted small card-info">Energie (fest oder dynamisch aus dem Verbrauch), Makros, Schlaf, Gewicht, Schritte und Wasser – wie am PC. Der Stift öffnet die Eingabe.</p>
+      <div class="srows">
+      ${row("calendar", "Gültig ab", g ? D.formatDate(g.validFrom) : "noch kein Ziel")}
+      ${row("flame", "Energie", energy)}
+      ${row("protein", "Eiweiß", g ? macro(g.proteinG, g.proteinPct, g.proteinGPerKg) : "–")}
+      ${row("wheat", "Kohlenhydrate", g ? macro(g.carbsG, g.carbsPct, null) : "–")}
+      ${row("drop", "Fett", g ? macro(g.fatG, g.fatPct, null) : "–")}
+      ${row("sleep", "Schlaf", g?.sleepMin != null ? `${F(g.sleepMin / 60, g.sleepMin % 60 ? 1 : 0)} h` : "–")}
+      ${row("scale", "Zielgewicht", g?.weightKg != null ? `${F(g.weightKg, 1)} kg` : "–")}
+      ${row("steps", "Tagesschrittziel", g?.steps != null ? `${F(g.steps, 0)} Schritte` : "–")}
+      ${row("water", "Trinkziel (Wasser)", g?.waterL != null ? `${F(g.waterL, 1)} l` : "–")}
+      </div>
+    </section>`;
+}
+
 /** Ganze Settings-Seite. */
 export function viewSettings() {
   const S = X.S;
@@ -535,24 +706,19 @@ export function viewSettings() {
   }
   const open = PS.unsentSync(S.pcsettings);
   const isOpen = new Set(S.setGroupsOpen ?? []);
-  const goalsCard = `<section class="card">
-      <h3>Tagesziele</h3>
-      <p class="muted small card-info">Energie (fest oder dynamisch aus dem Verbrauch), Makros, Schlaf, Gewicht, Schritte und Wasser – wie am PC.</p>
-      <button class="btn block" data-act="goals-open">Tagesziele festlegen</button>
-    </section>`;
+  const goalsCard = db ? goalsRowsCard(db) : `<section class="card"><h3>Tagesziele</h3><button class="btn block" data-act="goals-open">Tagesziele festlegen</button></section>`;
   const helpCard = `<section class="card">
       <h3>Hilfe</h3>
-      <p class="muted small">Version ${esc(X.version)} · Bedienung, Datenschutz und Datenaustausch.</p>
-      <button class="btn block" data-go="help">Hilfe öffnen</button>
+      <div class="srows">${srowHtml({ icon: "rows", label: "Hilfe", note: esc(`Version ${X.version} · Bedienung, Datenschutz und Datenaustausch`), inline: true, control: `<button class="btn sm" data-go="help">Öffnen</button>` })}</div>
       ${S.catalog?.startpaket && S.prefs.setup?.dismissed ? `<button class="linkbtn small" data-act="setup-show">„Erste Schritte“ wieder in der Overview zeigen</button>` : ""}
     </section>`;
+  // Gruppen wie am PC (1.269.0, Vorschlag A): Ich · Ziele · Erfassen · App · Weiteres
   const groups = {
-    profil: [db ? profileCard(db) : "", X.accountsCard()],
-    ziele: [goalsCard, db ? weekGoalsCard(db) : "", db ? mainGoalsCard(db) : "", db ? trainingProfileCard(db) : ""],
-    ernaehrung: [db ? mealsCard(db) : "", db ? cardioSettingsCard(db) : "", db ? heartDisciplineCard(db) : "", db ? methodsCard(db) : ""],
-    anzeige: [appearanceCard(), db ? dayStartCard(db) : "", db ? remindersCard(db) : "", quickCard(), db ? layoutsCard(db) : ""],
-    daten: [db ? transferCard(db) : "", db ? secretCard(db) : "", visionSettingsCard()],
-    hilfe: [faqCardHtml(), helpCard],
+    ich: [db ? profileCard(db) : "", X.accountsCard(), db ? trainingProfileCard(db) : ""],
+    ziele: [goalsCard, db ? weekGoalsCard(db) : "", db ? mainGoalsCard(db) : ""],
+    erfassen: [db ? methodsCard(db) : "", db ? mealsCard(db) : "", quickCard(), db ? quickFillCard(db) : "", db ? remindersCard(db) : ""],
+    app: [appearanceCard(), db ? dayStartCard(db) : "", db ? cardioSettingsCard(db) : "", db ? heartDisciplineCard(db) : "", db ? transferCard(db) : "", db ? layoutsCard(db) : ""],
+    weiteres: [db ? secretCard(db) : "", visionSettingsCard(), faqCardHtml(), helpCard],
   };
   // Suche bleibt nach dem Neuzeichnen aktiv
   if (String(S.setQuery ?? "").trim()) queueMicrotask(applySettingsSearch);
@@ -671,6 +837,26 @@ async function chooseProfilePhoto(source) {
 }
 
 export const settingsActions = {
+  // Stift in einer Zeile (1.269.0, Vorschlag A): Eingabe öffnen bzw. schließen
+  "qfs-default": () => void saveQuickFill({ reset: true }),
+  "qfs-imported": () => {
+    X.S.qfShowImported = !X.S.qfShowImported;
+    rerenderKeepFocus();
+  },
+  // Abstand der Wasser-Erinnerung (1.269.0)
+  "rem-every": async (el) => {
+    DP.setReminder(X.S.prefs, "water", { everyH: Number(el.dataset.arg) });
+    await savePrefs();
+    rerenderKeepFocus();
+  },
+  "srow-edit": (el) => {
+    const key = el.dataset.arg;
+    const cur = new Set(X.S.setEdit ?? []);
+    if (cur.has(key)) cur.delete(key);
+    else cur.add(key);
+    X.S.setEdit = [...cur];
+    rerenderKeepFocus();
+  },
   // Profilbild (1.63.0): Kamera oder Fotomediathek, quadratischer Ausschnitt, wie am PC
   "prof-photo-pick": () => {
     const input = document.createElement("input");
@@ -710,6 +896,8 @@ export const settingsActions = {
     const f = readMeals();
     f.extras.push("");
     f.extraShow.push(shownCount(f) < PS.MAX_MEALS);
+    // Namen-Zeile öffnen, damit die neue Mahlzeit gleich einen Namen bekommt (1.269.0)
+    X.S.setEdit = [...new Set([...(X.S.setEdit ?? []), "meal-names"])];
     X.rerender();
     setTimeout(() => document.getElementById(`meal-x${f.extras.length - 1}`)?.focus(), 0);
   },
@@ -822,6 +1010,11 @@ export const settingsActions = {
 /** Änderungen an Feldern, die sofort gelten. `true` = behandelt. */
 export function settingsChange(el) {
   const S = X.S;
+  // Quick Fill (1.269.0)
+  if (el.dataset?.qfsMeas || el.dataset?.qfsRhythm || el.dataset?.qfsNight || el.dataset?.qfsSleep || el.dataset?.qfsGrip) {
+    void saveQuickFill();
+    return true;
+  }
   if (el.dataset?.flowpref) {
     const hidden = new Set(S.prefs.flowHidden ?? []);
     if (el.checked) hidden.delete(el.dataset.flowpref);
@@ -863,6 +1056,11 @@ export function settingsChange(el) {
   if (el.dataset?.remOn) {
     DP.setReminder(S.prefs, el.dataset.remOn, { on: el.checked });
     void savePrefs().then(() => X.rerender());
+    return true;
+  }
+  if (el.dataset?.remUntil) {
+    if (!DP.setReminder(S.prefs, "water", { until: el.value })) X.toast("Bitte eine Uhrzeit angeben.", true);
+    void savePrefs();
     return true;
   }
   if (el.dataset?.remTime) {

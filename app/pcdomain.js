@@ -2588,13 +2588,13 @@ function volumeBreakdown(sets2) {
   }
   return result;
 }
-function formatKg(kg3) {
-  const rounded = Math.round(kg3 * 100) / 100;
+function formatKg(kg4) {
+  const rounded = Math.round(kg4 * 100) / 100;
   const decimals = Math.min(2, neededDecimals(rounded));
   return `${formatNumber(rounded, decimals)} kg`;
 }
-function formatVolume(kg3) {
-  return `${formatNumber(kg3, Number.isInteger(kg3) || kg3 >= 1e3 ? 0 : 1)} kg`;
+function formatVolume(kg4) {
+  return `${formatNumber(kg4, Number.isInteger(kg4) || kg4 >= 1e3 ? 0 : 1)} kg`;
 }
 function volumeFormula(sets2) {
   const b = volumeBreakdown(sets2);
@@ -2776,13 +2776,13 @@ function profileRecords(log) {
   for (const key of PROFILE_KEYS) {
     let best = null;
     for (const s of log) {
-      const kg3 = profileWeight(s, key);
-      if (s.isWarmup || kg3 === null || kg3 <= 0 || s.reps === null || s.reps <= 0) continue;
-      if (best === null || kg3 > best.value || kg3 === best.value && s.reps > best.reps) {
+      const kg4 = profileWeight(s, key);
+      if (s.isWarmup || kg4 === null || kg4 <= 0 || s.reps === null || s.reps <= 0) continue;
+      if (best === null || kg4 > best.value || kg4 === best.value && s.reps > best.reps) {
         best = {
-          value: kg3,
+          value: kg4,
           reps: s.reps,
-          display: `${formatKg(kg3)} \xD7 ${s.reps}`,
+          display: `${formatKg(kg4)} \xD7 ${s.reps}`,
           date: s.date,
           workoutId: s.workoutId
         };
@@ -12580,7 +12580,7 @@ function dashboardTile(decimals, values, { today, range }) {
     outOfRange: inRange9.length === 0
   };
 }
-function sparkline(points2, width, height, pad12 = 3) {
+function sparkline(points2, width, height, pad13 = 3) {
   const p0 = points2[0];
   const pn = points2[points2.length - 1];
   if (points2.length < 2 || !p0 || !pn) return null;
@@ -12592,12 +12592,12 @@ function sparkline(points2, width, height, pad12 = 3) {
     lo -= 1;
     hi += 1;
   }
-  const x = (d) => pad12 + (t1 === t0 ? 0.5 : (toDay(d) - t0) / (t1 - t0)) * (width - 2 * pad12);
-  const y = (v) => pad12 + (1 - (v - lo) / (hi - lo)) * (height - 2 * pad12);
+  const x = (d) => pad13 + (t1 === t0 ? 0.5 : (toDay(d) - t0) / (t1 - t0)) * (width - 2 * pad13);
+  const y = (v) => pad13 + (1 - (v - lo) / (hi - lo)) * (height - 2 * pad13);
   const f = (n3) => Math.round(n3 * 10) / 10;
   const xy = points2.map((p) => [f(x(p.date)), f(y(p.value))]);
   const line = xy.map(([a2, b], i) => `${i ? "L" : "M"}${a2} ${b}`).join(" ");
-  const base = f(height - pad12);
+  const base = f(height - pad13);
   const [fx] = xy[0] ?? [0, 0];
   const [lx, ly] = xy[xy.length - 1] ?? [0, 0];
   const area = `${line} L${lx} ${base} L${fx} ${base} Z`;
@@ -13950,18 +13950,18 @@ function clearedAt(intakes, halfLifeH, belowMg = CLEARED_BELOW_MG) {
 }
 function formatDayTime(offset) {
   const day2 = Math.floor(offset / DAY_MIN);
-  const clock8 = `um ${formatClock2(offset)} Uhr`;
-  if (day2 <= 0) return clock8;
-  if (day2 === 1) return `am Folgetag ${clock8}`;
-  if (day2 === 2) return `\xFCbermorgen ${clock8}`;
-  return `in ${day2} Tagen ${clock8}`;
+  const clock9 = `um ${formatClock2(offset)} Uhr`;
+  if (day2 <= 0) return clock9;
+  if (day2 === 1) return `am Folgetag ${clock9}`;
+  if (day2 === 2) return `\xFCbermorgen ${clock9}`;
+  return `in ${day2} Tagen ${clock9}`;
 }
 var CARRY_DAYS = 3;
 function caffeineTimeline(intakes, bedtime, halfLifeH = DEFAULT_HALF_LIFE_H, step2 = 5) {
   const placedAll = intakes.map((i) => {
-    const clock8 = parseClock(i.time);
+    const clock9 = parseClock(i.time);
     const day2 = Math.min(0, Math.trunc(i.dayOffset ?? 0));
-    return { ...i, offset: clock8 === null ? null : clock8 + day2 * DAY_MIN };
+    return { ...i, offset: clock9 === null ? null : clock9 + day2 * DAY_MIN };
   }).filter((i) => i.offset !== null).sort((a2, b) => a2.offset - b.offset);
   const earlier = placedAll.filter((i) => i.offset < 0);
   const carryRaw = levelAt(earlier, 0, halfLifeH);
@@ -15470,8 +15470,8 @@ __export(sleepVisual_exports, {
 });
 
 // src/domain/wearable.ts
-function minuteOf2(clock8) {
-  const m = /^(\d{1,2}):(\d{2})/.exec(clock8.trim());
+function minuteOf2(clock9) {
+  const m = /^(\d{1,2}):(\d{2})/.exec(clock9.trim());
   if (!m) return null;
   const h = Number(m[1]);
   const min2 = Number(m[2]);
@@ -21369,12 +21369,12 @@ function parseSpiroText(text3) {
     const loadNum = () => nums.find((n3) => n3.unit === "w" || n3.unit === "watt" || n3.unit === "km/h");
     const pctNum = () => nums.find((n3) => n3.unit === "%")?.v;
     if (/(v'?\.?o2|vo₂)\s*-?\s*(max|peak|spitze)|maximale sauerstoffaufnahme/.test(l)) {
-      const kg3 = nums.find(
+      const kg4 = nums.find(
         (n3) => n3.unit.startsWith("ml/kg") || n3.unit.includes("/kg") || n3.unit.includes("(kg")
       );
       const lmin = nums.find((n3) => n3.unit === "l/min");
       const mlmin = nums.find((n3) => n3.unit === "ml/min");
-      if (kg3) set("vo2maxMlKg", kg3.v, line);
+      if (kg4) set("vo2maxMlKg", kg4.v, line);
       if (lmin) set("vo2maxL", lmin.v, line);
       else if (mlmin) set("vo2maxL", round4(mlmin.v / 1e3, 2), line);
       continue;
@@ -23037,19 +23037,19 @@ var clean = (s) => s.replace(/\s+/g, " ").trim().replace(/:$/, "");
 function parseDateCell(text3) {
   const t = clean(text3);
   if (t === "") return null;
-  const pad12 = (n3) => String(n3).padStart(2, "0");
+  const pad13 = (n3) => String(n3).padStart(2, "0");
   const make = (y, m2, d) => {
     const dt = new Date(Date.UTC(y, m2 - 1, d));
     if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m2 - 1 || dt.getUTCDate() !== d)
       return null;
-    return `${y}-${pad12(m2)}-${pad12(d)}`;
+    return `${y}-${pad13(m2)}-${pad13(d)}`;
   };
   const timeOf = (rest) => {
     const m2 = /^(\d{1,2}):(\d{2})/.exec((rest ?? "").trim());
     if (!m2) return null;
     const h = Number(m2[1]);
     const min2 = Number(m2[2]);
-    return h < 24 && min2 < 60 ? `${pad12(h)}:${pad12(min2)}` : null;
+    return h < 24 && min2 < 60 ? `${pad13(h)}:${pad13(min2)}` : null;
   };
   let m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ](.*))?$/.exec(t);
   if (m) {
@@ -23067,11 +23067,11 @@ function parseDateCell(text3) {
     if (serial < 2e4 || serial > 8e4) return null;
     const ms = Math.round((serial - 25569) * 864e5);
     const dt = new Date(ms);
-    const date = `${dt.getUTCFullYear()}-${pad12(dt.getUTCMonth() + 1)}-${pad12(dt.getUTCDate())}`;
+    const date = `${dt.getUTCFullYear()}-${pad13(dt.getUTCMonth() + 1)}-${pad13(dt.getUTCDate())}`;
     const minutes3 = dt.getUTCHours() * 60 + dt.getUTCMinutes();
     return {
       date,
-      time: minutes3 > 0 ? `${pad12(dt.getUTCHours())}:${pad12(dt.getUTCMinutes())}` : null
+      time: minutes3 > 0 ? `${pad13(dt.getUTCHours())}:${pad13(dt.getUTCMinutes())}` : null
     };
   }
   return null;
@@ -23079,15 +23079,15 @@ function parseDateCell(text3) {
 function parseTimeCell(text3) {
   const t = clean(text3);
   const m = /^(\d{1,2}):(\d{2})/.exec(t);
-  const pad12 = (n3) => String(n3).padStart(2, "0");
+  const pad13 = (n3) => String(n3).padStart(2, "0");
   if (m) {
     const h = Number(m[1]);
     const min2 = Number(m[2]);
-    return h < 24 && min2 < 60 ? `${pad12(h)}:${pad12(min2)}` : null;
+    return h < 24 && min2 < 60 ? `${pad13(h)}:${pad13(min2)}` : null;
   }
   if (/^0?\.\d+$/.test(t)) {
     const minutes3 = Math.round(Number(t) * 1440);
-    return minutes3 > 0 && minutes3 < 1440 ? `${pad12(Math.floor(minutes3 / 60))}:${pad12(minutes3 % 60)}` : null;
+    return minutes3 > 0 && minutes3 < 1440 ? `${pad13(Math.floor(minutes3 / 60))}:${pad13(minutes3 % 60)}` : null;
   }
   return null;
 }
@@ -24016,8 +24016,8 @@ function daysUntil(date, today) {
 function reminderStart(a2) {
   if (a2.remindDays === null) return null;
   const d = new Date((dayNumber2(a2.date) - a2.remindDays) * 864e5);
-  const pad12 = (n3) => String(n3).padStart(2, "0");
-  return `${d.getUTCFullYear()}-${pad12(d.getUTCMonth() + 1)}-${pad12(d.getUTCDate())}`;
+  const pad13 = (n3) => String(n3).padStart(2, "0");
+  return `${d.getUTCFullYear()}-${pad13(d.getUTCMonth() + 1)}-${pad13(d.getUTCDate())}`;
 }
 function dueReminders2(appointments, today) {
   return appointments.filter((a2) => {
@@ -24288,20 +24288,46 @@ function scheduleCounts(days3) {
 }
 
 // src/domain/reminders.ts
-var REMINDER_KINDS = ["weigh", "supplements", "hrt", "holiday"];
+var REMINDER_KINDS = [
+  "weigh",
+  "supplements",
+  "water",
+  "hrt",
+  "holiday"
+];
 var REMINDER_LABELS = {
   weigh: "Wiegen",
   supplements: "Supplements",
+  water: "Wasser trinken",
   hrt: "N\xE4chste Hormongabe",
   holiday: "Feiertag morgen"
 };
 var DEFAULT_REMINDERS = {
   weigh: { on: false, time: "07:30" },
   supplements: { on: false, time: "08:30" },
+  // Wasser (1.0.333, Entwurf Vorschlag A): alle 2 Stunden von 08:00 bis 20:00 Uhr
+  water: { on: false, time: "08:00", everyH: 2, until: "20:00" },
   hrt: { on: false, time: "09:00" },
   // Hinweis am Vortag eines Feiertags (1.0.321, Wunsch des Nutzers: ohne Umweg eingeschaltet)
   holiday: { on: true, time: "18:00" }
 };
+var WATER_EVERY_HOURS = [1, 2, 3, 4];
+var minutesOf2 = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+var clock2 = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+function waterSlot(rule, time2) {
+  if (!validTime(time2)) return null;
+  const start = minutesOf2(rule.time);
+  const end = minutesOf2(rule.until && validTime(rule.until) ? rule.until : "20:00");
+  const step2 = (rule.everyH ?? 2) * 60;
+  const now = minutesOf2(time2);
+  if (now < start || end < start) return null;
+  const last = Math.min(now, end);
+  return clock2(start + Math.floor((last - start) / step2) * step2);
+}
+function waterRuleText(rule) {
+  const h = (t) => t.endsWith(":00") ? t.slice(0, 2) : t;
+  return `alle ${rule.everyH ?? 2} Std. \xB7 ${h(rule.time)}\u2013${h(rule.until ?? "20:00")} Uhr`;
+}
 var HRT_INTERVAL_SAMPLES = 4;
 var TIME5 = /^([01]\d|2[0-3]):([0-5]\d)$/;
 function validTime(time2) {
@@ -24311,6 +24337,7 @@ function parseReminderSettings(raw) {
   const out = {
     weigh: { ...DEFAULT_REMINDERS.weigh },
     supplements: { ...DEFAULT_REMINDERS.supplements },
+    water: { ...DEFAULT_REMINDERS.water },
     hrt: { ...DEFAULT_REMINDERS.hrt },
     holiday: { ...DEFAULT_REMINDERS.holiday }
   };
@@ -24325,9 +24352,14 @@ function parseReminderSettings(raw) {
   for (const kind of REMINDER_KINDS) {
     const r2 = data[kind];
     if (typeof r2 !== "object" || r2 === null) continue;
-    const { on, time: time2 } = r2;
+    const { on, time: time2, everyH, until } = r2;
     if (typeof on === "boolean") out[kind].on = on;
     if (typeof time2 === "string" && validTime(time2)) out[kind].time = time2.trim();
+    if (kind === "water") {
+      if (typeof everyH === "number" && WATER_EVERY_HOURS.includes(everyH))
+        out.water.everyH = everyH;
+      if (typeof until === "string" && validTime(until)) out.water.until = until.trim();
+    }
   }
   return out;
 }
@@ -24356,10 +24388,18 @@ function nextHrtDoses(entries) {
   }
   return out.sort((a2, b) => a2.next.localeCompare(b.next) || a2.hormone.localeCompare(b.hormone));
 }
+function reminderKey(kind, today, slot = null) {
+  return kind === "water" && slot ? `water@${slot}:${today}` : `${kind}:${today}`;
+}
 function pendingKinds(settings, today, time2, shown, allowHrt) {
-  return REMINDER_KINDS.filter(
-    (k) => settings[k].on && (k !== "hrt" || allowHrt) && time2 >= settings[k].time && !shown.has(`${k}:${today}`)
-  );
+  return REMINDER_KINDS.filter((k) => {
+    if (!settings[k].on || k === "hrt" && !allowHrt) return false;
+    if (k === "water") {
+      const slot = waterSlot(settings.water, time2);
+      return slot !== null && !shown.has(reminderKey("water", today, slot));
+    }
+    return time2 >= settings[k].time && !shown.has(`${k}:${today}`);
+  });
 }
 function dueNotices(kinds, today, status) {
   const out = [];
@@ -24388,6 +24428,16 @@ function dueNotices(kinds, today, status) {
         kind,
         title: "N\xE4chste Hormongabe",
         body: `Laut bisherigem Abstand heute vorgesehen: ${names.join(", ")}.`
+      });
+    } else if (kind === "water" && status.water) {
+      const w = status.water;
+      const liters3 = (ml) => (ml / 1e3).toFixed(1).replace(".", ",");
+      if (w.targetMl !== null && w.drunkMl >= w.targetMl) continue;
+      out.push({
+        key: reminderKey("water", today, w.slot),
+        kind,
+        title: "Wasser trinken",
+        body: `Zeit f\xFCr ein Glas Wasser \u2013 heute bisher ${liters3(w.drunkMl)} l${w.targetMl !== null ? ` von ${liters3(w.targetMl)} l` : ""}.`
       });
     } else if (kind === "holiday" && status.holidayTomorrow) {
       out.push({
@@ -30472,8 +30522,8 @@ function wakeAdvice(input, inside) {
   }
   const median7 = times[Math.floor(times.length / 2)];
   const off = times.filter((t) => Math.abs(t - median7) > LIMITS.wakeDeviationMin).length;
-  const clock8 = `${String(Math.floor(median7 / 60)).padStart(2, "0")}:${String(median7 % 60).padStart(2, "0")}`;
-  const basis = `\xFCbliche Aufstehzeit ${clock8} Uhr, an ${days2(off)} mehr als 60 Min. abweichend (${times.length} N\xE4chte)`;
+  const clock9 = `${String(Math.floor(median7 / 60)).padStart(2, "0")}:${String(median7 % 60).padStart(2, "0")}`;
+  const basis = `\xFCbliche Aufstehzeit ${clock9} Uhr, an ${days2(off)} mehr als 60 Min. abweichend (${times.length} N\xE4chte)`;
   if (off > 0) {
     return {
       ...base,
@@ -31930,7 +31980,7 @@ __export(gripTiming_exports, {
   gripTimingHint: () => gripTimingHint,
   gripWindowText: () => gripWindowText,
   inGripWindow: () => inGripWindow,
-  minutesOf: () => minutesOf2,
+  minutesOf: () => minutesOf3,
   recentGripTimes: () => recentGripTimes,
   usualGripWindow: () => usualGripWindow
 });
@@ -31938,19 +31988,19 @@ var GRIP_WINDOW_MIN = 90;
 var GRIP_WINDOW_MIN_COUNT = 3;
 var GRIP_WINDOW_COUNT = 7;
 function recentGripTimes(list3, today, count2 = GRIP_WINDOW_COUNT) {
-  return list3.filter((m) => m.date <= today && minutesOf2(m.time) !== null).map((m) => ({ date: m.date, time: String(m.time).trim() })).sort((a2, b) => (b.date + b.time).localeCompare(a2.date + a2.time)).slice(0, count2).map((m) => m.time);
+  return list3.filter((m) => m.date <= today && minutesOf3(m.time) !== null).map((m) => ({ date: m.date, time: String(m.time).trim() })).sort((a2, b) => (b.date + b.time).localeCompare(a2.date + a2.time)).slice(0, count2).map((m) => m.time);
 }
 var TIME6 = /^([01]\d|2[0-3]):([0-5]\d)$/;
-var minutesOf2 = (time2) => {
+var minutesOf3 = (time2) => {
   const m = TIME6.exec(String(time2 ?? "").trim());
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
 };
-var clock2 = (min2) => {
+var clock3 = (min2) => {
   const v = (Math.round(min2) % 1440 + 1440) % 1440;
   return `${String(Math.floor(v / 60)).padStart(2, "0")}:${String(v % 60).padStart(2, "0")}`;
 };
 function usualGripWindow(times, minCount = GRIP_WINDOW_MIN_COUNT) {
-  const mins = times.map(minutesOf2).filter((m) => m !== null).sort((a2, b) => a2 - b);
+  const mins = times.map(minutesOf3).filter((m) => m !== null).sort((a2, b) => a2 - b);
   if (mins.length < minCount) return null;
   let best = null;
   for (let i = 0; i < mins.length; i += 1) {
@@ -31967,15 +32017,15 @@ function usualGripWindow(times, minCount = GRIP_WINDOW_MIN_COUNT) {
   const middle = (best.from + best.to) / 2;
   const start = Math.round((middle - GRIP_WINDOW_MIN / 2) / 5) * 5;
   return {
-    start: clock2(start),
-    end: clock2(start + GRIP_WINDOW_MIN),
+    start: clock3(start),
+    end: clock3(start + GRIP_WINDOW_MIN),
     count: best.count,
     total: mins.length
   };
 }
 function inGripWindow(time2, w) {
-  const t = minutesOf2(time2);
-  const s = minutesOf2(w?.start);
+  const t = minutesOf3(time2);
+  const s = minutesOf3(w?.start);
   if (t === null || s === null) return null;
   const diff = ((t - s) % 1440 + 1440) % 1440;
   return diff <= GRIP_WINDOW_MIN;
@@ -31992,8 +32042,8 @@ var duration = (min2) => {
   return m === 0 ? `${h} h` : `${h} h ${m} min`;
 };
 function gripTimingHint(w, now) {
-  const t = minutesOf2(now);
-  const s = minutesOf2(w?.start);
+  const t = minutesOf3(now);
+  const s = minutesOf3(w?.start);
   if (!w || s === null || t === null)
     return {
       tone: "info",
@@ -38538,9 +38588,9 @@ function parsePolarExportEntry(name, content) {
     case "calendar":
       for (const w of arr(obj(v).weights)) {
         const date = datePart(obj(w).date);
-        const kg3 = obj(w).weight;
-        if (date && typeof kg3 === "number" && Number.isFinite(kg3))
-          out.weights.push({ date, kg: round14(kg3) });
+        const kg4 = obj(w).weight;
+        if (date && typeof kg4 === "number" && Number.isFinite(kg4))
+          out.weights.push({ date, kg: round14(kg4) });
       }
       break;
   }
@@ -38567,7 +38617,7 @@ function nightHr(heart, start, end) {
   );
 }
 var MAX_WAKE_COUNT = 50;
-function clock3(ts) {
+function clock4(ts) {
   if (!ts) return null;
   const i = ts.indexOf("T");
   if (i < 0) return null;
@@ -38606,10 +38656,10 @@ function wakeCounts(s) {
     if (all >= 0 && all <= MAX_WAKE_COUNT && long >= 0 && long <= all) return [all, long, "polar"];
     if (all > MAX_WAKE_COUNT) return null;
   }
-  const sc = clock3(str2(s.sleep_start));
+  const sc = clock4(str2(s.sleep_start));
   const start = sc === null ? null : minuteOfDay2(sc);
   if (start === null) return null;
-  const ec = clock3(str2(s.sleep_end));
+  const ec = clock4(str2(s.sleep_end));
   const endM = ec === null ? null : minuteOfDay2(ec);
   const span2 = endM === null ? null : ((endM - start) % 1440 + 1440) % 1440;
   let hyp;
@@ -38646,8 +38696,8 @@ function wakeCounts(s) {
   return [total, longCount, "hypnogram"];
 }
 function sleepLogEntry(s) {
-  const bed = clock3(str2(s.sleep_start));
-  const wake = clock3(str2(s.sleep_end));
+  const bed = clock4(str2(s.sleep_start));
+  const wake = clock4(str2(s.sleep_end));
   if (bed === null || wake === null) return null;
   const w = wakeCounts(s);
   const r2 = typeof s.sleep_rating === "number" && s.sleep_rating >= 1 && s.sleep_rating <= 5 ? s.sleep_rating * 2 : null;
@@ -40771,8 +40821,8 @@ function stepsByTime(json2, size = 60) {
 var pad5 = (n3) => String(n3).padStart(2, "0");
 function bucketLabel(start, size) {
   const end = start + size;
-  const clock8 = (m) => m >= 1440 ? "24:00" : `${pad5(Math.floor(m / 60))}:${pad5(m % 60)}`;
-  return `${clock8(start)}\u2013${clock8(end)}`;
+  const clock9 = (m) => m >= 1440 ? "24:00" : `${pad5(Math.floor(m / 60))}:${pad5(m % 60)}`;
+  return `${clock9(start)}\u2013${clock9(end)}`;
 }
 
 // src/domain/supplementSleep.ts
@@ -40899,7 +40949,7 @@ var AFTER_WINDOW = 120;
 var TWO_HOUR_TOLERANCE = 20;
 var MIN_READINGS = 2;
 var DAY_MIN2 = 1440;
-function minutesOf3(measuredAt, date) {
+function minutesOf4(measuredAt, date) {
   const t = minutesOfDay(measuredAt.slice(11, 16));
   if (t === null) return null;
   const d = measuredAt.slice(0, 10);
@@ -40910,7 +40960,7 @@ function minutesOf3(measuredAt, date) {
 function mealGlucose(date, time2, readings) {
   const start = minutesOfDay(time2);
   if (start === null) return null;
-  const points2 = readings.map((r2) => ({ at: minutesOf3(r2.measuredAt, date), v: r2.mgDl })).filter((p) => p.at !== null).sort((a2, b) => a2.at - b.at);
+  const points2 = readings.map((r2) => ({ at: minutesOf4(r2.measuredAt, date), v: r2.mgDl })).filter((p) => p.at !== null).sort((a2, b) => a2.at - b.at);
   const before = points2.filter((p) => p.at >= start - BASE_WINDOW && p.at <= start);
   const after = points2.filter((p) => p.at > start && p.at <= start + AFTER_WINDOW);
   if (after.length < MIN_READINGS) return null;
@@ -41034,7 +41084,7 @@ function recordHistory(log) {
 var MIN_NIGHTS2 = 3;
 var DAY3 = 1440;
 var NOON = 720;
-function clock4(time2) {
+function clock5(time2) {
   const m = /^(\d{1,2}):(\d{2})$/.exec(time2.trim());
   if (!m) return null;
   const h = Number(m[1]);
@@ -41043,13 +41093,13 @@ function clock4(time2) {
   return h * 60 + min2;
 }
 function bedAxis(time2) {
-  const c = clock4(time2);
+  const c = clock5(time2);
   return c === null ? null : (c - NOON + DAY3) % DAY3;
 }
 function axisClock(value3) {
   const total = ((Math.round(value3) + NOON) % DAY3 + DAY3) % DAY3;
-  const pad12 = (n3) => String(n3).padStart(2, "0");
-  return `${pad12(Math.floor(total / 60))}:${pad12(total % 60)}`;
+  const pad13 = (n3) => String(n3).padStart(2, "0");
+  return `${pad13(Math.floor(total / 60))}:${pad13(total % 60)}`;
 }
 function mean9(values) {
   return values.reduce((s, v) => s + v, 0) / values.length;
@@ -41063,7 +41113,7 @@ function points(nights) {
   const out = [];
   for (const n3 of nights) {
     const bed = bedAxis(n3.bedTime);
-    const wakeClock = clock4(n3.wakeTime);
+    const wakeClock = clock5(n3.wakeTime);
     if (bed === null || wakeClock === null || !(n3.timeInBedMin > 0)) continue;
     const wake = bed + n3.timeInBedMin;
     out.push({ date: n3.date, bed, wake, mid: bed + n3.timeInBedMin / 2 });
@@ -44884,6 +44934,37 @@ var APP_FAQ = [
     ]
   },
   {
+    id: "tag-im-ueberblick-zeitleiste",
+    area: "Erste Schritte",
+    device: "beide",
+    question: "Kann ich den Tag in der Overview als Zeitleiste sehen?",
+    answer: "Ja, seit 1.0.333: In der Karte \u201ETag im \xDCberblick\u201C schaltet der Schalter \u201EZeitleiste\u201C von der Liste auf eine Zeitleiste wie im Tagesverlauf bei Nutrition. Links stehen die Stunden, jeder Eintrag steht als farbige Karte an seiner Uhrzeit; Training und Nap sind Balken \xFCber ihre Dauer, die Nacht ein Band bis zum Aufwachen. Liegen Eintr\xE4ge dicht beieinander, dehnt sich die Zeit an dieser Stelle. Die Wahl bleibt gespeichert \u2013 am PC und am Handy.",
+    keywords: [
+      "tag im \xFCberblick",
+      "zeitleiste",
+      "tagesverlauf",
+      "overview",
+      "schieberegler",
+      "timeline"
+    ]
+  },
+  {
+    id: "settings-zeilen",
+    area: "Erste Schritte",
+    device: "beide",
+    question: "Wie \xE4ndere ich einen Wert in den Settings?",
+    answer: "Seit 1.0.333 bestehen alle Settings aus Zeilen: links die Beschriftung, rechts der aktuelle Wert. Der Stift \xF6ffnet das Eingabefeld direkt in der Zeile, \u2713 schlie\xDFt sie; gespeichert wird sofort. Ein/Aus sind Schalter, Auswahlen Segmentkn\xF6pfe, Mahlzeiten Chips (Klick blendet ein oder aus, \u201E+ Add\u201C h\xE4ngt eine eigene an). Die Gruppen hei\xDFen Ich, Ziele, Erfassen, App und Weiteres; Erkl\xE4rungen stehen hinter dem \u24D8.",
+    keywords: ["settings", "einstellungen", "\xE4ndern", "stift", "zeile", "schalter", "vorschlag a"]
+  },
+  {
+    id: "wasser-erinnerung",
+    area: "Ern\xE4hrung",
+    device: "beide",
+    question: "Kann mich die App ans Trinken erinnern?",
+    answer: "Ja, seit 1.0.333 unter Settings \u2192 Erinnerungen \u2192 \u201EWasser trinken\u201C: einschalten und mit dem Stift Beginn, Ende und Abstand (1\u20134 Stunden) w\xE4hlen, voreingestellt alle 2 Stunden von 08 bis 20 Uhr. Die Erinnerung kommt nur, solange das Trinkziel des Tages noch nicht erreicht ist, und nennt die bisher getrunkene Menge. Am PC als Windows-Benachrichtigung, solange die App l\xE4uft; am Handy wie die anderen Erinnerungen.",
+    keywords: ["wasser", "trinken", "erinnerung", "trinkziel", "benachrichtigung"]
+  },
+  {
     id: "import-export-status",
     area: "Handy & PC",
     device: "beide",
@@ -46867,7 +46948,7 @@ function median2(values) {
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
 }
 var mean11 = (v) => v.length ? v.reduce((a2, b) => a2 + b, 0) / v.length : null;
-var clock5 = (min2) => {
+var clock6 = (min2) => {
   const m = (Math.round(min2) % 1440 + 1440) % 1440;
   return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 };
@@ -46902,7 +46983,7 @@ function lateTraining(workouts, sleep2) {
       `${formatNumber(Math.abs(latencyDiff), 0)} Minuten ${latencyDiff > 0 ? "l\xE4nger" : "k\xFCrzer"} zum Einschlafen gebraucht`
     );
   }
-  const text3 = `Nach sp\xE4tem Training (Ende weniger als 3 Stunden vor deiner \xFCblichen Zubettgehzeit um ${clock5(usualBed)} Uhr) hast du im Mittel ${parts2.join(" und ")} als nach fr\xFCherem Training (${late.length} sp\xE4te, ${early.length} fr\xFChere Trainingstage).`;
+  const text3 = `Nach sp\xE4tem Training (Ende weniger als 3 Stunden vor deiner \xFCblichen Zubettgehzeit um ${clock6(usualBed)} Uhr) hast du im Mittel ${parts2.join(" und ")} als nach fr\xFCherem Training (${late.length} sp\xE4te, ${early.length} fr\xFChere Trainingstage).`;
   return {
     kind: "ok",
     late: late.length,
@@ -52890,13 +52971,13 @@ var FACTOR_LABELS = {
   training: "Training am Vortag",
   stress: "Stress ab 6 am Vortag (Selbsteinsch\xE4tzung)"
 };
-var minutesOf4 = (hhmm4) => {
+var minutesOf5 = (hhmm4) => {
   if (!hhmm4) return null;
   const m = /^(\d{1,2}):(\d{2})/.exec(hhmm4.length > 5 ? hhmm4.slice(11, 16) || hhmm4 : hhmm4);
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
 };
 function sleepStartMin(ms, log) {
-  const t = minutesOf4(ms?.sleepStart ?? log?.bedTime ?? null);
+  const t = minutesOf5(ms?.sleepStart ?? log?.bedTime ?? null);
   if (t === null) return null;
   return t < 12 * 60 ? t + 24 * 60 : t;
 }
@@ -52928,9 +53009,9 @@ function factorEffects(inp, from, to) {
     add("sleep", day2.sleepMin !== null ? day2.sleepMin >= 450 : null);
     const c = ctx.get(prev);
     const start = sleepStartMin(measured.get(day2.date), sleepLogs.get(day2.date));
-    const meal = minutesOf4(c?.mealLast ?? null);
+    const meal = minutesOf5(c?.mealLast ?? null);
     add("meal", start !== null && meal !== null ? start - meal >= 180 : null);
-    const last = minutesOf4(c?.caffeineLast ?? null);
+    const last = minutesOf5(c?.caffeineLast ?? null);
     add("caffeine", last === null || last < 14 * 60);
     add("training", trained.has(prev));
     const s = logs.get(prev)?.stress ?? null;
@@ -53123,7 +53204,7 @@ var ADVISOR_MORE = {
 var ISOLATION2 = new Set(
   TRAINING_CATALOG.patterns.filter((p) => (p.joints ?? "").startsWith("eingelenkig")).map((p) => p.pattern)
 );
-var clock6 = (sec2) => `${Math.floor(sec2 / 60)}:${String(Math.round(sec2 % 60)).padStart(2, "0")} min`;
+var clock7 = (sec2) => `${Math.floor(sec2 / 60)}:${String(Math.round(sec2 % 60)).padStart(2, "0")} min`;
 var diffDays = (a2, b) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a2}T12:00:00Z`)) / 864e5);
 var median3 = (xs) => {
   if (!xs.length) return null;
@@ -53194,7 +53275,7 @@ function restHits(m) {
       const med2 = median3(
         timed.slice(0, A.restSessions).flat().map((p) => p.sec)
       );
-      if (med2 !== null && med2 < limit) items.push(`${e.name}: Median ${clock6(med2)}`);
+      if (med2 !== null && med2 < limit) items.push(`${e.name}: Median ${clock7(med2)}`);
     }
     return items.sort((a2, b) => a2.localeCompare(b, "de"));
   };
@@ -53233,7 +53314,7 @@ function restHits(m) {
       );
       if (drops.length < A.restSessions || drops.some((d2) => !d2)) continue;
       const d = drops[0];
-      items.push(`${e.name}: zuletzt ${d.a.reps} \u2192 ${d.b.reps} Wdh. nach ${clock6(d.sec)} Pause`);
+      items.push(`${e.name}: zuletzt ${d.a.reps} \u2192 ${d.b.reps} Wdh. nach ${clock7(d.sec)} Pause`);
     }
     if (items.length)
       m.out.push(
@@ -55560,7 +55641,7 @@ __export(connections_exports, {
   findingsFor: () => findingsFor,
   med: () => med,
   metricByDay: () => metricByDay,
-  minutesOf: () => minutesOf5,
+  minutesOf: () => minutesOf6,
   noData: () => noData,
   sortFindings: () => sortFindings,
   valuesIn: () => valuesIn
@@ -55737,7 +55818,7 @@ function metricByDay(measurements, metricId) {
   return [...byDay].map(([date, value3]) => ({ date, value: value3 })).sort((a2, b) => a2.date < b.date ? -1 : 1);
 }
 var valuesIn = (points2, from, to) => points2.filter((p) => p.date >= from && p.date <= to).map((p) => p.value);
-function minutesOf5(time2) {
+function minutesOf6(time2) {
   const m = /^(\d{1,2}):(\d{2})/.exec(time2 ?? "");
   if (!m) return null;
   const v = Number(m[1]) * 60 + Number(m[2]);
@@ -55890,7 +55971,7 @@ function weightJump(inp) {
   const when2 = last.date === inp.today ? "Heute" : `Am ${formatDate(last.date)}`;
   const missing = lim.trendWeighIns - found;
   const head3 = trend ? `${when2} ${F4(last.value, 1)} kg \u2013 ${formatSigned(diff, 1)} kg zum erwarteten Wert aus dem Verlauf (${F4(trend.expected, 1)} kg). Tendenz der letzten ${trend.count} Wiegungen: ${trendText(trend, "kg")}.` : `${when2} ${F4(last.value, 1)} kg \u2013 ${formatSigned(diff, 1)} kg zum Mittel der 7 Tage davor (${F4(reference, 1)} kg). F\xFCr eine Tendenz fehlen noch ${missing} ${missing === 1 ? "Wiegung" : "Wiegungen"} (${lim.trendWeighIns} in h\xF6chstens ${lim.trendMaxDays} Tagen).`;
-  const weighMin = inp.measurements.filter((m) => m.metricId === WEIGHT_METRIC_ID && m.date === last.date).map((m) => minutesOf5(m.time)).filter((m) => m !== null).sort((a2, b) => a2 - b).at(-1) ?? null;
+  const weighMin = inp.measurements.filter((m) => m.metricId === WEIGHT_METRIC_ID && m.date === last.date).map((m) => minutesOf6(m.time)).filter((m) => m !== null).sort((a2, b) => a2 - b).at(-1) ?? null;
   const rows3 = [
     {
       label: "Wiegung",
@@ -56170,14 +56251,14 @@ function dietState(inp) {
   });
   const balanceKcal = balances.length >= 5 ? avg(balances) : null;
   const protein = days3.length >= 5 ? avg(days3.map((d) => d.proteinG)) : null;
-  const kg3 = weightNow ?? weights.at(-1)?.value ?? null;
+  const kg4 = weightNow ?? weights.at(-1)?.value ?? null;
   return {
     weightNow,
     weightBefore,
     lossPctWeek,
     balanceKcal,
     balanceDays: balances.length,
-    proteinPerKg: protein !== null && kg3 ? protein / kg3 : null,
+    proteinPerKg: protein !== null && kg4 ? protein / kg4 : null,
     inDiet: lossPctWeek !== null && lossPctWeek >= DIET_LIMITS.dietLossPctWeek || balanceKcal !== null && balanceKcal <= DIET_LIMITS.dietBalanceKcal
   };
 }
@@ -56430,8 +56511,8 @@ function stepsInDiet(inp) {
   const mBefore = avg(before) ?? 0;
   const diff = mNow - mBefore;
   const s = dietState(inp);
-  const kg3 = s.weightNow ?? metricByDay(inp.measurements, WEIGHT_METRIC_ID).at(-1)?.value ?? null;
-  const kcal3 = kg3 ? diff * kg3 * KCAL_PER_STEP_AND_KG : null;
+  const kg4 = s.weightNow ?? metricByDay(inp.measurements, WEIGHT_METRIC_ID).at(-1)?.value ?? null;
+  const kcal3 = kg4 ? diff * kg4 * KCAL_PER_STEP_AND_KG : null;
   const rows3 = [
     { label: "Schritte (\xD8 letzte 14 Tage)", value: F5(mNow), note: `${now.length} Tage` },
     { label: "Schritte (\xD8 14 Tage davor)", value: F5(mBefore), note: `${before.length} Tage` },
@@ -56439,7 +56520,7 @@ function stepsInDiet(inp) {
       {
         label: "Unterschied im Verbrauch",
         value: `${formatSigned(kcal3, 0)} kcal je Tag`,
-        note: `bei ${F5(kg3 ?? 0, 1)} kg`
+        note: `bei ${F5(kg4 ?? 0, 1)} kg`
       }
     ] : [],
     ...dietRows(s)
@@ -56489,13 +56570,13 @@ function energyAvailability(inp) {
   );
   const fat2 = fats.at(-1);
   const kgs = valuesIn(weights, shiftDays(t, -6), t);
-  const kg3 = kgs.length ? avg(kgs) : weights.at(-1)?.value ?? null;
-  if (!fat2 || !kg3)
+  const kg4 = kgs.length ? avg(kgs) : weights.at(-1)?.value ?? null;
+  if (!fat2 || !kg4)
     return noData(
       base,
       "F\xFCr die fettfreie Masse fehlen Gewicht und ein K\xF6rperfett-Wert der letzten 60 Tage."
     );
-  const ffm = kg3 * (1 - fat2.value / 100);
+  const ffm = kg4 * (1 - fat2.value / 100);
   const energy = new Map(inp.energy.map((e) => [e.date, e]));
   const from = shiftDays(t, -EA_LIMITS.days);
   const days3 = completeDays(inp, from, shiftDays(t, -1)).flatMap((d) => {
@@ -56523,7 +56604,7 @@ function energyAvailability(inp) {
     {
       label: "Fettfreie Masse",
       value: `${F5(ffm, 1)} kg`,
-      note: `${F5(kg3, 1)} kg bei ${F5(fat2.value, 1)} % K\xF6rperfett (${formatDate(fat2.date)})`
+      note: `${F5(kg4, 1)} kg bei ${F5(fat2.value, 1)} % K\xF6rperfett (${formatDate(fat2.date)})`
     }
   ];
   const summary = `Energieverf\xFCgbarkeit ${F5(ea)} kcal je kg fettfreier Masse und Tag (Mittel aus ${days3.length} Tagen).`;
@@ -56783,7 +56864,7 @@ var SLEEP_LEVERS = {
 };
 function nightsOf(inp, from) {
   return inp.sleep.filter((s) => s.date >= from && s.date <= inp.today).map((s) => {
-    const b = minutesOf5(s.bedTime);
+    const b = minutesOf6(s.bedTime);
     return {
       date: s.date,
       awake: s.awakeMin,
@@ -56838,7 +56919,7 @@ function sleepLevers(inp) {
   const intake = new Map(inp.intake.map((d) => [d.date, d]));
   const endOf = /* @__PURE__ */ new Map();
   for (const w of inp.workouts) {
-    const start = minutesOf5(w.startTime);
+    const start = minutesOf6(w.startTime);
     if (w.status !== "done" || start === null) continue;
     const end = start + (w.durationMin ?? 60);
     endOf.set(w.date, Math.max(endOf.get(w.date) ?? 0, end));
@@ -56988,7 +57069,7 @@ var sleepFindings = (inp) => [sleepLevers(inp), alcoholNights(inp)];
 
 // src/domain/connTraining.ts
 var F8 = formatNumber;
-var clock7 = (seconds2) => `${Math.floor(seconds2 / 60)}:${String(Math.round(seconds2 % 60)).padStart(2, "0")} min`;
+var clock8 = (seconds2) => `${Math.floor(seconds2 / 60)}:${String(Math.round(seconds2 % 60)).padStart(2, "0")} min`;
 var workSets = (log, from, to) => log.filter(
   (s) => !s.isWarmup && s.exerciseCategory === "strength" && s.date >= from && s.date <= to
 );
@@ -57171,7 +57252,7 @@ function plateau(inp) {
     }
     const rests = restPairs2(inp.setLog, from, t).filter((r2) => r2.exerciseId === p.exerciseId).map((r2) => r2.restSeconds);
     const rest = rests.length >= 3 ? med(rests) : null;
-    if (rest !== null) add(rest < PLATEAU.restSeconds, `Pausen im Median ${clock7(rest)}`, "rest");
+    if (rest !== null) add(rest < PLATEAU.restSeconds, `Pausen im Median ${clock8(rest)}`, "rest");
     const rpes = workSets(inp.setLog, from, t).flatMap(
       (s) => s.exerciseId === p.exerciseId && s.rpe !== null ? [s.rpe] : []
     );
@@ -57187,8 +57268,8 @@ function plateau(inp) {
     const balance2 = balances.length >= 5 ? avg(balances) : null;
     if (balance2 !== null)
       add(balance2 <= PLATEAU.deficitKcal, `Bilanz ${formatSigned(balance2, 0)} kcal`, "kcal");
-    const kg3 = avg(valuesIn(weights, from, t)) ?? weights.at(-1)?.value ?? null;
-    const protein = days3.length >= 5 && kg3 ? (avg(days3.map((d) => d.proteinG)) ?? 0) / kg3 : null;
+    const kg4 = avg(valuesIn(weights, from, t)) ?? weights.at(-1)?.value ?? null;
+    const protein = days3.length >= 5 && kg4 ? (avg(days3.map((d) => d.proteinG)) ?? 0) / kg4 : null;
     if (protein !== null)
       add(protein < DIET_LIMITS.proteinMinPerKg, `Eiwei\xDF ${F8(protein, 1)} g/kg`, "protein");
     const nights = inp.sleep.filter((s) => s.date >= from && s.date <= t).map((s) => s.sleepMin);
@@ -57272,14 +57353,14 @@ function restEffect(inp) {
     rows3.push({
       label: name,
       value: `${formatSigned(-(avg(list3.map((p) => p.reps - p.nextReps)) ?? 0), 1)} Wdh.`,
-      note: `Pause im Median ${clock7(med(list3.map((p) => p.restSeconds)) ?? 0)}, ${list3.length} Satzpaare`
+      note: `Pause im Median ${clock8(med(list3.map((p) => p.restSeconds)) ?? 0)}, ${list3.length} Satzpaare`
     });
   }
   const rated = buckets.filter((b) => b.n >= REST_EFFECT.minBucket && b.drop !== null);
   const most = [...rated].sort((a2, b) => b.n - a2.n)[0];
   const enough = rated.find((b) => (b.drop ?? 99) <= REST_EFFECT.okDrop);
   const all = avg(pairs.map((p) => p.reps - p.nextReps)) ?? 0;
-  const summary = `Im Mittel ${formatSigned(-all, 1)} Wiederholungen von Satz zu Satz bei gleichem Gewicht (${pairs.length} Satzpaare, Pause im Median ${clock7(med(pairs.map((p) => p.restSeconds)) ?? 0)}).`;
+  const summary = `Im Mittel ${formatSigned(-all, 1)} Wiederholungen von Satz zu Satz bei gleichem Gewicht (${pairs.length} Satzpaare, Pause im Median ${clock8(med(pairs.map((p) => p.restSeconds)) ?? 0)}).`;
   if (most && (most.drop ?? 0) > REST_EFFECT.highDrop)
     return {
       ...base,
@@ -57503,7 +57584,7 @@ var TIME_SLOTS = [
 function sessionPerformance(inp, from) {
   const start = new Map(
     inp.workouts.flatMap((w) => {
-      const min2 = minutesOf5(w.startTime);
+      const min2 = minutesOf6(w.startTime);
       return w.status === "done" && min2 !== null ? [[w.id, min2]] : [];
     })
   );
@@ -57752,7 +57833,7 @@ function nightsOf2(inp, from) {
   for (const s of inp.sleep) {
     if (s.date < from || s.date > inp.today) continue;
     const n3 = get(s.date);
-    const b = minutesOf5(s.bedTime);
+    const b = minutesOf6(s.bedTime);
     n3.bed = b === null ? null : b < 12 * 60 ? b + 1440 : b;
     if (s.sleepMin > 0) n3.values.sleep = s.sleepMin;
     if (s.sleepLatencyMin !== null) n3.values.latency = s.sleepLatencyMin;
@@ -57781,7 +57862,7 @@ function factorsOf(inp, nights, extra) {
   const loadOf = /* @__PURE__ */ new Map();
   for (const w of inp.workouts) {
     if (w.status !== "done") continue;
-    const start = minutesOf5(w.startTime);
+    const start = minutesOf6(w.startTime);
     if (start !== null)
       endOf.set(w.date, Math.max(endOf.get(w.date) ?? 0, start + (w.durationMin ?? 60)));
     const l = sessionLoad(w);
@@ -57975,8 +58056,8 @@ function topFoods(eaten, value3) {
 function dayIntake(date, meals, water) {
   const eaten = meals.filter((m) => m.energyKcal > 0 || m.items.length > 0);
   const drinks = [
-    ...(water?.glasses ?? []).map((g2) => ({ ml: g2.amountMl, min: minutesOf5(g2.time) })),
-    ...(water?.drinks ?? []).map((d) => ({ ml: d.amountMl, min: minutesOf5(d.time) }))
+    ...(water?.glasses ?? []).map((g2) => ({ ml: g2.amountMl, min: minutesOf6(g2.time) })),
+    ...(water?.drinks ?? []).map((d) => ({ ml: d.amountMl, min: minutesOf6(d.time) }))
   ];
   if (!eaten.length && !drinks.length) return null;
   let saltG = null;
@@ -57987,7 +58068,7 @@ function dayIntake(date, meals, water) {
       if (i.saltG !== null && i.saltG !== void 0) saltG = (saltG ?? 0) + i.saltG;
     }
   const timed = eaten.map((m) => ({
-    min: minutesOf5(m.time),
+    min: minutesOf6(m.time),
     energyKcal: m.energyKcal,
     carbsG: m.carbsG,
     massG: m.items.reduce((a2, i) => a2 + i.amount, 0)
@@ -59749,10 +59830,10 @@ function startClock(startTime) {
   const t = startTime.split("T")[1]?.slice(0, 5) ?? "";
   return /^\d\d:\d\d$/.test(t) ? t : null;
 }
-function minuteOf4(clock8) {
-  if (!clock8 || !/^\d\d:\d\d/.test(clock8)) return null;
-  const h = Number(clock8.slice(0, 2));
-  const m = Number(clock8.slice(3, 5));
+function minuteOf4(clock9) {
+  if (!clock9 || !/^\d\d:\d\d/.test(clock9)) return null;
+  const h = Number(clock9.slice(0, 2));
+  const m = Number(clock9.slice(3, 5));
   return h < 24 && m < 60 ? h * 60 + m : null;
 }
 function matchingWorkout(workouts, date, start) {
@@ -60463,10 +60544,10 @@ var DayCollector = class {
     if (count2 === null || count2 < 0) return;
     this.steps.set(date, Math.max(this.steps.get(date) ?? 0, Math.round(count2)));
   }
-  addWeight(date, kg3, at = 0) {
-    if (kg3 === null || kg3 <= 0) return;
+  addWeight(date, kg4, at = 0) {
+    if (kg4 === null || kg4 <= 0) return;
     const prev = this.weight.get(date);
-    if (!prev || at >= prev.at) this.weight.set(date, { at, kg: kg3 });
+    if (!prev || at >= prev.at) this.weight.set(date, { at, kg: kg4 });
   }
   get size() {
     return this.days().length;
@@ -60646,8 +60727,8 @@ async function parseApple(file, onProgress) {
       case "HKQuantityTypeIdentifierBodyMass": {
         const v = num9(a2.value);
         if (v === null) return;
-        const kg3 = a2.unit === "lb" ? v * 0.45359237 : a2.unit === "g" ? v / 1e3 : v;
-        c.addWeight(localDate(start), kg3, start.getTime());
+        const kg4 = a2.unit === "lb" ? v * 0.45359237 : a2.unit === "g" ? v / 1e3 : v;
+        c.addWeight(localDate(start), kg4, start.getTime());
         return;
       }
     }
@@ -61331,11 +61412,11 @@ async function parseWithings(files) {
       const date = localDate(at);
       const time2 = localTime2(at);
       if (kind === "weight") {
-        const kg3 = num9(col(r2, "weight"));
-        c.addWeight(date, kg3, at.getTime());
+        const kg4 = num9(col(r2, "weight"));
+        c.addWeight(date, kg4, at.getTime());
         const fat2 = num9(col(r2, "fat mass"));
-        if (kg3 && fat2 && fat2 > 0 && fat2 < kg3) {
-          keep({ date, time: time2, metric: "fatPct", value: Math.round(fat2 / kg3 * 1e3) / 10 });
+        if (kg4 && fat2 && fat2 > 0 && fat2 < kg4) {
+          keep({ date, time: time2, metric: "fatPct", value: Math.round(fat2 / kg4 * 1e3) / 10 });
         }
       } else {
         const sys = num9(col(r2, "systolic"));
@@ -65784,9 +65865,9 @@ function alcoholTimeline(intakes, body, betaPerHour = DEFAULT_BETA, step2 = 5) {
   const dist = distribution(body);
   const beta = Number.isFinite(betaPerHour) ? Math.min(MAX_BETA, Math.max(MIN_BETA, betaPerHour)) : DEFAULT_BETA;
   const placed = intakes.map((i) => {
-    const clock8 = parseClock(i.time);
+    const clock9 = parseClock(i.time);
     const day2 = Math.min(1, Math.trunc(i.dayOffset ?? 0));
-    return { ...i, offset: clock8 === null ? null : clock8 + day2 * DAY_MIN3 };
+    return { ...i, offset: clock9 === null ? null : clock9 + day2 * DAY_MIN3 };
   }).filter((i) => i.offset !== null && i.grams > 0).sort((a2, b) => a2.offset - b.offset);
   const today = placed.filter((i) => i.offset >= 0);
   const from = Math.min(0, placed[0]?.offset ?? 0);
@@ -65863,10 +65944,10 @@ function formatGrams2(g2) {
 }
 function formatAlcoholTime(offset) {
   const day2 = Math.floor(offset / DAY_MIN3);
-  const clock8 = `um ${formatClock2(offset)} Uhr`;
-  if (day2 <= 0) return clock8;
-  if (day2 === 1) return `am Folgetag ${clock8}`;
-  return `\xFCbermorgen ${clock8}`;
+  const clock9 = `um ${formatClock2(offset)} Uhr`;
+  if (day2 <= 0) return clock9;
+  if (day2 === 1) return `am Folgetag ${clock9}`;
+  return `\xFCbermorgen ${clock9}`;
 }
 var ALCOHOL_SETTINGS_KEY = "ui.alcohol";
 var DEFAULT_ALCOHOL_SETTINGS = { betaPerHour: DEFAULT_BETA };
@@ -66123,6 +66204,221 @@ function rowsFromHash(hash) {
   const keys = [q?.get("anchor"), q?.get("panel")].filter((k) => Boolean(k));
   return new Set(keys.map((k) => ANCHOR_ROWS[k] ?? k.replace(/^toc-/, "")));
 }
+
+// src/domain/dayTimeline.ts
+var dayTimeline_exports = {};
+__export(dayTimeline_exports, {
+  SCALE_GROUP_MIN: () => SCALE_GROUP_MIN,
+  dayTimeline: () => dayTimeline
+});
+var SCALE_GROUP_MIN = 3;
+var isCircumference = (m) => m.unit.trim() === "cm" && !/größe|groesse/i.test(m.metricName);
+var valueText = (m) => `${formatNumber(m.value, m.decimals)} ${m.unit}`.trim();
+function measurementEvents(list3) {
+  const out = [];
+  const item2 = (m) => ({ label: m.metricName, value: valueText(m) });
+  const single = (m) => ({
+    time: m.time,
+    kind: "measurement",
+    title: m.metricName,
+    detail: valueText(m)
+  });
+  const circ = list3.filter(isCircumference);
+  if (circ.length >= 2) {
+    const times = circ.map((m) => m.time).filter((t) => t !== null).sort();
+    out.push({
+      time: times[0] ?? null,
+      kind: "measurement",
+      title: "Umfang-Messung",
+      detail: `${circ.length} Umf\xE4nge`,
+      items: circ.map(item2)
+    });
+  } else out.push(...circ.map(single));
+  const byTime = /* @__PURE__ */ new Map();
+  for (const m of list3) {
+    if (isCircumference(m)) continue;
+    const key = `${m.time ?? ""}|${(m.method ?? "").trim()}`;
+    byTime.set(key, [...byTime.get(key) ?? [], m]);
+  }
+  for (const [key, group] of byTime) {
+    const [time2 = "", method = ""] = key.split("|");
+    if (group.length >= SCALE_GROUP_MIN) {
+      const first = group.slice(0, 2).map((m) => `${m.metricName} ${valueText(m)}`);
+      const more = group.length - first.length;
+      out.push({
+        time: time2 || null,
+        kind: "measurement",
+        title: method ? `Messung \xB7 ${method}` : "Messung",
+        detail: `${first.join(" \xB7 ")}${more > 0 ? ` \xB7 ${more} weitere` : ""}`,
+        items: group.map(item2)
+      });
+    } else out.push(...group.map(single));
+  }
+  return out;
+}
+var kg3 = (v) => formatNumber(v, Number.isInteger(v) ? 0 : 1);
+function dayTimeline(input) {
+  const { date } = input;
+  const ev = [];
+  for (const s of input.sleep) {
+    if (s.date === date)
+      ev.push({
+        time: s.wakeTime,
+        kind: "sleep",
+        title: "Aufgewacht",
+        detail: `Zu Bett ${s.bedTime} Uhr \xB7 ${Math.floor(s.sleepMin / 60)}:${String(s.sleepMin % 60).padStart(2, "0")} h netto`,
+        fromTime: s.bedTime
+      });
+    else if (minutesOfDay(s.bedTime) !== null && minutesOfDay(s.bedTime) >= 12 * 60)
+      ev.push({ time: s.bedTime, kind: "sleep", title: "Zu Bett", detail: "" });
+  }
+  for (const m of input.meals) {
+    if (m.energyKcal <= 0 && m.items.length === 0) continue;
+    ev.push({
+      time: m.time,
+      kind: "meal",
+      title: input.mealName(m),
+      detail: `${formatNumber(m.energyKcal, 0)} kcal \xB7 ${formatNumber(m.proteinG, 0)} g Eiwei\xDF \xB7 ${formatNumber(m.carbsG, 0)} g KH`
+    });
+  }
+  for (const n3 of input.naps ?? []) {
+    if (n3.date !== date) continue;
+    ev.push({
+      time: n3.startTime,
+      kind: "sleep",
+      title: "Nap",
+      detail: `bis ${n3.endTime} Uhr \xB7 ${n3.durationMin} min`,
+      durationMin: n3.durationMin
+    });
+  }
+  for (const w of input.workouts) {
+    if (w.date !== date || w.status !== "done") continue;
+    ev.push({
+      time: w.startTime,
+      kind: "workout",
+      ...w.durationMin !== null && w.durationMin > 0 ? { durationMin: w.durationMin } : {},
+      title: w.title,
+      detail: [
+        w.durationMin !== null ? `${w.durationMin} min` : null,
+        w.setCount > 0 ? `${w.setCount} S\xE4tze` : null,
+        w.volumeKg > 0 ? `${kg3(w.volumeKg)} kg Volumen` : null
+      ].filter(Boolean).join(" \xB7 ")
+    });
+  }
+  for (const c of input.caffeine)
+    ev.push({
+      time: c.time,
+      kind: "caffeine",
+      title: c.label,
+      detail: `${formatNumber(c.mg, 0)} mg Koffein`
+    });
+  for (const s of input.supplements)
+    ev.push({
+      time: s.time,
+      kind: "supplement",
+      title: s.name,
+      detail: s.items.map((i) => i.name).join(", ")
+    });
+  ev.push(...measurementEvents(input.measurements.filter((m) => m.date === date)));
+  const glucose = input.glucose.filter((g2) => g2.measuredAt.slice(0, 10) === date);
+  if (glucose.length > 0) {
+    const values = glucose.map((g2) => g2.mgDl);
+    const sorted = [...glucose].sort((a2, b) => a2.measuredAt.localeCompare(b.measuredAt));
+    ev.push({
+      time: sorted[0].measuredAt.slice(11, 16),
+      kind: "glucose",
+      title: "Blutzucker",
+      detail: `${glucose.length} ${glucose.length === 1 ? "Messung" : "Messungen"}, ${formatNumber(Math.min(...values), 0)}\u2013${formatNumber(Math.max(...values), 0)} mg/dl`
+    });
+  }
+  for (const h of input.hrt ?? []) {
+    if (h.date !== date) continue;
+    ev.push({
+      time: h.time,
+      kind: "hrt",
+      title: h.status === "missed" ? `${h.hormone} (ausgelassen)` : h.hormone,
+      detail: `${kg3(h.amount)} ${h.unit}${h.route ? ` \xB7 ${ROUTE_LABELS[h.route]}` : ""}${h.site ? ` \xB7 ${h.site}` : ""}`
+    });
+  }
+  for (const p of input.protocol ?? []) {
+    if (p.date !== date) continue;
+    ev.push({
+      time: p.time,
+      kind: "protocol",
+      title: p.substanceName,
+      detail: `${kg3(p.amount)} ${p.unit}${p.route ? ` \xB7 ${ROUTE_LABELS[p.route]}` : ""}`
+    });
+  }
+  const valid2 = (t) => minutesOfDay(t) === null ? null : t;
+  return ev.map((e) => ({ ...e, time: valid2(e.time) })).sort((a2, b) => {
+    if (a2.time === null) return b.time === null ? 0 : 1;
+    if (b.time === null) return -1;
+    return a2.time.localeCompare(b.time);
+  });
+}
+
+// src/domain/dayTimelineView.ts
+var dayTimelineView_exports = {};
+__export(dayTimelineView_exports, {
+  layoutDay: () => layoutDay
+});
+var pad12 = (n3) => String(n3).padStart(2, "0");
+function layoutDay(events, opts = {}) {
+  const px = opts.pxPerMin ?? 1;
+  const cardH = opts.cardH ?? 48;
+  const gap = opts.gap ?? 6;
+  const timed = [];
+  const untimed = [];
+  for (const e of events) {
+    const m = minutesOfDay(e.time);
+    if (m === null) {
+      untimed.push(e);
+      continue;
+    }
+    const fromRaw = minutesOfDay(e.fromTime ?? null);
+    const from = fromRaw === null ? null : fromRaw <= m ? fromRaw : 0;
+    const end = e.durationMin && e.durationMin > 0 ? Math.min(m + e.durationMin, 24 * 60) : null;
+    timed.push({ event: e, minute: m, from, end });
+  }
+  timed.sort((a2, b) => a2.minute - b.minute);
+  if (!timed.length) return { startMin: 0, endMin: 0, height: 0, hours: [], placed: [], untimed };
+  const first = Math.min(...timed.map((t) => t.minute));
+  const last = Math.max(...timed.map((t) => t.end ?? t.minute));
+  const startMin = Math.max(0, Math.floor(first / 60) * 60);
+  const endMin = Math.min(24 * 60, Math.ceil((last + 1) / 60) * 60);
+  const stretch = [];
+  const yOf = (m) => {
+    let shift5 = 0;
+    for (const s of stretch) if (s.at <= m) shift5 = s.shift;
+    return (m - startMin) * px + shift5;
+  };
+  let bottom = -Infinity;
+  const tops = [];
+  for (const t of timed) {
+    const ideal = yOf(t.minute);
+    const need = bottom + gap;
+    if (ideal < need) {
+      const prev = stretch.length ? stretch[stretch.length - 1].shift : 0;
+      stretch.push({ at: t.minute, shift: prev + (need - ideal) });
+    }
+    const y = Math.max(ideal, need);
+    tops.push(y);
+    bottom = y + cardH;
+  }
+  const placed = timed.map((t, i) => {
+    const y = tops[i];
+    const bar = t.end !== null ? { top: y, height: Math.max(4, yOf(t.end) - y) } : t.from !== null ? {
+      top: Math.max(0, yOf(Math.max(t.from, startMin))),
+      height: Math.max(4, y - Math.max(0, yOf(Math.max(t.from, startMin))))
+    } : null;
+    return { event: t.event, minute: t.minute, y, bar };
+  });
+  const hours = [];
+  for (let m = startMin; m <= endMin; m += 60)
+    hours.push({ label: `${pad12(m / 60)}:00`, y: yOf(m) });
+  const height = Math.max(yOf(endMin), bottom);
+  return { startMin, endMin, height, hours, placed, untimed };
+}
 export {
   AKH_REFERENCES,
   ANS_INFO,
@@ -66172,6 +66468,7 @@ export {
   SOURCE_LABEL,
   VENDOR_LABELS,
   VENDOR_METHOD,
+  WATER_EVERY_HOURS,
   WATER_FOOD_KEY,
   ZERO,
   activityFile_exports as activityFile,
@@ -66240,6 +66537,8 @@ export {
   dayMacroGoalsForPoint,
   daySlots,
   dayStatus,
+  dayTimeline_exports as dayTimelineAll,
+  dayTimelineView_exports as dayTimelineView,
   dayVerdict_exports as dayVerdict,
   decodeBarcode,
   defaultRepeatEnd,
@@ -66388,6 +66687,7 @@ export {
   metActivities_exports as metActivities,
   methodChoices,
   metricInfo as metricHelpText,
+  metricSections,
   microValues,
   muscleLevels,
   muscleMap_exports as muscleMapAll,
@@ -66459,6 +66759,7 @@ export {
   recovery_exports as recovery,
   recoveryCockpit_exports as recoveryCockpit,
   referenceGroup,
+  reminderKey,
   repeatDates,
   report_exports as report,
   reportPdf_exports as reportPdf,
@@ -66530,6 +66831,8 @@ export {
   waterForGoal,
   waterGlasses,
   waterPercent,
+  waterRuleText,
+  waterSlot,
   waterSummary,
   weekOverview_exports as weekOverview,
   weekReview_exports as weekReview,

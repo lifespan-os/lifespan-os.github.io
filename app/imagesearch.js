@@ -6,6 +6,7 @@
 // („gym“). Im Gym zeigt die Trefferliste des Gyms die Vorschläge mit Bild und „Zum Gym“.
 // Seit 1.210.0 (wie PC 1.0.276): zusätzlich Gemini mit Google-Suche (kommt Google Lens am nächsten,
 // eigener Schlüssel „lifespan.gemini.key“) und der Knopf „In Google Lens öffnen“.
+import { srowHtml } from "./rowicons.js";
 import * as D from "./pcdomain.js";
 import { X } from "./diary.js";
 
@@ -247,7 +248,7 @@ export const imageSearchActions = {
     }
   },
   "is-settings": () => {
-    X.S.setGroupsOpen = [...new Set([...(X.S.setGroupsOpen ?? []), "daten"])];
+    X.S.setGroupsOpen = [...new Set([...(X.S.setGroupsOpen ?? []), "weiteres"])];
     X.go("settings");
     setTimeout(() => document.getElementById("set-vision")?.scrollIntoView({ block: "start" }), 80);
   },
@@ -269,18 +270,26 @@ export const imageSearchActions = {
 
 /** Settings → Daten und Datenschutz → Bildersuche (Gemini seit 1.210.0) */
 export function visionSettingsCard() {
-  const block = (arg, id, title, note, has, hint) => `<div class="vision-key">
-    <b class="small">${title}</b>
-    <p class="muted small">${esc(note)}</p>
-    <p class="small">Stand: <b>${has ? "Schlüssel hinterlegt" : "kein Schlüssel"}</b></p>
-    <label class="field"><span class="muted small">${has ? "Neuen Schlüssel eintragen (ersetzt den alten)" : "API-Schlüssel"}</span><input id="${id}" type="password" autocomplete="off" placeholder="AIza… oder AQ.…"></label>
-    <p class="muted small">${esc(hint)}</p>
-    <div class="row-actions"><button class="btn primary" data-act="vision-key-save" data-arg="${arg}">Speichern</button>${has ? `<button class="btn" data-act="vision-key-delete" data-arg="${arg}">Schlüssel löschen</button>` : ""}</div>
-  </div>`;
+  // Zeilen nach Vorschlag A (1.269.0, wie PC 1.0.333): Stand rechts, der Stift öffnet die Eingabe
+  const open = (k) => (X.S.setEdit ?? []).includes(k);
+  const block = (arg, id, title, note, has, hint) =>
+    srowHtml({
+      icon: "shield",
+      label: title,
+      note: esc(note),
+      value: has ? "Schlüssel hinterlegt" : "kein Schlüssel",
+      key: `vision-${arg}`,
+      open: open(`vision-${arg}`),
+      editor: `<div class="vision-key"><label class="field"><span class="muted small">${has ? "Neuen Schlüssel eintragen (ersetzt den alten)" : "API-Schlüssel"}</span><input id="${id}" type="password" autocomplete="off" placeholder="AIza… oder AQ.…"></label>
+        <p class="muted small">${esc(hint)}</p>
+        <div class="row-actions"><button class="btn primary" data-act="vision-key-save" data-arg="${arg}">Speichern</button>${has ? `<button class="btn" data-act="vision-key-delete" data-arg="${arg}">Schlüssel löschen</button>` : ""}</div></div>`,
+    });
   return `<section class="card" id="set-vision">
     <h3>Bildersuche (Google)</h3>
-    <p class="muted small card-info">In der Suche und im Gym unter „Maschine hinzufügen“ öffnet „📷 Bildersuche“ die Suche per Foto. Ein Schlüssel reicht; mit beiden ist das Ergebnis am besten. „In Google Lens öffnen“ geht ohne Schlüssel. Die Schlüssel bleiben nur auf diesem Handy und gehen in keine Exportdatei.</p>
-    ${block("gemini", "gemini-key", "Gemini mit Google-Suche (empfohlen, ähnlich wie Google Lens)", `${GS().GEMINI_PRIVACY} ${GS().GEMINI_COST}`, Boolean(geminiKey()), "Google AI Studio (aistudio.google.com) → Get API key → Schlüssel erstellen.")}
-    ${block("vision", "vision-key", "Cloud Vision (Seiten mit dem gleichen Bild)", `${IS().VISION_PRIVACY} ${IS().VISION_COST}`, Boolean(visionKey()), "Google Cloud Console → Cloud Vision API aktivieren → API-Schlüssel erstellen.")}
+    <p class="muted small card-info">In der Suche und im Gym unter „Maschine hinzufügen“ öffnet „📷 Bildersuche“ die Suche per Foto. Ein Schlüssel reicht; mit beiden ist das Ergebnis am besten. „In Google Lens öffnen“ geht ohne Schlüssel. Die Schlüssel bleiben nur auf diesem Handy und gehen in keine Exportdatei. Gemini: ${esc(GS().GEMINI_PRIVACY)} ${esc(GS().GEMINI_COST)} Cloud Vision: ${esc(IS().VISION_PRIVACY)} ${esc(IS().VISION_COST)}</p>
+    <div class="srows">
+    ${block("gemini", "gemini-key", "Gemini mit Google-Suche", "empfohlen, ähnlich wie Google Lens", Boolean(geminiKey()), "Google AI Studio (aistudio.google.com) → Get API key → Schlüssel erstellen.")}
+    ${block("vision", "vision-key", "Cloud Vision", "Seiten mit dem gleichen Bild", Boolean(visionKey()), "Google Cloud Console → Cloud Vision API aktivieren → API-Schlüssel erstellen.")}
+    </div>
   </section>`;
 }

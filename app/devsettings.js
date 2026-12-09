@@ -64,7 +64,15 @@ export function reminderState() {
       hrt = [];
     }
   }
-  const status = DP.reminderStatus(db, t, P.WEIGHT_METRIC_ID, hrt);
+  // Wasser (1.269.0): getrunken heute und Trinkziel
+  let water = null;
+  try {
+    const goal = P.goalFor(db, t);
+    water = { drunkMl: P.waterDay(db, t).totalMl, targetMl: goal?.waterL != null ? Math.round(goal.waterL * 1000) : null };
+  } catch {
+    water = null;
+  }
+  const status = DP.reminderStatus(db, t, P.WEIGHT_METRIC_ID, hrt, water);
   // Feiertag morgen (1.257.0, wie PC 1.0.321): Auswahl unter Checklisten → Wochenübersicht
   status.holidayTomorrow = holidayTomorrowText(t);
   return DP.remindersDue(S.prefs, t, C.localTime(new Date()), status, secret);

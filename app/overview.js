@@ -21,6 +21,10 @@ import { openItemsNow, phoneTab } from "./openitems.js";
 import { withCarbCycle } from "./carbcycle.js";
 import { autoAttrs, autoSaveHtml } from "./autosave.js";
 import { isPrime } from "./primemode.js";
+import { dayTimelineBody } from "./daytimeline.js";
+import * as CF from "./caffeinedata.js";
+import * as GLD from "./glucosedata.js";
+import * as SD from "./superdata.js";
 import { primeCoreHtml } from "./primecore.js";
 
 let X = null; // { S, buildDb, rerender, today }
@@ -1232,8 +1236,52 @@ function overviewGridHtml(db, catalog, date, today, data, week, widgets, layout,
   } catch {
     // ohne Alkohol-Daten keine Kachel
   }
+  // Tag im Überblick (1.269.0, wie PC 1.0.333): Liste oder Zeitleiste
+  try {
+    const events = dayEvents(db, catalog, date);
+    live.push({ id: "timeline", empty: events.length === 0, node: card("timeline", "Tag im Überblick", "alle Einträge", dayTimelineBody(events, dayChartOn())) });
+  } catch (e) {
+    console.error(e);
+  }
   const cards = arrangeCards(db, D.OVERVIEW_LAYOUT_KEY, live);
   return `<div class="ov-grid${todayHtml ? " ov-grid--reduced" : ""}">${todayHtml}${cards.map((c) => (c.empty && layout.emptyLast ? `<div class="overview-card--empty">${c.node}</div>` : c.node)).join("")}</div>`;
+}
+
+const DAY_VIEW_KEY = "lifespan.dayTimelineView";
+const dayChartOn = () => {
+  try {
+    return localStorage.getItem(DAY_VIEW_KEY) === "chart";
+  } catch {
+    return false;
+  }
+};
+
+/** Einträge des Tages wie `DayTimelineCard` am PC (Schlaf, Naps, Mahlzeiten, Training, Koffein, …). */
+export function dayEvents(db, catalog, date) {
+  const S = X.S;
+  const next = D.addDaysIso(date, 1);
+  const secret = String(PS.effective(catalog, S.pcsettings, "secret_protocols")) === "1";
+  const opt = (fn) => {
+    try {
+      return fn();
+    } catch {
+      return [];
+    }
+  };
+  return D.dayTimelineAll.dayTimeline({
+    date,
+    sleep: db.sleep.filter((r) => r.date === date || r.date === next).map(O.sleepLog),
+    naps: (db.naps ?? []).filter((r) => r.date === date).map(O.sleepNap),
+    meals: P.mealDay(db, date).meals,
+    workouts: P.workoutsBetween(db, date, date).map((w) => O.workoutSummary(db, w)),
+    caffeine: opt(() => CF.intakesOn(catalog, S.caffeine, date)),
+    supplements: opt(() => P.intakesOn(db, date)),
+    measurements: O.measurementsBetween(db, null, date, date),
+    glucose: opt(() => GLD.allReadings(catalog, S.glucose).filter((g) => g.measuredAt.slice(0, 10) === date)),
+    hrt: secret ? opt(() => SD.hrtEntriesOf(catalog, S.super).filter((e) => e.date === date)) : null,
+    protocol: secret ? opt(() => SD.protocolEntriesOf(catalog, S.super, date).filter((e) => e.date === date)) : null,
+    mealName: D.mealDisplayName,
+  });
 }
 
 /** Minute ab 00:00 des Tages `date` (nach Mitternacht vor Tagesbeginn über 1440). */
@@ -1260,6 +1308,15 @@ export function shiftOverviewDay(delta) {
 }
 
 export const overviewActions = {
+  "ov-day-view": (el) => {
+    try {
+      if (el.dataset.arg === "chart") localStorage.setItem(DAY_VIEW_KEY, "chart");
+      else localStorage.removeItem(DAY_VIEW_KEY);
+    } catch {
+      // ohne Speicher gilt die Wahl bis zum Schließen
+    }
+    X.rerender();
+  },
   "ov-body-week": (el) => {
     X.S.ovBodyPrev = el.dataset.arg === "1";
     X.rerender();

@@ -3743,6 +3743,19 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
+## Version 1.269.0 (09.12.2026): Settings nach Vorschlag A, Tag im Überblick, Wasser-Erinnerung (wie PC 1.0.333)
+
+- `daytimeline.js` (neu): Overview → Karte „Tag im Überblick“ (`timeline`) mit Liste bzw. Zeitleiste
+  (`D.dayTimelineView.layoutDay`); Einträge in `overview.js` `dayEvents` (Schlaf, Naps, Mahlzeiten, Training, Koffein,
+  Supplemente, Messwerte, Blutzucker, mit Secret Protocols HRT und Protokoll), Schalter `ov-day-view`.
+- `rowicons.js` (neu): `srowHtml` (Zeile mit Symbol, Wert und Stift `srow-edit`; das Feld bleibt verborgen im
+  Dokument) und `switchInput` (Kontrollkästchen als Schalter). Settings-Gruppen `ich/ziele/erfassen/app/weiteres`;
+  Profil, Konten, Trainingsprofil, Tagesziele (Zeilen, Eiweiß je kg mit letztem Gewicht), Wochenziele, Hauptziele,
+  Mahlzeiten (Chips), Workout-Richtwerte, Schnellerfassung, Quick Fill (neu, `ui.quick_fill` im Abgleich),
+  Erinnerungen (mit Wasser), Darstellung, Tageswechsel, Cardio, Herzfrequenz je Disziplin, Datensicherung,
+  Secret Protocols, Bildersuche als Zeilen.
+- Wasser-Erinnerung: `devprefs.setReminder` mit `everyH`/`until`, `remindersDue` je fälliger Zeit.
+
 ## Version 1.268.0 (09.12.2026): Import/Export nach Vorschlag A (wie PC 1.0.332)
 
 - `transferview.js`: Statusleiste `.xstat` mit vier Kacheln (Letzte Sicherung, An den PC, Daten vom PC,

@@ -4437,3 +4437,99 @@ html[data-theme="dark"] .food-category { color: #e0aa55; }
 .xrow__body > .card > h3:first-child { font-size: .95rem; }
 .xrow__plain { display: grid; gap: 10px; }
 .xrow__body .card-collapse { display: none; }
+
+/* Overview → Tag im Überblick (1.269.0, wie PC 1.0.333): Liste oder Zeitleiste per Schalter */
+:root { --k-sleep: #5446b8; --k-meal: #9a6210; --k-workout: #2b59c3; --k-caffeine: #7a4a21; --k-supp: #1e7a72; --k-body: #a8415f; --k-glucose: #1f6e9c; --k-protocol: #0e6fa8; }
+html[data-theme="dark"] { --k-sleep: #a39be3; --k-meal: #e0a54a; --k-workout: #7f9ff0; --k-caffeine: #d6a274; --k-supp: #49b8ad; --k-body: #e88aa6; --k-glucose: #5db4e6; --k-protocol: #5fb4ec; }
+.dtl-bar { display: flex; justify-content: flex-end; margin: -2px 0 6px; }
+.sw { display: inline-flex; align-items: center; gap: 8px; padding: 4px 2px; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: .85rem; cursor: pointer; }
+.sw__track { position: relative; width: 36px; height: 20px; border-radius: 10px; background: var(--line); transition: background .15s; }
+.sw__thumb { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); box-shadow: var(--shadow); transition: left .15s; }
+.sw.is-on { color: var(--fg); }
+.sw.is-on .sw__track { background: var(--blue); }
+.sw.is-on .sw__thumb { left: 18px; }
+.dtl-list { list-style: none; margin: 0; padding: 0; }
+.dtl-list__item { border-top: 1px solid var(--line); }
+.dtl-list__item:first-child { border-top: 0; }
+.dtl-list__item, .dtl-list__group > summary { display: flex; align-items: flex-start; gap: 8px; padding: 7px 0; }
+.dtl-list__item:has(> .dtl-list__group) { display: block; padding: 0; }
+.dtl-list__group > summary { cursor: pointer; list-style: none; }
+.dtl-list__time { flex: none; min-width: 42px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dtl-list__ic { flex: none; margin-top: 1px; }
+.dtl-list__text { display: flex; flex-direction: column; min-width: 0; }
+.dtl-list__values { list-style: none; margin: 0 0 8px 50px; padding: 0; }
+.dtl-list__values li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; font-size: .88rem; }
+.dtl-list__values .num { font-variant-numeric: tabular-nums; }
+.dtl-ic { display: block; color: var(--muted); }
+.dtl-list__ic .dtl-ic { color: inherit; }
+.dt-chart { display: flex; flex-direction: column; gap: 6px; }
+.dt-chart__axis { position: relative; margin-top: 8px; }
+.dt-chart__hour { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
+.dt-chart__hour span { position: absolute; top: -8px; left: 0; padding-right: 4px; background: var(--surface); color: var(--muted); font-size: .7rem; font-variant-numeric: tabular-nums; }
+.dt-chart__bar { position: absolute; left: 44px; width: 7px; border-radius: 4px; opacity: .55; }
+.dt-chart__dot { position: absolute; left: 44px; width: 7px; height: 7px; margin-top: 4px; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface); }
+.dt-chart__card { position: absolute; left: 58px; right: 0; display: flex; align-items: flex-start; gap: 6px; padding: 4px 8px; box-sizing: border-box; overflow: hidden; border: 1px solid var(--line); border-left: 3px solid var(--muted); border-radius: 8px; background: var(--surface); font-size: .85rem; line-height: 1.25; }
+.dt-chart__card .dtl-ic { flex: none; margin-top: 1px; }
+.dt-chart__time { flex: none; min-width: 36px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dt-chart__text { display: flex; flex-direction: column; min-width: 0; }
+.dt-chart__text strong, .dt-chart__text .muted { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dtl--sleep { color: var(--k-sleep); }
+.dt-chart__bar.dtl--sleep, .dt-chart__dot.dtl--sleep { background: var(--k-sleep); }
+.dtl-card--sleep { border-left-color: var(--k-sleep); }
+.dtl--meal { color: var(--k-meal); }
+.dt-chart__bar.dtl--meal, .dt-chart__dot.dtl--meal { background: var(--k-meal); }
+.dtl-card--meal { border-left-color: var(--k-meal); }
+.dtl--workout { color: var(--k-workout); }
+.dt-chart__bar.dtl--workout, .dt-chart__dot.dtl--workout { background: var(--k-workout); }
+.dtl-card--workout { border-left-color: var(--k-workout); }
+.dtl--caffeine { color: var(--k-caffeine); }
+.dt-chart__bar.dtl--caffeine, .dt-chart__dot.dtl--caffeine { background: var(--k-caffeine); }
+.dtl-card--caffeine { border-left-color: var(--k-caffeine); }
+.dtl--supplement { color: var(--k-supp); }
+.dt-chart__bar.dtl--supplement, .dt-chart__dot.dtl--supplement { background: var(--k-supp); }
+.dtl-card--supplement { border-left-color: var(--k-supp); }
+.dtl--measurement { color: var(--k-body); }
+.dt-chart__bar.dtl--measurement, .dt-chart__dot.dtl--measurement { background: var(--k-body); }
+.dtl-card--measurement { border-left-color: var(--k-body); }
+.dtl--glucose { color: var(--k-glucose); }
+.dt-chart__bar.dtl--glucose, .dt-chart__dot.dtl--glucose { background: var(--k-glucose); }
+.dtl-card--glucose { border-left-color: var(--k-glucose); }
+.dtl--hrt { color: var(--k-body); }
+.dt-chart__bar.dtl--hrt, .dt-chart__dot.dtl--hrt { background: var(--k-body); }
+.dtl-card--hrt { border-left-color: var(--k-body); }
+.dtl--protocol { color: var(--k-protocol); }
+.dt-chart__bar.dtl--protocol, .dt-chart__dot.dtl--protocol { background: var(--k-protocol); }
+.dtl-card--protocol { border-left-color: var(--k-protocol); }
+/* Settings im Stil „Vorschlag A“ (1.269.0, wie PC 1.0.333): Zeilen untereinander, Beschriftung oben, Wert darunter */
+.srows { display: flex; flex-direction: column; margin: 4px 0 8px; }
+.srow { display: flex; flex-direction: column; gap: 4px; padding: 10px 0; border-top: 1px solid var(--line); }
+.srow:first-child { border-top: 0; }
+.srow__label { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.srow__label .srow__name { flex: 1; min-width: 0; }
+.srow-ic { flex: none; color: var(--orange-text); }
+.srow__note { margin: 0 0 0 24px; color: var(--muted); font-size: .85rem; }
+.srow__value { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-left: 24px; }
+.srow__value--done { justify-content: flex-end; }
+.srow__text { min-width: 0; color: var(--fg); }
+.srow__control { margin-left: 24px; }
+.srow__control .segmented { flex-wrap: wrap; }
+.srow__editor { display: flex; flex-direction: column; gap: 8px; margin-left: 24px; }
+.srow__editor .field { margin: 0; }
+.srow__edit { flex: none; min-width: 36px; min-height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--muted); font: inherit; font-size: 1rem; cursor: pointer; }
+.srow__switches { display: flex; flex-direction: column; gap: 8px; }
+.sw-label { display: flex; align-items: center; gap: 10px; }
+.sw-input { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 40px; height: 24px; margin: 0; border-radius: 12px; background: var(--line); cursor: pointer; transition: background .15s; }
+.sw-input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--surface); box-shadow: var(--shadow); transition: left .15s; }
+.sw-input:checked { background: var(--blue); }
+.sw-input:checked::after { left: 19px; }
+.sw-input:disabled { opacity: .5; }
+.srow--inline .srow__label .row-actions { display: inline-flex; gap: 4px; margin-right: 6px; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.meal-chip { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: .9rem; cursor: pointer; }
+.meal-chip.is-on { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 12%, var(--surface)); color: var(--fg); font-weight: 600; }
+.meal-chip.is-blocked { opacity: .5; }
+.meal-chip--add { border-style: dashed; }
+.set-meal-extra { display: flex; align-items: flex-end; gap: 8px; }
+.set-meal-extra .field { flex: 1; }
+.qfs-ctl { display: flex; align-items: center; gap: 10px; }
+.qfs-ctl select { flex: 1; min-width: 0; }

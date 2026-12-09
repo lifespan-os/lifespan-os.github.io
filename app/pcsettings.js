@@ -52,6 +52,8 @@ export const SYNC_KEYS = [
   "ui.heart_discipline",
   // Settings → Profil „Ich lebe alkoholfrei“ (wie PC 1.0.324)
   "ui.alcohol_free",
+  // Settings → Quick Fill (1.269.0, wie PC): welche Werte nachgetragen werden
+  "ui.quick_fill",
   // Alkohol-Verlauf: Abbau je Stunde (1.266.0, wie PC 1.0.329)
   "ui.alcohol",
   // Checklisten → To-dos: geplante Trainings von Hand abgehakt (wie PC 1.0.324)

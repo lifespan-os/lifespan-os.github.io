@@ -124,7 +124,7 @@ export function quickFillBanner() {
   const n = missingCount();
   if (!n) return "";
   return `<section class="card qf-banner"><div><strong>${n} ${n === 1 ? "Wert fehlt" : "Werte fehlen"}</strong>
-    <span class="muted small">Werte ohne Import, Schlaf der letzten Nacht und Griffkraft – Auswahl am PC unter Settings → Quick Fill.</span></div>
+    <span class="muted small">Werte ohne Import, Schlaf der letzten Nacht und Griffkraft – Auswahl unter Settings → Quick Fill.</span></div>
     <button class="btn sm primary" data-go="quickfill">Nachtragen</button></section>`;
 }
 

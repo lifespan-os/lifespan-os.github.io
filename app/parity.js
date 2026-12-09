@@ -5,6 +5,7 @@
 // - Training → NEAT: „Schritte über 24 Stunden“ (PC `StepsTimelineCard.tsx`, `domain/stepsByTime.ts`)
 // Rechnung immer aus pcdomain.js; hier nur Anzeige und Aktionen.
 
+import { srowHtml } from "./rowicons.js";
 import * as D from "./pcdomain.js";
 import * as H from "./healthdata.js";
 import * as SD from "./superdata.js";
@@ -391,18 +392,25 @@ export function cardioSettingsCard(db) {
   const e = (k) => (err[k] ? `<p class="field-error">${esc(err[k])}</p>` : "");
   const isDefault = s.countInTargets === d.countInTargets && s.cap === d.cap && s.minutesPerSet === d.minutesPerSet && s.zoneFactors.every((z, i) => z === d.zoneFactors[i]);
   const ZL = ["Zone 1 · sehr leicht", "Zone 2 · leicht", "Zone 3 · moderat", "Zone 4 · hart", "Zone 5 · maximal"];
+  // Zeilen nach Vorschlag A (1.269.0, wie PC 1.0.333); die Felder bleiben im Dokument (verborgen)
+  const edit = (k) => (X.S.setEdit ?? []).includes(k);
   return `<section class="card" id="set-cardio-map" ${autoAttrs("cm")}><h3>Cardio in der Körperkarte</h3>
-    <div class="field"><label for="cm-count">Cardio anrechnen</label><select id="cm-count" data-parity="cm-count" data-autosave-skip><option value="map" ${s.countInTargets ? "" : "selected"}>Nur in der Körperkarte zeigen</option><option value="targets" ${s.countInTargets ? "selected" : ""}>Auch auf die Wochenziele je Muskel</option></select></div>
-    <div class="tl-pick">
-      <div class="field"><label for="cm-cap">Obergrenze je Einheit und Muskel</label><div class="input-unit"><input id="cm-cap" inputmode="decimal" data-cm="cap" value="${esc(v("cap", s.cap))}"><span class="unit">Sätze</span></div>${e("cap")}</div>
-      <div class="field"><label for="cm-mps">Minuten je Satz</label><div class="input-unit"><input id="cm-mps" inputmode="decimal" data-cm="minutesPerSet" value="${esc(v("minutesPerSet", s.minutesPerSet))}"><span class="unit">min</span></div>${e("minutesPerSet")}</div>
+    <div class="srows">
+    ${srowHtml({ icon: "target", label: "Cardio anrechnen", control: `<select id="cm-count" data-parity="cm-count" data-autosave-skip aria-label="Cardio anrechnen"><option value="map" ${s.countInTargets ? "" : "selected"}>Nur in der Körperkarte zeigen</option><option value="targets" ${s.countInTargets ? "selected" : ""}>Auch auf die Wochenziele je Muskel</option></select>` })}
+    ${srowHtml({ icon: "grid", label: "Obergrenze je Einheit und Muskel", value: esc(`${v("cap", s.cap)} Sätze`), key: "cm-cap", open: edit("cm-cap") || !!err.cap, editor: `<div class="field"><label for="cm-cap">Obergrenze je Einheit und Muskel</label><div class="input-unit"><input id="cm-cap" inputmode="decimal" data-cm="cap" value="${esc(v("cap", s.cap))}"><span class="unit">Sätze</span></div>${e("cap")}</div>` })}
+    ${srowHtml({ icon: "clock", label: "Minuten je Satz", value: esc(`${v("minutesPerSet", s.minutesPerSet)} min`), key: "cm-mps", open: edit("cm-mps") || !!err.minutesPerSet, editor: `<div class="field"><label for="cm-mps">Minuten je Satz</label><div class="input-unit"><input id="cm-mps" inputmode="decimal" data-cm="minutesPerSet" value="${esc(v("minutesPerSet", s.minutesPerSet))}"><span class="unit">min</span></div>${e("minutesPerSet")}</div>` })}
+    ${srowHtml({
+      icon: "rows",
+      label: "Faktor je Intensität",
+      note: "Zone 1 bis 5",
+      value: esc(s.zoneFactors.map((z, i) => v(`zone${i}`, z)).join(" / ")),
+      key: "cm-zones",
+      open: edit("cm-zones") || [0, 1, 2, 3, 4].some((i) => err[`zone${i}`]),
+      editor: `<div class="cm-zones">${s.zoneFactors.map((z, i) => `<div class="field"><label for="cm-z${i}">${ZL[i]}</label><input id="cm-z${i}" inputmode="decimal" data-cm="zone${i}" value="${esc(v(`zone${i}`, z))}">${e(`zone${i}`)}</div>`).join("")}</div>`,
+    })}
+    ${srowHtml({ icon: "rows", label: "Standardwerte", note: isDefault ? "Es gelten die Standardwerte." : `Standard: nur Körperkarte · ${F(d.cap)} Sätze · ${F(d.minutesPerSet)} min je Satz`, inline: true, control: `<button class="btn sm" data-act="cm-reset" ${isDefault ? "disabled" : ""}>Wiederherstellen</button>` })}
     </div>
-    <h4 class="logs-sub">Faktor je Intensität</h4>
-    <div class="cm-zones">${s.zoneFactors
-      .map((z, i) => `<div class="field"><label for="cm-z${i}">${ZL[i]}</label><input id="cm-z${i}" inputmode="decimal" data-cm="zone${i}" value="${esc(v(`zone${i}`, z))}">${e(`zone${i}`)}</div>`)
-      .join("")}</div>
     ${autoSaveHtml("cm-save")}
-    <div class="row-actions"><button class="btn" data-act="cm-reset" ${isDefault ? "disabled" : ""}>Standardwerte wiederherstellen</button></div>
     <details class="card-info"><summary class="muted small">So wird gerechnet</summary><p class="muted small card-info">Satz-Äquivalente je Muskel = Minuten × Faktor ÷ Minuten je Satz × Anteil des Muskels an der Bewegung (Hauptmuskel = 100 %). Die Intensität kommt aus dem Ø Puls des Blocks und deinen Herzfrequenz-Zonen, ohne Puls aus der gefühlten Anstrengung (RPE bis 3 = Zone 1, 4–5 = Zone 2, 6 = Zone 3, 7–8 = Zone 4, 9–10 = Zone 5). Innerhalb der Zone zählt die Lage: der eingestellte Faktor gilt für die Mitte, unten und oben liegen ein Drittel näher an der Nachbarzone (beim Puls nach dem Drittel der Zone). Ohne beides zählt der Block als Zone 1 (geschätzt). Standard: nur Körperkarte · ${F(d.cap)} Sätze · ${F(d.minutesPerSet)} min je Satz · Faktoren ${d.zoneFactors.map((z) => D.formatNumber(z, 2)).join(" / ")}. Änderungen gehen mit „An den PC senden“ an den PC.</p></details>
   </section>`;
 }
@@ -432,17 +440,26 @@ export function heartDisciplineCard(db) {
   const auto = HD.zonesForKind("cycle", run, { ...s, bikeZones: [null, null, null, null, null] });
   const swim = HD.zonesForKind("swim", run, s);
   const val = (k, v) => esc(dr && dr[k] !== undefined ? dr[k] : fmt(v));
+  const hdEdit = (k) => (X.S.setEdit ?? []).includes(k);
   const rows = [0, 1, 2, 3, 4]
     .map(
       (i) => `<tr><td>Z${i + 1}</td><td class="hd-num">${esc(HD.zoneText(run[i] ?? null))}</td><td><span class="hd-pair"><input id="hd-f${i}" inputmode="decimal" data-hd="from${i}" placeholder="${esc(fmt(auto[i]?.from) || "von")}" value="${val(`from${i}`, s.bikeZones[i]?.from)}" aria-label="Rad Zone ${i + 1} von"><span aria-hidden="true">–</span><input id="hd-t${i}" inputmode="decimal" data-hd="to${i}" placeholder="${esc(fmt(auto[i]?.to) || "bis")}" value="${val(`to${i}`, s.bikeZones[i]?.to)}" aria-label="Rad Zone ${i + 1} bis"></span><span class="muted small">${s.bikeZones[i] ? "eigene Werte" : `gilt: ${esc(HD.zoneText(bike[i] ?? null))}`}</span>${err[`bike${i}`] ? `<p class="field-error">${esc(err[`bike${i}`])}</p>` : ""}</td><td class="hd-num">${esc(HD.zoneText(swim[i] ?? null))}</td></tr>`,
     )
     .join("");
   return `<section class="card" id="set-heart-discipline" ${autoAttrs("hd")}><h3>Herzfrequenz je Disziplin</h3>
-    <p class="muted small card__note">Deine Zonen unter Body &amp; Longevity sind Laufzonen. Beim Radfahren (auch Ergometer und Spinning) und beim Schwimmen liegt der Puls bei gleicher Belastung tiefer – Faustformel 10–15 Schläge. Dort zählen deshalb um den Abstand tiefere Zonen: in der Körperkarte, bei „Minuten je Zone“ und in der Cardio-Auswertung. Eigene Rad-Zonen aus einer Leistungsdiagnostik gehen vor.</p>
-    <div class="field"><label for="hd-offset">Abstand Laufen → Rad und Schwimmen</label><div class="input-unit"><input id="hd-offset" inputmode="decimal" data-hd="offset" value="${val("offset", s.offset)}"><span class="unit">Schläge/min</span></div>${err.offset ? `<p class="field-error">${esc(err.offset)}</p>` : `<p class="muted small">Voreinstellung ${fmt(HD.DEFAULT_DISCIPLINE_OFFSET)}.</p>`}</div>
-    <div class="table-scroll"><table class="hd-table"><thead><tr><th>Zone</th><th>Laufen</th><th>Rad (eigene Werte)</th><th>Schwimmen</th></tr></thead><tbody>${rows}</tbody></table></div>
-    ${run.some((z) => z) ? "" : `<p class="muted small">Noch keine Laufzonen hinterlegt – Rad und Schwimmen rechnen erst mit Zonen unter Body &amp; Longevity → Vitalwerte (oder mit allen fünf eigenen Rad-Zonen).</p>`}
-    <p class="muted small card-info">Leere Rad-Felder = Umrechnung aus den Laufzonen. Änderungen gehen mit „An den PC senden“ an den PC.</p>
+    <p class="muted small card-info">Deine Zonen unter Body &amp; Longevity sind Laufzonen. Beim Radfahren (auch Ergometer und Spinning) und beim Schwimmen liegt der Puls bei gleicher Belastung tiefer – Faustformel 10–15 Schläge. Dort zählen deshalb um den Abstand tiefere Zonen: in der Körperkarte, bei „Minuten je Zone“ und in der Cardio-Auswertung. Eigene Rad-Zonen aus einer Leistungsdiagnostik gehen vor. Leere Rad-Felder = Umrechnung aus den Laufzonen. Änderungen gehen mit „An den PC senden“ an den PC.</p>
+    <div class="srows">
+    ${srowHtml({ icon: "trend", label: "Abstand Laufen → Rad und Schwimmen", value: esc(`${val("offset", s.offset)} Schläge/min`), key: "hd-offset", open: hdEdit("hd-offset") || !!err.offset, editor: `<div class="field"><label for="hd-offset">Abstand Laufen → Rad und Schwimmen</label><div class="input-unit"><input id="hd-offset" inputmode="decimal" data-hd="offset" value="${val("offset", s.offset)}"><span class="unit">Schläge/min</span></div>${err.offset ? `<p class="field-error">${esc(err.offset)}</p>` : `<p class="muted small">Voreinstellung ${fmt(HD.DEFAULT_DISCIPLINE_OFFSET)}.</p>`}</div>` })}
+    ${srowHtml({
+      icon: "heart",
+      label: "Zonen Laufen · Rad · Schwimmen",
+      note: run.some((z) => z) ? "" : "noch keine Laufzonen unter Body &amp; Longevity → Vitalwerte",
+      value: esc(s.bikeZones.filter(Boolean).length ? `Rad: ${s.bikeZones.filter(Boolean).length} eigene Zonen` : "Rad und Schwimmen aus den Laufzonen"),
+      key: "hd-zones",
+      open: hdEdit("hd-zones") || [0, 1, 2, 3, 4].some((i) => err[`bike${i}`]),
+      editor: `<div class="table-scroll"><table class="hd-table"><thead><tr><th>Zone</th><th>Laufen</th><th>Rad (eigene Werte)</th><th>Schwimmen</th></tr></thead><tbody>${rows}</tbody></table></div>`,
+    })}
+    </div>
     ${autoSaveHtml("hd-save")}
   </section>`;
 }

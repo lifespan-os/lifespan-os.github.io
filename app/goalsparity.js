@@ -7,6 +7,7 @@
 // (Tabelle `goal`), Wochen-/Hauptziele und Einwilligung als Einstellungen (pcsettings.js); alles
 // geht mit „An den PC senden“ zurück.
 
+import { srowHtml, switchInput } from "./rowicons.js";
 import * as D from "./pcdomain.js";
 import * as O from "./pcoverview.js";
 import * as PR from "./paritydata.js";
@@ -266,6 +267,9 @@ async function saveParity() {
 const setting = (db, key) => db.settings.get(key) ?? null;
 const syncNote = `<p class="muted small card-info">Gilt für PC und Handy: geht mit „An den PC senden“ an den PC; dort gewinnt beim Abgleich der neuere Stand.</p>`;
 
+/** Offene Zeilen (Stift, 1.269.0 nach Vorschlag A wie PC 1.0.333) */
+const isEdit = (key) => (X.S.setEdit ?? []).includes(key);
+
 export function weekGoalsCard(db) {
   const S = X.S;
   const Db = D.dashboard;
@@ -277,16 +281,19 @@ export function weekGoalsCard(db) {
     sleepHours: wg.sleepMin === null ? "" : inputNum(Math.round((wg.sleepMin / 60) * 100) / 100),
   };
   const e = S.wgErr ?? null;
+  // Zeilen nach Vorschlag A (1.269.0): Wert und Stift, leer = Vorgabe
+  const row = (key, icon, label, unit, fallback, editor) =>
+    srowHtml({ icon, label, value: esc(String(f[key]).trim() ? `${String(f[key]).trim()} ${unit}` : fallback), key: `wg-${key}`, open: isEdit(`wg-${key}`) || !!e?.[key], editor });
   const field = (key, label, ph, mode = "numeric", u = "") =>
     `<div class="field"><label for="wg-${key}">${esc(label)}${u ? ` <span class="muted small">(${u})</span>` : ""}</label><input id="wg-${key}" data-wg="${key}" inputmode="${mode}" value="${esc(f[key])}" placeholder="${esc(ph)}" ${inv(e, key)}>${errOf(e, key)}</div>`;
   return `<section class="card" id="set-week-goals" ${autoAttrs("wg")}>
     <h3>Wochenziele</h3>
     <p class="muted small card-info">Alle Ziele der Karte „Wochenziele“ in der Overview (Woche ab Montag). Leer lassen = Ziel aus deinem aktuellen Trainingsplan bzw. ${Db.DEFAULT_WEEK_TRAININGS} Einheiten, für Cardio der WHO-Richtwert von ${Db.CARDIO_WEEK_MINUTES} Minuten moderater Ausdauer je Woche, für Protein jeder Tag der Woche und für Schlaf das Schlafziel aus den Tageszielen.</p>
-    <div class="grid2">
-      ${field("trainings", "Einheiten je Woche", `Plan bzw. ${Db.DEFAULT_WEEK_TRAININGS}`)}
-      ${field("cardioMin", "Cardio je Woche", String(Db.CARDIO_WEEK_MINUTES), "numeric", "min")}
-      ${field("proteinDays", "Protein-Tage je Woche", "jeder Tag")}
-      ${field("sleepHours", "Schlaf: Ø je Nacht", "aus Tageszielen", "decimal", "h")}
+    <div class="srows">
+      ${row("trainings", "protein", "Einheiten je Woche", "Einheiten", `aus Plan bzw. ${Db.DEFAULT_WEEK_TRAININGS}`, field("trainings", "Einheiten je Woche", `Plan bzw. ${Db.DEFAULT_WEEK_TRAININGS}`))}
+      ${row("cardioMin", "heart", "Cardio je Woche", "min", `${Db.CARDIO_WEEK_MINUTES} min (WHO)`, field("cardioMin", "Cardio je Woche", String(Db.CARDIO_WEEK_MINUTES), "numeric", "min"))}
+      ${row("proteinDays", "flame", "Protein-Tage je Woche", "Tage", "jeder Tag", field("proteinDays", "Protein-Tage je Woche", "jeder Tag"))}
+      ${row("sleepHours", "moon", "Schlaf: Ø je Nacht", "h", "aus Tageszielen", field("sleepHours", "Schlaf: Ø je Nacht", "aus Tageszielen", "decimal", "h"))}
     </div>
     ${autoSaveHtml("wg-save")}
     ${syncNote}
@@ -294,6 +301,8 @@ export function weekGoalsCard(db) {
 }
 
 // ------------------------------------------------------------------ Settings → Hauptziele
+
+const MG_ICONS = { fat_loss: "flame", muscle_gain: "protein", strength: "protein", endurance: "heart", sleep: "moon", recovery: "battery", longevity: "sprout" };
 
 export function mainGoalsCard(db) {
   const G = D.goalAdvice;
@@ -304,16 +313,18 @@ export function mainGoalsCard(db) {
   return `<section class="card" id="set-main-goals">
     <h3>Hauptziele</h3>
     <p class="muted small card-info">Wähle, worauf du hinarbeitest. Insights zeigt dazu unter „Empfehlungen zu deinen Hauptzielen“ passende Regeln und Buchstellen aus „iCoach.Me – Ultima Edition“.</p>
-    <div class="mg-list" role="group" aria-label="Hauptziele">${G.MAIN_GOALS.map(
-      (g) => `<label class="mg-item"><input type="checkbox" data-mg="${esc(g.id)}" ${goals.includes(g.id) ? "checked" : ""}><span><strong>${esc(g.label)}</strong><span class="muted small">${esc(g.hint)}</span></span></label>`,
-    ).join("")}</div>
-    <h4 class="logs-sub">Einwilligung für Empfehlungen und Bewertungen</h4>
-    <details class="mg-consent" ${consent ? "" : "open"}><summary class="muted small">Text der Einwilligung</summary>${text.map((p) => `<p class="small">${esc(p)}</p>`).join("")}</details>
-    ${
-      consent
-        ? `<p class="notice ok small" role="status">Eingewilligt am ${esc(D.formatDate(consent.acceptedAt.slice(0, 10)))} (Version ${esc(consent.version)}).</p><button class="btn block" data-act="mg-revoke">Einwilligung widerrufen</button>`
-        : `<button class="btn primary block" data-act="mg-accept">Ich willige ein</button>`
-    }
+    <div class="srows" role="group" aria-label="Hauptziele">${G.MAIN_GOALS.map((g) =>
+      srowHtml({ icon: MG_ICONS[g.id] ?? "flame", label: g.label, note: esc(g.hint), inline: true, control: switchInput(`data-mg="${esc(g.id)}"`, goals.includes(g.id), g.label) }),
+    ).join("")}
+    ${srowHtml({
+      icon: "shield",
+      label: "Einwilligung für Empfehlungen und Bewertungen",
+      note: consent ? esc(`eingewilligt am ${D.formatDate(consent.acceptedAt.slice(0, 10))} (Version ${consent.version})`) : "noch nicht eingewilligt – Insights zeigt nur Werte und Buchstellen",
+      control: `<details class="mg-consent" ${consent ? "" : "open"}><summary class="muted small">Text der Einwilligung</summary>${text.map((p) => `<p class="small">${esc(p)}</p>`).join("")}</details>${
+        consent ? `<button class="btn block" data-act="mg-revoke">Einwilligung widerrufen</button>` : `<button class="btn primary block" data-act="mg-accept">Ich willige ein</button>`
+      }`,
+    })}
+    </div>
     ${syncNote}
   </section>`;
 }
@@ -382,6 +393,16 @@ export function trainingProfileCard(db) {
       .join("")}</select></div>`;
   const input = (key, label, value, ph, unit) =>
     `<div class="field"><label for="tp-${key}">${esc(label)}${unit ? ` <span class="muted small">(${unit})</span>` : ""}</label><input id="tp-${key}" data-tp="${key}" inputmode="numeric" value="${esc(value)}" placeholder="${esc(ph)}" ${inv(e, key === "days" ? "daysPerWeek" : "minutesPerSession")}>${errOf(e, key === "days" ? "daysPerWeek" : "minutesPerSession")}</div>`;
+  // Zeilen nach Vorschlag A (1.269.0, wie PC 1.0.333)
+  const lab = (list, id) => list.find((x) => x.id === id)?.label ?? "";
+  const prioText = D.muscleMapAll.MUSCLE_GROUPS.filter((g) => f.priorities[g.id])
+    .map((g) => `${g.label}: ${TP.PRIORITY_LABELS[f.priorities[g.id]] ?? f.priorities[g.id]}`)
+    .join(" · ");
+  const limitText = f.limitations
+    .filter((l) => l.region)
+    .map((l) => `${l.region}${l.text ? ` (${l.text})` : ""}${l.from ? ` seit ${D.formatDate(l.from)}` : ""}${l.to ? ` bis ${D.formatDate(l.to)}` : ""}`)
+    .join(" · ");
+  const limitErr = Object.keys(e ?? {}).some((k) => k.startsWith("limitation."));
   const prio = [
     { id: "high", label: TP.PRIORITY_LABELS.high },
     { id: "low", label: TP.PRIORITY_LABELS.low },
@@ -407,28 +428,29 @@ export function trainingProfileCard(db) {
     <h3>Trainingsprofil</h3>
     <div class="muted small card-info"><p>Nach diesen Angaben gelten bzw. ruhen die Trainingsregeln in Insights → Training. Alles ist freiwillig.</p>
       <ul><li>Ziel: Ohne Auswahl gelten deine Hauptziele.</li><li>Phase: Ohne Auswahl erkennt die App eine Diät aus Gewichtsverlauf und Energiebilanz.</li><li>Schwerpunkt: kein Hinweis auf sehr hohes Volumen. Bewusst wenig: kein Hinweis auf zu geringes Volumen.</li><li>Einschränkung: Regeln, die diese Region belasten würden, ruhen im angegebenen Zeitraum.</li><li>Ausgeschlossene Übungen werden nicht empfohlen.</li><li>Zeit pro Einheit: ${L.minutesEnough - 10}–${L.minutesEnough} Minuten reichen für ein effizientes Training (deine Vorgabe).</li></ul></div>
-    <div class="tp-main">
-      ${select("tp-goal", 'data-tp="goal"', "Ziel", f.goal, TP.TRAINING_GOALS, "aus den Hauptzielen")}
-      ${select("tp-phase", 'data-tp="phase"', `Phase${f.phase && stored.phase === f.phase && stored.phaseSince ? ` (seit ${D.formatDate(stored.phaseSince)})` : ""}`, f.phase, TP.TRAINING_PHASES, "automatisch erkennen")}
-      ${select("tp-experience", 'data-tp="experience"', "Trainingserfahrung", f.experience, TP.TRAINING_EXPERIENCE, "keine Angabe")}
+    <div class="srows">
+      ${srowHtml({ icon: "target", label: "Ziel", value: esc(lab(TP.TRAINING_GOALS, f.goal) || "aus den Hauptzielen"), key: "tp-goal", open: isEdit("tp-goal"), editor: select("tp-goal", 'data-tp="goal"', "Ziel", f.goal, TP.TRAINING_GOALS, "aus den Hauptzielen") })}
+      ${srowHtml({ icon: "trend", label: "Phase", value: esc(f.phase ? `${lab(TP.TRAINING_PHASES, f.phase)}${stored.phase === f.phase && stored.phaseSince ? ` · seit ${D.formatDate(stored.phaseSince)}` : ""}` : "automatisch"), key: "tp-phase", open: isEdit("tp-phase"), editor: select("tp-phase", 'data-tp="phase"', "Phase", f.phase, TP.TRAINING_PHASES, "automatisch erkennen") })}
+      ${srowHtml({ icon: "medal", label: "Trainingserfahrung", value: esc(lab(TP.TRAINING_EXPERIENCE, f.experience) || "keine Angabe"), key: "tp-exp", open: isEdit("tp-exp"), editor: select("tp-experience", 'data-tp="experience"', "Trainingserfahrung", f.experience, TP.TRAINING_EXPERIENCE, "keine Angabe") })}
+      ${srowHtml({ icon: "calendar", label: "Tage pro Woche (geplant)", value: esc(String(f.daysPerWeek).trim() ? `${String(f.daysPerWeek).trim()} Tage` : "–"), key: "tp-days", open: isEdit("tp-days") || !!e?.daysPerWeek, editor: input("days", "Tage pro Woche", f.daysPerWeek, `${L.daysMin}–${L.daysMax}`, "") })}
+      ${srowHtml({ icon: "clock", label: "Zeit pro Einheit (geplant)", value: esc(String(f.minutesPerSession).trim() ? `${String(f.minutesPerSession).trim()} min` : "–"), key: "tp-min", open: isEdit("tp-min") || !!e?.minutesPerSession, editor: input("minutes", "Zeit pro Einheit", f.minutesPerSession, `${L.minutesEnough - 10}–${L.minutesEnough}`, "min") })}
+      ${srowHtml({ icon: "rows", label: "Vorermüdung erlaubt", inline: true, control: switchInput('data-tp="pre"', f.preExhaustion, "Vorermüdung erlaubt") })}
+      ${srowHtml({ icon: "target", label: "Schwerpunkte", value: esc(prioText || "alle normal"), key: "tp-prio", open: isEdit("tp-prio"), editor: `<div class="grid2">${D.muscleMapAll.MUSCLE_GROUPS.map((g) => select(`tp-prio-${esc(g.id)}`, `data-tp-prio="${esc(g.id)}"`, g.label, f.priorities[g.id] ?? "", prio, "normal")).join("")}</div>` })}
+      ${srowHtml({
+        icon: "bandage",
+        label: "Verletzungen und Einschränkungen",
+        value: esc(limitText || "keine eingetragen"),
+        key: "tp-limits",
+        open: isEdit("tp-limits") || limitErr,
+        editor: `${limits || `<p class="muted small">Keine eingetragen.</p>`}<button type="button" class="btn block" data-act="tp-limit-add" data-autosave-skip aria-label="Einschränkung hinzufügen">+ Add</button>`,
+      })}
+      ${srowHtml({
+        icon: "ban",
+        label: "Ausgeschlossene Übungen",
+        control: `<div class="tp-excluded">${f.excludedExerciseIds.map((id) => `<button type="button" class="chip" data-tp-excl="${esc(id)}" data-act="tp-excl-del" data-arg="${esc(id)}" aria-label="${esc(`${names.get(id) ?? "Übung"} wieder zulassen`)}">${esc(names.get(id) ?? "Übung (archiviert oder gelöscht)")} ✕</button>`).join("") || `<span class="muted small">keine</span>`}</div>
+          <div class="field"><label for="tp-exclude">+ Add: Übung ausschließen</label><select id="tp-exclude" data-tp="exclude" ${selectable.length ? "" : "disabled"}><option value="">${selectable.length ? "Übung wählen …" : "keine weiteren Übungen"}</option>${selectable.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select></div>`,
+      })}
     </div>
-    <div class="grid2">
-      ${input("days", "Tage pro Woche", f.daysPerWeek, `${L.daysMin}–${L.daysMax}`, "")}
-      ${input("minutes", "Zeit pro Einheit", f.minutesPerSession, `${L.minutesEnough - 10}–${L.minutesEnough}`, "min")}
-    </div>
-    <label class="mg-item tp-check"><input type="checkbox" data-tp="pre" ${f.preExhaustion ? "checked" : ""}><span><strong>Vorermüdung erlaubt</strong></span></label>
-    <h4 class="logs-sub">Schwerpunkte</h4>
-    <div class="grid2">${D.muscleMapAll.MUSCLE_GROUPS.map((g) => select(`tp-prio-${esc(g.id)}`, `data-tp-prio="${esc(g.id)}"`, g.label, f.priorities[g.id] ?? "", prio, "normal")).join("")}</div>
-    <h4 class="logs-sub">Verletzungen und Einschränkungen</h4>
-    ${limits || `<p class="muted small">Keine eingetragen.</p>`}
-    <button type="button" class="btn block" data-act="tp-limit-add" data-autosave-skip aria-label="Einschränkung hinzufügen">+ Add</button>
-    <h4 class="logs-sub">Ausgeschlossene Übungen</h4>
-    <div class="field"><label for="tp-exclude">Übung ausschließen</label><select id="tp-exclude" data-tp="exclude" ${selectable.length ? "" : "disabled"}><option value="">${selectable.length ? "Übung wählen …" : "keine weiteren Übungen"}</option>${selectable.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select></div>
-    ${
-      f.excludedExerciseIds.length
-        ? `<div class="tp-excluded">${f.excludedExerciseIds.map((id) => `<button type="button" class="chip" data-tp-excl="${esc(id)}" data-act="tp-excl-del" data-arg="${esc(id)}" aria-label="${esc(`${names.get(id) ?? "Übung"} wieder zulassen`)}">${esc(names.get(id) ?? "Übung (archiviert oder gelöscht)")} ✕</button>`).join("")}</div>`
-        : `<p class="muted small">Keine ausgeschlossen.</p>`
-    }
     ${autoSaveHtml("tp-save")}
     ${syncNote}
   </section>`;

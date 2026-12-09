@@ -82,3 +82,16 @@ test("Erinnerung an die Datensicherung (1.193.0)", () => {
   assert.equal(DP.backupReminder(DP.normPrefs({ ...p, transfer: { backupDays: 0 } }), now), null, "aus");
   assert.equal(DP.normPrefs({ transfer: { backupDays: 5 } }).transfer.backupDays, 7, "unbekannter Wert → Standard");
 });
+
+test("Wasser-Erinnerung alle 2 Stunden bis das Trinkziel erreicht ist (1.269.0, wie PC 1.0.333)", () => {
+  const prefs = DP.normPrefs({});
+  assert.equal(DP.setReminder(prefs, "water", { on: true, everyH: 2, until: "20:00" }), true);
+  assert.equal(DP.setReminder(prefs, "water", { until: "25:00" }), false);
+  const base = { weighed: true, supplements: true, hrtDue: [] };
+  const due = DP.remindersDue(prefs, "2026-12-09", "10:05", DP.reminderStatus({ body: [], intakesByDate: new Map() }, "2026-12-09", "w", [], { drunkMl: 800, targetMl: 3000 }), false);
+  assert.deepEqual(due.fresh.map((n) => n.key), ["water@10:00:2026-12-09"]);
+  DP.markShown(prefs, ["water@10:00:2026-12-09"], "2026-12-09");
+  assert.equal(DP.remindersDue(prefs, "2026-12-09", "11:30", { ...base, waterMl: 800, waterTargetMl: 3000 }, false).fresh.length, 0);
+  assert.equal(DP.remindersDue(prefs, "2026-12-09", "12:01", { ...base, waterMl: 800, waterTargetMl: 3000 }, false).fresh.length, 1);
+  assert.equal(DP.remindersDue(prefs, "2026-12-09", "12:01", { ...base, waterMl: 3000, waterTargetMl: 3000 }, false).fresh.length, 0);
+});

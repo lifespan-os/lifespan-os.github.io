@@ -52,11 +52,13 @@ export function normPrefs(prefs) {
 export const resolvedTheme = (theme, systemDark) => (theme === "system" ? (systemDark ? "dark" : "light") : theme === "dark" ? "dark" : "light");
 
 /** Erinnerung ein-/ausschalten oder Uhrzeit ändern; ungültige Uhrzeit → `false`. */
-export function setReminder(prefs, kind, { on, time }) {
+export function setReminder(prefs, kind, { on, time, everyH, until }) {
   if (!D.REMINDER_KINDS.includes(kind)) return false;
   if (time !== undefined && !TIME.test(String(time).trim())) return false;
+  if (until !== undefined && !TIME.test(String(until).trim())) return false;
   const r = prefs.reminders[kind];
-  prefs.reminders = { ...prefs.reminders, [kind]: { on: on ?? r.on, time: time === undefined ? r.time : String(time).trim() } };
+  const water = kind === "water" ? { everyH: everyH ?? r.everyH, until: until === undefined ? r.until : String(until).trim() } : {};
+  prefs.reminders = { ...prefs.reminders, [kind]: { ...r, on: on ?? r.on, time: time === undefined ? r.time : String(time).trim(), ...water } };
   return true;
 }
 
@@ -67,6 +69,9 @@ export function setReminder(prefs, kind, { on, time }) {
  */
 export function remindersDue(prefs, today, time, status, allowHrt) {
   const kinds = D.pendingKinds(prefs.reminders, today, time, new Set(), allowHrt);
+  // Wasser (1.269.0, wie PC 1.0.333): je fällige Zeit, bis das Trinkziel erreicht ist
+  const slot = D.waterSlot(prefs.reminders.water, time);
+  if (slot && status.waterMl !== undefined) status = { ...status, water: { slot, drunkMl: status.waterMl, targetMl: status.waterTargetMl ?? null } };
   const due = D.dueNotices(kinds, today, status);
   const shown = new Set(prefs.remShown ?? []);
   return { due, fresh: due.filter((n) => !shown.has(n.key)) };
@@ -78,10 +83,11 @@ export function markShown(prefs, keys, today) {
 }
 
 /** Stand für die Erinnerungen aus den Daten (`db` aus buildDb). */
-export function reminderStatus(db, today, weightMetricId, hrtEntries = []) {
+export function reminderStatus(db, today, weightMetricId, hrtEntries = [], water = null) {
   const weighed = (db.body ?? []).some((r) => r.metric_id === weightMetricId && r.date === today);
   const supplements = (db.intakesByDate?.get(today) ?? []).length > 0;
-  return { weighed, supplements, hrtDue: D.hrtDueToday(hrtEntries, today) };
+  // `water` = { drunkMl, targetMl } (getrunken und Trinkziel des Tages)
+  return { weighed, supplements, hrtDue: D.hrtDueToday(hrtEntries, today), ...(water ? { waterMl: water.drunkMl, waterTargetMl: water.targetMl } : {}) };
 }
 
 /** Einträge der Schnellerfassung in gewählter Reihenfolge; `all` = mit ausgeblendeten. */

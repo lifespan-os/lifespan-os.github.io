@@ -1,4 +1,5 @@
 // LIFESPAN OS Mobil – Konten am Handy (aus app.js, 1.74.0).
+import { srowHtml } from "./rowicons.js";
 import * as C from "./core.js";
 import * as store from "./store.js";
 import { buildDb } from "./diary.js";
@@ -125,29 +126,31 @@ export function viewAccountNew() {
 /** Settings-Karte „Konten“. */
 export function accountsCard() {
   const list = [{ id: "", name: accountName("") }, ...S.accounts];
-  return `<section class="card">
+  const nameOf = (a) => (a.id === "" ? accountName("") : a.name);
+  // Zeilen nach Vorschlag A (1.269.0, wie PC 1.0.333): je Konto eine Zeile mit seinen Knöpfen
+  const rows = list
+    .filter((a) => a.id !== S.accountId)
+    .map((a) =>
+      srowHtml({
+        icon: "user",
+        label: nameOf(a),
+        note: a.id === "" ? "Hauptkonto" : "Konto am Handy",
+        open: S.accRename === a.id,
+        editor: S.accRename !== a.id ? "" : `<div class="field"><label for="acc-rename">Neuer Name</label><input id="acc-rename" type="text" maxlength="80" autocomplete="off" value="${esc(nameOf(a))}"></div>
+          <span class="row-actions"><button class="btn sm primary" data-act="account-rename-save" data-arg="${esc(a.id)}">Speichern</button><button class="btn sm ghost" data-act="account-rename-cancel">Abbrechen</button></span>`,
+        value: `<span class="row-actions"><button class="btn sm" data-act="account-switch" data-arg="${esc(a.id)}">Wechseln</button><button class="btn sm ghost" data-act="account-rename" data-arg="${esc(a.id)}">Umbenennen</button>${
+          a.id ? `<button class="btn sm ghost danger" data-act="account-delete" data-arg="${esc(a.id)}">Löschen</button>` : ""
+        }</span>`,
+      }),
+    )
+    .join("");
+  return `<section class="card" id="set-accounts">
     <div class="wo-head"><h3>Konten</h3><span class="tag">${list.length}</span></div>
-    <p class="small">Angemeldet: <b>${esc(accountName())}</b> · ${S.catalog?.startpaket ? "Konto am Handy" : "Daten vom PC"}</p>
-    <p class="muted small card-info">Den Namen des angemeldeten Kontos änderst du oben im Profil; andere Konten hier mit „Umbenennen“. Benutzer am PC sind eigene Datenbanken am PC.</p>
-    ${
-      list.length > 1
-        ? `<ul class="account-list">${list
-            .filter((a) => a.id !== S.accountId)
-            .map(
-              (a) =>
-                S.accRename === a.id
-                  ? `<li class="account-rename"><div class="field"><label for="acc-rename">Neuer Name</label><input id="acc-rename" type="text" maxlength="80" autocomplete="off" value="${esc(a.id === "" ? accountName("") : a.name)}"></div>
-                <span class="row-actions"><button class="btn sm primary" data-act="account-rename-save" data-arg="${esc(a.id)}">Speichern</button><button class="btn sm ghost" data-act="account-rename-cancel">Abbrechen</button></span></li>`
-                  : `<li><span>${esc(a.id === "" ? accountName("") : a.name)}<small class="muted">${a.id === "" ? "Hauptkonto" : "Konto am Handy"}</small></span>
-                <span class="row-actions"><button class="btn sm" data-act="account-switch" data-arg="${esc(a.id)}">Wechseln</button><button class="btn sm ghost" data-act="account-rename" data-arg="${esc(a.id)}">Umbenennen</button>${
-                  a.id ? `<button class="btn sm ghost danger" data-act="account-delete" data-arg="${esc(a.id)}">Löschen</button>` : ""
-                }</span></li>`,
-            )
-            .join("")}</ul>`
-        : ""
-    }
-    ${S.catalog?.startpaket ? `<p class="muted small">Das ganze Konto an den PC bringen: Import/Export → „Ganzes Konto an den PC“.</p>` : ""}
-    <button class="btn block" data-act="account-new">Neues Konto anlegen</button>
-    <p class="muted small" id="persist-note">Alle Daten liegen nur auf diesem Gerät.</p>
+    <p class="muted small card-info">Den Namen des angemeldeten Kontos änderst du oben im Profil; andere Konten hier mit „Umbenennen“. Benutzer am PC sind eigene Datenbanken am PC. Alle Daten liegen nur auf diesem Gerät.${S.catalog?.startpaket ? " Das ganze Konto an den PC bringen: Import/Export → „Ganzes Konto an den PC“." : ""}</p>
+    <div class="srows">
+    ${srowHtml({ icon: "user", label: accountName(), note: `angemeldet · ${S.catalog?.startpaket ? "Konto am Handy" : "Daten vom PC"}` })}
+    ${rows}
+    ${srowHtml({ icon: "userPlus", label: "Neues Konto anlegen", inline: true, control: `<button class="btn sm" data-act="account-new">+ Add</button>` })}
+    </div>
   </section>`;
 }

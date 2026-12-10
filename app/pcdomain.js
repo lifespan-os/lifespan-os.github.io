@@ -66245,6 +66245,7 @@ __export(microbiome_exports, {
   DEFAULT_SPICE_POINT: () => DEFAULT_SPICE_POINT,
   FIBER_TARGET_G: () => FIBER_TARGET_G,
   FLAG_DAYS_TARGET: () => FLAG_DAYS_TARGET,
+  INGREDIENTS_HELP: () => INGREDIENTS_HELP,
   NEW_LOOKBACK_DAYS: () => NEW_LOOKBACK_DAYS,
   NEW_TARGET: () => NEW_TARGET,
   PLANTS: () => PLANTS,
@@ -68288,6 +68289,7 @@ function matchPlants(text3) {
   dropGenerics(found);
   return [...found.values()];
 }
+var INGREDIENTS_HELP = "So legst du die Zutaten an: eine eigene Zeile, die mit \u201EZutaten:\u201C beginnt. Die Zutaten durch Komma trennen und die Liste mit einem Punkt abschlie\xDFen. Prozente und Klammern sind erlaubt, z. B. \u201EZutaten: 93 % Wei\xDFkraut, 3 % Gurken, Gew\xFCrze (Senfsaat, Dill), Salz.\u201C Die ganze Liste steht in einer Zeile \u2013 ein Zeilenumbruch oder ein Punkt mit Leerzeichen beendet sie. Deshalb in der Liste keine Abk\xFCrzungen mit Punkt (\u201Eetwa\u201C statt \u201Eca.\u201C). Alles andere (z. B. \u201EAbtropfgewicht 345 g\u201C) in eine neue Zeile. Aus der Liste erkennt LIFESPAN die Pflanzen f\xFCrs Mikrobiom (Health \u2192 Mikrobiom); bei Gew\xFCrzen z\xE4hlt nur die Liste.";
 function ingredientsOf(notes) {
   const m = /zutaten[^:\n]{0,80}:\s*([^\n]+)/i.exec(notes ?? "");
   if (!m?.[1]) return null;

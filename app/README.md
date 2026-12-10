@@ -3743,6 +3743,11 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
+## Version 1.275.0 (10.12.2026): Erklärung zur Zutatenliste (wie PC 1.0.339)
+
+- Lebensmittel-Formular (`food.js`): unter „Notiz“ aufklappbar „ⓘ So legst du die Zutaten an“
+  (`.notes-help`, Text `D.microbiome.INGREDIENTS_HELP` wie das ⓘ am PC).
+
 ## Version 1.274.0 (10.12.2026): Gewürz-Pakete Ankerkraut und Bremer Gewürzhandel (wie PC 1.0.338)
 
 - Zwei neue Hersteller-Pakete unter `pakete/` (`Ankerkraut.json` 377, `BremerGewuerzhandel.json` 359 Einträge, in

@@ -4649,3 +4649,7 @@ html[data-theme="dark"] { --k-sleep: #a39be3; --k-meal: #e0a54a; --k-workout: #7
 .gut-table__sum td { font-weight: 700; }
 .gut-spice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-top: 10px; font-size: .84rem; }
 .gut-score-table .table-scroll .data-table td { white-space: normal; }
+/* Erklärung zur Zutatenliste am Notizfeld eines Lebensmittels (1.275.0) */
+.notes-help { margin-top: 6px; }
+.notes-help > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: .85rem; font-weight: 600; color: var(--blue); cursor: pointer; }
+.notes-help > p { margin: 0 0 4px; line-height: 1.45; }

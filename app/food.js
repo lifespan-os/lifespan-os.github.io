@@ -373,7 +373,8 @@ function formCard() {
       ${blsLinkHtml(f, D)}
       ${field("barcode", "Strichcode (EAN)", f.barcode, { mode: "numeric", wide: true })}
       <div class="field wide"><label for="ff-notes">Notiz (Vitamine, Mineralstoffe, Koffein …)</label>
-        <textarea id="ff-notes" data-ff="notes" rows="2">${esc(f.notes)}</textarea>${e.notes ? `<p class="err small">${esc(e.notes)}</p>` : ""}</div>
+        <textarea id="ff-notes" data-ff="notes" rows="2">${esc(f.notes)}</textarea>${e.notes ? `<p class="err small">${esc(e.notes)}</p>` : ""}
+        <details class="notes-help"><summary><span aria-hidden="true">ⓘ</span> So legst du die Zutaten an</summary><p class="muted small">${esc(D.microbiome.INGREDIENTS_HELP.replace(/^So legst du die Zutaten an: e/, "E"))}</p></details></div>
     </div>
     ${warn("sum")}
     ${s.text ? `<details><summary class="muted small">Erkannter Text</summary><pre class="ocr-raw">${esc(s.text)}</pre></details>` : ""}

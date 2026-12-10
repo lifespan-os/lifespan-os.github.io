@@ -167,7 +167,8 @@ test("Plan: speichern wie plan::save mit Löschvermerken für ersetzte Sätze", 
   assert.equal(after.days[0].exercises[0].sets.length, 1);
   assert.deepEqual(after.days[0].slots, [{ weekday: 1, date: null, time: "18:00" }]);
   const del = TR.trainTables(l).deleted_record.map((d) => d.id).sort();
-  assert.deepEqual(del, ["training_plan_set:ps-1", "training_plan_set:ps-2"]);
+  // 1.276.0: der erste Satz bleibt gleich und behält seine Zeile, nur der zweite fällt weg
+  assert.deepEqual(del, ["training_plan_set:ps-2"]);
   // Katalog zum Starten am Handy
   const cat = TR.overlayCatalog(r, l, plansFromRows);
   assert.equal(cat.plans[0].row.name, "Push neu");
@@ -428,4 +429,26 @@ test("Plan: am Handy gelöscht, danach am PC geändert – der Plan kommt vom PC
   assert.ok(TR.pruneStalePlans(spaeter, l) > 0);
   assert.equal(TR.plansOf(spaeter, l, spaeter.exercises).length, 1);
   assert.deepEqual(dayExercises(spaeter, l), ["ex-1"]);
+});
+
+test("Plan speichern ohne Änderung schreibt nichts, ein geänderter Termin nur eine Zeile (1.276.0)", () => {
+  const r = raw();
+  const l = TR.emptyTrainLocal();
+  const [plan] = TR.plansOf(r, l, r.exercises);
+  const input = { ...plan, archived: false, days: plan.days.map((d) => ({ ...d, slots: d.slots ?? [] })) };
+  TR.savePlan(r, l, input, { uuid, now, exercises: r.exercises });
+  const t = TR.trainTables(l);
+  const rows = Object.entries(t).filter(([k]) => k !== "deleted_record").reduce((n, [, v]) => n + v.length, 0);
+  assert.equal(rows, 0, "unverändert: keine Zeile zum Senden");
+  assert.equal((t.deleted_record ?? []).length, 0, "unverändert: keine Löschvermerke");
+  // ein Termin dazu: genau eine neue Zeile
+  const [p2] = TR.plansOf(r, l, r.exercises);
+  const withSlot = { ...p2, archived: false, days: p2.days.map((d, i) => ({ ...d, slots: i === 0 ? [...(d.slots ?? []), { weekday: null, date: "2026-12-11", time: "11:00" }] : d.slots ?? [] })) };
+  TR.savePlan(r, l, withSlot, { uuid, now, exercises: r.exercises });
+  const t2 = TR.trainTables(l);
+  assert.equal(t2.training_plan_slot.length, 1);
+  assert.equal((t2.training_plan_set ?? []).length, 0);
+  assert.equal((t2.training_plan_exercise ?? []).length, 0);
+  assert.equal((t2.deleted_record ?? []).length, 0);
+  assert.equal(t2.training_plan.length, 1, "der Plan selbst bekommt einen neuen Stand");
 });

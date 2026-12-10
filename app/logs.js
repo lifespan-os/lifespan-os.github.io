@@ -22,11 +22,13 @@ import { caffeineIntakesOn, caffeineSettings, sleepCaffeineHtml } from "./icoach
 import { sleepAlcoholHtml } from "./alcoholview.js";
 import { autoAttrs, autoSaveHtml } from "./autosave.js";
 import { initChestStrap, strapActions, strapPanelHtml } from "./cheststrap.js";
+import { initRecSessions, recSessionActions, recSessionInput, recSessionsHtml } from "./recsessview.js";
 
 let X = null; // { S, esc, header, toast, store, uuid, rerender, go, confirmTwice }
 
 export function initLogs(ctx) {
   X = ctx;
+  initRecSessions(ctx);
   initChestStrap(ctx, adoptStrap);
   document.addEventListener("pointermove", nightHover);
   document.addEventListener("pointerdown", nightHover);
@@ -717,7 +719,7 @@ export function viewRecovery() {
         <button class="btn" data-act="vitals-new">ANS-Werte erfassen</button>
       </div>
       ${open ? `<p class="muted small">${open} ${open === 1 ? "Änderung" : "Änderungen"} noch nicht am PC · <button class="linkbtn" data-go="send">An den PC senden</button></p>` : ""}
-    </section>${sorenessAdviceCard(db, t)}`;
+    </section>${sorenessAdviceCard(db, t)}${recSessionsHtml()}`;
   const cards = [];
   // Recovery-Cockpit wie am PC (1.229.0, PC 1.0.251): „Erholung heute“ zeigt auch die Tagesaussage (vorher eigene
   // Karte „verdict“), dazu HRV, Ruhepuls, Schlaf, Selbsteinschätzung, Verlauf, Woche, Muskeln, nächste Einheit, Griffkraft
@@ -855,6 +857,7 @@ function vitalsDraft(date) {
 }
 
 export const logsActions = {
+  ...recSessionActions,
   ...strapActions,
   "night-caffeine": () => {
     X.S.nightCaffeine = !X.S.nightCaffeine;
@@ -1019,6 +1022,7 @@ async function saveVitals(f) {
 
 /** Eingaben in den Formularen (ohne neu zu zeichnen); true = behandelt. */
 export function logsInput(el) {
+  if (recSessionInput(el)) return true;
   const f = X.S.logEdit;
   const k = el.dataset?.lf;
   if (!f || !k) return false;
@@ -1056,6 +1060,7 @@ const PHASE_FIELD_SET = new Set(Object.values(PHASE_FIELD));
 
 /** Auswahlfelder (Zeitraum, Skala, Datum der ANS-Werte); true = behandelt. */
 export function logsChange(el) {
+  if (el.dataset?.rs) return recSessionInput(el);
   const S = X.S;
   const k = el.dataset?.logs;
   if (k) {

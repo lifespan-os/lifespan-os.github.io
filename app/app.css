@@ -4653,3 +4653,45 @@ html[data-theme="dark"] { --k-sleep: #a39be3; --k-meal: #e0a54a; --k-workout: #7
 .notes-help { margin-top: 6px; }
 .notes-help > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: .85rem; font-weight: 600; color: var(--blue); cursor: pointer; }
 .notes-help > p { margin: 0 0 4px; line-height: 1.45; }
+/* „Auswahl aufheben“ / „Alle auswählen“ über dem Teller (1.276.0) */
+.plt-bulk { display: flex; justify-content: flex-end; margin: -2px 0 2px; }
+.plt-bulk .linkbtn { min-height: 36px; }
+/* Recovery → Anwendungen (1.276.0, wie PC 1.0.340): Farben je Kategorie als Variablen (hell/dunkel) */
+:root { --rs-heat: #D9480F; --rs-heat-soft: #FDE7C8; --rs-cold: #1E88E5; --rs-contrast: #14A3C7; --rs-breath: #5446B8; --rs-light: #E0A526; --rs-body: #1E7A72; --rs-on: #FFFFFF; --rs-on-light: #2A1500; }
+html[data-theme="dark"] { --rs-heat: #F57C1F; --rs-heat-soft: #4A2A12; --rs-cold: #6FA8DC; --rs-contrast: #6CD3EC; --rs-breath: #B3A9F5; --rs-light: #F1C232; --rs-body: #5BCB8F; --rs-on: #0B1B2B; --rs-on-light: #2A1500; }
+.rs--heat { background: var(--rs-heat); }
+.rs--cold { background: var(--rs-cold); }
+.rs--contrast { background: var(--rs-contrast); }
+.rs--breath { background: var(--rs-breath); }
+.rs--light { background: var(--rs-light); }
+.rs--body { background: var(--rs-body); }
+.rs-week__top { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: center; }
+.rs-ring { width: 84px; height: 84px; }
+.rs-ring__bg { fill: none; stroke: var(--rs-heat-soft); stroke-width: 8; }
+.rs-ring__fg { fill: none; stroke: var(--rs-heat); stroke-width: 8; stroke-linecap: round; }
+.rs-ring__value { fill: var(--fg); font-size: 15px; font-weight: 800; text-anchor: middle; }
+.rs-ring__label { fill: var(--muted); font-size: 8px; text-anchor: middle; }
+.rs-kpis { margin: 0; line-height: 1.5; }
+.rs-bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; height: 80px; margin-top: 10px; }
+.rs-bar { display: flex; flex-direction: column; min-width: 0; }
+.rs-bar__stack { display: flex; flex: 1; flex-direction: column-reverse; border-bottom: 1px solid var(--line); }
+.rs-bar__seg { display: block; min-height: 3px; border-radius: 2px; }
+.rs-bar__day { margin-top: 3px; color: var(--muted); font-size: .75rem; text-align: center; }
+.rs-bar.is-today .rs-bar__day { color: var(--fg); font-weight: 700; }
+.rs-cats, .rs-favs { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+.rs-cat { min-height: 40px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--fg); font: inherit; font-weight: 600; }
+.rs-cat.is-active { border-color: var(--blue); background: var(--surface-2); color: var(--fg); box-shadow: inset 0 0 0 1px var(--blue); }
+.rs-fav { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); }
+.rs-fav__use, .rs-fav__del { min-height: 36px; border: 0; background: transparent; color: var(--orange-text); font: inherit; font-weight: 600; padding: 4px 10px; }
+.rs-fav__del { padding: 4px 10px 4px 0; color: var(--muted); }
+.rs-row { display: grid; gap: 8px; }
+.rs-row--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rs-row--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rs-hint { margin: 0 0 10px; padding: 10px 12px; border-left: 4px solid var(--orange); border-radius: 8px; background: var(--surface-2); }
+.rs-warn { color: var(--orange-text); font-weight: 600; }
+.rs-items { margin: 0; padding: 0; list-style: none; }
+.rs-items li + li { border-top: 1px solid var(--line); }
+.rs-item { display: flex; flex-direction: column; gap: 2px; width: 100%; min-height: 48px; padding: 8px 2px; border: 0; background: transparent; color: var(--fg); font: inherit; text-align: left; }
+.rs-item__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.rs-tag { display: inline-block; padding: 1px 6px; border-radius: 6px; color: var(--rs-on); font-size: .72rem; font-weight: 700; }
+.rs-tag.rs--light { color: var(--rs-on-light); }

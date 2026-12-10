@@ -11,7 +11,7 @@ import { appDay } from "./appday.js";
 
 export const FORMAT_NAME = "performance-os-export";
 export const FORMAT_VERSION = 2;
-export const MOBILE_VERSION = "1.275.0";
+export const MOBILE_VERSION = "1.276.0";
 
 // ------------------------------------------------------------------ IDs und Zeit
 
@@ -1004,7 +1004,7 @@ export const TABLE_SINCE = {
   wearable_sleep: 56, wearable_biosensing: 57, wearable_sleepwise: 57, glucose_reading: 58, wearable_raw: 61,
   weekly_report: 62, appointment: 63, goal: 63, meal_plan_entry: 64, gym: 65, gym_machine: 65,
   planned_meal: 74, planned_meal_item: 74, recipe_supplement: 75, todo_list: 79, local_secret: 94,
-  cycle_day: 95, neat_activity: 101, spiro_test: 104, alcohol_intake: 105, gut_log: 107,
+  cycle_day: 95, neat_activity: 101, spiro_test: 104, alcohol_intake: 105, gut_log: 107, recovery_session: 110,
 };
 
 /** Fehlertext, wenn die PC-Daten am Handy zu alt für die zu sendenden Tabellen sind (sonst null). */

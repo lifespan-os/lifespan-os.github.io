@@ -16,7 +16,7 @@ import * as TR from "./trainingdata.js";
 import * as PS from "./pcsettings.js";
 import * as CD from "./checklistdata.js";
 import { buildDb, today } from "./diary.js";
-import { esc, fmtDate, monthGrid, persistTrain, X } from "./training.js";
+import { applyDay, esc, fmtDate, monthGrid, persistTrain, setNotice, X } from "./training.js";
 
 const WT = () => D.workoutTimeline;
 const KIND = () => D.trainingKind;
@@ -122,6 +122,65 @@ function tilesHtml(db, list) {
   </div>`;
 }
 
+// ------------------------------------------------------------------ Restday verschiebt Einheiten (1.276.0, wie PC 1.0.340)
+
+const RS = () => D.restShift;
+
+/** Stand für den Tag: Pläne, Einstellungen, erledigte Termine (bleiben stehen), offene Einheiten. */
+export function shiftState(date) {
+  const db = buildDb();
+  const list = plans();
+  const raw = (k) => db.settings?.get?.(k) ?? null;
+  const rawSkips = raw(WT().TRAINING_SKIPS_SETTING);
+  const skips = WT().parseSkips(rawSkips);
+  const entries = WT().plannedEntries(list, date, date, { skips });
+  let doneList = [];
+  try {
+    doneList = P.workoutsBetween(db, date, date);
+  } catch {
+    // ohne Einheiten
+  }
+  const match = D.plannedDone.matchPlannedDone(entries, doneList.map((w) => ({ id: w.id, date: w.date, title: w.title ?? "", planDayId: w.plan_day_id ?? null })));
+  const keep = new Set(entries.filter((e) => match.has(e.key)).map((e) => `${e.planId}:${e.dayId}:${e.slotIndex}`));
+  return { date, plans: list, rawRest: raw(TS().PLANNED_REST_SETTING), rawDurations: raw(WT().TRAINING_DURATIONS_SETTING), rawSkips, keep, open: RS().openPlannedOn(date, list, skips, keep) };
+}
+
+/** Verschieben und speichern; „Rückgängig“ liegt danach in `S.shiftUndo`. Rückgabe: Anzahl verschobener Termine. */
+export async function applyShift(st, extraRest = null) {
+  const S = X.S;
+  const r = RS().shiftPlannedFrom({ date: st.date, plans: st.plans, plannedRest: TS().parsePlannedRest(st.rawRest), durations: WT().parseDurations(st.rawDurations), skips: WT().parseSkips(st.rawSkips), keep: st.keep });
+  const before = st.plans.filter((p) => r.plans.some((x) => x.id === p.id));
+  for (const p of r.plans) TR.savePlan(S.catalogRaw, S.train, planInput(p, "", []), { uuid: X.uuid, now: new Date(), exercises: allExercises() });
+  await persistTrain();
+  const rest = extraRest ? [...new Set([...r.plannedRest, extraRest])].sort() : r.plannedRest;
+  await putSetting(TS().PLANNED_REST_SETTING, JSON.stringify(rest));
+  await putSetting(WT().TRAINING_DURATIONS_SETTING, JSON.stringify(r.durations));
+  await putSetting(WT().TRAINING_SKIPS_SETTING, JSON.stringify(r.skips));
+  S.shiftUndo = { plans: before, rawRest: st.rawRest, rawDurations: st.rawDurations, rawSkips: st.rawSkips };
+  return r.moved;
+}
+
+/** „Rückgängig“: alter Stand der Pläne und Einstellungen */
+export async function undoShift() {
+  const S = X.S;
+  const u = S.shiftUndo;
+  S.shiftUndo = null;
+  if (!u) return;
+  for (const p of u.plans) TR.savePlan(S.catalogRaw, S.train, planInput(p, "", []), { uuid: X.uuid, now: new Date(), exercises: allExercises() });
+  await persistTrain();
+  await putSetting(TS().PLANNED_REST_SETTING, u.rawRest);
+  await putSetting(WT().TRAINING_DURATIONS_SETTING, u.rawDurations);
+  await putSetting(WT().TRAINING_SKIPS_SETTING, u.rawSkips);
+}
+
+/** Rückfrage (nur Bestätigung, Entscheidung 10.12.2026 15:25) */
+export function shiftDialogHtml() {
+  const a = X.S.shiftAsk;
+  if (!a) return "";
+  return `<section class="card dialog-card" role="alertdialog" aria-labelledby="shift-ask-title"><h3 id="shift-ask-title">${a.kind === "sick" ? "Krankheit" : "Restday"}</h3><p class="small">${esc(RS().SHIFT_QUESTION)}</p>
+    <div class="row"><button class="btn primary" data-act="shift-yes">Verschieben</button><button class="btn" data-act="shift-no">Abbrechen</button></div></section>`;
+}
+
 /** Kachel auf einem Tag abgelegt (Antippen oder Ziehen) */
 async function drop(key, date) {
   const S = X.S;
@@ -132,6 +191,12 @@ async function drop(key, date) {
     const off = CD.dayStatusOf(S.catalog, S.checklists, date, date)[0];
     if (off || list.includes(date)) {
       X.toast(`Am ${fmtDate(date)} steht schon ein Restday.`);
+      return X.rerender();
+    }
+    S.shiftUndo = null;
+    if (date >= today() && shiftState(date).open > 0) {
+      S.planCalDay = date;
+      S.shiftAsk = { kind: "plan-rest", date };
       return X.rerender();
     }
     await putSetting(TS().PLANNED_REST_SETTING, JSON.stringify(TS().addPlannedRest(list, [date], isoMinus(today(), TS().KEEP_PAST_DAYS))));
@@ -388,7 +453,7 @@ export function planCalendarHtml() {
       !p.length && !w.length ? `<span class="muted small">Kein Termin an diesem Tag.</span>` : ""
     }${sel >= t ? (edit && edit.kind === "new" && edit.date === sel ? newForm(edit, list) : `<button class="btn sm" data-act="pcal-new" data-arg="${sel}">+ Training planen</button>`) : ""}</div>`;
   }
-  return `<div class="tcal pcal">${tilesHtml(db, list)}<div class="tcal__head"><button class="btn sm ghost" data-act="pcal-month" data-arg="-1" aria-label="Vorheriger Monat">‹</button><b>${MONTHS[ym.month - 1]} ${ym.year}</b><button class="btn sm ghost" data-act="pcal-month" data-arg="1" aria-label="Nächster Monat">›</button><span class="muted small">${count} ${count === 1 ? "Termin" : "Termine"}</span></div>
+  return `${shiftDialogHtml()}<div class="tcal pcal">${tilesHtml(db, list)}<div class="tcal__head"><button class="btn sm ghost" data-act="pcal-month" data-arg="-1" aria-label="Vorheriger Monat">‹</button><b>${MONTHS[ym.month - 1]} ${ym.year}</b><button class="btn sm ghost" data-act="pcal-month" data-arg="1" aria-label="Nächster Monat">›</button><span class="muted small">${count} ${count === 1 ? "Termin" : "Termine"}</span></div>
     <div class="tcal__grid">${["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map((d) => `<span class="tcal__wd">${d}</span>`).join("")}${cells}</div>
     <p class="muted small pcal-legend"><span><i class="pcal-dot"></i> geplant</span><span><i class="pcal-dot is-done"></i> erfasst</span>${["strength", "cardio", "sport", "mobility"].map((k) => `<span><i class="pcal-dot is-done pcal--${k}"></i> ${esc(KIND().TRAINING_KIND_LABELS[k])}</span>`).join("")}<span><i class="pcal-rest"></i> Restday</span></p>${detail}
     ${schemeDaysOf(list).length ? `<div class="pcal-foot"><button class="btn sm" data-act="pcal-scheme">✨ Schema übernehmen</button><span class="muted small">Erkennt dein Trainingsschema der letzten Wochen und plant die nächsten ${TS().SCHEME_DAYS} Tage – mit Vorschau, bevor etwas gespeichert wird.</span></div>` : ""}${schemeHtml()}</div>`;
@@ -538,6 +603,34 @@ function openEntry(key, ask) {
 }
 
 export const planCalActions = {
+  "shift-yes": async () => {
+    const S = X.S;
+    const a = S.shiftAsk;
+    S.shiftAsk = null;
+    if (!a) return X.rerender();
+    try {
+      const st = shiftState(a.date);
+      if (a.kind === "rest" || a.kind === "sick") await applyDay(a.date, a.kind);
+      const moved = await applyShift(st, a.kind === "plan-rest" ? a.date : null);
+      setNotice("ok", `${a.kind === "sick" ? "Krankheit eingetragen" : a.kind === "rest" ? "Restday eingetragen" : `Restday am ${fmtDate(a.date)} geplant`} – ${moved} ${moved === 1 ? "Einheit" : "Einheiten"} einen Tag später.`);
+    } catch (e) {
+      setNotice("error", e.message);
+    }
+    X.rerender();
+  },
+  "shift-no": () => {
+    X.S.shiftAsk = null;
+    X.rerender();
+  },
+  "shift-undo": async () => {
+    try {
+      await undoShift();
+      setNotice("ok", "Verschieben rückgängig gemacht.");
+    } catch (e) {
+      setNotice("error", e.message);
+    }
+    X.rerender();
+  },
   "plan-view": (el) => {
     X.S.plansView = el.dataset.arg === "calendar" ? "calendar" : "list";
     try {

@@ -1,0 +1,234 @@
+// LIFESPAN OS Mobil – Recovery → Anwendungen (1.276.0, wie PC 1.0.340, Vorschlag A vom 10.12.2026).
+// „Diese Woche“ oben kompakt (Ring Saunabesuche, Sauna/Kälte/Natur), darunter „Anwendung erfassen“ (Kategorien,
+// Art, Datum, von/bis, Felder je Art, Gefühl, Gym, Notiz, Favoriten), der Hinweis „Kälte direkt nach dem
+// Krafttraining“ und die Einträge (antippen = bearbeiten). Logik in pcdomain.js (`recoverySessions`), gespeichert
+// in `logs.sessions` (geht mit „An den PC senden“ als `recovery_session` an den PC, Schema 110).
+
+import * as D from "./pcdomain.js";
+import * as L from "./logsdata.js";
+import * as GD from "./gymsdata.js";
+import * as PS from "./pcsettings.js";
+import { buildDb, today } from "./diary.js";
+import { workoutKind } from "./plancalendar.js";
+
+const RS = () => D.recoverySessions;
+let X = null;
+/** Verbindung zur App (wie `initLogs`): `X = { S, esc, header, toast, store, uuid, rerender, go, confirmTwice }` */
+export function initRecSessions(x) {
+  X = x;
+}
+
+const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const fmtDay = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" });
+
+function draft() {
+  const S = X.S;
+  if (!S.rsDraft) S.rsDraft = RS().emptyDraft(today());
+  return S.rsDraft;
+}
+
+function sessionsOf(db) {
+  return (db.sessions ?? []).map((r) => RS().sessionFromRow(r));
+}
+
+function favorites(db) {
+  return RS().parseFavorites(db.settings?.get?.(RS().FAVORITES_SETTING) ?? null);
+}
+
+/** Gyms vom PC und vom Handy (ohne das virtuelle Referenz-Gym) */
+function gyms() {
+  const S = X.S;
+  const pcIds = new Set((S.catalog?.pc?.gym ?? []).map((g) => g.id));
+  const own = new Set(Object.keys(S.gyms?.gyms ?? {}));
+  return GD.gymList(S.catalog, S.gyms).filter((g) => pcIds.has(g.id) || own.has(g.id));
+}
+
+function strengthRefs(db) {
+  return (db.workouts ?? [])
+    .filter((w) => w.status !== "active" && workoutKind(db, w) === "strength")
+    .map((w) => ({ date: w.date, startTime: w.start_time ?? null, durationMin: w.duration_min ?? null, title: w.title ?? "Training" }));
+}
+
+const field = (id, label, value, attrs = "", err = "") =>
+  `<div class="field"><label for="${id}">${esc(label)}</label><input id="${id}" ${attrs} value="${esc(value)}">${err ? `<p class="err small">${esc(err)}</p>` : ""}</div>`;
+
+function weekHtml(sessions) {
+  const w = RS().weekSummary(sessions, today());
+  const pct = Math.min(1, w.saunaVisits / w.saunaGoal);
+  const C = 2 * Math.PI * 30;
+  return `<section class="card card--recovery rs-week">
+    <div class="wo-head"><h3>Diese Woche</h3></div>
+    <div class="rs-week__top">
+      <svg class="rs-ring" viewBox="0 0 76 76" role="img" aria-label="${w.saunaVisits} von ${w.saunaGoal} Saunabesuchen"><circle cx="38" cy="38" r="30" class="rs-ring__bg"/>${pct > 0 ? `<circle cx="38" cy="38" r="30" class="rs-ring__fg" stroke-dasharray="${(C * pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 38 38)"/>` : ""}<text x="38" y="39" class="rs-ring__value">${w.saunaVisits}/${w.saunaGoal}</text><text x="38" y="52" class="rs-ring__label">Sauna</text></svg>
+      <p class="rs-kpis small"><b>${w.heatMin} min</b> Sauna<br><b>${RS().formatMinSec(w.coldSec)}</b> Kälte<br><b>${w.breathMin} min</b> Atmung<br><b>${w.natureMin} / ${w.natureGoal} min</b> Natur</p>
+    </div>
+    <div class="rs-bars" role="img" aria-label="Minuten je Tag nach Kategorie">${w.days
+      .map((d, i) => {
+        const segs = Object.entries(d.minutes)
+          .filter(([, m]) => m > 0)
+          .map(([c, m]) => `<span class="rs-bar__seg rs--${c}" style="height:${w.maxDayMin ? ((m / w.maxDayMin) * 100).toFixed(1) : 0}%"></span>`)
+          .join("");
+        return `<div class="rs-bar${d.date === today() ? " is-today" : ""}"><div class="rs-bar__stack">${segs}</div><span class="rs-bar__day">${["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"][i]}</span></div>`;
+      })
+      .join("")}</div>
+    <p class="muted small card__note">${esc(RS().INFO_WEEK)}</p>
+  </section>`;
+}
+
+function formHtml(db) {
+  const S = X.S;
+  const d = draft();
+  const e = S.rsErrors ?? {};
+  const def = RS().KIND_BY_KEY.get(d.kind);
+  const f = new Set(def?.fields ?? []);
+  const favs = favorites(db);
+  const opt = (v, label, cur) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(label)}</option>`;
+  return `<section class="card card--recovery rs-form">
+    <div class="wo-head"><h3>Anwendung erfassen</h3></div>
+    <p class="muted small card__note">${esc(RS().INFO_FORM)}</p>
+    ${favs.length ? `<div class="rs-favs">${favs.map((x) => `<span class="rs-fav"><button type="button" class="rs-fav__use" data-act="rs-fav" data-arg="${esc(RS().favoriteKey(x))}">★ ${esc(RS().favoriteLabel(x))}</button><button type="button" class="rs-fav__del" data-act="rs-fav-del" data-arg="${esc(RS().favoriteKey(x))}" aria-label="Favorit entfernen">×</button></span>`).join("")}</div>` : ""}
+    <div class="rs-cats" role="group" aria-label="Kategorie">${RS().CATEGORIES.map((c) => `<button type="button" class="rs-cat${d.category === c ? " is-active" : ""}" data-act="rs-cat" data-arg="${c}" aria-pressed="${d.category === c}">${esc(RS().CATEGORY_SHORT[c])}</button>`).join("")}</div>
+    <div class="field"><label for="rs-kind">Art</label><select id="rs-kind" data-rs="kind">${RS().kindsOf(d.category).map((k) => opt(k.key, k.label, d.kind)).join("")}</select>${e.kind ? `<p class="err small">${esc(e.kind)}</p>` : ""}</div>
+    <div class="rs-row">${field("rs-date", "Datum", d.date, `type="date" data-rs="date"`, e.date)}</div>
+    <div class="rs-row rs-row--2">${field("rs-start", "von", d.start, `type="time" data-rs="start"`, e.start)}${field("rs-end", "bis", d.end, `type="time" data-rs="end"`, e.end)}</div>
+    ${
+      f.size
+        ? `<div class="rs-row rs-row--3">${f.has("temperature") ? field("rs-temp", "°C", d.temperature, `type="text" inputmode="decimal" data-rs="temperature"`, e.temperature) : ""}${f.has("rounds") ? field("rs-rounds", d.category === "contrast" ? "Runden" : "Gänge", d.rounds, `type="text" inputmode="numeric" data-rs="rounds"`, e.rounds) : ""}${f.has("minutesPerRound") ? field("rs-per", "min/Gang", d.minutesPerRound, `type="text" inputmode="decimal" data-rs="minutesPerRound"`, e.minutesPerRound) : ""}${f.has("duration") ? field("rs-dur", "Dauer m:ss", d.duration, `type="text" inputmode="text" placeholder="3:00" data-rs="duration"${d.start ? " disabled" : ""}`, e.duration) : ""}</div>`
+        : ""
+    }
+    ${
+      f.has("cooldown")
+        ? `<div class="rs-row rs-row--2"><div class="field"><label for="rs-cool-kind">Abkühlung</label><select id="rs-cool-kind" data-rs="cooldownKind">${opt("", "keine", d.cooldownKind)}${RS().COOLDOWNS.map((c) => opt(c.key, c.label, d.cooldownKind)).join("")}</select></div>${field("rs-cool", "Dauer", d.cooldown, `type="text" placeholder="3:00" data-rs="cooldown"${d.cooldownKind ? "" : " disabled"}`, e.cooldown)}</div>`
+        : ""
+    }
+    <div class="rs-row rs-row--2"><div class="field"><label for="rs-feel">Gefühl</label><select id="rs-feel" data-rs="feeling">${opt("", "–", d.feeling)}${[5, 4, 3, 2, 1].map((n) => opt(String(n), `${RS().feelingDots(n)} ${RS().FEELING_LABELS[n]}`, d.feeling)).join("")}</select></div>
+      <div class="field"><label for="rs-gym">Gym</label><select id="rs-gym" data-rs="gymId">${opt("", "ohne Gym", d.gymId)}${gyms().map((g) => opt(g.id, g.name, d.gymId)).join("")}</select></div></div>
+    ${field("rs-notes", "Notiz", d.notes, `type="text" maxlength="1000" data-rs="notes"`, e.notes)}
+    ${S.rsMsg ? `<p class="${S.rsMsg.tone === "error" ? "warn" : "ok-note"}" role="status">${esc(S.rsMsg.text)}</p>` : ""}
+    <div class="row"><button class="btn primary" data-act="rs-save">${d.id ? "Änderung speichern" : "Speichern"}</button><button class="btn" data-act="rs-fav-add">★ Als Favorit</button>${d.id ? `<button class="btn ghost" data-act="rs-cancel">Abbrechen</button><button class="btn ghost" data-act="rs-del" data-arg="${esc(d.id)}">Löschen</button>` : ""}</div>
+  </section>`;
+}
+
+function listHtml(db, sessions) {
+  const hints = RS().coldAfterStrength(sessions, strengthRefs(db));
+  const hintOf = new Map(hints.map((h) => [h.sessionId, h]));
+  const t = today();
+  const rows = sessions
+    .filter((s) => s.date <= t)
+    .sort((a, b) => b.date.localeCompare(a.date) || (b.startTime ?? "").localeCompare(a.startTime ?? ""))
+    .slice(0, 30);
+  const names = GD.gymNames(X.S.catalog, X.S.gyms);
+  const latest = rows.find((s) => hintOf.has(s.id));
+  const h = latest ? hintOf.get(latest.id) : null;
+  return `<section class="card card--recovery rs-list">
+    <div class="wo-head"><h3>Einträge</h3></div>
+    ${h ? `<p class="rs-hint small"><b>Kälte direkt nach dem Krafttraining</b> (${esc(fmtDay(latest.date))}, ${h.minutesAfter} min nach „${esc(h.title)}“): ${esc(RS().COLD_AFTER_STRENGTH_TEXT)}</p>` : ""}
+    ${
+      rows.length
+        ? `<ul class="rs-items">${rows
+            .map((s) => {
+              const hh = hintOf.get(s.id);
+              return `<li><button type="button" class="rs-item" data-act="rs-edit" data-arg="${esc(s.id)}" title="Antippen: bearbeiten oder löschen"><span class="rs-item__head"><span class="rs-tag rs--${s.category}">${esc(RS().CATEGORY_SHORT[s.category])}</span> <b>${esc(RS().kindLabel(s.kind))}</b><span class="muted small">${esc(fmtDay(s.date))} · ${esc(RS().periodText(s))}</span></span><span class="muted small">${esc(RS().detailText(s, s.gymId ? names.get(s.gymId) : null))}${hh ? ` · <span class="rs-warn">${hh.minutesAfter} min nach Krafttraining</span>` : ""}${s.feeling ? ` · ${RS().feelingDots(s.feeling)}` : ""}</span></button></li>`;
+            })
+            .join("")}</ul>`
+        : `<p class="muted small">Noch keine Anwendungen.</p>`
+    }
+  </section>`;
+}
+
+/** Bereich „Anwendungen“ in Recovery */
+export function recSessionsHtml() {
+  const db = buildDb();
+  const sessions = sessionsOf(db);
+  return `${weekHtml(sessions)}${formHtml(db)}${listHtml(db, sessions)}`;
+}
+
+async function putSetting(key, value) {
+  const S = X.S;
+  S.pcsettings = PS.normSync(S.pcsettings);
+  const changed = PS.setSetting(S.pcsettings, key, value, buildDb().settings.get(key) ?? null);
+  if (changed) await X.store.set("pcsettings", S.pcsettings);
+}
+
+export const recSessionActions = {
+  "rs-cat": (el) => {
+    X.S.rsDraft = RS().withCategory(draft(), el.dataset.arg);
+    X.S.rsErrors = {};
+    X.rerender();
+  },
+  "rs-save": async () => {
+    const S = X.S;
+    const r = RS().draftToInput(draft());
+    if (r.errors) {
+      S.rsErrors = r.errors;
+      S.rsMsg = null;
+      return X.rerender();
+    }
+    const label = RS().kindLabel(r.input.kind);
+    L.saveSession(buildDb(), S.logs, r.input, RS().durationOf(r.input), { uuid: X.uuid, now: new Date() });
+    await X.store.set("logs", S.logs);
+    const keep = draft();
+    S.rsDraft = { ...RS().emptyDraft(today(), keep.category), kind: keep.kind, gymId: keep.gymId };
+    S.rsErrors = {};
+    S.rsMsg = { tone: "ok", text: `${label} gespeichert.` };
+    X.rerender();
+  },
+  "rs-cancel": () => {
+    X.S.rsDraft = RS().emptyDraft(today());
+    X.S.rsErrors = {};
+    X.rerender();
+  },
+  "rs-edit": (el) => {
+    const s = sessionsOf(buildDb()).find((x) => x.id === el.dataset.arg);
+    if (!s) return;
+    X.S.rsDraft = RS().sessionToDraft(s);
+    X.S.rsErrors = {};
+    X.S.rsMsg = null;
+    X.rerender();
+    requestAnimationFrame(() => document.querySelector(".rs-form")?.scrollIntoView({ block: "start", behavior: "smooth" }));
+  },
+  "rs-del": async (el) => {
+    const S = X.S;
+    if (!X.confirmTwice(el, "Nochmal tippen: löschen")) return;
+    L.removeEntry(S.catalog, S.logs, "sessions", el.dataset.arg, new Date());
+    await X.store.set("logs", S.logs);
+    S.rsDraft = RS().emptyDraft(today());
+    S.rsMsg = { tone: "ok", text: "Eintrag gelöscht." };
+    X.rerender();
+  },
+  "rs-fav": (el) => {
+    const f = favorites(buildDb()).find((x) => RS().favoriteKey(x) === el.dataset.arg);
+    if (f) X.S.rsDraft = RS().applyFavorite(draft(), f);
+    X.rerender();
+  },
+  "rs-fav-add": async () => {
+    await putSetting(RS().FAVORITES_SETTING, JSON.stringify(RS().addFavorite(favorites(buildDb()), RS().favoriteOf(draft()))));
+    X.S.rsMsg = { tone: "ok", text: `„${RS().kindLabel(draft().kind)}“ als Favorit gespeichert.` };
+    X.rerender();
+  },
+  "rs-fav-del": async (el) => {
+    await putSetting(RS().FAVORITES_SETTING, JSON.stringify(RS().removeFavorite(favorites(buildDb()), el.dataset.arg)));
+    X.rerender();
+  },
+};
+
+/** Eingaben im Formular (ohne Neuzeichnen, außer bei Art und Feldern, die andere Felder ein-/ausschalten) */
+export function recSessionInput(el) {
+  const k = el.dataset?.rs;
+  if (!k) return false;
+  const S = X.S;
+  const d = draft();
+  if (k === "kind") S.rsDraft = RS().withKind(d, el.value);
+  else d[k] = el.value;
+  if (S.rsErrors?.[k]) delete S.rsErrors[k];
+  if (k === "kind") X.rerender();
+  if (k === "start") {
+    const dur = document.getElementById("rs-dur");
+    if (dur) dur.disabled = el.value !== "";
+  }
+  if (k === "cooldownKind") {
+    const c = document.getElementById("rs-cool");
+    if (c) c.disabled = el.value === "";
+  }
+  return true;
+}

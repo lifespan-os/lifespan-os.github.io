@@ -175,6 +175,19 @@ function put(local, table, row) {
   delete local.deleted[`${table}:${row.id}`];
 }
 
+/** Nur schreiben, wenn sich außer `updated_at` etwas geändert hat (1.276.0: Plan-Speichern ohne Hunderte Zeilen). */
+function sameRow(oldRow, row) {
+  // Spalte fehlt in der alten Zeile (älterer Stand): 0/leer gilt als unverändert
+  const was = (k) => (k in oldRow ? oldRow[k] ?? null : row[k] === 0 ? 0 : null);
+  return !!oldRow && Object.keys(row).every((k) => k === "updated_at" || was(k) === (row[k] ?? null));
+}
+
+function putChanged(local, table, row, oldRow) {
+  if (sameRow(oldRow, row)) return false;
+  put(local, table, row);
+  return true;
+}
+
 function remove(raw, local, table, id, now) {
   const own = local.rows[table]?.[id];
   if (local.rows[table]) delete local.rows[table][id];
@@ -411,7 +424,14 @@ export function savePlan(raw, local, input, { uuid, now = new Date(), exercises 
   const ts = iso(now);
   const oldPlan = rowsOf(raw, local, "training_plan").find((p) => p.id === input.id) ?? null;
   const planId = oldPlan?.id ?? uuid();
-  put(local, "training_plan", withColumns(raw, "training_plan", { ...(oldPlan ?? {}), id: planId, name, description, ...planIcon(raw, input.icon), ...planGym(raw, input.gymId), archived: input.archived ? 1 : 0, created_at: oldPlan?.created_at ?? ts, updated_at: ts }));
+  const planRow = withColumns(raw, "training_plan", { ...(oldPlan ?? {}), id: planId, name, description, ...planIcon(raw, input.icon), ...planGym(raw, input.gymId), archived: input.archived ? 1 : 0, created_at: oldPlan?.created_at ?? ts, updated_at: ts });
+  // Geändertes wird gezählt: der Plan selbst bekommt nur dann einen neuen Stand (wie plan::save, für `stalePlanIds`)
+  const sig = () => Object.keys(local.deleted ?? {}).length * 100000 + PLAN_TABLES.reduce((n, t) => n + Object.keys(local.rows?.[t] ?? {}).length, 0);
+  const sigBefore = sig();
+  let changed = 0;
+  const pc = (table, row, oldRow) => {
+    if (putChanged(local, table, row, oldRow)) changed++;
+  };
 
   const oldDays = rowsOf(raw, local, "training_plan_day").filter((d) => d.plan_id === planId);
   const oldPex = rowsOf(raw, local, "training_plan_exercise");
@@ -421,18 +441,20 @@ export function savePlan(raw, local, input, { uuid, now = new Date(), exercises 
     const old = oldDays.find((d) => d.id === day.id) ?? null;
     const dayId = old?.id ?? uuid();
     keepDays.add(dayId);
-    put(local, "training_plan_day", withColumns(raw, "training_plan_day", { ...(old ?? {}), id: dayId, plan_id: planId, name: day.name.trim(), position: di, notes: optText("", day.notes, 1000), created_at: old?.created_at ?? ts, updated_at: ts }));
-    // Termine: alte entfernen, neu anlegen (wie plan::save)
-    for (const s of rowsOf(raw, local, "training_plan_slot").filter((x) => x.plan_day_id === dayId)) remove(raw, local, "training_plan_slot", s.id, now);
+    pc("training_plan_day", withColumns(raw, "training_plan_day", { ...(old ?? {}), id: dayId, plan_id: planId, name: day.name.trim(), position: di, notes: optText("", day.notes, 1000), created_at: old?.created_at ?? ts, updated_at: ts }), old);
+    // Termine (1.276.0): vorhandene Zeilen nach Position weiterverwenden, nur Geändertes schreiben, Überzählige entfernen
+    const oldSlots = rowsOf(raw, local, "training_plan_slot").filter((x) => x.plan_day_id === dayId).sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
     day.slots.forEach((s, si) => {
-      put(local, "training_plan_slot", withColumns(raw, "training_plan_slot", { id: uuid(), plan_day_id: dayId, position: si, weekday: s.weekday, date: s.date, time: s.time, created_at: ts, updated_at: ts }));
+      const o = oldSlots[si] ?? null;
+      pc("training_plan_slot", withColumns(raw, "training_plan_slot", { ...(o ?? {}), id: o?.id ?? uuid(), plan_day_id: dayId, position: si, weekday: s.weekday, date: s.date, time: s.time, created_at: o?.created_at ?? ts, updated_at: ts }), o);
     });
+    for (const o of oldSlots.slice(day.slots.length)) remove(raw, local, "training_plan_slot", o.id, now);
     day.exercises.forEach((ex, ei) => {
       const oldEx = oldPex.find((e) => e.id === ex.id && oldDays.some((d) => d.id === e.plan_day_id)) ?? null;
       const pexId = oldEx?.id ?? uuid();
       keepPex.add(pexId);
       const st = ex.settings ?? {};
-      put(local, "training_plan_exercise", withColumns(raw, "training_plan_exercise", {
+      pc("training_plan_exercise", withColumns(raw, "training_plan_exercise", {
         ...(oldEx ?? {}),
         id: pexId,
         plan_day_id: dayId,
@@ -460,11 +482,15 @@ export function savePlan(raw, local, input, { uuid, now = new Date(), exercises 
         band_resistance: st.bandResistance ?? null,
         created_at: oldEx?.created_at ?? ts,
         updated_at: ts,
-      }));
-      for (const s of rowsOf(raw, local, "training_plan_set").filter((x) => x.plan_exercise_id === pexId)) remove(raw, local, "training_plan_set", s.id, now);
+      }), oldEx);
+      // Sätze (1.276.0): wie die Termine – gleiche Position behält ihre Zeile
+      const oldSets = rowsOf(raw, local, "training_plan_set").filter((x) => x.plan_exercise_id === pexId).sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+      for (const o of oldSets.slice(ex.sets.length)) remove(raw, local, "training_plan_set", o.id, now);
       ex.sets.forEach((s, si) => {
-        put(local, "training_plan_set", withColumns(raw, "training_plan_set", {
-          id: uuid(),
+        const o = oldSets[si] ?? null;
+        pc("training_plan_set", withColumns(raw, "training_plan_set", {
+          ...(o ?? {}),
+          id: o?.id ?? uuid(),
           plan_exercise_id: pexId,
           position: si,
           reps: s.reps,
@@ -476,15 +502,16 @@ export function savePlan(raw, local, input, { uuid, now = new Date(), exercises 
           is_unilateral: s.isUnilateral ? 1 : 0,
           ...Object.fromEntries(RP.map(([k, c]) => [c, s[k] ?? null])),
           ...Object.fromEntries(CARDIO.map(([k, c]) => [c, s[k] ?? null])),
-          created_at: ts,
+          created_at: o?.created_at ?? ts,
           updated_at: ts,
-        }));
+        }), o);
       });
     });
   });
   // Nicht mehr mitgeschickte Tage und Übungen entfernen
   for (const d of oldDays) if (!keepDays.has(d.id)) removeDay(raw, local, d.id, now);
   for (const e of oldPex) if (oldDays.some((d) => d.id === e.plan_day_id) && keepDays.has(e.plan_day_id) && !keepPex.has(e.id)) removePlanExercise(raw, local, e.id, now);
+  if (changed || sig() !== sigBefore || !sameRow(oldPlan, planRow)) put(local, "training_plan", planRow);
   tagPlanMarks(local, marksBefore, planId);
   return planId;
 }

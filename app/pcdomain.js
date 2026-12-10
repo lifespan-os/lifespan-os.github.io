@@ -469,8 +469,8 @@ function daysBetween(from, to) {
 }
 function weekStart(iso3) {
   const t = utcDay(iso3);
-  const weekday2 = (new Date(t).getUTCDay() + 6) % 7;
-  return isoFromUtc(t - weekday2 * DAY_MS);
+  const weekday3 = (new Date(t).getUTCDay() + 6) % 7;
+  return isoFromUtc(t - weekday3 * DAY_MS);
 }
 function isoWeek(iso3) {
   const monday = utcDay(weekStart(iso3));
@@ -3640,8 +3640,8 @@ function setColumns(category) {
 function weekStart2(isoDate) {
   const [y, m, d] = isoDate.split("-").map(Number);
   const date = new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1);
-  const weekday2 = (date.getDay() + 6) % 7;
-  date.setDate(date.getDate() - weekday2);
+  const weekday3 = (date.getDay() + 6) % 7;
+  date.setDate(date.getDate() - weekday3);
   const mm = String(date.getMonth() + 1).padStart(2, "0");
   const dd = String(date.getDate()).padStart(2, "0");
   return `${date.getFullYear()}-${mm}-${dd}`;
@@ -12628,7 +12628,7 @@ function dashboardTile(decimals, values, { today, range }) {
     outOfRange: inRange9.length === 0
   };
 }
-function sparkline(points2, width, height, pad13 = 3) {
+function sparkline(points2, width, height, pad14 = 3) {
   const p0 = points2[0];
   const pn = points2[points2.length - 1];
   if (points2.length < 2 || !p0 || !pn) return null;
@@ -12640,12 +12640,12 @@ function sparkline(points2, width, height, pad13 = 3) {
     lo -= 1;
     hi += 1;
   }
-  const x = (d) => pad13 + (t1 === t0 ? 0.5 : (toDay(d) - t0) / (t1 - t0)) * (width - 2 * pad13);
-  const y = (v) => pad13 + (1 - (v - lo) / (hi - lo)) * (height - 2 * pad13);
+  const x = (d) => pad14 + (t1 === t0 ? 0.5 : (toDay(d) - t0) / (t1 - t0)) * (width - 2 * pad14);
+  const y = (v) => pad14 + (1 - (v - lo) / (hi - lo)) * (height - 2 * pad14);
   const f = (n3) => Math.round(n3 * 10) / 10;
   const xy = points2.map((p) => [f(x(p.date)), f(y(p.value))]);
   const line = xy.map(([a2, b], i) => `${i ? "L" : "M"}${a2} ${b}`).join(" ");
-  const base = f(height - pad13);
+  const base = f(height - pad14);
   const [fx] = xy[0] ?? [0, 0];
   const [lx, ly] = xy[xy.length - 1] ?? [0, 0];
   const area = `${line} L${lx} ${base} L${fx} ${base} Z`;
@@ -23150,19 +23150,19 @@ var clean = (s) => s.replace(/\s+/g, " ").trim().replace(/:$/, "");
 function parseDateCell(text3) {
   const t = clean(text3);
   if (t === "") return null;
-  const pad13 = (n3) => String(n3).padStart(2, "0");
+  const pad14 = (n3) => String(n3).padStart(2, "0");
   const make = (y, m2, d) => {
     const dt = new Date(Date.UTC(y, m2 - 1, d));
     if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m2 - 1 || dt.getUTCDate() !== d)
       return null;
-    return `${y}-${pad13(m2)}-${pad13(d)}`;
+    return `${y}-${pad14(m2)}-${pad14(d)}`;
   };
   const timeOf = (rest) => {
     const m2 = /^(\d{1,2}):(\d{2})/.exec((rest ?? "").trim());
     if (!m2) return null;
     const h = Number(m2[1]);
     const min2 = Number(m2[2]);
-    return h < 24 && min2 < 60 ? `${pad13(h)}:${pad13(min2)}` : null;
+    return h < 24 && min2 < 60 ? `${pad14(h)}:${pad14(min2)}` : null;
   };
   let m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ](.*))?$/.exec(t);
   if (m) {
@@ -23180,11 +23180,11 @@ function parseDateCell(text3) {
     if (serial < 2e4 || serial > 8e4) return null;
     const ms = Math.round((serial - 25569) * 864e5);
     const dt = new Date(ms);
-    const date = `${dt.getUTCFullYear()}-${pad13(dt.getUTCMonth() + 1)}-${pad13(dt.getUTCDate())}`;
+    const date = `${dt.getUTCFullYear()}-${pad14(dt.getUTCMonth() + 1)}-${pad14(dt.getUTCDate())}`;
     const minutes3 = dt.getUTCHours() * 60 + dt.getUTCMinutes();
     return {
       date,
-      time: minutes3 > 0 ? `${pad13(dt.getUTCHours())}:${pad13(dt.getUTCMinutes())}` : null
+      time: minutes3 > 0 ? `${pad14(dt.getUTCHours())}:${pad14(dt.getUTCMinutes())}` : null
     };
   }
   return null;
@@ -23192,15 +23192,15 @@ function parseDateCell(text3) {
 function parseTimeCell(text3) {
   const t = clean(text3);
   const m = /^(\d{1,2}):(\d{2})/.exec(t);
-  const pad13 = (n3) => String(n3).padStart(2, "0");
+  const pad14 = (n3) => String(n3).padStart(2, "0");
   if (m) {
     const h = Number(m[1]);
     const min2 = Number(m[2]);
-    return h < 24 && min2 < 60 ? `${pad13(h)}:${pad13(min2)}` : null;
+    return h < 24 && min2 < 60 ? `${pad14(h)}:${pad14(min2)}` : null;
   }
   if (/^0?\.\d+$/.test(t)) {
     const minutes3 = Math.round(Number(t) * 1440);
-    return minutes3 > 0 && minutes3 < 1440 ? `${pad13(Math.floor(minutes3 / 60))}:${pad13(minutes3 % 60)}` : null;
+    return minutes3 > 0 && minutes3 < 1440 ? `${pad14(Math.floor(minutes3 / 60))}:${pad14(minutes3 % 60)}` : null;
   }
   return null;
 }
@@ -24129,8 +24129,8 @@ function daysUntil(date, today) {
 function reminderStart(a2) {
   if (a2.remindDays === null) return null;
   const d = new Date((dayNumber2(a2.date) - a2.remindDays) * 864e5);
-  const pad13 = (n3) => String(n3).padStart(2, "0");
-  return `${d.getUTCFullYear()}-${pad13(d.getUTCMonth() + 1)}-${pad13(d.getUTCDate())}`;
+  const pad14 = (n3) => String(n3).padStart(2, "0");
+  return `${d.getUTCFullYear()}-${pad14(d.getUTCMonth() + 1)}-${pad14(d.getUTCDate())}`;
 }
 function dueReminders2(appointments, today) {
   return appointments.filter((a2) => {
@@ -27368,8 +27368,8 @@ function planDraftToInput(d, defaults = () => []) {
             p.error(f("time"), "Bitte eine Uhrzeit wie 18:30 angeben.");
           }
           if (s.kind === "weekday") {
-            const weekday2 = p.integer(f("weekday"), s.weekday);
-            return { weekday: weekday2, date: null, time: time2 };
+            const weekday3 = p.integer(f("weekday"), s.weekday);
+            return { weekday: weekday3, date: null, time: time2 };
           }
           const date = p.required(f("date"), s.date, "Bitte ein Datum w\xE4hlen.");
           return { weekday: null, date, time: time2 };
@@ -28820,7 +28820,7 @@ function trainingChart(days3, width = 230) {
   ]);
   return { w: width, h, shapes };
 }
-function gripChart(points2, weekStart4, width = 230) {
+function gripChart(points2, weekStart5, width = 230) {
   const h = 170;
   const box2 = { x: 30, y: 26, w: width - 40, h: 110 };
   const shapes = [];
@@ -28832,7 +28832,7 @@ function gripChart(points2, weekStart4, width = 230) {
   const a2 = axis2(Math.min(...all), Math.max(...all));
   const n3 = points2.length;
   const xAt = (i) => box2.x + (n3 <= 1 ? box2.w / 2 : i / (n3 - 1) * box2.w);
-  const first = points2.findIndex((p) => p.date >= weekStart4);
+  const first = points2.findIndex((p) => p.date >= weekStart5);
   if (first >= 0) {
     const x0 = first === 0 ? box2.x : (xAt(first - 1) + xAt(first)) / 2;
     shapes.push({ k: "rect", x: x0, y: box2.y, w: box2.x + box2.w - x0, h: box2.h, c: "band" });
@@ -41211,8 +41211,8 @@ function bedAxis(time2) {
 }
 function axisClock(value3) {
   const total = ((Math.round(value3) + NOON) % DAY3 + DAY3) % DAY3;
-  const pad13 = (n3) => String(n3).padStart(2, "0");
-  return `${pad13(Math.floor(total / 60))}:${pad13(total % 60)}`;
+  const pad14 = (n3) => String(n3).padStart(2, "0");
+  return `${pad14(Math.floor(total / 60))}:${pad14(total % 60)}`;
 }
 function mean9(values) {
   return values.reduce((s, v) => s + v, 0) / values.length;
@@ -41345,9 +41345,9 @@ function sections(range) {
   let start = range.from;
   while (start <= range.to) {
     const d = /* @__PURE__ */ new Date(`${start}T12:00:00Z`);
-    const weekday2 = (d.getUTCDay() + 6) % 7;
+    const weekday3 = (d.getUTCDay() + 6) % 7;
     const end = new Date(d);
-    end.setUTCDate(d.getUTCDate() + (6 - weekday2));
+    end.setUTCDate(d.getUTCDate() + (6 - weekday3));
     const endIso = end.toISOString().slice(0, 10);
     const to = endIso > range.to ? range.to : endIso;
     out.push({ label: `${start.slice(8, 10)}.\u2013${to.slice(8, 10)}.`, from: start, to });
@@ -43756,8 +43756,8 @@ function exportFileName(from, to) {
 var WEEKDAYS = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
 function exportDayTitle(date) {
   const [y, m, d] = date.split("-").map(Number);
-  const weekday2 = WEEKDAYS[new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1).getDay()] ?? "";
-  return `${weekday2}, ${formatDate(date)}`;
+  const weekday3 = WEEKDAYS[new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1).getDay()] ?? "";
+  return `${weekday3}, ${formatDate(date)}`;
 }
 function macroText(key, value3) {
   return key === "energyKcal" ? formatKcal(value3) : formatGrams(value3);
@@ -44988,6 +44988,41 @@ var APP_FAQ = [
       "fermentiert",
       "pr\xE4biotika",
       "polyphenole"
+    ]
+  },
+  {
+    id: "recovery-anwendungen",
+    area: "Schlaf & Recovery",
+    device: "beide",
+    question: "Wie erfasse ich Sauna, Eisbad, Atem\xFCbungen oder Zeit in der Natur?",
+    answer: "Seit 1.0.340 unter Recovery \u2192 Anwendung erfassen: Kategorie (W\xE4rme, K\xE4lte, Kontrast, Atmung & Entspannung, Licht & Natur, K\xF6rperbehandlung), Art, Datum und \u201Evon\u201C/\u201Ebis\u201C. Bei der Sauna kommen Temperatur, G\xE4nge, Minuten je Gang und die Abk\xFChlung danach dazu (z. B. Eisbad 3:00), bei K\xE4lte Temperatur und Dauer. Gef\xFChl danach, Gym und Notiz sind freiwillig; \u201E\u2605 Als Favorit\u201C merkt sich Art und Werte. \u201EDiese Woche\u201C zeigt die Saunabesuche gegen das Wochenziel 3, die Minuten Sauna, K\xE4lte, Atmung und Zeit in der Natur (Ziel 120 min) und Balken je Tag. Liegt K\xE4lte bis 4 Stunden nach einer Krafteinheit, erscheint der Hinweis \u201EK\xE4lte direkt nach dem Krafttraining\u201C. Am Handy gleich; die Eintr\xE4ge gehen mit \u201EAn den PC senden\u201C an den PC.",
+    keywords: [
+      "sauna",
+      "eisbad",
+      "k\xE4lte",
+      "anwendung",
+      "atmung",
+      "natur",
+      "massage",
+      "k\xE4ltekammer",
+      "dampfbad",
+      "recovery"
+    ]
+  },
+  {
+    id: "restday-verschiebt",
+    area: "Training",
+    device: "beide",
+    question: "Was passiert mit geplanten Einheiten, wenn ich einen Restday oder Krankheit eintrage?",
+    answer: "Seit 1.0.340: Ziehst du die Kachel \u201ERestday\u201C im Pl\xE4ne-Kalender auf einen Tag mit geplanten Einheiten oder tippst du unter Training \u2192 Einheiten auf \u201ERestday\u201C bzw. \u201EKrankheit\u201C, fragt LIFESPAN OS \u201EGeplante Einheiten um einen Tag verschieben?\u201C. Mit \u201EVerschieben\u201C r\xFCcken die offenen Einheiten dieses Tages und alle folgenden geplanten Termine um einen Tag \u2013 auch geplante Restdays (ab dem Folgetag) und die Morgenroutine; die Uhrzeit bleibt, schon erfasste Einheiten bleiben stehen. W\xF6chentlich wiederkehrende Termine r\xFCcken nur an diesem Tag. Danach macht \u201ER\xFCckg\xE4ngig\u201C das Verschieben wieder r\xFCckg\xE4ngig. Am Handy gleich.",
+    keywords: [
+      "restday",
+      "krankheit",
+      "verschieben",
+      "kalender",
+      "geplant",
+      "einheiten",
+      "r\xFCckg\xE4ngig"
     ]
   },
   {
@@ -68676,6 +68711,574 @@ function bristolIcon(type) {
   return `<svg viewBox="0 0 38 22" width="38" height="22" fill="currentColor" aria-hidden="true">${shapes[type] ?? ""}</svg>`;
 }
 
+// src/domain/restShift.ts
+var restShift_exports = {};
+__export(restShift_exports, {
+  SHIFT_QUESTION: () => SHIFT_QUESTION,
+  openPlannedOn: () => openPlannedOn,
+  shiftPlannedFrom: () => shiftPlannedFrom
+});
+var SHIFT_QUESTION = "Geplante Einheiten um einen Tag verschieben?";
+function openPlannedOn(date, plans, skips, keep = /* @__PURE__ */ new Set()) {
+  return plannedEntries(plans, date, date, { skips }).filter(
+    (e) => !keep.has(`${e.planId}:${e.dayId}:${e.slotIndex}`)
+  ).length;
+}
+function shiftPlannedFrom(input) {
+  const { date, keep = /* @__PURE__ */ new Set() } = input;
+  let moved = 0;
+  const skips = [...input.skips];
+  const movedKeys = /* @__PURE__ */ new Set();
+  const plans = [];
+  for (const plan of input.plans) {
+    if (plan.archived) continue;
+    let changed = false;
+    const days3 = plan.days.map((day2) => {
+      const slots = [];
+      (day2.slots ?? []).forEach((slot, i) => {
+        const kept = keep.has(`${plan.id}:${day2.id}:${i}`);
+        if (slot.weekday === null && slot.date !== null && slot.date >= date && !kept) {
+          slots.push({ ...slot, date: addDays6(slot.date, 1) });
+          movedKeys.add(`${day2.id}@${slot.date}`);
+          changed = true;
+          moved += 1;
+          return;
+        }
+        slots.push({ ...slot });
+      });
+      for (const [i, slot] of (day2.slots ?? []).entries()) {
+        if (slot.weekday === null || keep.has(`${plan.id}:${day2.id}:${i}`)) continue;
+        const hits = plannedEntries([{ ...plan, days: [{ ...day2, slots: [slot] }] }], date, date, {
+          skips
+        });
+        if (!hits.length) continue;
+        skips.push(skipKey(day2.id, slot, date));
+        slots.push({ weekday: null, date: addDays6(date, 1), time: slot.time });
+        movedKeys.add(`${day2.id}@${date}`);
+        changed = true;
+        moved += 1;
+      }
+      return { ...day2, slots };
+    });
+    if (changed) plans.push({ ...plan, days: days3 });
+  }
+  const durations = {};
+  for (const [k, v] of Object.entries(input.durations)) {
+    if (!movedKeys.has(k)) durations[k] = v;
+  }
+  for (const [k, v] of Object.entries(input.durations)) {
+    if (!movedKeys.has(k)) continue;
+    const [dayId, at] = k.split("@");
+    durations[`${dayId}@${addDays6(at ?? date, 1)}`] = v;
+  }
+  const plannedRest = [
+    ...new Set(input.plannedRest.map((d) => d > date ? addDays6(d, 1) : d))
+  ].sort();
+  return { moved, plans, plannedRest, durations, skips };
+}
+
+// src/domain/recoverySessions.ts
+var recoverySessions_exports = {};
+__export(recoverySessions_exports, {
+  CATEGORIES: () => CATEGORIES,
+  CATEGORY_LABELS: () => CATEGORY_LABELS2,
+  CATEGORY_SHORT: () => CATEGORY_SHORT2,
+  COLD_AFTER_STRENGTH_MIN: () => COLD_AFTER_STRENGTH_MIN,
+  COLD_AFTER_STRENGTH_TEXT: () => COLD_AFTER_STRENGTH_TEXT,
+  COOLDOWNS: () => COOLDOWNS,
+  FAVORITES_SETTING: () => FAVORITES_SETTING,
+  FEELING_LABELS: () => FEELING_LABELS,
+  INFO_FORM: () => INFO_FORM,
+  INFO_WEEK: () => INFO_WEEK,
+  KINDS: () => KINDS,
+  KIND_BY_KEY: () => KIND_BY_KEY,
+  NATURE_WEEK_GOAL: () => NATURE_WEEK_GOAL,
+  SAUNA_WEEK_GOAL: () => SAUNA_WEEK_GOAL,
+  addFavorite: () => addFavorite,
+  applyFavorite: () => applyFavorite,
+  coldAfterStrength: () => coldAfterStrength,
+  cooldownLabel: () => cooldownLabel,
+  detailText: () => detailText,
+  draftToInput: () => draftToInput3,
+  durationOf: () => durationOf,
+  emptyDraft: () => emptyDraft,
+  favoriteKey: () => favoriteKey,
+  favoriteLabel: () => favoriteLabel,
+  favoriteOf: () => favoriteOf,
+  feelingDots: () => feelingDots,
+  formatMinSec: () => formatMinSec,
+  kindLabel: () => kindLabel,
+  kindsOf: () => kindsOf,
+  minutesBetween: () => minutesBetween2,
+  parseFavorites: () => parseFavorites,
+  parseMinSec: () => parseMinSec,
+  periodText: () => periodText,
+  removeFavorite: () => removeFavorite,
+  sessionFromRow: () => sessionFromRow,
+  sessionToDraft: () => sessionToDraft,
+  weekStart: () => weekStart4,
+  weekSummary: () => weekSummary,
+  withCategory: () => withCategory,
+  withKind: () => withKind
+});
+var CATEGORIES = [
+  "heat",
+  "cold",
+  "contrast",
+  "breath",
+  "light",
+  "body"
+];
+var CATEGORY_LABELS2 = {
+  heat: "W\xE4rme",
+  cold: "K\xE4lte",
+  contrast: "Kontrast",
+  breath: "Atmung & Entspannung",
+  light: "Licht & Natur",
+  body: "K\xF6rperbehandlung"
+};
+var CATEGORY_SHORT2 = {
+  heat: "W\xE4rme",
+  cold: "K\xE4lte",
+  contrast: "Kontrast",
+  breath: "Atmung",
+  light: "Licht & Natur",
+  body: "K\xF6rper"
+};
+var HEAT = ["temperature", "rounds", "minutesPerRound", "cooldown"];
+var COLD = ["temperature", "duration"];
+var KINDS = [
+  {
+    key: "finnish_sauna",
+    label: "Finnische Sauna",
+    category: "heat",
+    fields: HEAT,
+    temperature: 90,
+    sauna: true
+  },
+  {
+    key: "bio_sauna",
+    label: "Bio-/Softsauna",
+    category: "heat",
+    fields: HEAT,
+    temperature: 60,
+    sauna: true
+  },
+  {
+    key: "steam_bath",
+    label: "Dampfbad",
+    category: "heat",
+    fields: HEAT,
+    temperature: 45,
+    sauna: true
+  },
+  {
+    key: "infrared",
+    label: "Infrarotkabine",
+    category: "heat",
+    fields: HEAT,
+    temperature: 50,
+    sauna: true
+  },
+  {
+    key: "hot_bath",
+    label: "Hei\xDFes Bad",
+    category: "heat",
+    fields: ["temperature", "duration"],
+    temperature: 40
+  },
+  { key: "ice_bath", label: "Eisbad", category: "cold", fields: COLD, temperature: 4 },
+  { key: "cold_shower", label: "Kalte Dusche", category: "cold", fields: COLD },
+  {
+    key: "cold_swim",
+    label: "Kaltwasserschwimmen",
+    category: "cold",
+    fields: COLD,
+    temperature: 10
+  },
+  { key: "cryo", label: "K\xE4ltekammer", category: "cold", fields: COLD, temperature: -110 },
+  { key: "contrast", label: "Kontrastbad / -dusche", category: "contrast", fields: ["rounds"] },
+  { key: "slow_breathing", label: "Langsames Atmen", category: "breath", fields: [] },
+  { key: "meditation", label: "Meditation", category: "breath", fields: [] },
+  { key: "nsdr", label: "NSDR / Yoga Nidra", category: "breath", fields: [] },
+  { key: "morning_light", label: "Morgenlicht", category: "light", fields: [] },
+  { key: "nature", label: "Zeit in der Natur", category: "light", fields: [], nature: true },
+  { key: "massage", label: "Massage", category: "body", fields: [] },
+  { key: "foam_roll", label: "Faszienrolle", category: "body", fields: [] },
+  { key: "compression", label: "Kompression", category: "body", fields: [] },
+  { key: "physio", label: "Physiotherapie", category: "body", fields: [] },
+  { key: "mobility", label: "Mobility / Dehnen", category: "body", fields: [] }
+];
+var KIND_BY_KEY = new Map(KINDS.map((k) => [k.key, k]));
+var kindsOf = (category) => KINDS.filter((k) => k.category === category);
+var kindLabel = (key) => KIND_BY_KEY.get(key)?.label ?? key;
+var COOLDOWNS = [
+  { key: "ice_bath", label: "Eisbad" },
+  { key: "cold_shower", label: "Kalte Dusche" },
+  { key: "plunge_pool", label: "Tauchbecken" },
+  { key: "fresh_air", label: "Frischluft" }
+];
+var cooldownLabel = (key) => COOLDOWNS.find((c) => c.key === key)?.label ?? key;
+var FEELING_LABELS = ["", "schlecht", "m\xE4\xDFig", "okay", "gut", "sehr gut"];
+var feelingDots = (n3) => "\u25CF".repeat(n3) + "\u25CB".repeat(5 - n3);
+var SAUNA_WEEK_GOAL = 3;
+var NATURE_WEEK_GOAL = 120;
+var COLD_AFTER_STRENGTH_MIN = 240;
+var FAVORITES_SETTING = "ui.recovery_favorites";
+var COLD_AFTER_STRENGTH_TEXT = "kann bei regelm\xE4\xDFiger Anwendung den Muskel- und Kraftzuwachs etwas bremsen. Besser an trainingsfreien Tagen oder vor dem Training.";
+var INFO_FORM = "Erfasse Sauna, K\xE4lte, Kontrastb\xE4der, Atem\xFCbungen, Licht und Natur sowie Massage oder Mobility mit Zeitraum. Die Felder passen sich der Art an. Mit \u201EAls Favorit\u201C legst du eine Vorlage an, die du sp\xE4ter mit einem Klick \xFCbernimmst.";
+var INFO_WEEK = "Montag bis Sonntag. Saunabesuche gegen das Wochenziel (3 \u2013 in Beobachtungsstudien 2\u20133 Besuche je Woche, Laukkanen 2015/2018), Minuten Sauna, K\xE4lte, Atmung und Zeit in der Natur (Ziel 120 min je Woche, White 2019). Die Balken zeigen die Minuten je Tag nach Kategorie.";
+function sessionFromRow(r2) {
+  const num12 = (v) => v === null || v === void 0 || v === "" ? null : Number(v);
+  const str6 = (v) => v === null || v === void 0 || v === "" ? null : String(v);
+  return {
+    id: String(r2.id),
+    date: String(r2.date),
+    category: String(r2.category),
+    kind: String(r2.kind),
+    startTime: str6(r2.start_time),
+    endTime: str6(r2.end_time),
+    durationSeconds: Number(r2.duration_seconds) || 0,
+    temperatureC: num12(r2.temperature_c),
+    rounds: num12(r2.rounds),
+    minutesPerRound: num12(r2.minutes_per_round),
+    cooldownKind: str6(r2.cooldown_kind),
+    cooldownSeconds: num12(r2.cooldown_seconds),
+    feeling: num12(r2.feeling),
+    gymId: str6(r2.gym_id),
+    notes: str6(r2.notes),
+    createdAt: str6(r2.created_at) ?? void 0,
+    updatedAt: str6(r2.updated_at) ?? void 0
+  };
+}
+function emptyDraft(date, category = "heat") {
+  const kind = kindsOf(category)[0];
+  return {
+    id: null,
+    date,
+    category,
+    kind: kind?.key ?? "",
+    start: "",
+    end: "",
+    duration: "",
+    temperature: kind?.temperature !== void 0 ? String(kind.temperature) : "",
+    rounds: "",
+    minutesPerRound: "",
+    cooldownKind: "",
+    cooldown: "",
+    feeling: "",
+    gymId: "",
+    notes: ""
+  };
+}
+function withCategory(d, category) {
+  const fresh = emptyDraft(d.date, category);
+  return {
+    ...fresh,
+    id: d.id,
+    start: d.start,
+    end: d.end,
+    feeling: d.feeling,
+    gymId: d.gymId,
+    notes: d.notes
+  };
+}
+function withKind(d, kind) {
+  const old = KIND_BY_KEY.get(d.kind);
+  const next = KIND_BY_KEY.get(kind);
+  const suggested = old?.temperature !== void 0 && d.temperature === String(old.temperature);
+  return {
+    ...d,
+    kind,
+    temperature: (d.temperature === "" || suggested) && next?.temperature !== void 0 ? String(next.temperature) : d.temperature
+  };
+}
+function sessionToDraft(s) {
+  return {
+    id: s.id,
+    date: s.date,
+    category: s.category,
+    kind: s.kind,
+    start: s.startTime ?? "",
+    end: s.endTime ?? "",
+    duration: s.startTime ? "" : formatMinSec(s.durationSeconds),
+    temperature: s.temperatureC === null ? "" : formatDec(s.temperatureC),
+    rounds: s.rounds === null ? "" : String(s.rounds),
+    minutesPerRound: s.minutesPerRound === null ? "" : formatDec(s.minutesPerRound),
+    cooldownKind: s.cooldownKind ?? "",
+    cooldown: s.cooldownSeconds === null ? "" : formatMinSec(s.cooldownSeconds),
+    feeling: s.feeling === null ? "" : String(s.feeling),
+    gymId: s.gymId ?? "",
+    notes: s.notes ?? ""
+  };
+}
+var formatDec = (n3) => String(n3).replace(".", ",");
+function formatMinSec(seconds2) {
+  const s = Math.max(0, Math.round(seconds2));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor(s % 3600 / 60);
+  const r2 = s % 60;
+  return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${String(r2).padStart(2, "0")}` : `${m}:${String(r2).padStart(2, "0")}`;
+}
+function parseMinSec(text3) {
+  const t = text3.trim().replace(",", ".");
+  if (t === "") return null;
+  if (/^\d+(\.\d+)?$/.test(t)) return Math.round(Number(t) * 60);
+  const m = /^(\d+):([0-5]\d)$/.exec(t);
+  if (m) return Number(m[1]) * 60 + Number(m[2]);
+  const h = /^(\d+):([0-5]\d):([0-5]\d)$/.exec(t);
+  if (h) return Number(h[1]) * 3600 + Number(h[2]) * 60 + Number(h[3]);
+  return Number.NaN;
+}
+var TIME7 = /^([01]?\d|2[0-3]):([0-5]\d)$/;
+var normTime = (t) => {
+  const m = TIME7.exec(t.trim());
+  return m ? `${(m[1] ?? "").padStart(2, "0")}:${m[2]}` : null;
+};
+function minutesBetween2(start, end) {
+  const [sh, sm] = start.split(":").map(Number);
+  const [eh, em] = end.split(":").map(Number);
+  const d = (eh ?? 0) * 60 + (em ?? 0) - ((sh ?? 0) * 60 + (sm ?? 0));
+  return d < 0 ? d + 1440 : d;
+}
+function durationOf(i) {
+  if (i.startTime && i.endTime) return minutesBetween2(i.startTime, i.endTime) * 60;
+  if (i.durationSeconds !== null) return i.durationSeconds;
+  if (i.rounds !== null && i.minutesPerRound !== null)
+    return Math.round(i.rounds * i.minutesPerRound * 60);
+  return null;
+}
+function draftToInput3(d) {
+  const errors = {};
+  const def = KIND_BY_KEY.get(d.kind);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date)) errors.date = "Bitte ein Datum angeben.";
+  if (!def || def.category !== d.category) errors.kind = "Bitte eine Art w\xE4hlen.";
+  const fields = new Set(def?.fields ?? []);
+  const start = d.start.trim() === "" ? null : normTime(d.start);
+  const end = d.end.trim() === "" ? null : normTime(d.end);
+  if (d.start.trim() !== "" && !start) errors.start = "Bitte eine Uhrzeit wie 17:10 angeben.";
+  if (d.end.trim() !== "" && !end) errors.end = "Bitte eine Uhrzeit wie 18:05 angeben.";
+  if (start === null !== (end === null) && !errors.start && !errors.end)
+    errors[start ? "end" : "start"] = "Bitte \u201Evon\u201C und \u201Ebis\u201C angeben (oder beide leer lassen).";
+  if (start && end && minutesBetween2(start, end) === 0)
+    errors.end = "Beginn und Ende d\xFCrfen nicht gleich sein.";
+  const real = (field2, text3, label, min2, max) => {
+    const t = text3.trim().replace(",", ".").replace("\xB0C", "").replace("\xB0", "").trim();
+    if (t === "") return null;
+    const v = Math.round(Number(t) * 10) / 10;
+    if (!Number.isFinite(v) || v < min2 || v > max) {
+      errors[field2] = `${label} muss zwischen ${String(min2).replace(".", ",")} und ${max} liegen.`;
+      return null;
+    }
+    return v;
+  };
+  const int = (field2, text3, label, min2, max) => {
+    const t = text3.trim();
+    if (t === "") return null;
+    if (!/^\d+$/.test(t) || Number(t) < min2 || Number(t) > max) {
+      errors[field2] = `${label} muss zwischen ${min2} und ${max} liegen.`;
+      return null;
+    }
+    return Number(t);
+  };
+  const temperatureC = fields.has("temperature") ? real("temperature", d.temperature, "Die Temperatur", -150, 130) : null;
+  const rounds = fields.has("rounds") ? int("rounds", d.rounds, "Die Zahl der G\xE4nge", 1, 20) : null;
+  const minutesPerRound = fields.has("minutesPerRound") ? real("minutesPerRound", d.minutesPerRound, "Die Minuten je Gang", 0.5, 120) : null;
+  let cooldownKind = null;
+  let cooldownSeconds = null;
+  if (fields.has("cooldown") && d.cooldownKind !== "") {
+    cooldownKind = d.cooldownKind;
+    const c = parseMinSec(d.cooldown);
+    if (c !== null && (!Number.isFinite(c) || c < 1 || c > 3600))
+      errors.cooldown = "Abk\xFChlung als m:ss (h\xF6chstens 60:00).";
+    else cooldownSeconds = c;
+  }
+  let durationSeconds = null;
+  if (!start) {
+    const v = parseMinSec(d.duration);
+    if (v !== null && (!Number.isFinite(v) || v < 1 || v > 86400))
+      errors.duration = "Dauer als m:ss oder Minuten.";
+    else durationSeconds = v;
+  }
+  const feeling = int("feeling", d.feeling, "Das Gef\xFChl", 1, 5);
+  const notes = d.notes.trim() === "" ? null : d.notes.trim();
+  if (notes && [...notes].length > 1e3) errors.notes = "H\xF6chstens 1000 Zeichen.";
+  const input = {
+    id: d.id,
+    date: d.date,
+    category: d.category,
+    kind: d.kind,
+    startTime: start,
+    endTime: end,
+    durationSeconds,
+    temperatureC,
+    rounds,
+    minutesPerRound,
+    cooldownKind,
+    cooldownSeconds,
+    feeling,
+    gymId: d.gymId === "" ? null : d.gymId,
+    notes
+  };
+  if (!Object.keys(errors).length && durationOf(input) === null)
+    errors[fields.has("duration") ? "duration" : "start"] = "Bitte \u201Evon\u201C und \u201Ebis\u201C oder eine Dauer angeben.";
+  return Object.keys(errors).length ? { errors } : { input };
+}
+function periodText(s) {
+  return s.startTime && s.endTime ? `${s.startTime}\u2013${s.endTime}` : `${formatMinSec(s.durationSeconds)} min`;
+}
+function detailText(s, gymName) {
+  const parts2 = [];
+  if (s.rounds !== null && s.minutesPerRound !== null)
+    parts2.push(`${s.rounds} \xD7 ${formatDec(s.minutesPerRound)} min`);
+  else if (s.rounds !== null) parts2.push(`${s.rounds} ${s.rounds === 1 ? "Runde" : "Runden"}`);
+  if (s.startTime && (s.category === "cold" || s.rounds === null && s.category === "heat"))
+    parts2.push(`${formatMinSec(s.durationSeconds)} min`);
+  if (s.temperatureC !== null) parts2.push(`${formatDec(s.temperatureC)} \xB0C`);
+  if (s.cooldownKind)
+    parts2.push(
+      `${cooldownLabel(s.cooldownKind)}${s.cooldownSeconds ? ` ${formatMinSec(s.cooldownSeconds)}` : ""}`
+    );
+  if (gymName) parts2.push(gymName);
+  return parts2.join(" \xB7 ");
+}
+var pad11 = (n3) => String(n3).padStart(2, "0");
+function addDays8(iso3, n3) {
+  const [y, m, d] = iso3.split("-").map(Number);
+  const t = new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, (d ?? 1) + n3));
+  return `${t.getUTCFullYear()}-${pad11(t.getUTCMonth() + 1)}-${pad11(t.getUTCDate())}`;
+}
+function weekday2(iso3) {
+  const [y, m, d] = iso3.split("-").map(Number);
+  const w = new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1)).getUTCDay();
+  return w === 0 ? 7 : w;
+}
+var weekStart4 = (date) => addDays8(date, 1 - weekday2(date));
+var zero = () => ({
+  heat: 0,
+  cold: 0,
+  contrast: 0,
+  breath: 0,
+  light: 0,
+  body: 0
+});
+var heatMinutes = (s) => s.rounds !== null && s.minutesPerRound !== null ? s.rounds * s.minutesPerRound : s.durationSeconds / 60;
+function weekSummary(sessions2, date) {
+  const from = weekStart4(date);
+  const to = addDays8(from, 6);
+  const days3 = Array.from({ length: 7 }, (_, i) => ({
+    date: addDays8(from, i),
+    minutes: zero()
+  }));
+  let saunaVisits = 0;
+  let heatMin = 0;
+  let coldSec = 0;
+  let breathMin = 0;
+  let natureMin = 0;
+  for (const s of sessions2) {
+    if (s.date < from || s.date > to) continue;
+    const day2 = days3.find((d) => d.date === s.date);
+    const min2 = s.category === "heat" ? heatMinutes(s) : s.durationSeconds / 60;
+    if (day2) day2.minutes[s.category] += min2;
+    if (s.category === "heat") heatMin += min2;
+    if (KIND_BY_KEY.get(s.kind)?.sauna) saunaVisits += 1;
+    if (s.category === "cold") coldSec += s.durationSeconds;
+    if (s.cooldownSeconds && s.cooldownKind && ["ice_bath", "cold_shower", "plunge_pool"].includes(s.cooldownKind)) {
+      coldSec += s.cooldownSeconds;
+      if (day2) day2.minutes.cold += s.cooldownSeconds / 60;
+    }
+    if (s.category === "breath") breathMin += min2;
+    if (KIND_BY_KEY.get(s.kind)?.nature) natureMin += min2;
+  }
+  const maxDayMin = Math.max(
+    0,
+    ...days3.map((d) => Object.values(d.minutes).reduce((a2, b) => a2 + b, 0))
+  );
+  return {
+    from,
+    to,
+    saunaVisits,
+    saunaGoal: SAUNA_WEEK_GOAL,
+    heatMin: Math.round(heatMin),
+    coldSec: Math.round(coldSec),
+    breathMin: Math.round(breathMin),
+    natureMin: Math.round(natureMin),
+    natureGoal: NATURE_WEEK_GOAL,
+    days: days3,
+    maxDayMin
+  };
+}
+function coldAfterStrength(sessions2, strength) {
+  const out = [];
+  const toMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+  for (const s of sessions2) {
+    const cold = s.category === "cold" || s.category === "contrast";
+    if (!cold || !s.startTime) continue;
+    let best = null;
+    for (const w of strength) {
+      if (w.date !== s.date || !w.startTime) continue;
+      const end = toMin(w.startTime) + (w.durationMin ?? 60);
+      const after = toMin(s.startTime) - end;
+      if (after >= -15 && after <= COLD_AFTER_STRENGTH_MIN && (!best || after < best.minutesAfter))
+        best = { sessionId: s.id, minutesAfter: Math.max(0, after), title: w.title };
+    }
+    if (best) out.push(best);
+  }
+  return out;
+}
+function parseFavorites(raw) {
+  try {
+    const v = JSON.parse(raw ?? "[]");
+    if (!Array.isArray(v)) return [];
+    return v.filter(
+      (x) => !!x && typeof x === "object" && KIND_BY_KEY.has(x.kind)
+    ).slice(0, 12);
+  } catch {
+    return [];
+  }
+}
+function favoriteOf(d) {
+  return {
+    category: d.category,
+    kind: d.kind,
+    temperature: d.temperature,
+    rounds: d.rounds,
+    minutesPerRound: d.minutesPerRound,
+    cooldownKind: d.cooldownKind,
+    cooldown: d.cooldown,
+    duration: d.start ? "" : d.duration
+  };
+}
+var favoriteKey = (f) => [f.kind, f.temperature, f.rounds, f.minutesPerRound, f.cooldownKind, f.cooldown, f.duration].join(
+  "|"
+);
+function addFavorite(list3, f) {
+  return [f, ...list3.filter((x) => favoriteKey(x) !== favoriteKey(f))].slice(0, 12);
+}
+function removeFavorite(list3, key) {
+  return list3.filter((x) => favoriteKey(x) !== key);
+}
+function favoriteLabel(f) {
+  const bits = [kindLabel(f.kind)];
+  if (f.temperature) bits.push(`${f.temperature} \xB0C`);
+  if (f.rounds && f.minutesPerRound) bits.push(`${f.rounds} \xD7 ${f.minutesPerRound} min`);
+  else if (f.duration) bits.push(f.duration);
+  return bits.join(" \xB7 ");
+}
+function applyFavorite(d, f) {
+  return {
+    ...d,
+    category: f.category,
+    kind: f.kind,
+    temperature: f.temperature,
+    rounds: f.rounds,
+    minutesPerRound: f.minutesPerRound,
+    cooldownKind: f.cooldownKind,
+    cooldown: f.cooldown,
+    duration: f.duration
+  };
+}
+
 // src/domain/foodCategory.ts
 var foodCategory_exports = {};
 __export(foodCategory_exports, {
@@ -68755,7 +69358,7 @@ __export(transferStatus_exports, {
 var BACKUP_FRESH_DAYS = 2;
 var EXPORT_FRESH_DAYS = 7;
 var POLAR_FRESH_HOURS = 24;
-var pad11 = (n3) => String(n3).padStart(2, "0");
+var pad12 = (n3) => String(n3).padStart(2, "0");
 function parseLocal(value3) {
   if (!value3) return null;
   const d = new Date(value3);
@@ -68769,10 +69372,10 @@ function daysAgo(then, now) {
 }
 function relativeStamp(then, now) {
   const days3 = daysAgo(then, now);
-  const time2 = `${pad11(then.getHours())}:${pad11(then.getMinutes())}`;
+  const time2 = `${pad12(then.getHours())}:${pad12(then.getMinutes())}`;
   if (days3 === 0) return `heute ${time2}`;
   if (days3 === 1) return `gestern ${time2}`;
-  const date = `${pad11(then.getDate())}.${pad11(then.getMonth() + 1)}.`;
+  const date = `${pad12(then.getDate())}.${pad12(then.getMonth() + 1)}.`;
   return then.getFullYear() === now.getFullYear() ? date : `${date}${then.getFullYear()}`;
 }
 function agoText2(days3) {
@@ -69035,7 +69638,7 @@ var dayTimelineView_exports = {};
 __export(dayTimelineView_exports, {
   layoutDay: () => layoutDay
 });
-var pad12 = (n3) => String(n3).padStart(2, "0");
+var pad13 = (n3) => String(n3).padStart(2, "0");
 function layoutDay(events, opts = {}) {
   const px = opts.pxPerMin ?? 1;
   const cardH = opts.cardH ?? 48;
@@ -69088,7 +69691,7 @@ function layoutDay(events, opts = {}) {
   });
   const hours = [];
   for (let m = startMin; m <= endMin; m += 60)
-    hours.push({ label: `${pad12(m / 60)}:00`, y: yOf(m) });
+    hours.push({ label: `${pad13(m / 60)}:00`, y: yOf(m) });
   const height = Math.max(yOf(endMin), bottom);
   return { startMin, endMin, height, hours, placed, untimed };
 }
@@ -69432,6 +70035,7 @@ export {
   recordHistory_exports as recordHistory,
   recovery_exports as recovery,
   recoveryCockpit_exports as recoveryCockpit,
+  recoverySessions_exports as recoverySessions,
   referenceGroup,
   reminderKey,
   repeatDates,
@@ -69439,6 +70043,7 @@ export {
   reportPdf_exports as reportPdf,
   reportRanges_exports as reportRanges,
   resistance_exports as resistance,
+  restShift_exports as restShift,
   roman,
   roundAmount,
   roundGrams,

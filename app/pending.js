@@ -13,7 +13,7 @@
 import { settingLabel } from "./pcsettings.js";
 
 export const SOURCES = [
-  { store: "logs", area: "sleep", maps: { sleep: "sleep_log", naps: "sleep_nap", recovery: "recovery_log" } },
+  { store: "logs", area: "sleep", maps: { sleep: "sleep_log", naps: "sleep_nap", recovery: "recovery_log", sessions: "recovery_session" } },
   { store: "todos", area: "checklists", maps: { rows: "todo", lists: "todo_list" }, delTable: "todo" },
   { store: "checklists", area: "checklists", maps: { lists: "checklist", items: "checklist_item", status: "training_day_status" } },
   { store: "train", area: "training", nested: true },
@@ -59,6 +59,7 @@ export const TABLE_LABELS = {
   sport: "Sportart",
   neat_day: "NEAT",
   neat_activity: "Alltagsbewegung: Tätigkeit",
+  recovery_session: "Anwendung",
   training_plan: "Trainingsplan",
   training_plan_day: "Trainingstag",
   training_plan_exercise: "Übung im Plan",
@@ -374,6 +375,8 @@ export function editTarget(table, row) {
       return { view: "sleep", act: "nap-edit", arg: id };
     case "recovery_log":
       return { view: "recovery", act: "rec-edit", arg: id };
+    case "recovery_session":
+      return { view: "recovery", act: "rs-edit", arg: id };
     case "todo":
       return { view: "todos", set: { todoDate: row.date, ...(row.list_id ? { tlSel: row.list_id } : {}) }, act: "todo-edit", arg: id };
     case "checklist":
@@ -603,4 +606,14 @@ export function countByArea(items) {
   const m = new Map();
   for (const it of items) m.set(it.area, (m.get(it.area) ?? 0) + 1);
   return m;
+}
+
+/**
+ * Zusammenfassung nach Dingen statt Zeilen (1.276.0, Merkliste 10.12.2026): „1 Trainingsplan, 1 To-do,
+ * 1 Einstellung“ – Kindzeilen eines Plans zählen zum Plan. Gleiche Art mehrfach: „3 × Schlaf“.
+ */
+export function pendingSummary(items) {
+  const counts = new Map();
+  for (const it of items) counts.set(it.label, (counts.get(it.label) ?? 0) + 1);
+  return [...counts.entries()].map(([label, n]) => (n === 1 ? `1 ${label}` : `${n} × ${label}`)).join(", ");
 }

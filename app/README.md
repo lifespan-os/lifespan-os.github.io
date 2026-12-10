@@ -3743,6 +3743,13 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
+## Version 1.276.0 (10.12.2026): Anwendungen, Restday verschiebt, Auswahl aufheben (wie PC 1.0.340)
+
+- Recovery → Anwendungen (`recsessview.js`, in `logs.sessions` → `recovery_session`), Startpaket Schema 110.
+- Restday/Krankheit verschiebt geplante Einheiten mit Rückfrage und „Rückgängig“ (`plancalendar.js`, `trainingactions.js`).
+- Teller: „Auswahl aufheben“ / „Alle auswählen“ (`mealplate.js`).
+- `TR.savePlan` schreibt nur Geändertes; „An den PC senden“ zählt nach Dingen (`pending.pendingSummary`).
+
 ## Version 1.275.0 (10.12.2026): Erklärung zur Zutatenliste (wie PC 1.0.339)
 
 - Lebensmittel-Formular (`food.js`): unter „Notiz“ aufklappbar „ⓘ So legst du die Zutaten an“

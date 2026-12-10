@@ -35,6 +35,8 @@ export const SLEEP_COLUMNS = [
 ];
 export const NAP_COLUMNS = ["id", "date", "start_time", "end_time", "notes", "created_at", "updated_at"];
 export const RECOVERY_COLUMNS = ["id", "date", "readiness", "fatigue", "soreness", "stress", "notes", "created_at", "updated_at"];
+/** Recovery → Anwendungen (1.276.0, PC-Schema 110) */
+export const SESSION_COLUMNS = ["id", "date", "category", "kind", "start_time", "end_time", "duration_seconds", "temperature_c", "rounds", "minutes_per_round", "cooldown_kind", "cooldown_seconds", "feeling", "gym_id", "notes", "created_at", "updated_at"];
 export const GRIP_COLUMNS = ["id", "date", "time", "left_kg", "right_kg", "dominant_hand", "sex", "age_years", "height_cm", "notes", "created_at", "updated_at", "method", "condition"];
 /** Messbedingungen (1.171.0, wie PC Schema 83) */
 const GRIP_CONDITIONS = ["waking", "morning", "day", "evening", "post_training", "night"];
@@ -43,11 +45,11 @@ export const MAX_NAP_MIN = 360;
 export const GRIP_MIN_KG = 1;
 export const GRIP_MAX_KG = 150;
 
-const TABLES = { sleep: "sleep_log", naps: "sleep_nap", recovery: "recovery_log", grip: "grip_strength_measurement" };
+const TABLES = { sleep: "sleep_log", naps: "sleep_nap", recovery: "recovery_log", grip: "grip_strength_measurement", sessions: "recovery_session" };
 const KINDS = Object.keys(TABLES);
 
 export function emptyLogsLocal() {
-  return { sleep: {}, naps: {}, recovery: {}, grip: {}, deleted: {} };
+  return { sleep: {}, naps: {}, recovery: {}, grip: {}, sessions: {}, deleted: {} };
 }
 
 /** Ablage aus dem Gerätespeicher (fehlende Teile ergänzt). */
@@ -63,6 +65,7 @@ export function phoneLogs(local) {
     naps: Object.values(l.naps).map((e) => e.row),
     recovery: Object.values(l.recovery).map((e) => e.row),
     grip: Object.values(l.grip).map((e) => e.row),
+    sessions: Object.values(l.sessions).map((e) => e.row),
     deleted: Object.values(l.deleted).map((d) => ({ table: d.table, id: d.id })),
   };
 }
@@ -238,6 +241,38 @@ export function saveNap(db, local, draft, { uuid, now = new Date() }) {
   return { row };
 }
 
+/**
+ * Anwendung speichern (1.276.0, wie `recovery_session::save`): `input` aus `recoverySessions.draftToInput`,
+ * `durationSeconds` schon ausgerechnet (`durationOf`).
+ */
+export function saveSession(db, local, input, durationSeconds, { uuid, now = new Date() }) {
+  const iso = now.toISOString();
+  const old = input.id ? (db.sessions ?? []).find((s) => s.id === input.id) : null;
+  const id = input.id ?? uuid();
+  const row = {
+    id,
+    date: input.date,
+    category: input.category,
+    kind: input.kind,
+    start_time: input.startTime,
+    end_time: input.endTime,
+    duration_seconds: durationSeconds,
+    temperature_c: input.temperatureC,
+    rounds: input.rounds,
+    minutes_per_round: input.minutesPerRound,
+    cooldown_kind: input.cooldownKind,
+    cooldown_seconds: input.cooldownSeconds,
+    feeling: input.feeling,
+    gym_id: input.gymId,
+    notes: input.notes,
+    created_at: old?.created_at ?? iso,
+    updated_at: iso,
+  };
+  local.sessions[id] = { row, sent: false };
+  delete local.deleted[`recovery_session:${id}`];
+  return row;
+}
+
 /** Selbsteinschätzung prüfen und speichern wie `recovery::save`. */
 export function saveRecovery(db, local, draft, { uuid, now = new Date() }) {
   const errors = {};
@@ -384,6 +419,8 @@ export function logTables(local, { all = false } = {}) {
     .filter((e) => all || !e.sent)
     .map((e) => (e.row.soreness_regions ? { ...pick(e.row, RECOVERY_COLUMNS), soreness_regions: e.row.soreness_regions } : pick(e.row, RECOVERY_COLUMNS)));
   const grip = rows("grip", GRIP_COLUMNS);
+  const sessions = rows("sessions", SESSION_COLUMNS);
+  if (sessions.length) out.recovery_session = sessions;
   if (sleep.length) out.sleep_log = sleep;
   if (naps.length) out.sleep_nap = naps;
   if (recovery.length) out.recovery_log = recovery;
@@ -411,7 +448,7 @@ export function pruneLogs(catalog, local) {
   for (const kind of KINDS) {
     const pc = catalog?.pc?.[TABLES[kind]] ?? [];
     const byId = new Map(pc.map((r) => [r.id, r]));
-    const byDate = kind === "naps" ? new Map() : new Map(pc.map((r) => [r.date, r]));
+    const byDate = kind === "naps" || kind === "sessions" ? new Map() : new Map(pc.map((r) => [r.date, r]));
     for (const [id, e] of Object.entries(l[kind] ?? {})) {
       if (!e.sent) continue;
       const r = byId.get(id) ?? byDate.get(e.row.date);

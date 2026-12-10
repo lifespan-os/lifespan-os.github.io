@@ -70,6 +70,7 @@ export const KEEP_TABLES = [
   "sleep_log",
   "sleep_nap",
   "recovery_log",
+  "recovery_session",
   "lifestyle_note",
   "training_day_status",
   "hrt_entry",
@@ -262,6 +263,8 @@ export function makeDb(catalog, phone = {}) {
   const sleep = merge(t("sleep_log"), logs.sleep ?? [], gone("sleep_log"));
   const naps = merge(t("sleep_nap"), logs.naps ?? [], gone("sleep_nap"));
   const recovery = merge(t("recovery_log"), logs.recovery ?? [], gone("recovery_log"));
+  // Recovery → Anwendungen (1.276.0): Einträge vom Handy über die ID
+  const sessions = merge(t("recovery_session"), logs.sessions ?? [], gone("recovery_session"));
   // Griffkraft (1.56.0, Quick Fill am Handy): je Tag eine Messung, die vom Handy gilt
   const gripPhone = logs.grip ?? [];
   const gripDays = new Set(gripPhone.map((g) => g.date));
@@ -345,6 +348,7 @@ export function makeDb(catalog, phone = {}) {
     sleep,
     naps,
     recovery,
+    sessions,
     grip,
     pc: pcView,
   };

@@ -25,7 +25,7 @@ import { activeGymSelectHtml, viewGymsTab } from "./gymsui.js";
 import * as GD from "./gymsdata.js";
 import { icon } from "./nav.js";
 import { plansTab } from "./trainingplans.js";
-import { workoutKind } from "./plancalendar.js";
+import { shiftDialogHtml, workoutKind } from "./plancalendar.js";
 import { dotHtml, openTabsOf } from "./openitems.js";
 import { autoAttrs, autoSaveHtml } from "./autosave.js";
 export { planPickerResults } from "./trainingplans.js";
@@ -71,7 +71,9 @@ export const KIND_LABELS = { rest: "Restday", sick: "Krankheit" };
 /** Meldung oben im Reiter (wie FormMessage am PC). */
 export function notice() {
   const n = X.S.trainNotice;
-  return n ? `<p class="${n.tone === "error" ? "warn" : "ok-note"}" role="status">${esc(n.text)}</p>` : "";
+  // „Rückgängig“ nach dem Verschieben bei Restday/Krankheit (1.276.0)
+  const undo = n && n.tone !== "error" && X.S.shiftUndo ? ` <button class="linkbtn" data-act="shift-undo">Rückgängig</button>` : "";
+  return n ? `<p class="${n.tone === "error" ? "warn" : "ok-note"}" role="status">${esc(n.text)}${undo}</p>` : "";
 }
 
 export function setNotice(tone, text) {
@@ -424,7 +426,7 @@ export function workoutsTab() {
       <div class="card__head"><h3>Kalender</h3></div>
       ${calendarHtml(summaries, statuses, blocked)}
     </section>
-    ${S.trainDialog ? `<section class="card dialog-card" role="alertdialog"><h3>${esc(S.trainDialog.title)}</h3><p class="small">${esc(S.trainDialog.message)}</p><button class="btn block" data-act="train-dialog-close">Verstanden</button></section>` : ""}`;
+    ${shiftDialogHtml()}${S.trainDialog ? `<section class="card dialog-card" role="alertdialog"><h3>${esc(S.trainDialog.title)}</h3><p class="small">${esc(S.trainDialog.message)}</p><button class="btn block" data-act="train-dialog-close">Verstanden</button></section>` : ""}`;
 }
 
 const MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];

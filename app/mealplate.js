@@ -312,7 +312,11 @@ function plateHtml(p) {
         <div class="row"><button class="btn sm" data-act="plt-dish-cancel">Abbrechen</button><button class="btn sm primary" data-act="plt-dish-save">Unter Gerichte speichern</button></div></div>`;
     }
   }
-  return `<ul class="plt-list">${rows.join("") || `<li class="muted small plt-empty">Noch leer – oben suchen, „Wie immer?“ oder einen Favoriten antippen oder den Schnelleintrag nutzen.</li>`}</ul>
+  // „Auswahl aufheben“ / „Alle auswählen“ (1.276.0, wie PC 1.0.340)
+  const rowCount = p.items.filter((x) => x.foodId).length + p.extras.length + (Object.keys(p.quickValues).length ? 1 : 0);
+  const noneOn = rowCount > 0 && p.items.filter((x) => x.foodId).every((x) => x.off) && p.extras.every((x) => x.off) && (!Object.keys(p.quickValues).length || p.quickOff);
+  const bulk = rowCount > 1 ? `<div class="plt-bulk"><button type="button" class="linkbtn small" data-act="plt-check-all" data-arg="${noneOn ? "on" : "off"}">${noneOn ? "Alle auswählen" : "Auswahl aufheben"}</button></div>` : "";
+  return `${bulk}<ul class="plt-list">${rows.join("") || `<li class="muted small plt-empty">Noch leer – oben suchen, „Wie immer?“ oder einen Favoriten antippen oder den Schnelleintrag nutzen.</li>`}</ul>
     ${!H.F().planAt ? splitHtml(p) : ""}
     ${dish}
     <div class="plt-sum"><div><span>kcal</span><b>${r0(t.kcal)}</b></div><div><span>Protein</span><b>${r1(t.protein)} g</b></div><div><span>KH</span><b>${r1(t.carbs)} g</b></div><div><span>Fett</span><b>${r1(t.fat)} g</b></div></div>
@@ -859,6 +863,13 @@ export const plateActions = {
     refreshPlate();
   },
   "plt-search-done": () => endSearch(),
+  "plt-check-all": (el) => {
+    const p = P();
+    const off = el.dataset.arg === "off";
+    for (const y of [...p.items, ...p.extras]) y.off = off;
+    p.quickOff = off;
+    refreshPlate();
+  },
   "plt-dish-toggle": (el) => {
     const p = P();
     p.dishOpen = p.dishOpen ?? {};

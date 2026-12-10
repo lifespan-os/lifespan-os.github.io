@@ -43,7 +43,8 @@ test("Plan mit Sätzen erscheint als ein Eintrag und lässt sich verwerfen", () 
   assert.equal(it.title, "Push neu");
   assert.equal(it.status, "Geändert");
   assert.equal(it.edit.act, "plan-edit");
-  assert.ok(it.parts.some((p) => p.startsWith("entfernt:") && p.includes("Sätze")), it.parts.join(" | "));
+  // 1.276.0: der unveränderte erste Satz bleibt, entfernt ist nur der zweite
+  assert.ok(it.parts.some((p) => p.startsWith("entfernt:") && p.includes("1 Satz")), it.parts.join(" | "));
   assert.deepEqual(PD.discardItem(st, it), ["train"]);
   assert.equal(TR.unsentTrain(st.train), 0);
   assert.equal(TR.plansOf(st.catalogRaw, st.train, st.catalogRaw.exercises)[0].name, "Push", "Stand vom PC gilt wieder");
@@ -92,4 +93,13 @@ test("Geänderte Zyklus-Einträge stehen unter Health, nicht unter Superhuman (1
   const items = PD.pendingItems(st).filter((x) => x.table === "cycle_day");
   assert.ok(items.length >= 1);
   assert.ok(items.every((x) => x.area === "health"));
+});
+
+test("Zusammenfassung nach Dingen (1.276.0): ein Plan mit vielen Zeilen ist 1 Trainingsplan", () => {
+  const st = state();
+  const [plan] = TR.plansOf(st.catalogRaw, st.train, st.catalogRaw.exercises);
+  TR.savePlan(st.catalogRaw, st.train, { ...plan, name: "Push neu", days: [{ ...plan.days[0], slots: [{ weekday: null, date: "2026-12-11", time: "11:00" }, { weekday: null, date: "2026-12-12", time: "19:00" }] }] }, { uuid, now, exercises: st.catalogRaw.exercises });
+  LG.removeEntry(st.catalogRaw, st.logs, "sleep", "s-1", now);
+  assert.equal(PD.pendingSummary(PD.pendingItems(st)), "1 Schlaf, 1 Trainingsplan");
+  assert.equal(PD.pendingSummary([{ label: "Schlaf" }, { label: "Schlaf" }, { label: "To-do" }]), "2 × Schlaf, 1 To-do");
 });

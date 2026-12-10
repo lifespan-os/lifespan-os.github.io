@@ -6,7 +6,7 @@ import * as TR from "./trainingdata.js";
 import { today } from "./diary.js";
 import { statsActions, statsChange } from "./trainingstats.js";
 import { dbActions, dbChange, dbInput } from "./trainingdb.js";
-import { planCalActions } from "./plancalendar.js";
+import { planCalActions, shiftState } from "./plancalendar.js";
 import { adoptWorkout, applyDay, failed, fmtDate, groupOfTab, neatActDrafts, neatActListed, neatDraftNow, persistTrain, setNotice, TRAINING_GROUPS, updateNeatLive, X } from "./training.js";
 import { addPlanExercise, isCardioCheck, planPickerResults, syncPlanInputs } from "./trainingplans.js";
 import { autosaveNow } from "./autosave.js";
@@ -92,7 +92,14 @@ export const trainingActions = {
   },
   "train-day": async (el) => {
     try {
-      await applyDay(today(), el.dataset.arg || null);
+      const kind = el.dataset.arg || null;
+      X.S.shiftUndo = null;
+      // 1.276.0: heute noch Einheiten geplant → Rückfrage, dann rücken sie um einen Tag
+      if (kind && shiftState(today()).open > 0) {
+        X.S.shiftAsk = { kind, date: today() };
+        return X.rerender();
+      }
+      await applyDay(today(), kind);
     } catch (e) {
       setNotice("error", e.message);
     }

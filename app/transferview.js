@@ -45,7 +45,9 @@ import * as D from "./pcdomain.js";
 export function viewTransfer() {
   const c = S.catalog;
   if (!c) return `${header("Import/Export")}<main class="wrap">${backupCard()}<section class="card"><h3>Daten aus der Desktop-App</h3>${fileButton("Exportdatei laden")}</section></main>`;
-  const total = unsent().length + unsentFood() + unsentBodyCount();
+  // offene Daten nach Dingen gezählt (1.276.0): ein gespeicherter Plan ist 1, nicht Hunderte Zeilen
+  const bodyThings = unsentBodyCount() ? PD.pendingItems(S).length || unsentBodyCount() : 0;
+  const total = unsent().length + unsentFood() + bodyThings;
   const now = new Date();
   const TS = D.transferStatus;
   // Vorschlag A (1.268.0, wie PC 1.0.332): Statusleiste mit vier Kacheln, darunter je Aufgabe eine Zeile
@@ -393,10 +395,12 @@ export function viewSend() {
   const all = S.workouts.filter((w) => w.status === "done");
   const food = unsentFood();
   const body = unsentBodyCount();
+  // 1.276.0: nach Dingen zählen („1 Trainingsplan, 1 To-do, 1 Einstellung“) statt nach Zeilen
+  const things = body ? PD.pendingItems(S) : [];
   const ready = [
     open.length ? `${open.length} ${open.length === 1 ? "Training" : "Trainings"}` : "",
     food ? `${food} Ernährungseinträge` : "",
-    body ? `${body} Körperwerte, Schlaf-, Regenerations-, To-do- und Trainingseinträge` : "",
+    body ? (things.length ? PD.pendingSummary(things) : `${body} Einträge`) : "",
   ].filter(Boolean);
   return `${header("An den PC senden", { back: "transfer" })}<main class="wrap">
     <section class="card">
@@ -412,7 +416,7 @@ export function viewSend() {
       <button class="btn primary block" data-act="send" data-arg="training" ${open.length ? "" : "disabled"}>${open.length ? `Trainings senden (${open.length})` : "Keine offenen Trainings"}</button>
       <button class="btn primary block" data-act="send" data-arg="food" ${food ? "" : "disabled"}>${food ? `Lebensmittel senden (${food} Einträge)` : "Keine offenen Ernährungseinträge"}</button>
       ${food ? `<button class="btn block" data-go="food-review">Vorher Ernährungseinträge prüfen und bearbeiten</button>` : ""}
-      ${body ? `<button class="btn primary block" data-act="send" data-arg="body">Körperwerte, Schlaf, Regeneration, To-dos, Training, Health, Superhuman &amp; Tagesziele senden (${body})</button>` : ""}
+      ${body ? `<button class="btn primary block" data-act="send" data-arg="body">Körperwerte, Schlaf, Regeneration, To-dos, Training, Health, Superhuman &amp; Tagesziele senden (${things.length || body})</button>` : ""}
     </section>
     ${
       all.length || Object.keys(S.food?.local.meals ?? {}).length || Object.keys(S.food?.local.foods ?? {}).length || Object.keys(S.body?.local.entries ?? {}).length || Object.keys(LG.logTables(S.logs, { all: true })).length || Object.keys(TD.todoTables(S.todos, { all: true })).length || Object.keys(HD.healthTables(S.health, { all: true })).length || Object.keys(SD.superTables(S.super, { all: true })).length || Object.keys(CD.checklistTables(S.checklists, { all: true })).length || (Object.keys(CF.caffeineTables(S.caffeine, { all: true })).length || Object.keys(AL.alcoholTables(S.alcohol, { all: true })).length || Object.keys(GLD.glucoseTables(S.glucose, { all: true })).length || Object.keys(TR.trainTables(S.train, { all: true })).length || Object.keys(GD.gymTables(S.gyms, { all: true })).length)

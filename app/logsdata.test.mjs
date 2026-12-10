@@ -266,3 +266,19 @@ test("Griffkraft: Messbedingung (1.171.0) speichern, behalten, prüfen", () => {
   r = L.saveGrip(db(cat, local), local, { date: "2026-11-12", leftKg: 51, rightKg: 54, condition: "mittags" }, { uuid, now });
   assert.equal(r.errors.condition, "Unbekannte Messbedingung.");
 });
+
+test("Anwendung speichern (1.276.0): Zeile wie recovery_session, Rückgabedatei, Löschvermerk", () => {
+  const local = L.emptyLogsLocal();
+  const input = { id: null, date: "2026-12-10", category: "heat", kind: "finnish_sauna", startTime: "17:10", endTime: "18:05", durationSeconds: null, temperatureC: 90, rounds: 3, minutesPerRound: 12, cooldownKind: "ice_bath", cooldownSeconds: 180, feeling: 4, gymId: null, notes: null };
+  let n = 0;
+  const row = L.saveSession({ sessions: [] }, local, input, 3300, { uuid: () => `00000000-0000-7000-8000-${String(++n).padStart(12, "0")}`, now: new Date("2026-12-10T18:10:00Z") });
+  assert.equal(row.duration_seconds, 3300);
+  const t = L.logTables(local);
+  assert.deepEqual(Object.keys(t.recovery_session[0]), L.SESSION_COLUMNS);
+  assert.equal(L.unsentLogs(local), 1);
+  // vom PC: Löschen hinterlässt einen Löschvermerk
+  const cat = { pc: { recovery_session: [{ ...row }] } };
+  L.markLogsSent(local);
+  L.removeEntry(cat, local, "sessions", row.id, new Date("2026-12-10T19:00:00Z"));
+  assert.equal(L.logTables(local).deleted_record[0].table_name, "recovery_session");
+});

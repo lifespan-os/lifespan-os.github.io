@@ -653,6 +653,8 @@ export const actions = {
     if (el.dataset.arg === "body") S.bodyTab = el.dataset.tab ?? (el.closest(".drawer") ? "overview" : S.bodyTab ?? "overview");
     // Fällige Hormongabe: direkt Superhuman → HRT (1.113.0)
     if (el.dataset.arg === "superhuman" && el.dataset.tab) S.superTab = el.dataset.tab;
+    // Health-Reiter aus der Overview, z. B. Mikrobiom (1.277.0)
+    if (el.dataset.arg === "health" && el.dataset.tab) S.healthTab = el.dataset.tab;
     const sec = SECTIONS.find((x) => x.id === el.dataset.arg);
     return sec?.view ? go(sec.view) : go("pc-only", el.dataset.arg);
   },

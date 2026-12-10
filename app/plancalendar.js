@@ -9,6 +9,12 @@
 // oder auf den Tag ziehen. Ein Trainingstag öffnet das Formular mit der Uhrzeit (Enter oder „Planen“),
 // ein Restday ist sofort geplant (`ui.training_planned_rest`, wie am PC kein Eintrag im Protokoll).
 // „Schema übernehmen“ erkennt das Schema der letzten acht Wochen und plant 30 Tage – mit Vorschau.
+//
+// Seit 1.277.0 (wie PC 1.0.341, Wunsch 10.12.2026 18:02 „vereinheitlichen“): Ein Restday für heute oder
+// früher ist sofort ein echter Restday (Tageshinweis wie `training_day_status`) und steht damit auch unter
+// Einheiten und in den Checklisten; zukünftige bleiben geplant und werden an ihrem Tag eingetragen
+// (`promotePlannedRest` beim Start, Regel `trainingScheme.promotePlannedRest`). Der Kalender kann jeden
+// Restday bzw. jede Krankheit entfernen.
 
 import * as D from "./pcdomain.js";
 import * as P from "./pcdb.js";
@@ -87,6 +93,38 @@ function plannedRestOf(db) {
   }
 }
 
+/** Restday/Krankheit eines Tages direkt setzen oder entfernen (ohne Meldungen) */
+async function setOff(date, kind) {
+  const S = X.S;
+  CD.setDayStatus(S.catalog, S.checklists, date, kind, { uuid: X.uuid, now: new Date() });
+  await X.store.set("checklists", S.checklists);
+}
+
+/**
+ * Geplante Restdays, deren Tag da ist, als Restday eintragen (wie PC `day_status::auto_fill` seit
+ * 1.0.341). Rückgabe: ob sich etwas geändert hat.
+ */
+export async function promotePlannedRest() {
+  const S = X.S;
+  if (!S.catalog) return false;
+  const db = buildDb();
+  const list = plannedRestOf(db);
+  const t = today();
+  if (!list.some((d) => d <= t)) return false;
+  const existing = new Set(CD.dayStatusOf(S.catalog, S.checklists, "2000-01-01", "2099-12-31").map((x) => x.date));
+  let trained = new Set();
+  try {
+    trained = new Set(P.workoutsBetween(db, list[0], t).map((w) => w.date));
+  } catch {
+    // ohne Einheiten
+  }
+  const r = TS().promotePlannedRest(list, t, { existing, trained });
+  for (const d of r.add) CD.setDayStatus(S.catalog, S.checklists, d, "rest", { uuid: X.uuid, now: new Date() });
+  if (r.add.length) await X.store.set("checklists", S.checklists);
+  await putSetting(TS().PLANNED_REST_SETTING, JSON.stringify(r.keep));
+  return true;
+}
+
 /** Rubrik eines Trainingstags aus seinen Übungen */
 function dayKind(db, day) {
   try {
@@ -152,11 +190,14 @@ export async function applyShift(st, extraRest = null) {
   const before = st.plans.filter((p) => r.plans.some((x) => x.id === p.id));
   for (const p of r.plans) TR.savePlan(S.catalogRaw, S.train, planInput(p, "", []), { uuid: X.uuid, now: new Date(), exercises: allExercises() });
   await persistTrain();
-  const rest = extraRest ? [...new Set([...r.plannedRest, extraRest])].sort() : r.plannedRest;
+  // Restday heute oder früher: sofort echter Restday (1.277.0), sonst geplant
+  const actual = Boolean(extraRest) && extraRest <= today();
+  const rest = extraRest && !actual ? [...new Set([...r.plannedRest, extraRest])].sort() : r.plannedRest;
+  if (actual) await setOff(extraRest, "rest");
   await putSetting(TS().PLANNED_REST_SETTING, JSON.stringify(rest));
   await putSetting(WT().TRAINING_DURATIONS_SETTING, JSON.stringify(r.durations));
   await putSetting(WT().TRAINING_SKIPS_SETTING, JSON.stringify(r.skips));
-  S.shiftUndo = { plans: before, rawRest: st.rawRest, rawDurations: st.rawDurations, rawSkips: st.rawSkips };
+  S.shiftUndo = { plans: before, rawRest: st.rawRest, rawDurations: st.rawDurations, rawSkips: st.rawSkips, offDate: actual ? extraRest : null };
   return r.moved;
 }
 
@@ -168,6 +209,7 @@ export async function undoShift() {
   if (!u) return;
   for (const p of u.plans) TR.savePlan(S.catalogRaw, S.train, planInput(p, "", []), { uuid: X.uuid, now: new Date(), exercises: allExercises() });
   await persistTrain();
+  if (u.offDate) await setOff(u.offDate, null);
   await putSetting(TS().PLANNED_REST_SETTING, u.rawRest);
   await putSetting(WT().TRAINING_DURATIONS_SETTING, u.rawDurations);
   await putSetting(WT().TRAINING_SKIPS_SETTING, u.rawSkips);
@@ -199,8 +241,15 @@ async function drop(key, date) {
       S.shiftAsk = { kind: "plan-rest", date };
       return X.rerender();
     }
-    await putSetting(TS().PLANNED_REST_SETTING, JSON.stringify(TS().addPlannedRest(list, [date], isoMinus(today(), TS().KEEP_PAST_DAYS))));
     S.planCalDay = date;
+    if (date <= today()) {
+      // heute oder früher: echter Restday (1.277.0, wie PC 1.0.341)
+      await setOff(date, "rest");
+      if (list.includes(date)) await putSetting(TS().PLANNED_REST_SETTING, JSON.stringify(TS().removePlannedRest(list, date)));
+      X.toast(`Restday am ${fmtDate(date)} eingetragen.`);
+      return X.rerender();
+    }
+    await putSetting(TS().PLANNED_REST_SETTING, JSON.stringify(TS().addPlannedRest(list, [date], isoMinus(today(), TS().KEEP_PAST_DAYS))));
     X.toast(`Restday am ${fmtDate(date)} geplant.`);
     return X.rerender();
   }
@@ -444,7 +493,7 @@ export function planCalendarHtml() {
     const w = done.get(sel) ?? [];
     const o = off.get(sel);
     const rp = !o && restPlanned.has(sel);
-    detail = `<div class="tcal__detail"><b>${fmtDate(sel)}</b>${o ? `<span class="pcal-off pcal--${o}">${o === "rest" ? "Restday" : "Krankheit"}</span>` : ""}${rp ? `<div class="pcal-rest-planned"><span class="pcal-off pcal--rest is-planned">Restday (geplant)</span><button class="btn sm ghost" data-act="pcal-rest-del" data-arg="${sel}">Entfernen</button></div>` : ""}${p
+    detail = `<div class="tcal__detail"><b>${fmtDate(sel)}</b>${o ? `<div class="pcal-rest-planned"><span class="pcal-off pcal--${o}">${o === "rest" ? "Restday" : "Krankheit"}</span><button class="btn sm ghost" data-act="pcal-rest-del" data-arg="${sel}">Entfernen</button></div>` : ""}${rp ? `<div class="pcal-rest-planned"><span class="pcal-off pcal--rest is-planned">Restday (geplant)</span><button class="btn sm ghost" data-act="pcal-rest-del" data-arg="${sel}">Entfernen</button></div>` : ""}${p
       .map((e) => {
         const open = edit && edit.kind === "edit" && edit.key === e.key;
         return `<button class="train-row tcal__entry pcal--${entryKind(db, list, e)} ${open ? "is-open" : ""}" data-act="pcal-open" data-arg="${esc(e.key)}" data-swipe-edit="pcal-swipe-edit|${esc(e.key)}" data-swipe-del="pcal-swipe-del|${esc(e.key)}" title="Antippen oder nach rechts wischen: bearbeiten · nach links: löschen"><span class="train-row__main"><strong>${esc(e.dayName)}</strong><span class="muted small">${esc(e.planName)} · ${e.time ? `${esc(e.time)} Uhr · ` : ""}${e.durationMin} min${e.slot.weekday !== null ? ` · jeden ${WEEKDAYS[e.slot.weekday]}` : ""}</span></span></button>${open ? editForm(edit, e, t) : ""}`;
@@ -656,8 +705,12 @@ export const planCalActions = {
   },
   "pcal-rest-del": async (el) => {
     const date = el.dataset.arg;
-    await putSetting(TS().PLANNED_REST_SETTING, JSON.stringify(TS().removePlannedRest(plannedRestOf(buildDb()), date)));
-    X.toast(`Geplanter Restday am ${fmtDate(date)} entfernt.`);
+    const list = plannedRestOf(buildDb());
+    if (list.includes(date)) await putSetting(TS().PLANNED_REST_SETTING, JSON.stringify(TS().removePlannedRest(list, date)));
+    // eingetragener Restday bzw. Krankheit (1.277.0)
+    const off = CD.dayStatusOf(X.S.catalog, X.S.checklists, date, date)[0];
+    if (off) await setOff(date, null);
+    X.toast(`${off?.kind === "sick" ? "Krankheit" : off ? "Restday" : "Geplanter Restday"} am ${fmtDate(date)} entfernt.`);
     X.rerender();
   },
   "pcal-scheme": () => {

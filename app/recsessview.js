@@ -88,7 +88,7 @@ function formHtml(db) {
     <p class="muted small card__note">${esc(RS().INFO_FORM)}</p>
     ${favs.length ? `<div class="rs-favs">${favs.map((x) => `<span class="rs-fav"><button type="button" class="rs-fav__use" data-act="rs-fav" data-arg="${esc(RS().favoriteKey(x))}">★ ${esc(RS().favoriteLabel(x))}</button><button type="button" class="rs-fav__del" data-act="rs-fav-del" data-arg="${esc(RS().favoriteKey(x))}" aria-label="Favorit entfernen">×</button></span>`).join("")}</div>` : ""}
     <div class="rs-cats" role="group" aria-label="Kategorie">${RS().CATEGORIES.map((c) => `<button type="button" class="rs-cat${d.category === c ? " is-active" : ""}" data-act="rs-cat" data-arg="${c}" aria-pressed="${d.category === c}">${esc(RS().CATEGORY_SHORT[c])}</button>`).join("")}</div>
-    <div class="field"><label for="rs-kind">Art</label><select id="rs-kind" data-rs="kind">${RS().kindsOf(d.category).map((k) => opt(k.key, k.label, d.kind)).join("")}</select>${e.kind ? `<p class="err small">${esc(e.kind)}</p>` : ""}</div>
+    <div class="field"><label for="rs-kind">Art</label><select id="rs-kind" data-rs="kind">${RS().kindsOf(d.category).map((k) => opt(k.key, RS().kindOptionLabel(k), d.kind)).join("")}</select>${e.kind ? `<p class="err small">${esc(e.kind)}</p>` : ""}</div>
     <div class="rs-row">${field("rs-date", "Datum", d.date, `type="date" data-rs="date"`, e.date)}</div>
     <div class="rs-row rs-row--2">${field("rs-start", "von", d.start, `type="time" data-rs="start"`, e.start)}${field("rs-end", "bis", d.end, `type="time" data-rs="end"`, e.end)}</div>
     ${

@@ -13,6 +13,7 @@ import { REGIONS } from "./musclemap/regions.js";
 import { stepsDayHtml } from "./heart.js";
 import { overviewCaffeine } from "./icoach.js";
 import { alcoholDayBody } from "./alcoholview.js";
+import { overviewGutBody } from "./microbiome.js";
 import * as CM from "./cardiomap.js";
 import * as PS from "./pcsettings.js";
 import * as store from "./store.js";
@@ -1235,6 +1236,13 @@ function overviewGridHtml(db, catalog, date, today, data, week, widgets, layout,
     if (alc) live.push({ id: "alcohol-status", empty: alc.empty, node: card("alcohol-status", "Alkohol", "Modellrechnung", alc.body, { area: "nutrition" }) });
   } catch {
     // ohne Alkohol-Daten keine Kachel
+  }
+  // Mikrobiom (1.277.0, wie PC 1.0.341): Darm-Score, Details, Link zu Health → Mikrobiom
+  try {
+    const gut = overviewGutBody(date);
+    live.push({ id: "microbiome-status", empty: gut.empty, node: card("microbiome-status", "Mikrobiom", "Darm-Score · 7 Tage", gut.body) });
+  } catch (e) {
+    console.error(e);
   }
   // Tag im Überblick (1.269.0, wie PC 1.0.333): Liste oder Zeitleiste
   try {

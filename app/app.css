@@ -4588,6 +4588,17 @@ html[data-theme="dark"] { --k-sleep: #a39be3; --k-meal: #e0a54a; --k-workout: #7
 .gut-part__head span { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .gut-part__sub { margin: 3px 0 0; color: var(--muted); font-size: .72rem; }
 .gut-part--marker { grid-column: 1 / -1; }
+/* Overview-Karte „Mikrobiom“ (1.277.0, wie PC 1.0.341) */
+.ov-gut__top { display: flex; align-items: center; gap: 14px; }
+.ov-gut__top .gut-ring { flex: none; width: 112px; height: 112px; }
+.ov-gut__top .gut-ring__label strong { font-size: 2.1rem; }
+.ov-gut__facts { display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: .86rem; }
+.ov-gut__facts p { margin: 0; }
+.ov-gut__link { align-self: flex-start; margin-top: 4px; font-weight: 600; white-space: nowrap; }
+@media (max-width: 360px) { .ov-gut__top { gap: 10px; } .ov-gut__top .gut-ring { width: 88px; height: 88px; } .ov-gut__top .gut-ring__label strong { font-size: 1.7rem; } }
+.ov-gut__details { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
+.ov-gut__details > summary { cursor: pointer; font-weight: 600; font-size: .86rem; }
+.ov-gut__parts { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 8px; }
 .gut-bar { height: 7px; margin-top: 3px; border-radius: 99px; background: var(--c-sunken); overflow: hidden; }
 .gut-bar span { display: block; height: 100%; border-radius: inherit; background: var(--c-success); }
 .gut-bar .gut-bar--fruit { background: var(--c-danger); }

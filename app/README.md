@@ -3743,6 +3743,13 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
+## Version 1.277.0 (10.12.2026): Ein Restday überall, Temperaturen, Overview-Karte Mikrobiom (wie PC 1.0.341)
+
+- Restday aus dem Kalender für heute oder früher wird sofort Tageshinweis (`plancalendar.js` `setOff`); geplante
+  Restdays werden beim Start an ihrem Tag eingetragen (`promotePlannedRest`, `app.js`); „Entfernen“ am Tageshinweis.
+- Auswahl „Art“ mit üblicher Temperatur (`recsessview.js`, `kindOptionLabel`).
+- Overview-Karte „Mikrobiom“ (`microbiome.overviewGutBody`, `.ov-gut*`), Link zu Health → Mikrobiom.
+
 ## Version 1.276.0 (10.12.2026): Anwendungen, Restday verschiebt, Auswahl aufheben (wie PC 1.0.340)
 
 - Recovery → Anwendungen (`recsessview.js`, in `logs.sessions` → `recovery_session`), Startpaket Schema 110.

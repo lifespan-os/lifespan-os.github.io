@@ -83,9 +83,9 @@ function ringHtml(score) {
   </svg><div class="gut-ring__label"><strong>${score}</strong><span>Darm-Score</span></div></div>`;
 }
 
-function scoreCardHtml(week, previous, date) {
-  const diff = week.score - previous.score;
-  const parts = week.parts
+/** Die neun Teilwerte (Pflanzenvielfalt … Verdauung) mit Balken */
+function partsHtml(week) {
+  return week.parts
     .map((p) => {
       const off = p.key === "digestion" && !week.digestionCounted;
       return `<div class="gut-part${off ? " is-off" : ""}"><div class="gut-part__head"><strong>${esc(p.label)}</strong><span>${off ? "nicht gewertet" : `${pts(p.points)} / ${p.max}`}</span></div>
@@ -93,6 +93,11 @@ function scoreCardHtml(week, previous, date) {
         <p class="gut-part__sub">${esc(p.value)}</p></div>`;
     })
     .join("");
+}
+
+function scoreCardHtml(week, previous, date) {
+  const diff = week.score - previous.score;
+  const parts = partsHtml(week);
   return `<section class="card gut-hero" id="gut-score">
     <h3>Darmgesundheit</h3>
     <div class="gut-tools"><div class="gut-datenav"><button class="btn sm ghost" data-act="gut-date" data-arg="-1" aria-label="Vortag">‹</button>
@@ -253,6 +258,29 @@ function tableCardHtml(week, spice) {
     </tbody></table></div>
     <div class="gut-spice"><span>Kräuter, Gewürze, Kaffee und Tee zählen</span><div class="segmented" role="radiogroup" aria-label="Punkte je Gewürz">${opts}</div></div>
   </section>`;
+}
+
+/**
+ * Overview-Karte „Mikrobiom“ (1.277.0, wie PC 1.0.341, Wunsch 10.12.2026 18:02): Darm-Score mit Vorwoche
+ * und heutigen Pflanzen, Link zu Health → Mikrobiom, unter „Details“ die neun Teilwerte.
+ */
+export function overviewGutBody(date) {
+  const S = X.S;
+  const db = buildDb();
+  const spice = spicePoint(db);
+  const days = gutDays(db, S.catalog, S.alcohol, datesFor(date, date.slice(0, 7)));
+  const entries = gutEntries();
+  const week = M().gutWeek(days, entries, date, spice);
+  const previous = M().gutWeek(days, entries, D.addDaysIso(date, -7), spice);
+  const diff = week.score - previous.score;
+  const body = `<div class="ov-gut__top">${ringHtml(week.score)}
+      <div class="ov-gut__facts"><p class="muted small">${esc(D.formatDate(week.from))} – ${esc(D.formatDate(week.to))}</p>
+        <p>Vorwoche ${previous.score}${diff ? ` <span class="gut-delta ${diff > 0 ? "is-up" : "is-down"}">${diff > 0 ? "+" : ""}${diff}</span>` : ""}</p>
+        <p>Heute ${week.today.plants} ${week.today.plants === 1 ? "Pflanze" : "Pflanzen"} · ${D.formatNumber(week.today.fiberG, 0)} g Ballaststoffe</p>
+        <button class="linkbtn ov-gut__link" data-act="menu-go" data-arg="health" data-tab="microbiome">Zur Darmgesundheit →</button></div></div>
+    ${week.daysWithFood === 0 ? `<p class="muted small">In diesen 7 Tagen steht nichts im Ernährungstagebuch.</p>` : ""}
+    <details class="ov-gut__details"><summary>Details</summary><div class="ov-gut__parts">${partsHtml(week)}</div></details>`;
+  return { empty: week.daysWithFood === 0, body };
 }
 
 /** Inhalt des Reiters Health → Mikrobiom */

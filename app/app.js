@@ -64,6 +64,7 @@ import { enhanceInfo, initInfoNotes } from "./infonotes.js";
 import { stageChange } from "./stage.js";
 import { failed as trainFailed, initTraining, persistTrain, setNotice as trainSetNotice, trainingChange, trainingInput, viewTrainingSection } from "./training.js";
 import { initTrainingStats } from "./trainingstats.js";
+import { promotePlannedRest } from "./plancalendar.js";
 import { initTrainingDb, machineNeighbor, saveExerciseRow, stepMachine } from "./trainingdb.js";
 import * as TR from "./trainingdata.js";
 import * as HX from "./hyrox.js";
@@ -817,6 +818,8 @@ async function boot() {
     S.persisted = Boolean(ok);
   });
   if (S.catalog) await applyPendingRename();
+  // Geplante Restdays, deren Tag da ist, als Restday eintragen (1.277.0, wie PC 1.0.341)
+  if (S.catalog) await promotePlannedRest().catch(() => false);
   applyPrefs();
   S.view = S.catalog ? (S.active ? "workout" : "home") : "setup";
   render();

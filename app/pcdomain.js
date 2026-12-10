@@ -64308,6 +64308,7 @@ __export(trainingScheme_exports, {
   detectScheme: () => detectScheme,
   parsePlannedRest: () => parsePlannedRest,
   planWithAddedSlots: () => planWithAddedSlots,
+  promotePlannedRest: () => promotePlannedRest,
   removePlannedRest: () => removePlannedRest,
   typicalTimes: () => typicalTimes
 });
@@ -64336,6 +64337,15 @@ function addPlannedRest(list3, dates, keepFrom) {
 }
 function removePlannedRest(list3, date) {
   return list3.filter((d) => d !== date);
+}
+function promotePlannedRest(list3, today, opts) {
+  const add = [];
+  const keep = [];
+  for (const d of [...new Set(list3)].sort()) {
+    if (d > today) keep.push(d);
+    else if (!opts.existing.has(d) && (d === today || !opts.trained.has(d))) add.push(d);
+  }
+  return { add, keep };
 }
 function planWithAddedSlots(plan, added, keepFrom) {
   const base = planWithSlots(plan, "", []);
@@ -68808,6 +68818,7 @@ __export(recoverySessions_exports, {
   feelingDots: () => feelingDots,
   formatMinSec: () => formatMinSec,
   kindLabel: () => kindLabel,
+  kindOptionLabel: () => kindOptionLabel,
   kindsOf: () => kindsOf,
   minutesBetween: () => minutesBetween2,
   parseFavorites: () => parseFavorites,
@@ -68850,6 +68861,7 @@ var COLD = ["temperature", "duration"];
 var KINDS = [
   {
     key: "finnish_sauna",
+    range: "80\u2013110 \xB0C",
     label: "Finnische Sauna",
     category: "heat",
     fields: HEAT,
@@ -68858,6 +68870,7 @@ var KINDS = [
   },
   {
     key: "bio_sauna",
+    range: "45\u201360 \xB0C",
     label: "Bio-/Softsauna",
     category: "heat",
     fields: HEAT,
@@ -68866,6 +68879,7 @@ var KINDS = [
   },
   {
     key: "steam_bath",
+    range: "40\u201350 \xB0C",
     label: "Dampfbad",
     category: "heat",
     fields: HEAT,
@@ -68874,6 +68888,7 @@ var KINDS = [
   },
   {
     key: "infrared",
+    range: "40\u201360 \xB0C",
     label: "Infrarotkabine",
     category: "heat",
     fields: HEAT,
@@ -68882,22 +68897,44 @@ var KINDS = [
   },
   {
     key: "hot_bath",
+    range: "38\u201342 \xB0C",
     label: "Hei\xDFes Bad",
     category: "heat",
     fields: ["temperature", "duration"],
     temperature: 40
   },
-  { key: "ice_bath", label: "Eisbad", category: "cold", fields: COLD, temperature: 4 },
-  { key: "cold_shower", label: "Kalte Dusche", category: "cold", fields: COLD },
+  {
+    key: "ice_bath",
+    range: "0\u201310 \xB0C",
+    label: "Eisbad",
+    category: "cold",
+    fields: COLD,
+    temperature: 4
+  },
+  { key: "cold_shower", range: "10\u201315 \xB0C", label: "Kalte Dusche", category: "cold", fields: COLD },
   {
     key: "cold_swim",
+    range: "0\u201315 \xB0C",
     label: "Kaltwasserschwimmen",
     category: "cold",
     fields: COLD,
     temperature: 10
   },
-  { key: "cryo", label: "K\xE4ltekammer", category: "cold", fields: COLD, temperature: -110 },
-  { key: "contrast", label: "Kontrastbad / -dusche", category: "contrast", fields: ["rounds"] },
+  {
+    key: "cryo",
+    range: "\u221285 bis \u2212150 \xB0C",
+    label: "K\xE4ltekammer",
+    category: "cold",
+    fields: COLD,
+    temperature: -110
+  },
+  {
+    key: "contrast",
+    range: "ca. 40 \xB0C / 10\u201315 \xB0C",
+    label: "Kontrastbad / -dusche",
+    category: "contrast",
+    fields: ["rounds"]
+  },
   { key: "slow_breathing", label: "Langsames Atmen", category: "breath", fields: [] },
   { key: "meditation", label: "Meditation", category: "breath", fields: [] },
   { key: "nsdr", label: "NSDR / Yoga Nidra", category: "breath", fields: [] },
@@ -68912,6 +68949,7 @@ var KINDS = [
 var KIND_BY_KEY = new Map(KINDS.map((k) => [k.key, k]));
 var kindsOf = (category) => KINDS.filter((k) => k.category === category);
 var kindLabel = (key) => KIND_BY_KEY.get(key)?.label ?? key;
+var kindOptionLabel = (k) => k.range ? `${k.label} \xB7 ${k.range}` : k.label;
 var COOLDOWNS = [
   { key: "ice_bath", label: "Eisbad" },
   { key: "cold_shower", label: "Kalte Dusche" },

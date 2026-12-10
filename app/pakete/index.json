@@ -2,6 +2,16 @@
  "format": "lifespan-os-paketliste",
  "packages": [
   {
+   "key": "ankerkraut",
+   "manufacturer": "Ankerkraut",
+   "title": "Ankerkraut – Gewürze, Gewürzmischungen, BBQ-Rubs, Salz, Pfeffer, Curry, Tee …",
+   "version": "2026.12.10",
+   "file": "Ankerkraut.json",
+   "foods": 377,
+   "supplements": 0,
+   "bytes": 275702
+  },
+  {
    "key": "anovona",
    "manufacturer": "AnovonA",
    "title": "AnovonA – amineo, casineo, veganeo, defineo",
@@ -30,6 +40,16 @@
    "foods": 522,
    "supplements": 1495,
    "bytes": 2366038
+  },
+  {
+   "key": "bremer-gewuerzhandel",
+   "manufacturer": "Bremer Gewürzhandel",
+   "title": "Bremer Gewürzhandel – Gewürze, Kräuter, Mischungen, Pfeffer, Salz, Chili, Curry, Zucker …",
+   "version": "2026.12.10",
+   "file": "BremerGewuerzhandel.json",
+   "foods": 359,
+   "supplements": 0,
+   "bytes": 262984
   },
   {
    "key": "esn",

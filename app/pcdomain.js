@@ -44995,7 +44995,7 @@ var APP_FAQ = [
     area: "Health",
     device: "beide",
     question: "Welche Pflanzen erkennt das Mikrobiom \u2013 und was z\xE4hlt nicht?",
-    answer: "Seit 1.0.337 kennt LIFESPAN OS 426 Pflanzen in sechs Gruppen: 104 Gem\xFCse, 101 Obst, 23 H\xFClsenfr\xFCchte, 23 Vollkorn und Getreide, 27 N\xFCsse und Samen sowie 148 Kr\xE4uter, Gew\xFCrze, Kaffee und Tee \u2013 mit gut 2.000 Suchbegriffen auf Deutsch (auch \xF6sterreichisch: Paradeiser, Marille, Fisolen, Karfiol) und Englisch (tomato, chickpea, kale). Erkannt wird \xFCber den Namen und die Zeile \u201EZutaten:\u201C in den Notizen eines Lebensmittels. Feste Mischungen und Gerichte z\xE4hlen ihre Bestandteile (Suppengr\xFCn, Ratatouille, Hummus, Curry, Garam Masala, Kr\xE4uter der Provence); Sammelbegriffe wie Pilze, Beeren, N\xFCsse oder Bohnen z\xE4hlen nur, wenn im selben Lebensmittel nichts Genaueres steht. Bei Gew\xFCrzmischungen mit Zutatenzeile z\xE4hlt nur die Zeile \u2013 der Name nennt oft das Gericht (\u201EKartoffel\u201C, \u201EPommes Frites\u201C). Nicht als Pflanze z\xE4hlen: Saft, Nektar, Sirup, \xD6l, Essig, Wein, Zucker, St\xE4rke, Extrakt und Aroma, Angaben wie \u201EErdbeergeschmack\u201C oder \u201Eohne N\xFCsse\u201C sowie die Sorte von Sportnahrung (Whey \u201EErdbeere\u201C, Riegel \u201ECookie Dough\u201C); bei Schokolade der bekannten Marken z\xE4hlen nur Kakao und N\xFCsse, nicht die Sorte. S\xE4fte liefern trotzdem Polyphenole. Au\xDFerdem gilt \u201ESchwein \u2026\u201C nicht mehr als Alkohol und Rucola, Wiener Schnitzel oder \u201Echocolate\u201C nicht mehr als hochverarbeitet.",
+    answer: "Seit 1.0.337 kennt LIFESPAN OS 426 Pflanzen in sechs Gruppen: 104 Gem\xFCse, 101 Obst, 23 H\xFClsenfr\xFCchte, 23 Vollkorn und Getreide, 27 N\xFCsse und Samen sowie 148 Kr\xE4uter, Gew\xFCrze, Kaffee und Tee \u2013 mit gut 2.000 Suchbegriffen auf Deutsch (auch \xF6sterreichisch: Paradeiser, Marille, Fisolen, Karfiol) und Englisch (tomato, chickpea, kale). Erkannt wird \xFCber den Namen und die Zeile \u201EZutaten:\u201C in den Notizen eines Lebensmittels. Feste Mischungen und Gerichte z\xE4hlen ihre Bestandteile (Suppengr\xFCn, Ratatouille, Hummus, Curry, Garam Masala, Kr\xE4uter der Provence); Sammelbegriffe wie Pilze, Beeren, N\xFCsse oder Bohnen z\xE4hlen nur, wenn im selben Lebensmittel nichts Genaueres steht. Bei Gew\xFCrzen mit Zutatenzeile (Gew\xFCrze, Gew\xFCrzmischungen, Salz, Pfeffer, Curry, BBQ-Rubs, Back- und Getr\xE4nkegew\xFCrze, Tee \u2013 seit 1.0.338) z\xE4hlt die Zeile, aus dem Namen nur Gew\xFCrze und Kr\xE4uter \u2013 der Name nennt oft das Gericht (\u201EKartoffel\u201C, \u201EPommes Frites\u201C, \u201EAvocado Classic\u201C); \u201EPaprika\u201C in einem Gew\xFCrz z\xE4hlt als Paprikapulver. Nicht als Pflanze z\xE4hlen: Saft, Nektar, Sirup, \xD6l, Essig, Wein, Zucker, St\xE4rke, Extrakt und Aroma, Angaben wie \u201EErdbeergeschmack\u201C oder \u201Eohne N\xFCsse\u201C sowie die Sorte von Sportnahrung (Whey \u201EErdbeere\u201C, Riegel \u201ECookie Dough\u201C); bei Schokolade der bekannten Marken z\xE4hlen nur Kakao und N\xFCsse, nicht die Sorte. S\xE4fte liefern trotzdem Polyphenole. Au\xDFerdem gilt \u201ESchwein \u2026\u201C nicht mehr als Alkohol und Rucola, Wiener Schnitzel oder \u201Echocolate\u201C nicht mehr als hochverarbeitet.",
     keywords: [
       "pflanzenliste",
       "pflanzen",
@@ -67068,7 +67068,12 @@ var RAW = {
       "cumin,jeera"
     ],
     ["caraway", "K\xFCmmel", "k\xFCmmel,kuemmel", "caraway"],
-    ["nigella", "Schwarzk\xFCmmel", "schwarzk\xFCmmel,nigella", "black cumin,nigella,kalonji,black seed"],
+    [
+      "nigella",
+      "Schwarzk\xFCmmel",
+      "schwarzk\xFCmmel,schwarzer k\xFCmmel,schwarzem k\xFCmmel,nigella",
+      "black cumin,nigella,kalonji,black seed"
+    ],
     ["ajowan", "Ajowan (K\xF6nigsk\xFCmmel)", "ajowan,ajwain,k\xF6nigsk\xFCmmel", "ajwain,ajowan,^carom$"],
     ["anise", "Anis", "^anis", "^anis"],
     ["staranise", "Sternanis", "sternanis", "star anise"],
@@ -67080,7 +67085,12 @@ var RAW = {
       "celery seed,celery salt"
     ],
     ["fenugreek", "Bockshornklee", "bockshornklee,^methi$", "fenugreek,^methi$"],
-    ["bluefenugreek", "Schabzigerklee", "schabzigerklee,brotklee,blauklee", "blue fenugreek"],
+    [
+      "bluefenugreek",
+      "Schabzigerklee",
+      "schabzigerklee,schabziegerklee,brotklee,blauklee",
+      "blue fenugreek"
+    ],
     [
       "mustard",
       "Senf",
@@ -67579,11 +67589,32 @@ var WINDOW_DAYS = 7;
 var NEW_LOOKBACK_DAYS = 28;
 var ANTIBIOTICS_HINT_DAYS = 30;
 var SPICE_CATEGORIES = new Set(
-  ["Gew\xFCrze", "Kr\xE4uter", "Gew\xFCrzmischungen", "Salz & Pfeffer", "W\xFCrzmittel"].map(
-    (c) => c.toLocaleLowerCase("de-DE")
-  )
+  [
+    "Gew\xFCrze",
+    "Kr\xE4uter",
+    "Gew\xFCrzmischungen",
+    "Salz & Pfeffer",
+    "W\xFCrzmittel",
+    // Rubriken der Gewürz-Pakete (Ankerkraut, Bremer Gewürzhandel, 1.0.338)
+    "Salz",
+    "Pfeffer",
+    "Chili",
+    "Curry",
+    "Einzelgew\xFCrze",
+    "Kr\xE4utermischungen",
+    "BBQ-Rubs",
+    "Grill-Rubs",
+    "Grillgew\xFCrze",
+    "Dip-Mischungen",
+    "Dips & Pestos",
+    "Suppengew\xFCrze",
+    "Backgew\xFCrze",
+    "S\xFC\xDFe Gew\xFCrze & Backen",
+    "Getr\xE4nke-Gew\xFCrze",
+    "Gew\xFCrze & Kr\xE4uter",
+    "Tee"
+  ].map((c) => c.toLocaleLowerCase("de-DE"))
 );
-var SPICE_MIX_CATEGORY = "gew\xFCrzmischungen";
 var NO_PLANT_CATEGORIES = new Set(
   ["\xD6le", "Essige", "Crema di Aceto"].map((c) => c.toLocaleLowerCase("de-DE"))
 );
@@ -67975,6 +68006,8 @@ var FRIENDS = [
   /trüffel[- ]?(praline|füll|masse|kugel|torte|schokolade|konfekt|creme|mayo)/g,
   /lemon sole|sea cucumber|seegurke/g,
   /applewood|apfelholz|kirschholz|kirschlorbeer/g,
+  // Tellicherry-Pfeffer (Indien) ist keine Kirsche
+  /tellicherry/g,
   /(orangen|rosen)?blütenwasser|rosenwasser|rose ?water|blossom water|flower water/g,
   /gemüse[- ]?(bouillon|brühe|fond|brühwürfel)|für gemüse|vegetable (stock|broth|bouillon|protein)/g,
   /meeresfr[uü]chte?|fruchtfleisch/g,
@@ -68289,21 +68322,27 @@ function analyzeFood(food, spicePoint = DEFAULT_SPICE_POINT) {
   const brands = (food.brand ?? "").toLocaleLowerCase("de-DE").split(",").map((b) => b.trim()).filter((b) => b !== "");
   const ingredients = ingredientsOf(food.notes);
   const all = `${name} ${norm8(ingredients ?? "")}`;
-  const alcohol = isAlcohol(food.name);
+  const alcohol = isAlcohol(food.name) && !SPICE_CATEGORIES.has(category);
   const main = name.split(/ (?:mit|in|im|auf|with) /)[0] ?? name;
-  const upf = UPF_CATEGORIES.has(category) || hasAny2(main, UPF_WORDS) || UPF_EXACT.test(main) || UPF_SAUSAGE_COLA.test(main) || brands.some((b) => CANDY_BRANDS.has(b));
+  const nameUpf = !SPICE_CATEGORIES.has(category) && (hasAny2(main, UPF_WORDS) || UPF_EXACT.test(main) || UPF_SAUSAGE_COLA.test(main));
+  const upf = UPF_CATEGORIES.has(category) || nameUpf || brands.some((b) => CANDY_BRANDS.has(b));
   const noPlants = NO_PLANT_CATEGORIES.has(category) || alcohol || upf;
   const spiceFood = SPICE_CATEGORIES.has(category) || TEA.test(name);
   const named = plantName(food);
   const supplement = SUPPLEMENT.test(lower2(food.name));
   const chocolate = brands.some((b) => CHOCOLATE_BRANDS.has(b));
-  const listOnly = category === SPICE_MIX_CATEGORY && ingredients !== null;
+  const listOnly = SPICE_CATEGORIES.has(category) && ingredients !== null;
   const found = /* @__PURE__ */ new Map();
   if (!noPlants) {
-    for (const p of listOnly ? [] : scan(prepare2(named, true), ingredients === null).values())
-      if ((!supplement || p.group === "grain") && (!chocolate || p.group === "nut"))
+    for (const p of scan(prepare2(named, true), ingredients === null).values())
+      if ((!supplement || p.group === "grain") && (!chocolate || p.group === "nut") && (!listOnly || p.group === "herb"))
         found.set(p.id, p);
     if (ingredients) for (const p of scan(prepare2(ingredients, true)).values()) found.set(p.id, p);
+    const spicePaprika = PLANT_BY_ID.get("paprikaspice");
+    if (SPICE_CATEGORIES.has(category) && found.has("pepper") && spicePaprika && all.includes("paprika")) {
+      found.delete("pepper");
+      found.set(spicePaprika.id, spicePaprika);
+    }
     dropGenerics(found);
   }
   const plants = [...found.values()].map((plant) => ({

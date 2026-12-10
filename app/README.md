@@ -3743,6 +3743,14 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
+## Version 1.274.0 (10.12.2026): Gewürz-Pakete Ankerkraut und Bremer Gewürzhandel (wie PC 1.0.338)
+
+- Zwei neue Hersteller-Pakete unter `pakete/` (`Ankerkraut.json` 377, `BremerGewuerzhandel.json` 359 Einträge, in
+  `index.json`), installierbar unter Settings → Herstellerpakete; je Eintrag Rubrik, Gebinde und Zutatenliste.
+- Mikrobiom (über `pcdomain.js`): Gewürze mit Zutatenliste zählen die Liste, aus dem Namen nur Gewürze und Kräuter;
+  „Paprika“ in Gewürzen zählt als Paprikapulver; Gewürz-Rubriken sind kein Alkohol und nach dem Namen nicht
+  hochverarbeitet.
+
 ## Version 1.273.0 (10.12.2026): Tätigkeiten mit Zeitraum, Mikrobiom mit 426 Pflanzen (wie PC 1.0.337)
 
 - **Zeitraum bei Tätigkeiten** (Training → Cardio & NEAT → NEAT): Felder „von“ und „bis“ (`data-nfield="start"|"end"`)

@@ -526,7 +526,7 @@ export function timelineHtml(db, date, slots, glucoseOf = () => "") {
   let acts = [];
   try {
     acts = WT().activityBars(
-      [...(db.neatActsByDate?.get(date) ?? []), ...(db.neatActsByDate?.get(nextDay) ?? [])].map((r) => ({ id: r.id, date: r.date, label: r.label, minutes: r.minutes, met: r.met, startTime: r.start_time ?? null })),
+      P.activitiesWithRecovery(db, [date, nextDay]),
       date,
       nextDay,
       dayStart,

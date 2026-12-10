@@ -46,7 +46,7 @@ export function toDraft(g, today) {
       adjustUnit: "kcal",
       calibrate: true,
       proteinUnit: "g",
-      carbsUnit: "g",
+      carbsUnit: "rest",
       fatUnit: "g",
     };
   }
@@ -58,7 +58,7 @@ export function toDraft(g, today) {
     validFrom: today,
     energyKcal: s(g.energyKcal),
     proteinG: g.proteinPct != null ? numText(g.proteinPct, 1) : g.proteinGPerKg !== null ? numText(g.proteinGPerKg, 1) : s(g.proteinG),
-    carbsG: g.carbsPct != null ? numText(g.carbsPct, 1) : s(g.carbsG),
+    carbsG: g.carbsRest ? "" : g.carbsPct != null ? numText(g.carbsPct, 1) : s(g.carbsG),
     fatG: g.fatPct != null ? numText(g.fatPct, 1) : s(g.fatG),
     sleepHours: g.sleepMin === null ? "" : numText(g.sleepMin / 60, 2),
     weightKg: numText(g.weightKg, 1),
@@ -70,7 +70,7 @@ export function toDraft(g, today) {
     adjustUnit: g.energyAdjustPercent !== null ? "percent" : "kcal",
     calibrate: g.calibrate,
     proteinUnit: g.proteinPct != null || (pctDefault && g.proteinG === null && g.proteinGPerKg === null) ? "pct" : g.proteinGPerKg !== null ? "perKg" : "g",
-    carbsUnit: g.carbsPct != null || (pctDefault && g.carbsG === null) ? "pct" : "g",
+    carbsUnit: g.carbsRest ? "rest" : g.carbsPct != null || (pctDefault && g.carbsG === null) ? "pct" : "g",
     fatUnit: g.fatPct != null || (pctDefault && g.fatG === null) ? "pct" : "g",
   };
 }
@@ -199,6 +199,9 @@ export function saveGoal(local, goals, d, { uuid, now = new Date() }) {
     fat_pct: fatPct,
     water_l: water,
   };
+  // Kohlenhydrate = Rest der Kalorien (Handy 1.278.0 / Schema 111, wie PC 1.0.342); nur mitschicken, wenn der
+  // PC die Spalte kennt (Zeilen vom PC haben sie) oder „Rest“ gewählt ist
+  if (d.carbsUnit === "rest" || goals.some((g) => "carbs_rest" in g)) row.carbs_rest = d.carbsUnit === "rest" ? 1 : 0;
   local.rows[row.id] = { row, sent: false };
   delete local.deleted[row.id];
   return row;

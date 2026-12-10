@@ -52,6 +52,7 @@ export function dayGoalHtml({ totals, goal, stepKcal = null, expenditure = null,
   const dayMacros = D.dayMacroGoals(goal, need, expenditure);
   const macros = D.macroGoalRows(totals, dayMacros, planned, dayMacros.minimums);
   const macroNote = D.describeMacroGoals(dayMacros);
+  const warning = D.macroWarning(dayMacros);
   const needShort = D.describeNeedShort(need);
   let out = `<div class="day-goal">`;
   if (dynamicMissing) out += `<p class="muted small">${esc(dynamicMissing)}</p>`;
@@ -108,7 +109,7 @@ export function dayGoalHtml({ totals, goal, stepKcal = null, expenditure = null,
       </div>`,
       )
       .join("")}
-      ${macroNote ? `<p class="muted small day-goal__need card-info">${esc(macroNote)}</p>` : ""}</div>`;
+      ${macroNote ? `<p class="muted small day-goal__need card-info">${esc(macroNote)}</p>` : ""}${warning ? `<p class="small day-goal__warn">${esc(warning)}</p>` : ""}</div>`;
   }
   return `${out}</div>`;
 }

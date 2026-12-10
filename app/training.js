@@ -26,6 +26,7 @@ import * as GD from "./gymsdata.js";
 import { icon } from "./nav.js";
 import { plansTab } from "./trainingplans.js";
 import { shiftDialogHtml, workoutKind } from "./plancalendar.js";
+import { allSessions, bridgeFormHtml, sessionRowsHtml, sessionsOn } from "./recsessview.js";
 import { dotHtml, openTabsOf } from "./openitems.js";
 import { autoAttrs, autoSaveHtml } from "./autosave.js";
 export { planPickerResults } from "./trainingplans.js";
@@ -166,17 +167,18 @@ export function restStreak(statuses, date) {
  * „Diese Woche“ (Vorschlag B, wie PC 06.12.2026): Mo–So mit Einheiten und Ruhetagen, Kraft und
  * Cardio getrennt, Zeitanteil. Rechnung `weekOverview` aus pcdomain.js (= src/domain/weekOverview.ts).
  */
-export function weekOverviewHtml(summaries, statuses, cardio) {
+export function weekOverviewHtml(summaries, statuses, cardio, recovery = []) {
   const W = D.weekOverview;
   const offset = Math.min(0, Number(X.S.trainWeek ?? 0) || 0);
   const day0 = today();
   const monday = P.addDays(W.mondayOf(day0), offset * 7);
-  const wk = W.summarizeWeek(monday, summaries, cardio, statuses);
+  const wk = W.summarizeWeek(monday, summaries, cardio, statuses, recovery);
   const title = offset === 0 ? "Diese Woche" : offset === -1 ? "Letzte Woche" : "Woche";
   const cell = (d) => {
-    const main = d.entries[0];
-    const tone = main ? main.kind : d.status ?? "empty";
-    const label = main ? `${main.title} (${main.label ?? W.WEEK_KIND_LABELS[main.kind]})` : d.status === "rest" ? "Restday" : d.status === "sick" ? "Krankheit" : "kein Eintrag";
+    const main = d.entries.find((e) => e.source !== "recovery") ?? null;
+    const rec = d.entries.find((e) => e.source === "recovery");
+    const tone = main ? main.kind : rec ? "mobility" : (d.status ?? "empty");
+    const label = main ? `${main.title} (${main.label ?? W.WEEK_KIND_LABELS[main.kind]})` : rec ? `${rec.title} ${rec.minutes} min aus Recovery` : d.status === "rest" ? "Restday" : d.status === "sick" ? "Krankheit" : "kein Eintrag";
     const inner = `<span class="wk-day__wd">${d.weekday}</span><b>${d.day}</b><span class="wk-day__dot" aria-hidden="true"></span>`;
     return main
       ? `<button type="button" class="wk-day wk-day--${tone}${d.date === day0 ? " is-today" : ""}" data-act="train-open" data-arg="${esc(main.id)}" aria-label="${esc(`${d.weekday} ${d.day}.: ${label} öffnen`)}">${inner}</button>`
@@ -184,8 +186,10 @@ export function weekOverviewHtml(summaries, statuses, cardio) {
   };
   // Anteile Kraft, Cardio und (seit 1.258.0) Mobilität
   const sh = wk.shares;
+  // Mobility aus Recovery zählt mit (1.278.0, wie PC 1.0.342), aber nicht als Einheit
+  const hasMob = wk.mobility.sessions > 0 || wk.mobility.recoveryMinutes > 0;
   const pc = sh ? { s: Math.round(sh.strength * 100), c: Math.round(sh.cardio * 100), m: Math.round(sh.mobility * 100) } : null;
-  const shareText = pc ? [`${pc.s} % Kraft`, `${pc.c} % Cardio`, ...(wk.mobility.sessions > 0 ? [`${pc.m} % Mobilität`] : [])].join(" / ") : "";
+  const shareText = pc ? [`${pc.s} % Kraft`, `${pc.c} % Cardio`, ...(hasMob ? [`${pc.m} % Mobilität`] : [])].join(" / ") : "";
   const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
   return `<section class="card card--training wk" aria-label="${title}">
     <div class="wk__head"><h3>${title}</h3><span class="muted small">${esc(W.weekLabel(monday))}</span></div>
@@ -194,7 +198,7 @@ export function weekOverviewHtml(summaries, statuses, cardio) {
     <div class="wk__tiles">
       <div class="wk__tile wk__tile--strength"><span class="wk__label">Kraft</span><b class="wk__value">${F(wk.strength.minutes)} min</b><span class="small">${n(wk.strength.sessions, "Einheit", "Einheiten")} · ${F(wk.strength.volumeKg)} kg</span></div>
       <div class="wk__tile wk__tile--cardio"><span class="wk__label">Cardio</span><b class="wk__value">${F(wk.cardio.minutes)} min</b><span class="small">${n(wk.cardio.sessions, "Einheit", "Einheiten")} · ${F(wk.cardio.distanceKm, 2)} km${wk.cardio.avgWatt !== null ? ` · Ø ${wk.cardio.avgWatt} W` : ""}</span></div>
-      ${wk.mobility.sessions > 0 ? `<div class="wk__tile wk__tile--mobility"><span class="wk__label">Mobilität</span><b class="wk__value">${F(wk.mobility.minutes)} min</b><span class="small">${n(wk.mobility.sessions, "Einheit", "Einheiten")} · ${n(wk.mobility.sets, "Satz", "Sätze")}</span></div>` : ""}
+      ${hasMob ? `<div class="wk__tile wk__tile--mobility"><span class="wk__label">Mobilität</span><b class="wk__value">${F(wk.mobility.minutes)} min</b><span class="small">${n(wk.mobility.sessions, "Einheit", "Einheiten")} · ${n(wk.mobility.sets, "Satz", "Sätze")}${wk.mobility.recoveryMinutes > 0 ? ` · ${F(wk.mobility.recoveryMinutes)} min aus Recovery` : ""}</span></div>` : ""}
     </div>
     ${pc ? `<div class="wk__bar" role="img" aria-label="Zeitanteil: ${esc(shareText)}"><span class="wk__bar-s" style="width:${sh.strength * 100}%"></span><span class="wk__bar-c" style="width:${sh.cardio * 100}%"></span><span class="wk__bar-m" style="width:${sh.mobility * 100}%"></span></div>` : ""}
     <p class="small muted">Gesamt <b>${F(wk.total.minutes)} min</b> · ${n(wk.total.sessions, "Einheit", "Einheiten")}${wk.restDays ? ` · ${n(wk.restDays, "Ruhetag", "Ruhetage")}` : ""}${wk.sickDays ? ` · ${n(wk.sickDays, "Krankheitstag", "Krankheitstage")}` : ""}${pc ? ` · ${shareText}` : ""}</p>
@@ -415,7 +419,7 @@ export function workoutsTab() {
   return `<section class="card card--training" id="workouts-title">
       <div class="card__head"><h3>Trainingseinheiten</h3></div>
       ${actions}
-      ${weekOverviewHtml(summaries, statuses, cardio)}
+      ${weekOverviewHtml(summaries, statuses, cardio, D.recoverySessions.recoveryMobility(allSessions()))}
       ${banner}
       ${activeBanner}
       ${notice()}
@@ -604,7 +608,7 @@ export function neatTab() {
       : `${F(step.weightKg, 1)} kg × 0,00040 je Schritt · Gewicht ${step.weighedOnDate ? "vom selben Tag" : `vom ${fmtDate(step.weightDate ?? "")} (zuletzt eingetragen)`}`;
   const acts = neatActDrafts(date);
   const minutesNow =
-    TR.MINUTE_FIELDS.reduce((a, [k, c]) => a + (Number.parseInt(val(k, c), 10) || 0), 0) + D.neatActivities.activityMinutes(acts);
+    TR.MINUTE_FIELDS.reduce((a, [k, c]) => a + (Number.parseInt(val(k, c), 10) || 0), 0) + D.neatActivities.activityMinutes(acts) + recoveryMinutes(date);
   const askToWeigh = date === day0 && !step.weighedOnDate && !(S.trainWeighDismissed ?? []).includes(date);
   const history = [];
   for (let i = 0; i < HISTORY_DAYS; i++) {
@@ -649,6 +653,7 @@ export function neatTab() {
       <fieldset class="fast-group"><legend>Tätigkeiten</legend>
         <p class="muted small card__note">Alles, was oben nicht vorkommt – so viele Einträge am Tag wie nötig. Aus der Liste wählen oder frei eintippen; LIFESPAN sucht den MET-Wert dazu. ${TR.neatPeriodKnown(X.S.catalogRaw) ? PERIOD_HINT : TR.NEAT_PERIOD_STALE}</p>
         ${neatActsHtml(acts, errors, neatActListed(date))}
+        ${sessionRowsHtml(date)}
       </fieldset>
       <div class="field"><label for="neat-notes">Notizen (optional)</label><textarea id="neat-notes" rows="2" maxlength="1000" data-neat="notes">${esc(val("notes", "notes"))}</textarea>${fieldError(errors, "notes")}</div>
       ${autoSaveHtml("train-neat-save")}
@@ -728,8 +733,27 @@ export function neatActSummary(a) {
   return parts.join(" · ");
 }
 
+/** Minuten der Recovery-Anwendungen eines Tages (belegen Zeit wie Tätigkeiten, 1.278.0) */
+function recoveryMinutes(date) {
+  return sessionsOn(date).reduce((a, x) => a + Math.round(x.durationSeconds / 60), 0);
+}
+
+/**
+ * NEAT ↔ Recovery (1.278.0, wie PC 1.0.342): unter einer Tätigkeit mit Schlagwort das Angebot bzw. das
+ * Recovery-Formular; `hidden` = Platz für die neue Zeile (wird beim Tippen eingeblendet).
+ */
+function recoveryOfferHtml(a, i, date) {
+  const S = X.S;
+  if (S.rsBridge && S.rsBridge.date === date && S.rsBridge.index === i) return bridgeFormHtml(S.rsBridge);
+  const k = D.recoveryLink.recoveryKindForLabel(a.label ?? "");
+  const covered = k && D.recoveryLink.coveredByRecovery({ date, label: a.label }, sessionsOn(date));
+  return `<div class="neat-rs neat-rs--offer" data-nrs-slot="${i}"${k && !covered ? "" : " hidden"}><p class="small">Das ist eine Recovery-Anwendung – mit der Maske aus Recovery erfassen (Art, Temperatur, Gänge …). Sie zählt dann von dort.</p><button type="button" class="btn sm" data-act="nrs-open" data-arg="${i}">Als Recovery-Anwendung erfassen</button></div>`;
+}
+
 /** Oben die neue Tätigkeit, darunter die angelegten zugeklappt (Tippen klappt auf). */
 export function neatActsHtml(acts, errors, listed = acts.length) {
+  const date = X.S.trainNeatDate ?? today();
+  const sessions = sessionsOn(date);
   const options = D.metActivities.MET_ACTIVITIES.map((a) => `<option value="${esc(a.label)}"></option>`).join("");
   const fresh = acts[listed] ?? D.neatActivities.emptyActivityDraft();
   const canAdd = fresh.label.trim() !== "" && fresh.minutes.trim() !== "";
@@ -737,16 +761,16 @@ export function neatActsHtml(acts, errors, listed = acts.length) {
   const list = acts.slice(0, listed);
   return (
     `<datalist id="neat-act-arten">${options}</datalist>` +
-    `<div class="neat-act neat-act--new">${neatActFields(fresh, listed, errors)}
+    `<div class="neat-act neat-act--new">${neatActFields(fresh, listed, errors)}${recoveryOfferHtml(fresh, listed, date)}
       <div class="row-actions"><button class="btn sm primary" data-act="train-act-add" ${canAdd ? "" : "disabled"}>＋ Tätigkeit hinzufügen</button></div></div>` +
     (list.length
       ? `<ul class="neat-acts">${list
           .map((a, i) => {
             const expanded = open.has(i) || Boolean(errors?.[`activity${i}`]);
             return `<li class="neat-act neat-act--row${expanded ? " is-open" : ""}">
-          <div class="neat-act__head"><button type="button" class="neat-act__toggle" data-act="train-act-open" data-arg="${i}" aria-expanded="${expanded}"><span class="neat-act__text"><b>${esc(a.label.trim() || "Ohne Namen")}</b><span class="muted small">${esc(neatActSummary(a))}</span></span><span class="neat-act__chev" aria-hidden="true">${expanded ? "▴" : "▾"}</span></button>
+          <div class="neat-act__head"><button type="button" class="neat-act__toggle" data-act="train-act-open" data-arg="${i}" aria-expanded="${expanded}"><span class="neat-act__text"><b>${esc(a.label.trim() || "Ohne Namen")}</b><span class="muted small">${esc(D.recoveryLink.coveredByRecovery({ date, label: a.label }, sessions) ? "steht in Recovery – zählt dort, hier nicht mehr" : neatActSummary(a))}</span></span><span class="neat-act__chev" aria-hidden="true">${expanded ? "▴" : "▾"}</span></button>
           <button type="button" class="btn sm ghost" data-act="train-act-del" data-arg="${i}" aria-label="${esc(a.label.trim() || "Tätigkeit")} entfernen">✕</button></div>
-          ${expanded ? neatActFields(a, i, errors) : ""}
+          ${expanded ? neatActFields(a, i, errors) : ""}${recoveryOfferHtml(a, i, date)}
         </li>`;
           })
           .join("")}</ul>`
@@ -768,7 +792,8 @@ export function updateNeatLive() {
   if (g) g.innerHTML = stepGoalBar(Number.isFinite(steps) ? steps : null, P.goalFor(db, date)?.steps ?? null);
   const min =
     TR.MINUTE_FIELDS.reduce((a, [k]) => a + (Number.parseInt(d[k] ?? "", 10) || 0), 0) +
-    D.neatActivities.activityMinutes(neatActDrafts(date));
+    D.neatActivities.activityMinutes(neatActDrafts(date)) +
+    recoveryMinutes(date);
   const sEl = document.getElementById("neat-sum");
   if (sEl) sEl.textContent = min > 0 ? `Zusammen: ${D.formatDuration(min)}` : "";
   const aEl = document.getElementById("neat-awake");

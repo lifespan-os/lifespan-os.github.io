@@ -405,6 +405,8 @@ input, textarea, select { font-size: max(16px, 1em); }
 .day-goal__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; margin-bottom: 6px; }
 .day-goal__value { margin: 0; font-size: 1.1rem; }
 .day-goal__need { margin: 4px 0 6px; }
+.goal-carbs-rest { margin: 4px 0; align-self: center; }
+.day-goal__warn { margin: 8px 0 0; padding: 6px 10px; border-left: 3px solid var(--orange); border-radius: 6px; background: color-mix(in srgb, var(--orange) 10%, var(--surface)); }
 .balance { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .82rem; font-weight: 600; }
 .balance--deficit { background: rgba(29, 112, 72, .12); color: var(--c-success); }
 .balance--surplus { background: rgba(180, 35, 24, .12); color: var(--c-danger); }
@@ -4706,3 +4708,12 @@ html[data-theme="dark"] { --rs-heat: #F57C1F; --rs-heat-soft: #4A2A12; --rs-cold
 .rs-item__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
 .rs-tag { display: inline-block; padding: 1px 6px; border-radius: 6px; color: var(--rs-on); font-size: .72rem; font-weight: 700; }
 .rs-tag.rs--light { color: var(--rs-on-light); }
+
+/* NEAT ↔ Recovery (1.278.0, wie PC 1.0.342): Recovery-Formular unter einer Tätigkeit, Zeilen „aus Recovery“ */
+.neat-rs { margin: 10px 0 4px; padding: 10px; border: 1px solid var(--line); border-left: 3px solid var(--rs-body); border-radius: 12px; background: var(--surface); }
+.neat-rs--offer { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.neat-rs--offer[hidden] { display: none; }
+.neat-rs__head { margin: 0 0 8px; }
+.neat-acts--recovery { margin-top: 10px; }
+.neat-act--recovery { border-left: 3px solid var(--rs-body); }
+.rs-item--training { opacity: .85; }

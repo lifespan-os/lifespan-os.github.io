@@ -10,6 +10,9 @@ import * as GD from "./gymsdata.js";
 import * as PS from "./pcsettings.js";
 import { buildDb, today } from "./diary.js";
 import { workoutKind } from "./plancalendar.js";
+import * as O from "./pcoverview.js";
+import * as P from "./pcdb.js";
+import { cardioSessionsFull } from "./trainingstats.js";
 
 const RS = () => D.recoverySessions;
 let X = null;
@@ -52,15 +55,17 @@ function strengthRefs(db) {
 const field = (id, label, value, attrs = "", err = "") =>
   `<div class="field"><label for="${id}">${esc(label)}</label><input id="${id}" ${attrs} value="${esc(value)}">${err ? `<p class="err small">${esc(err)}</p>` : ""}</div>`;
 
-function weekHtml(sessions) {
+function weekHtml(sessions, fromTraining = []) {
   const w = RS().weekSummary(sessions, today());
+  const mobRec = Math.round(sessions.filter((s) => s.kind === RS().MOBILITY_KIND && s.date >= w.from && s.date <= w.to).reduce((a, s) => a + s.durationSeconds / 60, 0));
+  const mobTr = fromTraining.filter((t) => t.date >= w.from && t.date <= w.to).reduce((a, t) => a + t.minutes, 0);
   const pct = Math.min(1, w.saunaVisits / w.saunaGoal);
   const C = 2 * Math.PI * 30;
   return `<section class="card card--recovery rs-week">
     <div class="wo-head"><h3>Diese Woche</h3></div>
     <div class="rs-week__top">
       <svg class="rs-ring" viewBox="0 0 76 76" role="img" aria-label="${w.saunaVisits} von ${w.saunaGoal} Saunabesuchen"><circle cx="38" cy="38" r="30" class="rs-ring__bg"/>${pct > 0 ? `<circle cx="38" cy="38" r="30" class="rs-ring__fg" stroke-dasharray="${(C * pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 38 38)"/>` : ""}<text x="38" y="39" class="rs-ring__value">${w.saunaVisits}/${w.saunaGoal}</text><text x="38" y="52" class="rs-ring__label">Sauna</text></svg>
-      <p class="rs-kpis small"><b>${w.heatMin} min</b> Sauna<br><b>${RS().formatMinSec(w.coldSec)}</b> Kälte<br><b>${w.breathMin} min</b> Atmung<br><b>${w.natureMin} / ${w.natureGoal} min</b> Natur</p>
+      <p class="rs-kpis small"><b>${w.heatMin} min</b> Sauna<br><b>${RS().formatMinSec(w.coldSec)}</b> Kälte<br><b>${w.breathMin} min</b> Atmung<br><b>${w.natureMin} / ${w.natureGoal} min</b> Natur<br><b>${mobRec + mobTr} min</b> Mobility${mobTr > 0 ? ` <span class="muted">(${mobTr} aus Training)</span>` : ""}</p>
     </div>
     <div class="rs-bars" role="img" aria-label="Minuten je Tag nach Kategorie">${w.days
       .map((d, i) => {
@@ -75,17 +80,21 @@ function weekHtml(sessions) {
   </section>`;
 }
 
-function formHtml(db) {
+function formHtml(db, bridge = null) {
   const S = X.S;
   const d = draft();
   const e = S.rsErrors ?? {};
   const def = RS().KIND_BY_KEY.get(d.kind);
   const f = new Set(def?.fields ?? []);
-  const favs = favorites(db);
+  const favs = bridge ? [] : favorites(db);
   const opt = (v, label, cur) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(label)}</option>`;
-  return `<section class="card card--recovery rs-form">
-    <div class="wo-head"><h3>Anwendung erfassen</h3></div>
-    <p class="muted small card__note">${esc(RS().INFO_FORM)}</p>
+  return `<section class="${bridge ? "neat-rs" : "card card--recovery rs-form"}">
+    ${
+      bridge
+        ? `<p class="neat-rs__head small">„${esc(bridge.label)}“ ist eine Recovery-Anwendung – hier mit den Angaben aus Recovery erfassen. Sie zählt dann von dort in den Verbrauch und steht in den Tagesverläufen.</p>`
+        : `<div class="wo-head"><h3>Anwendung erfassen</h3></div>
+    <p class="muted small card__note">${esc(RS().INFO_FORM)}</p>`
+    }
     ${favs.length ? `<div class="rs-favs">${favs.map((x) => `<span class="rs-fav"><button type="button" class="rs-fav__use" data-act="rs-fav" data-arg="${esc(RS().favoriteKey(x))}">★ ${esc(RS().favoriteLabel(x))}</button><button type="button" class="rs-fav__del" data-act="rs-fav-del" data-arg="${esc(RS().favoriteKey(x))}" aria-label="Favorit entfernen">×</button></span>`).join("")}</div>` : ""}
     <div class="rs-cats" role="group" aria-label="Kategorie">${RS().CATEGORIES.map((c) => `<button type="button" class="rs-cat${d.category === c ? " is-active" : ""}" data-act="rs-cat" data-arg="${c}" aria-pressed="${d.category === c}">${esc(RS().CATEGORY_SHORT[c])}</button>`).join("")}</div>
     <div class="field"><label for="rs-kind">Art</label><select id="rs-kind" data-rs="kind">${RS().kindsOf(d.category).map((k) => opt(k.key, RS().kindOptionLabel(k), d.kind)).join("")}</select>${e.kind ? `<p class="err small">${esc(e.kind)}</p>` : ""}</div>
@@ -105,11 +114,12 @@ function formHtml(db) {
       <div class="field"><label for="rs-gym">Gym</label><select id="rs-gym" data-rs="gymId">${opt("", "ohne Gym", d.gymId)}${gyms().map((g) => opt(g.id, g.name, d.gymId)).join("")}</select></div></div>
     ${field("rs-notes", "Notiz", d.notes, `type="text" maxlength="1000" data-rs="notes"`, e.notes)}
     ${S.rsMsg ? `<p class="${S.rsMsg.tone === "error" ? "warn" : "ok-note"}" role="status">${esc(S.rsMsg.text)}</p>` : ""}
-    <div class="row"><button class="btn primary" data-act="rs-save">${d.id ? "Änderung speichern" : "Speichern"}</button><button class="btn" data-act="rs-fav-add">★ Als Favorit</button>${d.id ? `<button class="btn ghost" data-act="rs-cancel">Abbrechen</button><button class="btn ghost" data-act="rs-del" data-arg="${esc(d.id)}">Löschen</button>` : ""}</div>
+    ${bridge ? `<div class="row"><button class="btn primary" data-act="rs-save">In Recovery speichern</button><button class="btn ghost" data-act="nrs-close">Abbrechen</button></div>` : ""}
+    ${bridge ? "" : `<div class="row"><button class="btn primary" data-act="rs-save">${d.id ? "Änderung speichern" : "Speichern"}</button><button class="btn" data-act="rs-fav-add">★ Als Favorit</button>${d.id ? `<button class="btn ghost" data-act="rs-cancel">Abbrechen</button><button class="btn ghost" data-act="rs-del" data-arg="${esc(d.id)}">Löschen</button>` : ""}</div>`}
   </section>`;
 }
 
-function listHtml(db, sessions) {
+function listHtml(db, sessions, fromTraining = []) {
   const hints = RS().coldAfterStrength(sessions, strengthRefs(db));
   const hintOf = new Map(hints.map((h) => [h.sessionId, h]));
   const t = today();
@@ -117,6 +127,8 @@ function listHtml(db, sessions) {
     .filter((s) => s.date <= t)
     .sort((a, b) => b.date.localeCompare(a.date) || (b.startTime ?? "").localeCompare(a.startTime ?? ""))
     .slice(0, 30);
+  // Zeilen „aus Training“ (Mobility, 1.278.0): nur zum Ansehen, kcal zählen beim Training
+  const items = [...rows.map((s) => ({ date: s.date, s })), ...fromTraining.map((tr) => ({ date: tr.date, tr }))].sort((a, b) => b.date.localeCompare(a.date));
   const names = GD.gymNames(X.S.catalog, X.S.gyms);
   const latest = rows.find((s) => hintOf.has(s.id));
   const h = latest ? hintOf.get(latest.id) : null;
@@ -124,9 +136,10 @@ function listHtml(db, sessions) {
     <div class="wo-head"><h3>Einträge</h3></div>
     ${h ? `<p class="rs-hint small"><b>Kälte direkt nach dem Krafttraining</b> (${esc(fmtDay(latest.date))}, ${h.minutesAfter} min nach „${esc(h.title)}“): ${esc(RS().COLD_AFTER_STRENGTH_TEXT)}</p>` : ""}
     ${
-      rows.length
-        ? `<ul class="rs-items">${rows
-            .map((s) => {
+      items.length
+        ? `<ul class="rs-items">${items
+            .map(({ s, tr }) => {
+              if (tr) return `<li><div class="rs-item rs-item--training"><span class="rs-item__head"><span class="rs-tag rs--body">${esc(RS().CATEGORY_SHORT.body)}</span> <b>Mobility · ${esc(tr.title)}</b><span class="muted small">${esc(fmtDay(tr.date))} · ${tr.minutes} min</span></span><span class="muted small">aus Training – zählt dort (kcal nur einmal)</span></div></li>`;
               const hh = hintOf.get(s.id);
               return `<li><button type="button" class="rs-item" data-act="rs-edit" data-arg="${esc(s.id)}" title="Antippen: bearbeiten oder löschen"><span class="rs-item__head"><span class="rs-tag rs--${s.category}">${esc(RS().CATEGORY_SHORT[s.category])}</span> <b>${esc(RS().kindLabel(s.kind))}</b><span class="muted small">${esc(fmtDay(s.date))} · ${esc(RS().periodText(s))}</span></span><span class="muted small">${esc(RS().detailText(s, s.gymId ? names.get(s.gymId) : null))}${hh ? ` · <span class="rs-warn">${hh.minutesAfter} min nach Krafttraining</span>` : ""}${s.feeling ? ` · ${RS().feelingDots(s.feeling)}` : ""}</span></button></li>`;
             })
@@ -136,11 +149,57 @@ function listHtml(db, sessions) {
   </section>`;
 }
 
+/**
+ * NEAT ↔ Recovery (1.278.0, wie PC 1.0.342): Recovery-Formular unter einer Tätigkeit mit Schlagwort.
+ * `S.rsBridge = { date, index, label }`; nach dem Speichern ruft `rs-save` `bridgeDone` (Tätigkeit entfernen).
+ */
+export function bridgeFormHtml(bridge) {
+  return formHtml(buildDb(), bridge);
+}
+/** Rückruf aus NEAT; als Eigenschaft der Funktion, damit der Modulkreis beim Start keine Rolle spielt */
+export function onBridgeSaved(fn) {
+  onBridgeSaved.fn = fn;
+}
+
+/** Anwendungen eines Tages als Zeilen „aus Recovery“ (NEAT) */
+export function sessionRowsHtml(date) {
+  const list = sessionsOf(buildDb()).filter((s) => s.date === date);
+  if (!list.length) return "";
+  return `<ul class="neat-acts neat-acts--recovery" aria-label="Anwendungen aus Recovery">${list
+    .map(
+      (s) =>
+        `<li class="neat-act neat-act--row neat-act--recovery"><div class="neat-act__head"><button type="button" class="neat-act__toggle" data-act="menu-go" data-arg="recovery"><span class="neat-act__text"><b>${esc(RS().kindLabel(s.kind))}</b><span class="muted small">${esc(RS().periodText(s))}${s.startTime ? ` · ${Math.round(s.durationSeconds / 60)} min` : ""} · MET ${esc(D.formatNumber(D.recoveryLink.recoveryMet(s.kind), 1))} · aus Recovery</span></span></button></div></li>`,
+    )
+    .join("")}</ul>`;
+}
+
+/** Alle Anwendungen (Training → „Diese Woche“: Mobility aus Recovery, 1.278.0) */
+export const allSessions = () => sessionsOf(buildDb());
+
+/** Mobility aus dem Training (1.278.0, wie PC 1.0.342): Einheiten mit Mobilitätsübungen und ihre Minuten */
+function trainingMobilityOf(db, from, to) {
+  const done = (db.workouts ?? []).filter((w) => w.date >= from && w.date <= to);
+  if (!done.length) return [];
+  const summaries = done.map((w) => O.workoutSummary(db, w));
+  let cardio = [];
+  try {
+    cardio = cardioSessionsFull(db);
+  } catch {
+    cardio = [];
+  }
+  return D.weekOverview.trainingMobility(summaries, cardio, from, to);
+}
+
+/** Anwendungen eines Tages (für Minuten und den Hinweis „zählt in Recovery“) */
+export const sessionsOn = (date) => sessionsOf(buildDb()).filter((s) => s.date === date);
+
 /** Bereich „Anwendungen“ in Recovery */
 export function recSessionsHtml() {
   const db = buildDb();
   const sessions = sessionsOf(db);
-  return `${weekHtml(sessions)}${formHtml(db)}${listHtml(db, sessions)}`;
+  const t = today();
+  const fromTraining = trainingMobilityOf(db, P.addDays(RS().weekStart(t), -28), t);
+  return `${weekHtml(sessions, fromTraining)}${formHtml(db)}${listHtml(db, sessions, fromTraining)}`;
 }
 
 async function putSetting(key, value) {
@@ -167,10 +226,24 @@ export const recSessionActions = {
     const label = RS().kindLabel(r.input.kind);
     L.saveSession(buildDb(), S.logs, r.input, RS().durationOf(r.input), { uuid: X.uuid, now: new Date() });
     await X.store.set("logs", S.logs);
+    if (S.rsBridge) {
+      // aus NEAT (1.278.0): Tätigkeit entfernen, Formular schließen
+      const b = S.rsBridge;
+      S.rsBridge = null;
+      S.rsDraft = null;
+      S.rsErrors = {};
+      return onBridgeSaved.fn ? onBridgeSaved.fn(b, label) : X.rerender();
+    }
     const keep = draft();
     S.rsDraft = { ...RS().emptyDraft(today(), keep.category), kind: keep.kind, gymId: keep.gymId };
     S.rsErrors = {};
     S.rsMsg = { tone: "ok", text: `${label} gespeichert.` };
+    X.rerender();
+  },
+  "nrs-close": () => {
+    X.S.rsBridge = null;
+    X.S.rsDraft = null;
+    X.S.rsErrors = {};
     X.rerender();
   },
   "rs-cancel": () => {

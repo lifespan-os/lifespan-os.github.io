@@ -4,6 +4,8 @@
 // Supplements (supplement.rs), Wasser (water.rs), Schritte (neat.rs), Energieverbrauch mit
 // Training, Cardio und Kalibrierung (energy.rs, cardio.rs). Reine Logik, mit Tests.
 
+import * as D from "./pcdomain.js";
+
 // ------------------------------------------------------------------ Hilfen
 
 /** Aminosäuren eines Lebensmittels (Spalte `aminos`, JSON-Text in g je 100) für eine Menge; null ohne Angabe. */
@@ -380,6 +382,7 @@ export function goalFor(db, date) {
     carbsPct: r.carbs_pct ?? null,
     fatPct: r.fat_pct ?? null,
     waterL: r.water_l ?? null,
+    carbsRest: Number(r.carbs_rest) === 1,
     createdAt: r.created_at,
     updatedAt: r.updated_at,
   };
@@ -910,12 +913,26 @@ function formula(db, date) {
       if (min && min > 0) activities.push({ key, label, minutes: min, met, kcal: rround(netKcal(met, weight, min)), inSteps: false });
     }
   }
+  // Recovery-Anwendungen des Tages (Handy 1.278.0, wie energy.rs seit 1.0.342): zählen mit ihrer MET;
+  // eine NEAT-Tätigkeit mit Schlagwort derselben Kategorie entfällt
+  const sessions = (db.sessions ?? []).filter((s) => s.date === date);
+  const covered = new Set(sessions.map((s) => s.category));
   if (weight !== null) {
     const acts = [...(db.neatActsByDate.get(date) ?? [])].sort((a, b) => (a.position ?? 0) - (b.position ?? 0) || cmp(a.created_at, b.created_at));
     for (const a of acts) {
+      const rk = D.recoveryLink.recoveryKindForLabel(a.label ?? "");
+      if (rk && covered.has(rk.category)) continue;
       const inSteps = !!a.in_steps;
       const kcal = rround(inSteps ? kcalAbove(a.met, STEP_COVERED_MET, weight, a.minutes) : netKcal(a.met, weight, a.minutes));
       activities.push({ key: `activity:${a.id}`, label: a.label, minutes: a.minutes, met: a.met, kcal, inSteps });
+    }
+  }
+  if (weight !== null) {
+    for (const s of sessions) {
+      const minutes = Math.round((Number(s.duration_seconds) || 0) / 60);
+      if (minutes <= 0) continue;
+      const met = D.recoveryLink.recoveryMet(s.kind);
+      activities.push({ key: `recovery:${s.id}`, label: D.recoverySessions.kindLabel(s.kind), minutes, met, kcal: rround(netKcal(met, weight, minutes)), inSteps: false });
     }
   }
   const activityKcal = activities.reduce((s, a) => s + a.kcal, 0);
@@ -1179,4 +1196,16 @@ export function pruneWater(catalog, local) {
   const pcGlass = (catalog?.pc?.settings ?? []).find((s) => s.key === "water_glass_ml");
   if (local.glass?.sent && pcGlass && String(pcGlass.updated_at) >= local.glass.updatedAt) local.glass = null;
   return local;
+}
+
+/**
+ * Tätigkeiten der Tage samt Recovery-Anwendungen (Handy 1.278.0, wie `listActivitiesWithRecovery` am PC):
+ * für Tagesverläufe; eine NEAT-Tätigkeit mit Schlagwort entfällt, wenn am Tag eine Anwendung derselben
+ * Kategorie steht.
+ */
+export function activitiesWithRecovery(db, dates) {
+  const acts = dates.flatMap((d) => db.neatActsByDate?.get(d) ?? []).map((r) => ({ id: r.id, date: r.date, position: r.position ?? 0, label: r.label, met: r.met, metEstimated: !!r.met_estimated, inSteps: !!r.in_steps, minutes: r.minutes, startTime: r.start_time ?? null }));
+  const want = new Set(dates);
+  const sessions = (db.sessions ?? []).filter((s) => want.has(s.date)).map((s) => ({ id: s.id, date: s.date, category: s.category, kind: s.kind, startTime: s.start_time ?? null, endTime: s.end_time ?? null, durationSeconds: Number(s.duration_seconds) || 0 }));
+  return D.recoveryLink.withRecovery(acts, sessions);
 }

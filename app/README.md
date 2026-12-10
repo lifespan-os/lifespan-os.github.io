@@ -3743,6 +3743,14 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
+## Version 1.278.0 (10.12.2026): KH als Rest, NEAT ↔ Recovery, Mobility (wie PC 1.0.342)
+
+- Tagesziele: Kohlenhydrate „Rest der Kalorien“ (`goals.js`, `goalsui.js`, `pcdb.goalFor`), Hinweis bei Abweichung.
+- Recovery-Anwendungen zählen im Verbrauch und in den Tagesverläufen (`pcdb.energyFor`, `activitiesWithRecovery`);
+  NEAT-Schlagwort öffnet die Recovery-Maske (`recsessview.bridgeFormHtml`, `nrs-open`), Zeilen „aus Recovery“.
+- Mobility: Recovery „Diese Woche“ mit Trainingsminuten, Einträge „aus Training“; Training „Diese Woche“ mit
+  Mobility aus Recovery (`weekOverviewHtml(…, recovery)`).
+
 ## Version 1.277.0 (10.12.2026): Ein Restday überall, Temperaturen, Overview-Karte Mikrobiom (wie PC 1.0.341)
 
 - Restday aus dem Kalender für heute oder früher wird sofort Tageshinweis (`plancalendar.js` `setOff`); geplante

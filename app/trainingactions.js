@@ -10,6 +10,7 @@ import { planCalActions, shiftState } from "./plancalendar.js";
 import { adoptWorkout, applyDay, failed, fmtDate, groupOfTab, neatActDrafts, neatActListed, neatDraftNow, persistTrain, setNotice, TRAINING_GROUPS, updateNeatLive, X } from "./training.js";
 import { addPlanExercise, isCardioCheck, planPickerResults, syncPlanInputs } from "./trainingplans.js";
 import { autosaveNow } from "./autosave.js";
+import { onBridgeSaved, sessionsOn } from "./recsessview.js";
 
 // ------------------------------------------------------------------ Aktionen
 
@@ -188,6 +189,21 @@ export const trainingActions = {
     else open.add(i);
     S.trainNeatDraft = neatDraftNow();
     S.trainNeatOpen = [...open];
+    X.rerender();
+  },
+  // NEAT ↔ Recovery (1.278.0): Recovery-Formular unter der Tätigkeit öffnen
+  "nrs-open": (el) => {
+    const S = X.S;
+    const date = S.trainNeatDate ?? today();
+    const i = Number(el.dataset.arg);
+    S.trainNeatDraft = neatDraftNow();
+    const a = neatActDrafts(date)[i];
+    const d = a ? D.recoveryLink.draftFromActivity(a, date) : null;
+    if (!d) return;
+    S.rsDraft = d;
+    S.rsErrors = {};
+    S.rsMsg = null;
+    S.rsBridge = { date, index: i, label: a.label.trim() };
     X.rerender();
   },
   "train-act-del": (el) => {
@@ -528,6 +544,12 @@ function neatActInput(el, finished) {
     const fresh = items[neatActListed(date)];
     const btn = document.querySelector('[data-act="train-act-add"]');
     if (btn && fresh) btn.disabled = !(fresh.label.trim() && fresh.minutes.trim());
+    // Recovery-Schlagwort (1.278.0): Angebot unter der Zeile ein- bzw. ausblenden, ohne Neuaufbau
+    const slot = document.querySelector(`[data-nrs-slot="${i}"]`);
+    if (slot && field === "label" && cur) {
+      const k = D.recoveryLink.recoveryKindForLabel(cur.label);
+      slot.hidden = !k || D.recoveryLink.coveredByRecovery({ date, label: cur.label }, sessionsOn(date));
+    }
   }
 }
 
@@ -598,3 +620,16 @@ export function trainingChange(el) {
   }
   return false;
 }
+
+// NEAT ↔ Recovery (1.278.0): nach dem Speichern in Recovery die Tätigkeit entfernen und NEAT speichern
+onBridgeSaved(async (b, label) => {
+  const S = X.S;
+  if ((S.trainNeatDate ?? today()) === b.date) {
+    const listed = neatActListed(b.date);
+    S.trainNeatActs = { date: b.date, items: neatActDrafts(b.date).filter((_, j) => j !== b.index), listed: Math.max(0, listed - (b.index < listed ? 1 : 0)) };
+    S.trainNeatOpen = [];
+    await trainingActions["train-neat-save"]();
+  }
+  setNotice("ok", `„${label}“ in Recovery gespeichert – die Anwendung zählt jetzt von dort.`);
+  X.rerender();
+});

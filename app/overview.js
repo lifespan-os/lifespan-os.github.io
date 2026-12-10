@@ -1281,7 +1281,7 @@ export function dayEvents(db, catalog, date) {
     sleep: db.sleep.filter((r) => r.date === date || r.date === next).map(O.sleepLog),
     naps: (db.naps ?? []).filter((r) => r.date === date).map(O.sleepNap),
     // Tätigkeiten der Alltagsbewegung mit Zeitraum (1.273.0, wie PC 1.0.337)
-    activities: opt(() => (db.neatActsByDate?.get(date) ?? []).map((r) => ({ id: r.id, date: r.date, position: r.position ?? 0, label: r.label, met: r.met, metEstimated: !!r.met_estimated, inSteps: !!r.in_steps, minutes: r.minutes, startTime: r.start_time ?? null }))),
+    activities: opt(() => P.activitiesWithRecovery(db, [date])),
     meals: P.mealDay(db, date).meals,
     workouts: P.workoutsBetween(db, date, date).map((w) => O.workoutSummary(db, w)),
     caffeine: opt(() => CF.intakesOn(catalog, S.caffeine, date)),

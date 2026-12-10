@@ -70,3 +70,18 @@ test("Tagesziele (1.28.0): fest mit Prozent, dynamisch, Zusammenführen, Lösche
   GL.pruneGoals({ pc: { daily_goal: [{ ...r1, updated_at: T }] } }, l);
   assert.deepEqual(l, { rows: {}, deleted: {} });
 });
+
+test("Tagesziele (Handy 1.278.0): Kohlenhydrate als Rest", () => {
+  const l = GL.emptyGoals();
+  const r = GL.saveGoal(l, [pcGoal], draft({ energyMode: "dynamic", direction: "deficit", adjustAmount: "150", proteinG: "161", fatG: "66" }), { uuid, now: new Date(T) });
+  // neuer Zielstand: Kohlenhydrate stehen standardmäßig auf „Rest der Kalorien“
+  assert.equal(r.carbs_rest, 1);
+  assert.equal(r.carbs_g, null);
+  const db = { goals: [r] };
+  assert.equal(P.goalFor(db, "2026-11-20").carbsRest, true);
+  assert.equal(GL.toDraft(P.goalFor(db, "2026-11-20"), "2026-11-20").carbsUnit, "rest");
+  // PC-Zeile ohne die Spalte: Gramm bleibt Gramm, die Spalte wird nicht mitgeschickt
+  const old = GL.saveGoal(GL.emptyGoals(), [pcGoal], draft({ validFrom: "2026-11-15", proteinG: "150", carbsUnit: "g", carbsG: "200" }), { uuid, now: new Date(T) });
+  assert.equal("carbs_rest" in old, false);
+  assert.equal(old.carbs_g, 200);
+});

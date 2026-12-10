@@ -103,10 +103,11 @@ export function viewGoals() {
           ["perKg", "g je kg Körpergewicht"],
           ["pct", pctLabel(d.energyMode)],
         ])}
-        ${field("carbsG", "Kohlenhydrate", d.carbsG, { hint: pctHint(d, "carbs"), err: err("carbsG") })}
+        ${d.carbsUnit === "rest" ? `<p class="muted small goal-carbs-rest">Kohlenhydrate: jeden Tag Tagesbedarf − Protein − Fett, geteilt durch 4 kcal je g – so passen Kalorien und Makros immer zusammen.</p>` : field("carbsG", "Kohlenhydrate", d.carbsG, { hint: pctHint(d, "carbs"), err: err("carbsG") })}
         ${select("carbsUnit", "Kohlenhydrate in", d.carbsUnit, [
           ["g", "g je Tag"],
           ["pct", pctLabel(d.energyMode)],
+          ["rest", "Rest der Kalorien"],
         ])}
         ${field("fatG", "Fett", d.fatG, { hint: pctHint(d, "fat"), err: err("fatG") })}
         ${select("fatUnit", "Fett in", d.fatUnit, [
@@ -139,7 +140,7 @@ export function viewGoals() {
           ? `<ul class="goal-list">${list
               .map(
                 (r) => `<li><div><b>ab ${esc(D.formatDate(r.valid_from))}</b>${own.rows[r.id] && !own.rows[r.id].sent ? ` <span class="tag">neu</span>` : ""}
-                  <small class="muted">${esc(energyCell(r))} · P ${esc(r.protein_g_per_kg !== null ? `${fmt(r.protein_g_per_kg, 1)} g/kg` : macroCell(r.protein_g, r.protein_pct))} · KH ${esc(macroCell(r.carbs_g, r.carbs_pct))} · F ${esc(macroCell(r.fat_g, r.fat_pct))}</small>
+                  <small class="muted">${esc(energyCell(r))} · P ${esc(r.protein_g_per_kg !== null ? `${fmt(r.protein_g_per_kg, 1)} g/kg` : macroCell(r.protein_g, r.protein_pct))} · KH ${esc(Number(r.carbs_rest) === 1 ? "Rest" : macroCell(r.carbs_g, r.carbs_pct))} · F ${esc(macroCell(r.fat_g, r.fat_pct))}</small>
                   <small class="muted">${[
                     r.sleep_min !== null ? `Schlaf ${fmt(r.sleep_min / 60, 2)} h` : "",
                     r.weight_kg !== null ? `Gewicht ${fmt(r.weight_kg, 1)} kg` : "",
@@ -294,6 +295,7 @@ export function goalChange(el) {
   if (k === "adjustUnit" && el.value === "percent" && f.draft.energyMode === "dynamic") {
     // wie am PC: Anpassung in % → Makros auf Prozent (Werte mit anderer Einheit leeren)
     for (const m of ["protein", "carbs", "fat"]) {
+      if (m === "carbs" && f.draft.carbsUnit === "rest") continue;
       if (f.draft[`${m}Unit`] !== "pct") f.draft[`${m}G`] = "";
       f.draft[`${m}Unit`] = "pct";
     }

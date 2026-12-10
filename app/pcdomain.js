@@ -1234,6 +1234,26 @@ function dayMacroGoals(goal, need, energy = null) {
     return [{ key: s.key, set: s.g, unit: "g", grams: Math.round(s.g * factor), minimum: s.g }];
   });
   const row2 = (key) => rows3.find((r2) => r2.key === key);
+  let carbsRest = null;
+  if (goal.carbsRest) {
+    const p = row2("protein");
+    const f = row2("fat");
+    const restGrams = (kcal3, pg, fg) => kcal3 === null ? null : Math.max(0, Math.round((kcal3 - (pg ?? 0) * 4 - (fg ?? 0) * 9) / 4));
+    const grams = restGrams(needKcal, p?.grams ?? null, f?.grams ?? null);
+    const minimum = restGrams(baseKcal, p?.minimum ?? null, f?.minimum ?? null);
+    const restRow = { key: "carbs", set: 0, unit: "rest", grams, minimum };
+    rows3.splice(
+      0,
+      rows3.length,
+      ...[p, restRow, f].filter((r2) => r2 !== void 0)
+    );
+    if (needKcal !== null) {
+      const proteinKcal = (p?.grams ?? 0) * KCAL_PER_GRAM.protein;
+      const fatKcal = (f?.grams ?? 0) * KCAL_PER_GRAM.fat;
+      const restKcal = needKcal - proteinKcal - fatKcal;
+      carbsRest = { proteinKcal, fatKcal, restKcal: Math.max(0, restKcal), over: restKcal < 0 };
+    }
+  }
   let carbCycle = null;
   const carbRow = row2("carbs");
   if (goal.carbCycle && carbRow && carbRow.grams !== null) {
@@ -1251,6 +1271,7 @@ function dayMacroGoals(goal, need, energy = null) {
   }
   return {
     carbCycle,
+    carbsRest,
     proteinG: row2("protein")?.grams ?? null,
     carbsG: row2("carbs")?.grams ?? null,
     fatG: row2("fat")?.grams ?? null,
@@ -1314,9 +1335,25 @@ function describeMacroGoals(m) {
       `${grown.map((r2) => `${MACRO_SHORT[r2.key]} ${formatNumber(r2.set, 0)} \u2192 ${formatNumber(r2.grams - shift5(r2), 0)} g`).join(" \xB7 ")} (+${plus} % Mehrverbrauch: ${kcal(m.needKcal)} statt ${kcal(m.baseKcal)})`
     );
   }
+  const rest = m.rows.find((r2) => r2.unit === "rest");
+  if (rest && m.carbsRest && m.needKcal !== null) {
+    parts2.push(
+      m.carbsRest.over ? `KH = Rest: Protein (${kcal(m.carbsRest.proteinKcal)}) und Fett (${kcal(m.carbsRest.fatKcal)}) ergeben schon mehr als ${kcal(m.needKcal)} \u2013 f\xFCr Kohlenhydrate bleibt nichts` : `KH = Rest: ${kcal(m.needKcal)} \u2212 ${kcal(m.carbsRest.proteinKcal)} Protein \u2212 ${kcal(m.carbsRest.fatKcal)} Fett = ${kcal(m.carbsRest.restKcal)} = ${formatNumber(rest.grams ?? 0, 0)} g`
+    );
+  }
   if (m.carbCycle && m.carbCycle.carbs !== 0)
     parts2.push(describeCarbCycle(m.carbCycle.cycle, m.carbCycle));
   return parts2.length > 0 ? `Makroziele heute: ${parts2.join(" \xB7 ")}` : null;
+}
+function macroWarning(m) {
+  if (m.needKcal === null) return null;
+  if (m.carbsRest) {
+    return m.carbsRest.over ? `Protein und Fett ergeben zusammen ${kcal(m.carbsRest.proteinKcal + m.carbsRest.fatKcal)} \u2013 mehr als der Tagesbedarf von ${kcal(m.needKcal)}. F\xFCr Kohlenhydrate bleibt nichts.` : null;
+  }
+  if (m.proteinG === null || m.carbsG === null || m.fatG === null) return null;
+  const sum = m.proteinG * KCAL_PER_GRAM.protein + m.carbsG * KCAL_PER_GRAM.carbs + m.fatG * KCAL_PER_GRAM.fat;
+  if (Math.abs(sum - m.needKcal) <= m.needKcal * 0.05) return null;
+  return `Deine Makroziele ergeben zusammen ${kcal(sum)}, der Tagesbedarf ist ${kcal(m.needKcal)} \u2013 beides zugleich ist nicht erreichbar. In Settings \u2192 Tagesziele \u201EKohlenhydrate: Rest der Kalorien\u201C w\xE4hlen, dann passt es.`;
 }
 
 // src/domain/nutritionDay.ts
@@ -1816,7 +1853,7 @@ function activityBars(activities, date, nextDate, dayStart) {
       key: `act:${a2.id}`,
       from,
       to: Math.min(from + a2.minutes, dayStart + DAY - 1),
-      title: a2.label,
+      title: a2.source === "recovery" ? `${a2.label} (Recovery)` : a2.label,
       minutes: a2.minutes,
       met: a2.met
     });
@@ -63995,6 +64032,7 @@ __export(weekOverview_exports, {
   partsKind: () => partsKind,
   partsLabel: () => partsLabel,
   summarizeWeek: () => summarizeWeek,
+  trainingMobility: () => trainingMobility,
   weekLabel: () => weekLabel,
   workoutParts: () => workoutParts
 });
@@ -64025,7 +64063,7 @@ function mondayOf(iso3) {
   const back = (date.getDay() + 6) % 7;
   return addDaysIso(iso3, -back);
 }
-function summarizeWeek(monday, workouts, cardio, statuses) {
+function summarizeWeek(monday, workouts, cardio, statuses, recovery2 = []) {
   const dates = WEEKDAYS2.map((_, i) => addDaysIso(monday, i));
   const inWeek2 = new Set(dates);
   const cardioBy = /* @__PURE__ */ new Map();
@@ -64037,7 +64075,7 @@ function summarizeWeek(monday, workouts, cardio, statuses) {
   }
   const strength = { sessions: 0, minutes: 0, sets: 0, volumeKg: 0 };
   const cardioSum = { sessions: 0, minutes: 0, distanceKm: 0, avgWatt: null };
-  const mobility = { sessions: 0, minutes: 0, sets: 0 };
+  const mobility = { sessions: 0, minutes: 0, sets: 0, recoveryMinutes: 0 };
   let wattSum = 0;
   let wattTime = 0;
   const entriesBy = /* @__PURE__ */ new Map();
@@ -64064,7 +64102,8 @@ function summarizeWeek(monday, workouts, cardio, statuses) {
       kind: partsKind(parts2),
       label: partsLabel(parts2),
       minutes: minutes3,
-      active
+      active,
+      mobilityMinutes: mobilityMin
     });
     entriesBy.set(w.date, list3);
     if (active) continue;
@@ -64090,6 +64129,23 @@ function summarizeWeek(monday, workouts, cardio, statuses) {
         }
       }
     }
+  }
+  for (const r2 of recovery2) {
+    if (!inWeek2.has(r2.date) || !(r2.minutes > 0)) continue;
+    mobility.minutes += r2.minutes;
+    mobility.recoveryMinutes += r2.minutes;
+    const list3 = entriesBy.get(r2.date) ?? [];
+    list3.push({
+      id: `recovery:${r2.id}`,
+      title: r2.title,
+      kind: "mobility",
+      label: "Mobilit\xE4t \xB7 Recovery",
+      minutes: r2.minutes,
+      active: false,
+      mobilityMinutes: r2.minutes,
+      source: "recovery"
+    });
+    entriesBy.set(r2.date, list3);
   }
   cardioSum.avgWatt = wattTime > 0 ? Math.round(wattSum / wattTime) : null;
   const statusBy = new Map(statuses.filter((s) => inWeek2.has(s.date)).map((s) => [s.date, s.kind]));
@@ -64131,6 +64187,22 @@ var WEEK_KIND_LABELS = {
   mobility: "Mobilit\xE4t",
   mixed: "gemischt"
 };
+function trainingMobility(workouts, cardio, from, to) {
+  const mondays = new Set(
+    workouts.filter((w) => w.date >= from && w.date <= to).map((w) => mondayOf(w.date))
+  );
+  const out = [];
+  for (const monday of mondays) {
+    for (const d of summarizeWeek(monday, workouts, cardio, []).days) {
+      if (d.date < from || d.date > to) continue;
+      for (const e of d.entries) {
+        if (e.active || e.source || !(e.mobilityMinutes && e.mobilityMinutes > 0)) continue;
+        out.push({ id: e.id, date: d.date, title: e.title, minutes: e.mobilityMinutes });
+      }
+    }
+  }
+  return out.sort((a2, b) => b.date.localeCompare(a2.date));
+}
 
 // src/domain/plannedTodos.ts
 var plannedTodos_exports = {};
@@ -68802,6 +68874,7 @@ __export(recoverySessions_exports, {
   INFO_WEEK: () => INFO_WEEK,
   KINDS: () => KINDS,
   KIND_BY_KEY: () => KIND_BY_KEY,
+  MOBILITY_KIND: () => MOBILITY_KIND,
   NATURE_WEEK_GOAL: () => NATURE_WEEK_GOAL,
   SAUNA_WEEK_GOAL: () => SAUNA_WEEK_GOAL,
   addFavorite: () => addFavorite,
@@ -68824,6 +68897,7 @@ __export(recoverySessions_exports, {
   parseFavorites: () => parseFavorites,
   parseMinSec: () => parseMinSec,
   periodText: () => periodText,
+  recoveryMobility: () => recoveryMobility,
   removeFavorite: () => removeFavorite,
   sessionFromRow: () => sessionFromRow,
   sessionToDraft: () => sessionToDraft,
@@ -69316,6 +69390,119 @@ function applyFavorite(d, f) {
     duration: f.duration
   };
 }
+var MOBILITY_KIND = "mobility";
+function recoveryMobility(sessions2) {
+  return sessions2.filter((s) => s.kind === MOBILITY_KIND && s.durationSeconds > 0).map((s) => ({
+    id: s.id,
+    date: s.date,
+    title: kindLabel(s.kind),
+    minutes: Math.round(s.durationSeconds / 60)
+  }));
+}
+
+// src/domain/recoveryLink.ts
+var recoveryLink_exports = {};
+__export(recoveryLink_exports, {
+  coveredByRecovery: () => coveredByRecovery,
+  draftFromActivity: () => draftFromActivity,
+  normalizeLabel: () => normalizeLabel2,
+  recoveryCategoryOf: () => recoveryCategoryOf,
+  recoveryKindForLabel: () => recoveryKindForLabel,
+  recoveryMet: () => recoveryMet,
+  sessionAsActivity: () => sessionAsActivity,
+  withRecovery: () => withRecovery
+});
+
+// src/data/recovery-kinds.json
+var recovery_kinds_default = {
+  _info: "Recovery-Anwendungen im Verbrauch und als NEAT-Schlagwort (1.0.342). MET grob nach dem Compendium of Physical Activities bzw. der NEAT-Liste (Sauna 1,5, Duschen 2,0, Dehnen 2,3, Liegen 1,0); nur der Teil \xFCber 1 MET z\xE4hlt. Schlagworte klein, Umlaute als ae/oe/ue/ss; das l\xE4ngste passende Schlagwort gewinnt. Gelesen von src/domain/recoveryLink.ts, src-tauri/core/src/repo/energy.rs und dem Handy (pcdomain.js).",
+  kinds: {
+    finnish_sauna: { label: "Finnische Sauna", category: "heat", met: 1.5, keywords: ["sauna", "finnische sauna", "saunagang", "aufguss"] },
+    bio_sauna: { label: "Bio-/Softsauna", category: "heat", met: 1.5, keywords: ["biosauna", "bio-sauna", "bio sauna", "softsauna", "sanarium"] },
+    steam_bath: { label: "Dampfbad", category: "heat", met: 1.5, keywords: ["dampfbad", "dampfsauna", "hamam", "hammam", "steam"] },
+    infrared: { label: "Infrarotkabine", category: "heat", met: 1.5, keywords: ["infrarot", "infrarotkabine", "infrared"] },
+    hot_bath: { label: "Hei\xDFes Bad", category: "heat", met: 1.3, keywords: ["heisses bad", "whirlpool", "badewanne", "hot tub"] },
+    ice_bath: { label: "Eisbad", category: "cold", met: 1.5, keywords: ["eisbad", "eistonne", "ice bath", "cold plunge", "tauchbecken"] },
+    cold_shower: { label: "Kalte Dusche", category: "cold", met: 2, keywords: ["kalte dusche", "kalt duschen", "cold shower"] },
+    cold_swim: { label: "Kaltwasserschwimmen", category: "cold", met: 4, keywords: ["eisschwimmen", "winterschwimmen", "kaltwasserschwimmen", "eisbaden"] },
+    cryo: { label: "K\xE4ltekammer", category: "cold", met: 1.3, keywords: ["kaeltekammer", "kryo", "cryo"] },
+    contrast: { label: "Kontrastbad / -dusche", category: "contrast", met: 1.5, keywords: ["kontrastbad", "kontrastdusche", "wechseldusche", "kneipp"] },
+    slow_breathing: { label: "Langsames Atmen", category: "breath", met: 1, keywords: ["atemuebung", "atemtraining", "breathwork", "wim hof", "box breathing"] },
+    meditation: { label: "Meditation", category: "breath", met: 1, keywords: ["meditation", "meditieren", "achtsamkeit"] },
+    nsdr: { label: "NSDR / Yoga Nidra", category: "breath", met: 1, keywords: ["nsdr", "yoga nidra", "bodyscan", "body scan"] },
+    morning_light: { label: "Morgenlicht", category: "light", met: 1.3, keywords: ["morgenlicht", "tageslicht tanken"] },
+    nature: { label: "Zeit in der Natur", category: "light", met: 1.3, keywords: ["waldbaden", "zeit in der natur"] },
+    massage: { label: "Massage", category: "body", met: 1, keywords: ["massage", "massiert"] },
+    foam_roll: { label: "Faszienrolle", category: "body", met: 2.5, keywords: ["faszienrolle", "blackroll", "foam roll", "faszientraining"] },
+    compression: { label: "Kompression", category: "body", met: 1, keywords: ["kompression", "normatec", "compression"] },
+    physio: { label: "Physiotherapie", category: "body", met: 2, keywords: ["physiotherapie", "physio", "krankengymnastik", "osteopath"] },
+    mobility: { label: "Mobility / Dehnen", category: "body", met: 2.3, keywords: ["mobility", "dehnen", "stretching", "mobilisation", "beweglichkeit"] }
+  }
+};
+
+// src/domain/recoveryLink.ts
+var KINDS2 = recovery_kinds_default.kinds;
+function normalizeLabel2(text3) {
+  return ` ${text3.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/[^a-z0-9-]+/g, " ").trim()} `;
+}
+var recoveryMet = (kind) => KINDS2[kind]?.met ?? 1;
+var recoveryCategoryOf = (kind) => KINDS2[kind]?.category ?? null;
+function recoveryKindForLabel(label) {
+  const text3 = normalizeLabel2(label);
+  let best = null;
+  for (const [kind, info] of Object.entries(KINDS2)) {
+    for (const kw of info.keywords) {
+      if (text3.includes(` ${kw}`) && (!best || kw.length > best.len))
+        best = { kind, category: info.category, len: kw.length };
+    }
+  }
+  return best ? { kind: best.kind, category: best.category } : null;
+}
+function sessionAsActivity(s) {
+  return {
+    id: `recovery:${s.id}`,
+    date: s.date,
+    position: 1e3,
+    label: kindLabel(s.kind),
+    met: recoveryMet(s.kind),
+    metEstimated: false,
+    inSteps: false,
+    minutes: Math.round(s.durationSeconds / 60),
+    startTime: s.startTime,
+    source: "recovery"
+  };
+}
+function withRecovery(activities, sessions2) {
+  const covered = new Set(sessions2.map((s) => `${s.date}|${s.category}`));
+  const own = activities.filter((a2) => {
+    const k = recoveryKindForLabel(a2.label);
+    return !(k && covered.has(`${a2.date}|${k.category}`));
+  });
+  return [...own, ...sessions2.filter((s) => s.durationSeconds > 0).map(sessionAsActivity)];
+}
+function coveredByRecovery(activity2, sessions2) {
+  const k = recoveryKindForLabel(activity2.label);
+  return k !== null && sessions2.some((s) => s.date === activity2.date && s.category === k.category);
+}
+function plusMinutes(start, minutes3) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(start.trim());
+  if (!m || !(minutes3 > 0)) return "";
+  const t = (Number(m[1]) * 60 + Number(m[2]) + Math.round(minutes3)) % 1440;
+  return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+}
+function draftFromActivity(activity2, date) {
+  const k = recoveryKindForLabel(activity2.label);
+  if (!k) return null;
+  const minutes3 = Number(String(activity2.minutes).replace(",", "."));
+  const base = withKind(emptyDraft(date, k.category), k.kind);
+  const start = activity2.start.trim();
+  const end = activity2.end.trim() || plusMinutes(start, minutes3);
+  if (start && end) return { ...base, start, end };
+  return {
+    ...base,
+    duration: Number.isFinite(minutes3) && minutes3 > 0 ? String(Math.round(minutes3)) : ""
+  };
+}
 
 // src/domain/foodCategory.ts
 var foodCategory_exports = {};
@@ -69616,7 +69803,7 @@ function dayTimeline(input) {
       kind: "activity",
       durationMin: a2.minutes,
       title: a2.label,
-      detail: `bis ${minuteClock(start + a2.minutes)} Uhr \xB7 ${a2.minutes} min`
+      detail: `bis ${minuteClock(start + a2.minutes)} Uhr \xB7 ${a2.minutes} min${a2.source === "recovery" ? " \xB7 Recovery" : ""}`
     });
   }
   for (const c of input.caffeine)
@@ -69985,6 +70172,7 @@ export {
   macroGoalRows,
   macroLevel,
   macroTargetsByDate,
+  macroWarning,
   macrosOf,
   magazines_exports as magazines,
   masterclassLinks_exports as masterclassLinks,
@@ -70073,6 +70261,7 @@ export {
   recordHistory_exports as recordHistory,
   recovery_exports as recovery,
   recoveryCockpit_exports as recoveryCockpit,
+  recoveryLink_exports as recoveryLink,
   recoverySessions_exports as recoverySessions,
   referenceGroup,
   reminderKey,

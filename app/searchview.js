@@ -5,6 +5,7 @@
 // Seit 1.201.0 (wie PC 1.0.267): auch Messwerte, Nährstoffe, Supplemente, Substanzen/Medikamente
 // und Maschinen – mit Infokarte (`domain/searchInfo.ts`) und Direktlink zum Eintragen.
 
+import { newGutDraft } from "./microbiome.js";
 import * as D from "./pcdomain.js";
 import * as N from "./nutrition.js";
 import * as SP from "./supplements.js";
@@ -30,13 +31,15 @@ const I = () => D.searchInfo;
 
 const HEALTH_TABS = [
   ["draws", "Blutabnahmen"],
-  ["trend", "Verlauf"],
+  ["trend", "Labor → Verlauf"],
+  ["appointments", "Labor → Termine"],
+  ["import", "Labor → Import"],
+  ["analytes", "Labor → Parameter"],
+  ["report", "Labor → Arztbericht"],
   ["heart", "Heart"],
+  ["microbiome", "Mikrobiom"],
   ["glucose", "Blutzucker"],
-  ["appointments", "Termine"],
-  ["report", "Arztbericht"],
   ["lifetime", "Once in a Lifetime"],
-  ["analytes", "Parameter"],
 ];
 
 let cache = null;
@@ -423,6 +426,13 @@ function openField(id) {
     S.healthTab = "glucose";
     X.go("health");
     return focusLater("#gl-mg");
+  }
+  if (id === "gut") {
+    // Verdauung (1.270.0): Health → Mikrobiom mit neuem Eintrag
+    S.healthTab = "microbiome";
+    S.gutEdit = newGutDraft("digestion");
+    X.go("health");
+    return focusLater("#gf-time");
   }
   if (id === "grip") {
     S.bodyTab = "entry";

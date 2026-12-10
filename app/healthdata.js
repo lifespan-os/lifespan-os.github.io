@@ -35,14 +35,20 @@ export const SPIRO_COLUMNS = [
 ];
 
 const LIMIT = 1e9;
-const TABLES = { analytes: "lab_analyte", draws: "lab_draw", results: "lab_result", lifetime: "lifetime_record", spiro: "spiro_test" };
-const COLUMNS = { analytes: ANALYTE_COLUMNS, draws: DRAW_COLUMNS, results: RESULT_COLUMNS, lifetime: LIFETIME_COLUMNS, spiro: SPIRO_COLUMNS };
+/** Verdauungstagebuch und Stuhltests (1.270.0, wie PC 1.0.334, Schema 107) */
+export const GUT_COLUMNS = [
+  "id", "date", "time", "kind", "bristol", "bloating", "pain", "urgency", "incomplete", "antibiotics", "lab",
+  "notes", "file_name", "created_at", "updated_at",
+];
+
+const TABLES = { analytes: "lab_analyte", draws: "lab_draw", results: "lab_result", lifetime: "lifetime_record", spiro: "spiro_test", gut: "gut_log" };
+const COLUMNS = { analytes: ANALYTE_COLUMNS, draws: DRAW_COLUMNS, results: RESULT_COLUMNS, lifetime: LIFETIME_COLUMNS, spiro: SPIRO_COLUMNS, gut: GUT_COLUMNS };
 
 export const CATEGORIES = ["hormone", "blood", "lipid", "glucose", "liver", "kidney", "thyroid", "inflammation", "vitamin", "electrolyte", "other"];
 export const MEASURANDS = ["testosterone", "estradiol", "progesterone", "hcg", "dheaS", "gh", "ft4", "ft3"];
 
 export function emptyHealthLocal() {
-  return { analytes: {}, draws: {}, results: {}, lifetime: {}, spiro: {}, deleted: {} };
+  return { analytes: {}, draws: {}, results: {}, lifetime: {}, spiro: {}, gut: {}, deleted: {} };
 }
 
 export function healthState(saved) {
@@ -395,6 +401,74 @@ export function setSpiroFile(catalog, local, id, name, now = new Date()) {
 
 export function deleteSpiro(catalog, local, id, now = new Date()) {
   remove(catalog, local, "spiro", id, now.toISOString());
+}
+
+// ------------------------------------------------------------------ Mikrobiom: Verdauungstagebuch (wie repo/gut.rs)
+
+const flag01 = (v) => v === true || v === 1 || v === "1";
+
+/** Einträge wie `gut_list` (neueste zuerst), Felder wie am PC (camelCase). */
+export function gutOf(catalog, local) {
+  return merged(catalog, local, "gut")
+    .map((r) => ({
+      id: r.id,
+      date: r.date,
+      time: r.time,
+      kind: r.kind === "stool_test" ? "stool_test" : "digestion",
+      bristol: r.bristol ?? null,
+      bloating: r.bloating ?? null,
+      pain: flag01(r.pain),
+      urgency: flag01(r.urgency),
+      incomplete: flag01(r.incomplete),
+      antibiotics: flag01(r.antibiotics),
+      lab: r.lab ?? null,
+      notes: r.notes ?? null,
+      fileName: r.file_name ?? null,
+      createdAt: r.created_at,
+      updatedAt: r.updated_at,
+    }))
+    .sort((a, b) => b.date.localeCompare(a.date) || b.time.localeCompare(a.time) || String(b.createdAt).localeCompare(String(a.createdAt)));
+}
+
+/** Speichern wie `gut::save` (Eingabe wie GutEntryInput, Prüfung wie gutInputErrors). Rückgabe: ID. */
+export function saveGut(catalog, local, input, { uuid, now = new Date() }) {
+  const errors = D.microbiome.gutInputErrors(input);
+  const first = Object.entries(errors)[0];
+  if (first) throw fieldError(first[0], first[1]);
+  const old = input.id ? merged(catalog, local, "gut").find((r) => r.id === input.id) : null;
+  if (input.id && !old) throw new Error("Diesen Eintrag gibt es nicht mehr.");
+  const iso = now.toISOString();
+  const text = (v) => (v === null || v === undefined || String(v).trim() === "" ? null : String(v).trim());
+  const row = {
+    id: old ? old.id : uuid(),
+    date: input.date,
+    time: input.time,
+    kind: input.kind,
+    bristol: input.bristol,
+    bloating: input.bloating,
+    pain: input.pain ? 1 : 0,
+    urgency: input.urgency ? 1 : 0,
+    incomplete: input.incomplete ? 1 : 0,
+    antibiotics: input.antibiotics ? 1 : 0,
+    lab: text(input.lab),
+    notes: text(input.notes),
+    file_name: old?.file_name ?? null,
+    created_at: old ? old.created_at : iso,
+    updated_at: iso,
+  };
+  put(local, "gut", row);
+  return row.id;
+}
+
+/** Dateiname des Stuhltest-Befunds (die Datei liegt am Handy im Gerätespeicher bzw. am PC unter Befunde\Darm). */
+export function setGutFile(catalog, local, id, name, now = new Date()) {
+  const old = merged(catalog, local, "gut").find((r) => r.id === id);
+  if (!old) throw new Error("Diesen Eintrag gibt es nicht mehr.");
+  put(local, "gut", { ...old, file_name: name, updated_at: now.toISOString() });
+}
+
+export function deleteGut(catalog, local, id, now = new Date()) {
+  remove(catalog, local, "gut", id, now.toISOString());
 }
 
 // ------------------------------------------------------------------ Parameter pflegen (wie lab.rs)

@@ -40,6 +40,7 @@ import { healthActions } from "./health.js";
 import { longevityActions } from "./longevityview.js";
 import { functionGuideActions } from "./functionguide.js";
 import { spiroActions } from "./spiroview.js";
+import { microbiomeActions } from "./microbiome.js";
 import { protocolsActions } from "./protocolsview.js";
 import { superActions } from "./super.js";
 import { ackHrtAlarms } from "./openitems.js";
@@ -115,6 +116,7 @@ export const actions = {
   ...longevityActions,
   ...functionGuideActions,
   ...spiroActions,
+  ...microbiomeActions,
   ...protocolsActions,
   ...superActions,
   ...bodyActions,

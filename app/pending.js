@@ -19,7 +19,7 @@ export const SOURCES = [
   { store: "train", area: "training", nested: true },
   { store: "water", area: "nutrition", maps: { rows: "water_intake" }, delTable: "water_intake" },
   { store: "body", area: "body", maps: { entries: "body_measurement" } },
-  { store: "health", area: "health", maps: { analytes: "lab_analyte", draws: "lab_draw", results: "lab_result", lifetime: "lifetime_record", spiro: "spiro_test" } },
+  { store: "health", area: "health", maps: { analytes: "lab_analyte", draws: "lab_draw", results: "lab_result", lifetime: "lifetime_record", spiro: "spiro_test", gut: "gut_log" } },
   { store: "super", area: "superhuman", maps: { entries: "hrt_entry", products: "hrt_product", substances: "protocol_substance", protocol: "protocol_entry", cycle: "cycle_day" } },
   { store: "goals", area: "settings", maps: { rows: "daily_goal" }, delTable: "daily_goal" },
   { store: "supp", area: "nutrition", maps: { intakes: "supplement_intake", items: "supplement_intake_item" } },
@@ -70,6 +70,7 @@ export const TABLE_LABELS = {
   lab_result: "Laborwert",
   lifetime_record: "Once in a Lifetime",
   spiro_test: "Spiroergometrie",
+  gut_log: "Verdauungstagebuch",
   hrt_entry: "HRT-Eintrag",
   hrt_product: "HRT-Präparat",
   protocol_substance: "Substanz",
@@ -406,6 +407,10 @@ export function editTarget(table, row) {
       return { view: "health", set: { healthTab: "analytes" }, act: "an-edit", arg: id };
     case "lifetime_record":
       return { view: "health", set: { healthTab: "lifetime" }, act: "life-edit", arg: id };
+    case "cycle_day":
+      return { view: "health", set: { healthTab: "cycle" } };
+    case "gut_log":
+      return { view: "health", set: { healthTab: "microbiome" }, act: "gut-edit", arg: id };
     case "hrt_entry":
       return { view: "super", set: { superTab: "hrt" }, act: "hrt-edit", arg: id };
     case "hrt_product":

@@ -212,12 +212,14 @@ export function completingNotes(current, fromFile) {
   if (!fromFile) return null;
   const cur = current ?? "";
   const add = [];
-  for (const marker of ["Quelle: http", "Aminosäuren laut Produktseite"]) {
+  // seit 1.270.0 auch „Zutaten (typische Zusammensetzung …): …“ der Küchengewürz-Mischungen (wie PC 1.0.334)
+  for (const marker of ["Quelle: http", "Aminosäuren laut Produktseite", "Zutaten (typische Zusammensetzung"]) {
     const start = fromFile.indexOf(marker);
     if (start < 0) continue;
     const rest = fromFile.slice(start);
-    const i = rest.indexOf(").");
-    const sentence = (i >= 0 ? rest.slice(0, i + 2) : rest).trim();
+    const zut = marker.startsWith("Zutaten");
+    const i = zut ? rest.indexOf(". ") : rest.indexOf(").");
+    const sentence = (i >= 0 ? rest.slice(0, i + (zut ? 1 : 2)) : rest).trim();
     const key = marker.startsWith("Quelle") ? (sentence.split(/\s+/)[1] ?? sentence) : marker;
     if (!cur.includes(key)) add.push(sentence);
   }

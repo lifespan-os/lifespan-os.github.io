@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Superhuman → Zyklus (1.213.0, wie PC 1.0.280 `CycleTab.tsx`): Heute (Zyklustag,
+// LIFESPAN OS Mobil – Health → Zyklus (1.213.0 unter Superhuman, seit 1.270.0 unter Health; wie PC 1.0.280/1.0.334 `CycleTab.tsx`): Heute (Zyklustag,
 // Phase, nächste Periode, fruchtbares Fenster, Verhütung), Tag erfassen (Blutung, Produkte, Schmerz,
 // Symptome, Befinden, Basaltemperatur, Schleim, Tests, Notiz), Kalender, Auffälligkeiten (FIGO), Zyklen,
 // Verknüpfungen je Phase, Labor mit Zyklustag, Medikamente im Zyklus und das Profil (Verhütung,
@@ -276,7 +276,7 @@ function labsCard(c) {
             .join("")}</ul>`
         : `<p class="muted">Keine Hormon- oder Eisenwerte im letzten Jahr (Health → Blutabnahmen).</p>`
     }</section>
-    <section class="card"><div class="wo-head"><h3>Medikamente im Zyklus</h3><button class="linkbtn" data-act="sh-tab" data-arg="log">Eintragen</button></div>
+    <section class="card"><div class="wo-head"><h3>Medikamente im Zyklus</h3><button class="linkbtn" data-go="super">Eintragen</button></div>
     ${
       meds.length
         ? `<ul class="cycle-labs">${meds

@@ -129,6 +129,11 @@ test("Neue Paketversion ergänzt fehlende Werte, Aminosäuren, Quelle (1.165.0, 
   assert.equal(food.foods[id].row.fiber_g, 4);
   assert.equal(food.foods[id].sent, false);
   assert.equal(V.completingNotes("x https://example.org/riegel", "Quelle: https://example.org/riegel (Stand 1.1.2026)."), null);
+  // Zutaten der Küchengewürz-Mischungen (1.270.0)
+  const mix = "Gewürzmischungen. Zutaten (typische Zusammensetzung, kann je nach Hersteller abweichen): Kreuzkümmel, Zimt. Nährwerte nicht bekannt.";
+  const added = V.completingNotes("Gewürzmischungen. Nährwerte nicht bekannt.", mix);
+  assert.ok(added.endsWith("abweichen): Kreuzkümmel, Zimt."));
+  assert.equal(V.completingNotes(added, mix), null);
 });
 
 test("Aminosäuren im Lebensmittel-Formular und in Paketzeilen (Schema 81)", () => {

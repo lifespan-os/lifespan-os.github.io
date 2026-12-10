@@ -45,6 +45,7 @@ import * as TD from "./todosdata.js";
 import { healthChange, healthInput, initHealth, viewHealth, viewLabEdit } from "./health.js";
 import { initLongevity } from "./longevityview.js";
 import { initSpiro, spiroChange } from "./spiroview.js";
+import { initMicrobiome, microbiomeChange } from "./microbiome.js";
 import { initProtocols, protocolsChange } from "./protocolsview.js";
 import * as HD from "./healthdata.js";
 import { initSuper, superChange, superInput, viewHrtEdit, viewProtocolEdit, viewSubstanceEdit, viewSuper } from "./super.js";
@@ -373,6 +374,7 @@ app.addEventListener("change", async (ev) => {
   if (icoachChange(el)) return;
   if (healthChange(el)) return;
   if (spiroChange(el)) return;
+  if (microbiomeChange(el)) return;
   if (superChange(el)) return;
   if (GY.gymsChange(el)) return;
   if (stageChange(el)) return;
@@ -512,6 +514,7 @@ const moduleCtx = {
 initBody(moduleCtx);
 initLongevity(moduleCtx);
 initSpiro(moduleCtx);
+initMicrobiome(moduleCtx);
 initProtocols(moduleCtx);
 
 GY.initGyms(moduleCtx);

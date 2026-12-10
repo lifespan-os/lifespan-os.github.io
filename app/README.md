@@ -2387,7 +2387,7 @@ Wie PC 1.0.177 (Wünsche des Nutzers vom 22.11.2026):
 
 ## Version 1.175.0 (27.11.2026): Blutwerte und Zufuhr
 
-- Health → Verlauf: Karte „Blutwerte und Zufuhr“ (`health.js` `labIntakeHtml`, Aktion `lab-intake`, wie PC 1.0.240):
+- Health → Labor → Verlauf: Karte „Blutwerte und Zufuhr“ (`health.js` `labIntakeHtml`, Aktion `lab-intake`, wie PC 1.0.240):
   je Abnahme Vitamin D, B12, Folsäure, Ferritin/Eisen, Zink, Magnesium, Natrium, Kalium, Calcium neben der Ø Zufuhr der
   90 Tage davor (`pcdomain.labNutrition`, Tageswerte `diary.dayIntakeValues`).
 - `core.js` `MOBILE_VERSION` 1.175.0, `sw.js` `lifespan-mobil-1.175.0`; `pcdomain.js`/`app.bundle.js` neu gebaut.
@@ -2937,7 +2937,7 @@ Diagramme und Zusatzreiter. Regeln für PC und Handy in `src/domain/appMode.ts` 
   neu Taille, Taille/Größe, Blutdruck, HbA1c, Nüchternglukose, hs-CRP, ApoB, LDL, Lp(a), Triglyceride) und
   „Phänotypisches Alter (PhenoAge)“ nach Levine 2018 (`longevityview.js` `areasHtml`, `phenoHtml`; Rechnung
   `pcdomain.js` `longevityAreas`, `phenoAge`). Ampel und Einordnung nur mit Einwilligung.
-- Health → Parameter: Vorgabebereiche für Omega-3-Index, Albumin, Lymphozyten (%), MCV, RDW, AP und Homocystein mit
+- Health → Labor → Parameter: Vorgabebereiche für Omega-3-Index, Albumin, Lymphozyten (%), MCV, RDW, AP und Homocystein mit
   genannter Quelle (Zentrallabor MHH bzw. Harris & von Schacky); Feld heißt jetzt „Vorgabebereich“.
 - Maschinendatenbank (Meldung des Nutzers mit Video 02.12.2026): „Weitere anzeigen“ funktioniert wieder (die Aktion
   hieß wie der Knopf „Anderes Training, Cardio oder nachtragen“ – `train-more` – und wurde überdeckt; jetzt
@@ -3075,7 +3075,7 @@ in zu schmalen Spalten. 105 Ansichten auf 320, 390 und 430 px: 12 Funde, alle be
 
 ## Version 1.204.0 (01.12.2026): Blutwerte und Zufuhr im Verlauf (wie PC 1.0.271)
 
-Plan „Auswertungs-Lücken“ Schritt 2: Health → Verlauf → „Blutwerte und Zufuhr“ zeigt je Blutwert bis zu 10
+Plan „Auswertungs-Lücken“ Schritt 2: Health → Labor → Verlauf → „Blutwerte und Zufuhr“ zeigt je Blutwert bis zu 10
 Abnahmen mit Diagramm (Blutwert, darunter Ø Zufuhr der 90 Tage davor, wenn erfasst), Veränderung seit der ersten
 Abnahme und einer schmalen Tabelle (Wert fett, Zufuhr und erfasste Tage darunter). Neu verknüpft: Omega-3-Index ↔
 EPA + DHA, auch für einen selbst angelegten Parameter dieses Namens (`labIntakeCourse`, `linkFor` aus pcdomain
@@ -3742,6 +3742,23 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
 - Alle sichtbaren Texte nennen die sieben Bände „Ultima Edition“: Kopf in iCoach.me (`icoach.js`), Buch-Verweis am
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
+
+## Version 1.270.0 (10.12.2026): Health mit Labor, Mikrobiom und Zyklus (wie PC 1.0.334)
+
+- Health in Gruppen wie am PC (`health.js` `HEALTH_GROUPS`, `healthNav`): Blutabnahmen · Labor (Unterreiter Verlauf,
+  Termine, Import, Parameter, Arztbericht; zuletzt gewählter bleibt gemerkt) · Heart · Mikrobiom · Blutzucker ·
+  Zyklus · Once in a Lifetime. Die Kennungen der Unterreiter bleiben (`S.healthTab`).
+- `microbiome.js` (neu): Health → Mikrobiom nach Vorschlag A („Score-Cockpit“) – Darm-Score aus
+  `D.microbiome.gutWeek` (Tage aus `pcdb.mealDay`, Rubrik und Zutaten aus der Lebensmitteldatenbank, Alkohol aus
+  `alcoholdata.js`), Pflanzen der Woche, „Neu ausprobieren“, Monats-Heatmap (`gutMonth`), Verdauungstagebuch mit
+  Bristol-Bildern (`bristolIcon`) und Stuhltests (Befund im Gerätespeicher `gutFile:<id>`), Tabelle der Bausteine,
+  Punkte je Gewürz (`ui.microbiome_spice`, im Abgleich).
+- `healthdata.js`: Tabelle `gut_log` (`gutOf`, `saveGut`, `setGutFile`, `deleteGut`), geht mit „An den PC senden“
+  (PC-Schema 107, `core.TABLE_SINCE`).
+- „+“ → **Verdauung** (`nav.QUICK`, `navshell.quickGo`) und Suche „Verdauung“ öffnen einen neuen Eintrag.
+- Zyklus von Superhuman nach Health verschoben (`cycle.js` unverändert, Daten weiter in `superdata.js`).
+- `vendor.completingNotes` ergänzt bei installierten Paketen die „Zutaten (typische Zusammensetzung …)“ der
+  Küchengewürz-Mischungen (Paket „Küchengewürze“ 2026.12.09.2).
 
 ## Version 1.269.0 (09.12.2026): Settings nach Vorschlag A, Tag im Überblick, Wasser-Erinnerung (wie PC 1.0.333)
 

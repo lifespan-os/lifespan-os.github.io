@@ -1680,6 +1680,7 @@ details.ov-card:not([open]) { padding-bottom: 12px; }
 /* Wirkstoffrechner: Name über die ganze Breite, darunter Konzentration und Entfernen */
 .calc-row { grid-template-columns: minmax(0, 1fr) auto; }
 .calc-row > .field:first-child { grid-column: 1 / -1; }
+.calc-row > .btn.sm { min-height: 48px; min-width: 48px; } /* gleich hoch wie das Feld daneben (Layout-Prüfung 1.270.0) */
 
 /* Breite Tabellen: erste Spalte (Name) bleibt beim seitlichen Wischen stehen und darf umbrechen */
 .table-scroll .data-table th:first-child, .table-scroll .data-table td:first-child {
@@ -4533,3 +4534,92 @@ html[data-theme="dark"] { --k-sleep: #a39be3; --k-meal: #e0a54a; --k-workout: #7
 .set-meal-extra .field { flex: 1; }
 .qfs-ctl { display: flex; align-items: center; gap: 10px; }
 .qfs-ctl select { flex: 1; min-width: 0; }
+
+/* Health → Mikrobiom (1.270.0, wie PC 1.0.334, microbiome.js) – Vorschlag A „Score-Cockpit“ */
+.gut-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 8px; }
+.gut-tools .btn { width: auto; }
+.gut-datenav { display: inline-flex; align-items: center; gap: 6px; }
+.gut-datenav input[type="date"] { width: auto; }
+.gut-datenav > .btn, .gut-datenav > input { box-sizing: border-box; height: 40px; min-height: 40px; }
+.gut-hero__ring { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 10px 0; text-align: center; }
+.gut-hero__ring p { margin: 0; }
+.gut-ring { position: relative; width: 150px; height: 150px; }
+.gut-ring svg { width: 100%; height: 100%; }
+.gut-ring__track { fill: none; stroke: var(--c-sunken); stroke-width: 14; }
+.gut-ring__value { fill: none; stroke-width: 14; stroke-linecap: round; stroke: var(--c-success); }
+.gut-ring__value.is-mid { stroke: var(--orange); }
+.gut-ring__value.is-low { stroke: var(--c-danger); }
+.gut-ring__label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.gut-ring__label strong { font-family: var(--display); font-size: 2.8rem; line-height: 1; }
+.gut-ring__label span { color: var(--muted); font-size: .75rem; font-weight: 600; }
+.gut-delta { display: inline-block; padding: 0 6px; border-radius: 99px; font-weight: 700; }
+.gut-delta.is-up { color: var(--c-success); background: color-mix(in srgb, var(--c-success) 14%, var(--surface)); }
+.gut-delta.is-down { color: var(--c-danger); background: color-mix(in srgb, var(--c-danger) 12%, var(--surface)); }
+.gut-parts { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.gut-part { min-width: 0; }
+.gut-part.is-off { opacity: .6; }
+.gut-part__head { display: flex; justify-content: space-between; gap: 6px; font-size: .8rem; }
+.gut-part__head span { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gut-part__sub { margin: 3px 0 0; color: var(--muted); font-size: .72rem; }
+.gut-part--marker { grid-column: 1 / -1; }
+.gut-bar { height: 7px; margin-top: 3px; border-radius: 99px; background: var(--c-sunken); overflow: hidden; }
+.gut-bar span { display: block; height: 100%; border-radius: inherit; background: var(--c-success); }
+.gut-bar .gut-bar--fruit { background: var(--c-danger); }
+.gut-bar .gut-bar--grain { background: var(--c-carbs); }
+.gut-bar .gut-bar--nut { background: var(--c-protein); }
+.gut-bar .gut-bar--herb { background: var(--c-water); }
+.gut-group + .gut-group { margin-top: 10px; }
+.gut-group__title { margin: 0 0 4px; font-size: .84rem; font-weight: 700; }
+.gut-c--veg { color: var(--c-success); }
+.gut-c--fruit { color: var(--c-danger); }
+.gut-c--legume { color: var(--c-carbs); }
+.gut-c--grain { color: var(--c-fat); }
+.gut-c--nut { color: var(--c-protein); }
+.gut-c--herb { color: var(--c-water); }
+.gut-chips { display: flex; flex-wrap: wrap; gap: 5px 6px; margin: 0; padding: 0; list-style: none; }
+.gut-chip { --gut-chip: var(--muted); padding: 2px 9px; border: 1px solid color-mix(in srgb, var(--gut-chip) 45%, var(--surface)); border-radius: 99px; background: color-mix(in srgb, var(--gut-chip) 9%, var(--surface)); font-size: .78rem; }
+.gut-chip--veg { --gut-chip: var(--c-success); }
+.gut-chip--fruit { --gut-chip: var(--c-danger); }
+.gut-chip--legume { --gut-chip: var(--c-carbs); }
+.gut-chip--grain { --gut-chip: var(--c-fat); }
+.gut-chip--nut { --gut-chip: var(--c-protein); }
+.gut-chip--herb { --gut-chip: var(--c-water); }
+.gut-chip--try { --gut-chip: var(--orange); }
+.gut-chip.is-new { border-width: 2px; border-color: var(--c-success); font-weight: 700; }
+.gut-chip__w { color: var(--muted); }
+.gut-heat { width: 100%; max-width: 340px; table-layout: fixed; border-collapse: separate; border-spacing: 3px; margin: 8px auto; font-size: .72rem; }
+.gut-heat thead th:first-child { width: 34px; }
+.gut-heat th { color: var(--muted); font-weight: 600; text-align: center; }
+.gut-heat tbody th { padding-right: 2px; text-align: right; }
+.gut-heat td { height: 30px; padding: 0; }
+.gut-heat__cell { display: flex; align-items: center; justify-content: center; width: 100%; height: 30px; border-radius: 6px; background: var(--c-sunken); font-variant-numeric: tabular-nums; }
+.gut-heat__cell.is-l0 { color: var(--muted); }
+.gut-heat__cell.is-l1 { background: color-mix(in srgb, var(--c-success) 22%, var(--surface)); }
+.gut-heat__cell.is-l2 { background: color-mix(in srgb, var(--c-success) 42%, var(--surface)); }
+.gut-heat__cell.is-l3 { background: color-mix(in srgb, var(--c-success) 68%, var(--surface)); color: var(--surface); }
+.gut-heat__cell.is-l4 { background: var(--c-success); color: var(--surface); }
+.gut-form { display: flex; flex-direction: column; gap: 10px; margin: 10px 0; padding: 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); }
+.gut-form__row { display: flex; flex-wrap: wrap; gap: 8px 12px; }
+.gut-form__row .field { flex: 1 1 130px; }
+.gut-form__checks { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.gut-form__checks .field-label { flex-basis: 100%; margin: 0; }
+.gut-check { display: inline-flex; align-items: center; gap: 5px; font-size: .86rem; }
+.gut-bristol { margin: 0; padding: 0; border: 0; }
+.gut-bristol legend { margin-bottom: 4px; font-size: .84rem; font-weight: 600; }
+.gut-bristol__list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.gut-bristol__btn { display: flex; flex-direction: column; align-items: center; gap: 1px; min-height: 0; padding: 6px 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--fg); font-size: .68rem; text-align: center; }
+.gut-bristol__btn.is-active { border-color: var(--c-success); background: color-mix(in srgb, var(--c-success) 12%, var(--surface)); box-shadow: 0 0 0 1px var(--c-success); }
+.gut-bristol__img { color: var(--c-fat); line-height: 0; }
+.gut-bristol__type { font-weight: 700; }
+.gut-bristol__label { color: var(--muted); }
+.gut-entries { display: flex; flex-direction: column; margin: 8px 0 0; padding: 0; list-style: none; }
+.gut-entry { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.gut-entry__main { display: flex; flex-direction: column; gap: 1px; min-width: 0; font-size: .86rem; }
+.gut-entry__form { font-size: .84rem; }
+.gut-entry.is-flag .gut-entry__form { color: var(--orange-text); }
+.gut-entry__act { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.gut-diary__sub { margin: 14px 0 4px; font-size: .86rem; }
+.gut-table td { vertical-align: top; }
+.gut-table__sum td { font-weight: 700; }
+.gut-spice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-top: 10px; font-size: .84rem; }
+.gut-score-table .table-scroll .data-table td { white-space: normal; }

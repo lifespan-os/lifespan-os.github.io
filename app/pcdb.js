@@ -107,7 +107,7 @@ export const KEEP_TABLES = [
   "glucose_reading",
   // seit 1.49.0 (Schema 62): Insights → Weekly Reports
   "weekly_report",
-  // seit 1.54.0 (Schema 63/64): Insights → Ziele, Health → Termine, Nutrition → Planen
+  // seit 1.54.0 (Schema 63/64): Insights → Ziele, Health → Labor → Termine, Nutrition → Planen
   "goal",
   "appointment",
   "meal_plan_entry",
@@ -120,6 +120,8 @@ export const KEEP_TABLES = [
   "cycle_day",
   // Spiroergometrie (1.262.0, wie PC 1.0.325)
   "spiro_test",
+  // Verdauungstagebuch und Stuhltests (1.270.0, wie PC 1.0.334)
+  "gut_log",
 ];
 
 /** Einstellungen, die die Ansichten brauchen (keine Strichcodes). */

@@ -56,6 +56,8 @@ export const SYNC_KEYS = [
   "ui.quick_fill",
   // Alkohol-Verlauf: Abbau je Stunde (1.266.0, wie PC 1.0.329)
   "ui.alcohol",
+  // Health → Mikrobiom: Punkte je Kraut/Gewürz (1.270.0, wie PC 1.0.334)
+  "ui.microbiome_spice",
   // Checklisten → To-dos: geplante Trainings von Hand abgehakt (wie PC 1.0.324)
   "ui.training_checked",
   // Körperkarte „Individuell“: Zielwerte je Muskel (1.99.0)
@@ -202,6 +204,7 @@ export function settingLabel(key) {
   if (key === "ui.cardio_muscles") return "Cardio in der Körperkarte";
   if (key === "ui.heart_discipline") return "Herzfrequenz je Disziplin";
   if (key === "ui.alcohol_free") return "Alkoholfrei";
+  if (key === "ui.microbiome_spice") return "Mikrobiom: Punkte je Gewürz";
   if (key === "ui.training_checked") return "Geplante Trainings (abgehakt)";
   if (key === "ui.week_goals") return "Wochenziele";
   if (key === "ui.main_goals") return "Hauptziele";

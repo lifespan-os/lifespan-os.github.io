@@ -105,11 +105,11 @@
    "key": "kuechengewuerze",
    "manufacturer": "Küchengewürze",
    "title": "Küchengewürze – Gewürze, Kräuter, Gewürzmischungen, Würzmittel",
-   "version": "2026.12.09",
+   "version": "2026.12.09.2",
    "file": "Gewuerze.json",
    "foods": 156,
    "supplements": 0,
-   "bytes": 93108
+   "bytes": 96451
   },
   {
    "key": "lidl-backwaren",

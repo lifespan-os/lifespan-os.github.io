@@ -6,6 +6,7 @@ import * as N from "./nutrition.js";
 import { bodyOpenEntry } from "./body.js";
 import { drawerHtml, QUICK, quickSheetHtml, SECTIONS, setPrimeHidden, tabbarHtml } from "./nav.js";
 import { oneInputHtml, oneInputInput } from "./oneinput.js";
+import { newGutDraft } from "./microbiome.js";
 import { today as todayIso } from "./diary.js";
 import * as DP from "./devprefs.js";
 import { app, esc, go, render, S } from "./appbase.js";
@@ -116,6 +117,14 @@ export function quickGo(id) {
     return go("training");
   }
   if (id === "body") return bodyOpenEntry(null);
+  if (id === "gut") {
+    // Verdauung (1.270.0): Health → Mikrobiom mit offenem Eintrag
+    S.healthTab = "microbiome";
+    S.gutEdit = newGutDraft("digestion");
+    go("health");
+    scrollToWhenReady("gut-form");
+    return;
+  }
   if (id === "caffeine") S.icTab = "widgets";
   if (id === "todo") {
     // To-do (1.145.0): Checklisten mit der To-do-Liste oben, Feld „Neue Aufgabe“ im Blick

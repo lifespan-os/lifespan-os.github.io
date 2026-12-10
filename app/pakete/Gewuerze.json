@@ -5,7 +5,7 @@
   "key": "kuechengewuerze",
   "manufacturer": "Küchengewürze",
   "title": "Küchengewürze – Gewürze, Kräuter, Gewürzmischungen, Würzmittel",
-  "version": "2026.12.09",
+  "version": "2026.12.09.2",
   "source": "https://de.wikipedia.org/wiki/Liste_der_K%C3%BCchengew%C3%BCrze",
   "description": "Gesamtliste der Küchengewürze aus Wikipedia und terzaluna.com (Stand 09.12.2026) ohne Doppelte, mit Rubrik. Nährwerte nur, wo der BLS 4.0 sie kennt; sonst ohne Nährwerte."
  },
@@ -2325,7 +2325,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Gewürzmischungen. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Terzaluna), Stand 09.12.2026.",
+   "notes": "Gewürzmischungen. Zutaten (typische Zusammensetzung, kann je nach Hersteller abweichen): schwarzer Pfeffer, Paprikapulver, Kreuzkümmel, Koriander, Zimt, Gewürznelken, Kardamom, Muskatnuss. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Terzaluna), Stand 09.12.2026.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -2344,7 +2344,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Gewürzmischungen. Auch: Berberé. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Wikipedia und Terzaluna), Stand 09.12.2026.",
+   "notes": "Gewürzmischungen. Zutaten (typische Zusammensetzung, kann je nach Hersteller abweichen): Chili, Paprikapulver, Bockshornklee, Ingwer, Koriander, Kardamom, Gewürznelken, schwarzer Pfeffer, Zimt, Piment. Auch: Berberé. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Wikipedia und Terzaluna), Stand 09.12.2026.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -2363,7 +2363,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Gewürzmischungen. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Terzaluna), Stand 09.12.2026.",
+   "notes": "Gewürzmischungen. Zutaten (typische Zusammensetzung, kann je nach Hersteller abweichen): Paprikapulver, Knoblauch, Zwiebel, Cayennepfeffer, schwarzer Pfeffer, Thymian, Oregano. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Terzaluna), Stand 09.12.2026.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -2382,7 +2382,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Gewürzmischungen. Auch: Chili. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Wikipedia), Stand 09.12.2026.",
+   "notes": "Gewürzmischungen. Zutaten (typische Zusammensetzung, kann je nach Hersteller abweichen): Chili, Kreuzkümmel, Oregano, Knoblauch, Paprikapulver. Auch: Chili. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Wikipedia), Stand 09.12.2026.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -2401,7 +2401,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Gewürzmischungen. Auch: Creola. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Terzaluna), Stand 09.12.2026.",
+   "notes": "Gewürzmischungen. Zutaten (typische Zusammensetzung, kann je nach Hersteller abweichen): Paprikapulver, Knoblauch, Zwiebel, Cayennepfeffer, Thymian, Oregano, Basilikum, schwarzer Pfeffer. Auch: Creola. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Terzaluna), Stand 09.12.2026.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -2420,7 +2420,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Gewürzmischungen. Auch: Curry. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Wikipedia und Terzaluna), Stand 09.12.2026.",
+   "notes": "Gewürzmischungen. Zutaten (typische Zusammensetzung, kann je nach Hersteller abweichen): Kurkuma, Koriander, Kreuzkümmel, Bockshornklee, Ingwer, Chili, schwarzer Pfeffer, Senfsaat, Zimt. Auch: Curry. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Wikipedia und Terzaluna), Stand 09.12.2026.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -2439,7 +2439,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Gewürzmischungen. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Terzaluna), Stand 09.12.2026.",
+   "notes": "Gewürzmischungen. Zutaten (typische Zusammensetzung, kann je nach Hersteller abweichen): Haselnüsse, Sesam, Koriander, Kreuzkümmel, schwarzer Pfeffer, Salz. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Terzaluna), Stand 09.12.2026.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -2458,7 +2458,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Gewürzmischungen. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Wikipedia), Stand 09.12.2026.",
+   "notes": "Gewürzmischungen. Zutaten (typische Zusammensetzung, kann je nach Hersteller abweichen): Senfsaat, Dill, Lorbeer, Piment, Wacholder, Koriander, schwarzer Pfeffer. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Wikipedia), Stand 09.12.2026.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -2477,7 +2477,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Gewürzmischungen. Auch: Herbes fines. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Wikipedia), Stand 09.12.2026.",
+   "notes": "Gewürzmischungen. Zutaten (typische Zusammensetzung, kann je nach Hersteller abweichen): Petersilie, Schnittlauch, Kerbel, Estragon. Auch: Herbes fines. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Wikipedia), Stand 09.12.2026.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -2496,7 +2496,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Gewürzmischungen. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Wikipedia und Terzaluna), Stand 09.12.2026.",
+   "notes": "Gewürzmischungen. Zutaten (typische Zusammensetzung, kann je nach Hersteller abweichen): Kreuzkümmel, Koriander, Kardamom, schwarzer Pfeffer, Zimt, Gewürznelken, Muskatnuss. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Wikipedia und Terzaluna), Stand 09.12.2026.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -2515,7 +2515,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Gewürzmischungen. Auch: Gomashio. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Wikipedia), Stand 09.12.2026.",
+   "notes": "Gewürzmischungen. Zutaten (typische Zusammensetzung, kann je nach Hersteller abweichen): Sesam, Salz. Auch: Gomashio. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Wikipedia), Stand 09.12.2026.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -2534,7 +2534,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Gewürzmischungen. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Terzaluna), Stand 09.12.2026.",
+   "notes": "Gewürzmischungen. Zutaten (typische Zusammensetzung, kann je nach Hersteller abweichen): Szechuanpfeffer, Salz. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Terzaluna), Stand 09.12.2026.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -2553,7 +2553,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Gewürzmischungen. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Terzaluna), Stand 09.12.2026.",
+   "notes": "Gewürzmischungen. Zutaten (typische Zusammensetzung, kann je nach Hersteller abweichen): Kardamom, Zimt, Gewürznelken, Piment, schwarzer Pfeffer, Lorbeer, getrocknete Limette, Muskatnuss. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Terzaluna), Stand 09.12.2026.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -2572,7 +2572,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Gewürzmischungen. Auch: Mala. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Terzaluna), Stand 09.12.2026.",
+   "notes": "Gewürzmischungen. Zutaten (typische Zusammensetzung, kann je nach Hersteller abweichen): Szechuanpfeffer, Chili. Auch: Mala. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Terzaluna), Stand 09.12.2026.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -2591,7 +2591,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Gewürzmischungen. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Terzaluna), Stand 09.12.2026.",
+   "notes": "Gewürzmischungen. Zutaten (typische Zusammensetzung, kann je nach Hersteller abweichen): Chili, Kardamom, Gewürznelken, Salz. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Terzaluna), Stand 09.12.2026.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -2610,7 +2610,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Gewürzmischungen. Auch: Panch Puran. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Terzaluna), Stand 09.12.2026.",
+   "notes": "Gewürzmischungen. Zutaten (typische Zusammensetzung, kann je nach Hersteller abweichen): Kreuzkümmel, Fenchel, Bockshornklee, Schwarzkümmel, Senfsaat. Auch: Panch Puran. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Terzaluna), Stand 09.12.2026.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -2629,7 +2629,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Gewürzmischungen. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Terzaluna), Stand 09.12.2026.",
+   "notes": "Gewürzmischungen. Zutaten (typische Zusammensetzung, kann je nach Hersteller abweichen): schwarzer Pfeffer, Zimt, Muskatnuss, Gewürznelken, Koriander, Sternanis. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Terzaluna), Stand 09.12.2026.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -2648,7 +2648,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Gewürzmischungen. Auch: Ras el hanout. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Wikipedia und Terzaluna), Stand 09.12.2026.",
+   "notes": "Gewürzmischungen. Zutaten (typische Zusammensetzung, kann je nach Hersteller abweichen): Kreuzkümmel, Koriander, Zimt, Kurkuma, Ingwer, Kardamom, Muskatnuss, Gewürznelken, Paprikapulver, schwarzer Pfeffer, Piment. Auch: Ras el hanout. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Wikipedia und Terzaluna), Stand 09.12.2026.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -2667,7 +2667,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Gewürzmischungen. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Terzaluna), Stand 09.12.2026.",
+   "notes": "Gewürzmischungen. Zutaten (typische Zusammensetzung, kann je nach Hersteller abweichen): Chili, Sansho-Pfeffer, Orangenschale, Sesam, Mohn, Nori, Ingwer. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Terzaluna), Stand 09.12.2026.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -2686,7 +2686,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Gewürzmischungen. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Terzaluna), Stand 09.12.2026.",
+   "notes": "Gewürzmischungen. Zutaten (typische Zusammensetzung, kann je nach Hersteller abweichen): Koriander, Kümmel, Knoblauch, Chili. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Terzaluna), Stand 09.12.2026.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -2705,7 +2705,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Gewürzmischungen. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Terzaluna), Stand 09.12.2026.",
+   "notes": "Gewürzmischungen. Zutaten (typische Zusammensetzung, kann je nach Hersteller abweichen): Knoblauch, Koriander. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Terzaluna), Stand 09.12.2026.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -2724,7 +2724,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Gewürzmischungen. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Terzaluna), Stand 09.12.2026.",
+   "notes": "Gewürzmischungen. Zusammensetzung nicht bekannt. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Terzaluna), Stand 09.12.2026.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -2743,7 +2743,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Gewürzmischungen. Auch: Tanduri Masala. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Wikipedia), Stand 09.12.2026.",
+   "notes": "Gewürzmischungen. Zutaten (typische Zusammensetzung, kann je nach Hersteller abweichen): Paprikapulver, Chili, Kreuzkümmel, Koriander, Ingwer, Knoblauch, Kurkuma, Kardamom, Zimt, Gewürznelken. Auch: Tanduri Masala. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Wikipedia), Stand 09.12.2026.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -2762,7 +2762,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Gewürzmischungen. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Wikipedia), Stand 09.12.2026.",
+   "notes": "Gewürzmischungen. Zutaten (typische Zusammensetzung, kann je nach Hersteller abweichen): Bohnenkraut, Paprikapulver, Bockshornklee, Salz. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Wikipedia), Stand 09.12.2026.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -2781,7 +2781,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Gewürzmischungen. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Terzaluna), Stand 09.12.2026.",
+   "notes": "Gewürzmischungen. Zutaten (typische Zusammensetzung, kann je nach Hersteller abweichen): Thymian, Sumach, Sesam, Salz. Nährwerte nicht bekannt (alle 0) – dient dazu, Gerichten Geschmack zu geben und sie vollständig anzulegen. Quelle: Liste der Küchengewürze (Terzaluna), Stand 09.12.2026.",
    "category": "Gewürzmischungen",
    "archived": false
   },

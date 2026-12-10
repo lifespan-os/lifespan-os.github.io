@@ -574,7 +574,7 @@ export function appointmentsHtml(db, t = today()) {
   const list = (db.pc.appointment ?? [])
     .filter((a) => !a.done && a.date >= t)
     .sort((a, b) => (a.date + (a.time ?? "")).localeCompare(b.date + (b.time ?? "")));
-  if (!list.length) return `<p class="muted">Keine anstehenden Termine. Termine legst du am PC unter Health → Termine an.</p>`;
+  if (!list.length) return `<p class="muted">Keine anstehenden Termine. Termine legst du am PC unter Health → Labor → Termine an.</p>`;
   return `<ul class="plain-list appt-list">${list
     .map((a) => {
       const detail = A.appointmentDetail({ kind: a.kind, location: a.location ?? null, fasting: !!a.fasting });

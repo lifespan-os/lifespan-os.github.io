@@ -1475,16 +1475,16 @@ function goalProgress(goal, actual, decimals) {
   return { kind: "over", value: -diff };
 }
 function describeGoalProgress(p, unit) {
-  const fmt6 = (v) => unit === "kcal" ? formatKcal(v) : formatGrams(v);
+  const fmt7 = (v) => unit === "kcal" ? formatKcal(v) : formatGrams(v);
   switch (p.kind) {
     case "none":
       return "";
     case "remaining":
-      return `noch ${fmt6(p.value)}`;
+      return `noch ${fmt7(p.value)}`;
     case "reached":
       return "Ziel erreicht";
     case "over":
-      return `${fmt6(p.value)} \xFCber dem Ziel`;
+      return `${fmt7(p.value)} \xFCber dem Ziel`;
   }
 }
 
@@ -3162,8 +3162,8 @@ function machineCardioKind(m) {
   return "other";
 }
 function sameCardioDevice(a2, b) {
-  const norm8 = (k) => k === "walk" ? "run" : k;
-  return norm8(a2) === norm8(b);
+  const norm9 = (k) => k === "walk" ? "run" : k;
+  return norm9(a2) === norm9(b);
 }
 var CARDIO_RPE_INFO = "RPE = wahrgenommene Anstrengung von 1 (sehr leicht) bis 10 (maximal). Ohne Puls bestimmt sie die Herzfrequenzzone f\xFCr die Muskel-K\xF6rperkarte und die Trainingshinweise: bis 3 = Zone 1, 4\u20135 = Zone 2, 6 = Zone 3, 7\u20138 = Zone 4, 9\u201310 = Zone 5. Ein gemessener \xD8 Puls hat Vorrang. Ohne Puls und ohne RPE z\xE4hlt der Block als Zone 1 (gesch\xE4tzt).";
 
@@ -13103,13 +13103,13 @@ function measurementIssues(measurements, categoryOf, week) {
       if (prev.value < MIN_JUMP_BASE) continue;
       const change2 = relativeChange(cur.value, prev.value);
       if (change2 === null || Math.abs(change2) <= MEASUREMENT_JUMP) continue;
-      const fmt6 = (v) => `${formatNumber(v, cur.decimals)} ${cur.unit}`;
+      const fmt7 = (v) => `${formatNumber(v, cur.decimals)} ${cur.unit}`;
       issues.push({
         key: `m.${cur.id}`,
         date: cur.date,
         area: "K\xF6rper",
         ref: { kind: "measurement", id: cur.id, date: cur.date },
-        text: `${cur.metricName}: ${fmt6(cur.value)} am ${formatDate(cur.date)} nach ${fmt6(prev.value)} am ${formatDate(prev.date)} (${formatSigned(change2 * 100, 0)} %) \u2013 Tippfehler oder andere Messgr\xF6\xDFe?`
+        text: `${cur.metricName}: ${fmt7(cur.value)} am ${formatDate(cur.date)} nach ${fmt7(prev.value)} am ${formatDate(prev.date)} (${formatSigned(change2 * 100, 0)} %) \u2013 Tippfehler oder andere Messgr\xF6\xDFe?`
       });
     }
   }
@@ -14254,11 +14254,11 @@ function afterDoseComparison(days3, values, meta) {
     otherMean: mean2(other)
   };
 }
-function describeDoseComparison(c, fmt6) {
+function describeDoseComparison(c, fmt7) {
   if (c.afterCount < MIN_GROUP_DAYS || c.otherCount < MIN_GROUP_DAYS || c.afterMean === null || c.otherMean === null) {
     return `Noch zu wenige Tage f\xFCr den Vergleich (je mindestens ${MIN_GROUP_DAYS}, vorhanden: ${c.afterCount} nach einer Gabe, ${c.otherCount} andere).`;
   }
-  const f = fmt6 ?? ((v) => `${formatNumber(v, c.decimals)}${c.unit ? ` ${c.unit}` : ""}`);
+  const f = fmt7 ?? ((v) => `${formatNumber(v, c.decimals)}${c.unit ? ` ${c.unit}` : ""}`);
   return `Im Mittel ${f(c.afterMean)} am Tag nach einer Gabe, ${f(c.otherMean)} an anderen Tagen (${c.afterCount} bzw. ${c.otherCount} Tage).`;
 }
 
@@ -20267,9 +20267,9 @@ function fieldOfRow(row2) {
   const text3 = normalizeLabel(row2);
   if (text3.length < 3) return null;
   let best = null;
-  for (const { field: field2, norm: norm8 } of NORMALIZED) {
-    if (text3.length > norm8.length + 4) continue;
-    const score2 = 1 - editDistance(text3, norm8) / Math.max(text3.length, norm8.length);
+  for (const { field: field2, norm: norm9 } of NORMALIZED) {
+    if (text3.length > norm9.length + 4) continue;
+    const score2 = 1 - editDistance(text3, norm9) / Math.max(text3.length, norm9.length);
     if (!best || score2 > best.score) best = { field: field2, score: score2 };
   }
   return best && best.score >= 0.7 ? best.field : null;
@@ -30883,14 +30883,14 @@ function bodyIssues(measurements, from, to) {
       const days3 = Math.max(1, dayDiff(prev.date, cur.date));
       const delta = cur.value - prev.value;
       if (Math.abs(delta) / days3 <= limit.perDay) continue;
-      const fmt6 = (v) => `${formatNumber(v, cur.decimals)} ${cur.unit}`;
+      const fmt7 = (v) => `${formatNumber(v, cur.decimals)} ${cur.unit}`;
       out.push({
         key: `m.day.${cur.id}`,
         date: cur.date,
         area: "K\xF6rper",
         kind: "outlier",
         ref: { kind: "measurement", id: cur.id, date: cur.date },
-        text: `${cur.metricName}: ${fmt6(cur.value)} am ${formatDate(cur.date)} nach ${fmt6(prev.value)} am ${formatDate(prev.date)} (${formatSigned(delta, cur.decimals)} in ${days3} ${days3 === 1 ? "Tag" : "Tagen"}, Grenze ${formatNumber(limit.perDay, 0)} ${limit.unit} je Tag) \u2013 Tippfehler?`
+        text: `${cur.metricName}: ${fmt7(cur.value)} am ${formatDate(cur.date)} nach ${fmt7(prev.value)} am ${formatDate(prev.date)} (${formatSigned(delta, cur.decimals)} in ${days3} ${days3 === 1 ? "Tag" : "Tagen"}, Grenze ${formatNumber(limit.perDay, 0)} ${limit.unit} je Tag) \u2013 Tippfehler?`
       });
     }
   }
@@ -32684,31 +32684,31 @@ function findNorm(norms, sex, ageYears, heightCm) {
   const first = group[0];
   const last = group[group.length - 1];
   if (!first || !last) return null;
-  const norm8 = heightCm < first.height_min_cm ? first : last;
-  return { norm: norm8, heightClamped: true };
+  const norm9 = heightCm < first.height_min_cm ? first : last;
+  return { norm: norm9, heightClamped: true };
 }
 function evaluateGrip(norms, input) {
   const found = findNorm(norms, input.sex, input.ageYears, input.heightCm);
   if (!found) return null;
-  const { norm: norm8, heightClamped } = found;
+  const { norm: norm9, heightClamped } = found;
   const averageKg2 = round13((input.leftKg + input.rightKg) / 2);
-  const zScore = (averageKg2 - norm8.mean_kg) / norm8.sd_kg;
+  const zScore = (averageKg2 - norm9.mean_kg) / norm9.sd_kg;
   const percentile = round13(normalCdf(zScore) * 100);
   const category = CATEGORY_BOUNDS.find((b) => percentile >= b.minPercentile).category;
   const nextBound = [...CATEGORY_BOUNDS].reverse().find((b) => b.minPercentile > percentile);
   let kgToNextLevel = null;
   if (nextBound) {
-    const target = nextBound.minPercentile === 10 ? norm8.p10_kg : nextBound.minPercentile === 90 ? norm8.p90_kg : norm8.mean_kg + (Z[nextBound.minPercentile] ?? 0) * norm8.sd_kg;
+    const target = nextBound.minPercentile === 10 ? norm9.p10_kg : nextBound.minPercentile === 90 ? norm9.p90_kg : norm9.mean_kg + (Z[nextBound.minPercentile] ?? 0) * norm9.sd_kg;
     kgToNextLevel = round13(Math.max(0, target - averageKg2));
   }
   return {
     averageKg: averageKg2,
-    norm: norm8,
+    norm: norm9,
     percentile,
     zScore: Math.round(zScore * 100) / 100,
     category,
-    diffToMeanKg: round13(averageKg2 - norm8.mean_kg),
-    percentOfMean: Math.round(averageKg2 / norm8.mean_kg * 100),
+    diffToMeanKg: round13(averageKg2 - norm9.mean_kg),
+    percentOfMean: Math.round(averageKg2 / norm9.mean_kg * 100),
     kgToNextLevel,
     heightClamped,
     asymmetry: evaluateAsymmetry(input.leftKg, input.rightKg, input.dominantHand)
@@ -35275,20 +35275,20 @@ function evaluateFor(leftKg, rightKg, dominantHand, person) {
   return { ok: true, result, person };
 }
 var evaluateMeasurement = (m, profile) => evaluateFor(m.leftKg, m.rightKg, m.dominantHand, personFor(m, profile));
-function describeNorm(norm8) {
-  const sex = norm8.sex === "male" ? "M\xE4nner" : "Frauen";
-  const height = norm8.height_max_cm === null ? `ab ${norm8.height_min_cm} cm` : `${norm8.height_min_cm}\u2013${norm8.height_max_cm} cm`;
-  return `${sex}, ${norm8.age_min}\u2013${norm8.age_max} Jahre, ${height}`;
+function describeNorm(norm9) {
+  const sex = norm9.sex === "male" ? "M\xE4nner" : "Frauen";
+  const height = norm9.height_max_cm === null ? `ab ${norm9.height_min_cm} cm` : `${norm9.height_min_cm}\u2013${norm9.height_max_cm} cm`;
+  return `${sex}, ${norm9.age_min}\u2013${norm9.age_max} Jahre, ${height}`;
 }
 var averageKg = (leftKg, rightKg) => Math.round((leftKg + rightKg) / 2 * 10) / 10;
 var markerPosition = (percentile) => Math.min(99, Math.max(1, percentile));
-function levelLimitsKg(norm8) {
+function levelLimitsKg(norm9) {
   const round16 = (n3) => Math.round(n3 * 10) / 10;
   return {
-    p10: norm8.p10_kg,
-    p25: round16(norm8.mean_kg - 0.6745 * norm8.sd_kg),
-    p75: round16(norm8.mean_kg + 0.6745 * norm8.sd_kg),
-    p90: norm8.p90_kg
+    p10: norm9.p10_kg,
+    p25: round16(norm9.mean_kg - 0.6745 * norm9.sd_kg),
+    p75: round16(norm9.mean_kg + 0.6745 * norm9.sd_kg),
+    p90: norm9.p90_kg
   };
 }
 function gripChartPoints(measurements, profile) {
@@ -41303,12 +41303,12 @@ function periodReview(i) {
     const start = valueAt(i.measurements, metricId, r2.from, "after");
     const end = valueAt(i.measurements, metricId, r2.to, "before");
     if (!start || !end || end.date < r2.from) continue;
-    const fmt6 = (m) => `${formatNumber(m.value, m.decimals)} ${m.unit}`;
+    const fmt7 = (m) => `${formatNumber(m.value, m.decimals)} ${m.unit}`;
     add(
       label,
-      fmt6(end),
+      fmt7(end),
       `${formatSigned(end.value - start.value, end.decimals)} ${end.unit} im Zeitraum`,
-      `${fmt6(start)} am ${start.date.slice(8, 10)}.${start.date.slice(5, 7)}. bis ${end.date.slice(8, 10)}.${end.date.slice(5, 7)}.`
+      `${fmt7(start)} am ${start.date.slice(8, 10)}.${start.date.slice(5, 7)}. bis ${end.date.slice(8, 10)}.${end.date.slice(5, 7)}.`
     );
   }
   const rows3 = sections(r2).map((s) => {
@@ -41881,6 +41881,19 @@ var ENTRY_FIELDS = [
     detail: "Wert in mg/dl mit Uhrzeit",
     keywords: ["Blutzucker", "Glukose", "Glucose", "Zucker", "mg/dl", "BZ"],
     pc: { section: "health", tab: "glucose", anchor: "glucose-value" }
+  },
+  {
+    id: "gut",
+    label: "Verdauung (Stuhlform, Bl\xE4hungen)",
+    where: "Health \u2192 Mikrobiom",
+    detail: "Bristol-Typ 1\u20137, Bl\xE4hungen, Beschwerden und Notiz",
+    keywords: ["Verdauung", "Stuhl", "Stuhlgang", "Bristol", "Bl\xE4hungen", "Darm", "Mikrobiom"],
+    pc: {
+      section: "health",
+      tab: "microbiome",
+      anchor: "gut-date-neu",
+      params: { neu: "verdauung" }
+    }
   },
   {
     id: "grip",
@@ -44601,7 +44614,7 @@ var APP_FAQ = [
     area: "Erste Schritte",
     device: "pc",
     question: "Was macht \u201ESchnell erfassen\u201C?",
-    answer: "\u201ESchnell erfassen\u201C oben rechts (Strg+Umschalt+L) tr\xE4gt h\xE4ufige Dinge mit wenigen Klicks ein: Gewicht, Wasser, Koffein, Supplements, Schritte und mehr. Was dort erscheint, stellst du unter Settings \u2192 Schnellerfassung ein.",
+    answer: "\u201ESchnell erfassen\u201C oben rechts (Strg+Umschalt+L) tr\xE4gt h\xE4ufige Dinge mit wenigen Klicks ein: Gewicht, Wasser, Koffein, Supplements, Schritte, Verdauung (seit 1.0.334) und mehr. Was dort erscheint, stellst du unter Settings \u2192 Schnellerfassung ein.",
     keywords: ["schnellerfassung", "quick", "schnell eintragen", "abk\xFCrzung"]
   },
   {
@@ -44845,6 +44858,49 @@ var APP_FAQ = [
     question: "Ich trinke keinen Alkohol \u2013 kann die Alkohol-Kachel weg?",
     answer: "Ja. Unter Settings \u2192 Profil \u201EIch lebe alkoholfrei\u201C einschalten (am Handy ebenso im Profil). Seit 1.0.324 zeigen die Kernwerte in Prime dann keine Alkohol-Kachel mehr, jeder Tag z\xE4hlt mit 0,0 g Alkohol, und das Raster hat neun statt zehn Werte. Die Einstellung geht mit dem Abgleich zwischen PC und Handy mit.",
     keywords: ["alkohol", "alkoholfrei", "abstinent", "kernwerte", "prime", "profil"]
+  },
+  {
+    id: "mikrobiom-darm-score",
+    area: "Health",
+    device: "beide",
+    question: "Was zeigt Health \u2192 Mikrobiom und wie entsteht der Darm-Score?",
+    answer: "Seit 1.0.334 wertet Health \u2192 Mikrobiom dein Ern\xE4hrungstagebuch der letzten 7 Tage aus: Pflanzenvielfalt (Ziel 30 Pflanzenpunkte, jede verschiedene Pflanze 1 Punkt, Kr\xE4uter, Gew\xFCrze, Kaffee und Tee je \xBC \u2013 einstellbar; Gew\xFCrzmischungen z\xE4hlen nach Bestandteilen), Breite \xFCber 6 Gruppen, Ballaststoffe (\xD8 30 g am Tag), Fermentiertes, Pr\xE4biotika und Polyphenole (je an 5 Tagen), neue Pflanzen, Regelm\xE4\xDFigkeit und \u2013 mit Verdauungstagebuch \u2013 deine Verdauung. Daraus entsteht ein Darm-Score von 0 bis 100; Alkohol und Hochverarbeitetes ziehen bis zu 10 Punkte ab, Antibiotika stehen nur als Hinweis da. Ohne Tagebuch z\xE4hlt die Verdauung nicht, die \xFCbrigen Punkte werden auf 100 hochgerechnet. Die Pflanzen werden \xFCber den Namen und die Zutatenliste der Lebensmittel erkannt (BLS, Herstellerpakete und eigene Lebensmittel). Darunter stehen die Pflanzen der Woche nach Gruppen, Vorschl\xE4ge zum Ausprobieren, eine Monats-Heatmap und die Zusammensetzung des Scores.",
+    keywords: [
+      "mikrobiom",
+      "darm",
+      "darm-score",
+      "pflanzenvielfalt",
+      "30 pflanzen",
+      "ballaststoffe",
+      "fermentiert",
+      "pr\xE4biotika",
+      "polyphenole"
+    ]
+  },
+  {
+    id: "zyklus-wo",
+    area: "Health",
+    device: "beide",
+    question: "Wo finde ich den Zyklus?",
+    answer: "Seit 1.0.334 unter Health \u2192 Zyklus (vorher Superhuman \u2192 Zyklus) \u2013 so ist er auch ohne eingeschaltete Secret Protocols erreichbar. Der Reiter erscheint bei \u201Eweiblich\u201C im Profil bzw. wenn du ihn einschaltest. Eintr\xE4ge, Vorhersage, Labor mit Zyklustag und deine Werte je Zyklusphase sind unver\xE4ndert; alte Links f\xFChren automatisch dorthin.",
+    keywords: ["zyklus", "periode", "menstruation", "blutung", "superhuman", "health"]
+  },
+  {
+    id: "verdauung-erfassen",
+    area: "Health",
+    device: "beide",
+    question: "Wo erfasse ich meine Verdauung und Stuhltests?",
+    answer: "Unter Health \u2192 Mikrobiom in der Karte \u201EVerdauungstagebuch\u201C \u2192 \u201E+ Eintrag\u201C: Tag, Uhrzeit, Stuhlform nach Bristol (Typ 1\u20137 mit Bild), Bl\xE4hungen (keine bis stark), Beschwerden (Bauchschmerz, Drang, unvollst\xE4ndig, Antibiotika) und Notiz. Schneller geht es \xFCber \u201ESchnell erfassen\u201C \u2192 Verdauung (Uhrzeit = jetzt). Stuhltests legst du mit \u201E+ Stuhltest\u201C an und h\xE4ngst den Befund als PDF oder Bild an; am PC liegt er unter Dokumente\\LIFESPAN OS\\Befunde\\Darm, am Handy bleibt er auf dem Handy.",
+    keywords: [
+      "verdauung",
+      "stuhl",
+      "stuhlgang",
+      "bristol",
+      "bl\xE4hungen",
+      "stuhltest",
+      "mikrobiom-analyse",
+      "darm"
+    ]
   },
   {
     id: "spiroergometrie-eintragen",
@@ -45916,7 +45972,7 @@ var APP_FAQ = [
     area: "Health",
     device: "pc",
     question: "Wie trage ich Laborwerte (Blutwerte) ein?",
-    answer: "Unter Health \u2192 Blutabnahmen eine Blutabnahme mit Datum anlegen und die Werte eintragen, oder unter Health \u2192 Import einen Laborbefund einlesen. Referenzbereiche und Verlauf stehen unter Health \u2192 Verlauf.",
+    answer: "Unter Health \u2192 Blutabnahmen eine Blutabnahme mit Datum anlegen und die Werte eintragen, oder unter Health \u2192 Labor \u2192 Import einen Laborbefund einlesen. Referenzbereiche und Verlauf stehen unter Health \u2192 Labor \u2192 Verlauf.",
     keywords: ["blutwerte", "laborwerte", "labor", "blutbild", "befund", "eintragen"]
   },
   {
@@ -45924,7 +45980,7 @@ var APP_FAQ = [
     area: "Health",
     device: "pc",
     question: "Was ist der Arztbericht?",
-    answer: "Unter Health \u2192 Arztbericht einen Zeitraum w\xE4hlen, die Vorschau pr\xFCfen und als PDF speichern. Das PDF liegt unter Dokumente\\LIFESPAN OS\\Export\\Berichte.",
+    answer: "Unter Health \u2192 Labor \u2192 Arztbericht einen Zeitraum w\xE4hlen, die Vorschau pr\xFCfen und als PDF speichern. Das PDF liegt unter Dokumente\\LIFESPAN OS\\Export\\Berichte.",
     keywords: ["arztbericht", "bericht", "arzt", "pdf", "ausdrucken"]
   },
   {
@@ -45932,7 +45988,7 @@ var APP_FAQ = [
     area: "Health",
     device: "beide",
     question: "Wie trage ich Arzttermine ein?",
-    answer: "Unter Health \u2192 Termine einen Termin mit Datum, Ort und Notiz anlegen. Anstehende Termine erscheinen auch in der Overview.",
+    answer: "Unter Health \u2192 Labor \u2192 Termine einen Termin mit Datum, Ort und Notiz anlegen. Anstehende Termine erscheinen auch in der Overview.",
     keywords: ["termin", "arzttermin", "vorsorge", "untersuchung"]
   },
   {
@@ -52544,7 +52600,7 @@ function parseTrainingProfile(raw) {
   } catch {
     o = {};
   }
-  const L = PROFILE_LIMITS;
+  const L2 = PROFILE_LIMITS;
   const groups = new Set(MUSCLE_GROUPS.map((g2) => g2.id));
   const seen = /* @__PURE__ */ new Set();
   const priorities = (Array.isArray(o.priorities) ? o.priorities : []).flatMap((p) => {
@@ -52554,7 +52610,7 @@ function parseTrainingProfile(raw) {
     if (!groups.has(group) || !level || seen.has(group)) return [];
     seen.add(group);
     return [{ group, level }];
-  }).slice(0, L.listMax);
+  }).slice(0, L2.listMax);
   const excludedExerciseIds = [
     ...new Set(
       (Array.isArray(o.excludedExerciseIds) ? o.excludedExerciseIds : []).filter(
@@ -52567,16 +52623,16 @@ function parseTrainingProfile(raw) {
     const region = text2(x.region, 60);
     if (!region) return [];
     const date = (v) => typeof v === "string" && ISO5.test(v) ? v : null;
-    return [{ region, text: text2(x.text, L.textMax), from: date(x.from), to: date(x.to) }];
-  }).slice(0, L.listMax);
+    return [{ region, text: text2(x.text, L2.textMax), from: date(x.from), to: date(x.to) }];
+  }).slice(0, L2.listMax);
   const phase = oneOf(TRAINING_PHASES, o.phase);
   return {
     goal: oneOf(TRAINING_GOALS, o.goal),
     phase,
     phaseSince: phase && typeof o.phaseSince === "string" && ISO5.test(o.phaseSince) ? o.phaseSince : null,
     experience: oneOf(TRAINING_EXPERIENCE, o.experience),
-    daysPerWeek: intIn(o.daysPerWeek, L.daysMin, L.daysMax),
-    minutesPerSession: intIn(o.minutesPerSession, L.minutesMin, L.minutesMax),
+    daysPerWeek: intIn(o.daysPerWeek, L2.daysMin, L2.daysMax),
+    minutesPerSession: intIn(o.minutesPerSession, L2.minutesMin, L2.minutesMax),
     priorities,
     excludedExerciseIds,
     limitations,
@@ -52633,7 +52689,7 @@ function profileToInput(p) {
   };
 }
 function profileFromInput(i) {
-  const L = PROFILE_LIMITS;
+  const L2 = PROFILE_LIMITS;
   const errors = {};
   const whole = (raw, min2, max, key, what) => {
     const t = raw.trim();
@@ -52645,11 +52701,11 @@ function profileFromInput(i) {
     }
     return n3;
   };
-  const daysPerWeek = whole(i.daysPerWeek, L.daysMin, L.daysMax, "daysPerWeek", "Tage pro Woche");
+  const daysPerWeek = whole(i.daysPerWeek, L2.daysMin, L2.daysMax, "daysPerWeek", "Tage pro Woche");
   const minutesPerSession = whole(
     i.minutesPerSession,
-    L.minutesMin,
-    L.minutesMax,
+    L2.minutesMin,
+    L2.minutesMax,
     "minutesPerSession",
     "Zeit pro Einheit"
   );
@@ -58916,14 +58972,14 @@ function bpMarker(input) {
 function waistMarkers(input) {
   const last = input.waist.at(-1) ?? null;
   const c = last && input.sex ? classifyWaist(last.value, input.sex) : null;
-  const norm8 = input.sex === "male" ? "M\xE4nner: erh\xF6htes Risiko ab 94 cm, deutlich erh\xF6ht ab 102 cm." : input.sex === "female" ? "Frauen: erh\xF6htes Risiko ab 80 cm, deutlich erh\xF6ht ab 88 cm." : "M\xE4nner ab 94 bzw. 102 cm, Frauen ab 80 bzw. 88 cm (Geschlecht im Profil fehlt).";
+  const norm9 = input.sex === "male" ? "M\xE4nner: erh\xF6htes Risiko ab 94 cm, deutlich erh\xF6ht ab 102 cm." : input.sex === "female" ? "Frauen: erh\xF6htes Risiko ab 80 cm, deutlich erh\xF6ht ab 88 cm." : "M\xE4nner ab 94 bzw. 102 cm, Frauen ab 80 bzw. 88 cm (Geschlecht im Profil fehlt).";
   const waist = {
     key: "waist",
     label: "Taillenumfang",
     valueText: last ? `${num8(last.value, 1)} cm` : null,
     date: last?.date ?? null,
     facts: [],
-    norm: norm8,
+    norm: norm9,
     source: AREA_SOURCES.waist,
     status: c?.status ?? null,
     statusText: c?.text ?? null,
@@ -59129,10 +59185,12 @@ var PRIME_HIDDEN_TABS = {
   training: ["cardio", "database", "stage"],
   nutrition: ["history"],
   body: ["dashboard", "protocols", "lifestyle", "metrics"],
-  health: ["trend", "heart", "report", "glucose", "lifetime", "import", "analytes"]
+  // seit 1.0.334 gruppiert: Labor bleibt (nur „Termine“), Mikrobiom bleibt (Darm-Score)
+  health: ["heart", "glucose", "lifetime"]
 };
 var PRIME_HIDDEN_SUBS = {
-  training: ["review"]
+  training: ["review"],
+  health: ["trend", "import", "analytes", "report"]
 };
 var PRIME_CARDS = {
   recovery: [
@@ -64658,7 +64716,7 @@ function matchers(catalog) {
   const out = [];
   for (const [key, names] of Object.entries(ALIASES3)) {
     const def = byKey.get(key);
-    if (def) for (const norm8 of names) out.push({ key, norm: norm8, def });
+    if (def) for (const norm9 of names) out.push({ key, norm: norm9, def });
   }
   for (const def of catalog) {
     out.push({ key: def.key, norm: normName2(def.label), def });
@@ -66014,6 +66072,936 @@ var ALCOHOL_EFFECTS = [
 ];
 var ALCOHOL_SOURCES = "Quellen: Gardiner u. a. 2025 (Sleep Med Rev, Meta-Analyse Alkohol und Schlaf); Ebrahim u. a. 2013 (Alcohol Clin Exp Res); Pietil\xE4 u. a. 2018 (JMIR Ment Health, 4.098 Personen); PLOS Digital Health 2026 (20.968 Personen, Wearables); Parr u. a. 2014 (PLoS One); Haugvad u. a. 2014 (Med Sci Sports Exerc); Burke u. a. 2003 (J Appl Physiol); Suter u. a. 1992 (N Engl J Med); Hobson und Maughan 2010 (Alcohol Alcohol); Wijnen u. a. 2016 (Front Nutr); AHA/Hypertension 2023 (Blutdruck); WHO 2023 (Lancet Public Health). Watson u. a. 1980 (K\xF6rperwasser).";
 
+// src/domain/microbiome.ts
+var microbiome_exports = {};
+__export(microbiome_exports, {
+  ANTIBIOTICS_HINT_DAYS: () => ANTIBIOTICS_HINT_DAYS,
+  BLOATING_LABELS: () => BLOATING_LABELS,
+  BRISTOL: () => BRISTOL,
+  DEFAULT_SPICE_POINT: () => DEFAULT_SPICE_POINT,
+  FIBER_TARGET_G: () => FIBER_TARGET_G,
+  FLAG_DAYS_TARGET: () => FLAG_DAYS_TARGET,
+  NEW_LOOKBACK_DAYS: () => NEW_LOOKBACK_DAYS,
+  NEW_TARGET: () => NEW_TARGET,
+  PLANTS: () => PLANTS,
+  PLANT_GROUPS: () => PLANT_GROUPS,
+  PLANT_GROUP_LABELS: () => PLANT_GROUP_LABELS,
+  PLANT_TARGET: () => PLANT_TARGET,
+  REGULAR_MIN_PLANTS: () => REGULAR_MIN_PLANTS,
+  SPICE_POINTS: () => SPICE_POINTS,
+  SPICE_POINT_KEY: () => SPICE_POINT_KEY,
+  WINDOW_DAYS: () => WINDOW_DAYS,
+  analyzeDay: () => analyzeDay,
+  analyzeFood: () => analyzeFood,
+  bristolIcon: () => bristolIcon,
+  goodDigestion: () => goodDigestion,
+  gutInputErrors: () => gutInputErrors,
+  gutMonth: () => gutMonth,
+  gutWeek: () => gutWeek,
+  heatLevel: () => heatLevel,
+  ingredientsOf: () => ingredientsOf,
+  matchPlants: () => matchPlants,
+  parseSpicePoint: () => parseSpicePoint,
+  pointsText: () => pointsText,
+  scoreTone: () => scoreTone
+});
+
+// src/domain/microbiomePlants.ts
+var PLANT_GROUPS = [
+  "veg",
+  "fruit",
+  "legume",
+  "grain",
+  "nut",
+  "herb"
+];
+var PLANT_GROUP_LABELS = {
+  veg: "Gem\xFCse",
+  fruit: "Obst",
+  legume: "H\xFClsenfr\xFCchte",
+  grain: "Vollkorn",
+  nut: "N\xFCsse & Samen",
+  herb: "Kr\xE4uter & Gew\xFCrze"
+};
+var RAW = {
+  veg: [
+    ["tomato", "Tomate", "tomate,tomaten,passata,paradeis"],
+    ["cucumber", "Gurke", "gurke,cornichon"],
+    ["carrot", "Karotte", "karotte,m\xF6hre,moehre,mohrr\xFCbe"],
+    ["potato", "Kartoffel", "kartoffel,erd\xE4pfel,erdapfel,pommes,r\xF6sti,gnocchi"],
+    ["sweetpotato", "S\xFC\xDFkartoffel", "s\xFC\xDFkartoffel,suesskartoffel,batate"],
+    ["onion", "Zwiebel", "zwiebel,schalotte"],
+    ["springonion", "Fr\xFChlingszwiebel", "fr\xFChlingszwiebel,lauchzwiebel"],
+    ["leek", "Lauch", "lauch,porree"],
+    ["broccoli", "Brokkoli", "brokkoli,broccoli"],
+    ["cauliflower", "Blumenkohl", "blumenkohl,karfiol"],
+    ["kale", "Gr\xFCnkohl", "gr\xFCnkohl,gruenkohl,kale"],
+    ["brussels", "Rosenkohl", "rosenkohl,kohlsprossen"],
+    ["whitecabbage", "Wei\xDFkohl", "wei\xDFkohl,weisskohl,wei\xDFkraut,sauerkraut,krautsalat,spitzkohl"],
+    ["redcabbage", "Rotkohl", "rotkohl,rotkraut,blaukraut"],
+    ["savoy", "Wirsing", "wirsing,kohlsprossen"],
+    ["kohlrabi", "Kohlrabi", "kohlrabi"],
+    ["chinesecabbage", "Chinakohl", "chinakohl,pak choi,pak-choi,bok choy,kimchi"],
+    ["spinach", "Spinat", "spinat"],
+    ["chard", "Mangold", "mangold"],
+    [
+      "lettuce",
+      "Blattsalat",
+      "kopfsalat,eisbergsalat,eissalat,r\xF6mersalat,romana,lollo,feldsalat,vogerlsalat,endivie,fris\xE9e,batavia,blattsalat,salatmix"
+    ],
+    ["rocket", "Rucola", "rucola,rauke"],
+    ["chicory", "Chicor\xE9e", "chicor\xE9e,chicoree,radicchio"],
+    [
+      "pepper",
+      "Paprika (Gem\xFCse)",
+      "paprikaschote,gem\xFCsepaprika,paprika rot,paprika gelb,paprika gr\xFCn,spitzpaprika,paprika roh,peperoni"
+    ],
+    ["zucchini", "Zucchini", "zucchini,zucchino"],
+    ["eggplant", "Aubergine", "aubergine,melanzani"],
+    ["pumpkin", "K\xFCrbis", "k\xFCrbis,kuerbis,hokkaido,butternut"],
+    [
+      "mushroom",
+      "Pilze",
+      "champignon,pilz,steinpilz,pfifferling,shiitake,austernpilz,kr\xE4uterseitling,eierschwammerl"
+    ],
+    ["asparagus", "Spargel", "spargel"],
+    ["artichoke", "Artischocke", "artischocke"],
+    ["beetroot", "Rote Bete", "rote bete,rote beete,rote r\xFCbe,rote ruebe,randen"],
+    ["celeriac", "Sellerie", "sellerie,stangensellerie,staudensellerie"],
+    ["fennel", "Fenchel", "fenchel"],
+    ["radish", "Radieschen", "radieschen"],
+    ["blackradish", "Rettich", "rettich"],
+    ["horseradish", "Meerrettich", "meerrettich,^kren"],
+    ["parsnip", "Pastinake", "pastinake"],
+    ["parsleyroot", "Petersilienwurzel", "petersilienwurzel"],
+    ["salsify", "Schwarzwurzel", "schwarzwurzel"],
+    ["jerusalem", "Topinambur", "topinambur"],
+    ["turnip", "R\xFCbe", "steckr\xFCbe,kohlr\xFCbe,mair\xFCbe,teltower r\xFCbchen"],
+    ["corn", "Mais (Gem\xFCse)", "zuckermais,maiskolben,^mais,maisk\xF6rner"],
+    ["okra", "Okra", "^okra"],
+    ["avocado", "Avocado", "avocado,guacamole"],
+    ["olive", "Olive", "olive,oliven"],
+    ["seaweed", "Algen", "^nori,wakame,kombu,alge,spirulina,chlorella"],
+    ["sprouts", "Sprossen", "sprossen,keimlinge,kresse"],
+    ["bamboo", "Bambussprossen", "bambussprossen"],
+    ["capers", "Kapern", "kaper"],
+    ["dandelion", "L\xF6wenzahn", "l\xF6wenzahn,loewenzahn"],
+    ["purslane", "Portulak", "portulak"]
+  ],
+  fruit: [
+    ["apple", "Apfel", "apfel,\xE4pfel,aepfel,apfelmus"],
+    ["pear", "Birne", "birne"],
+    ["banana", "Banane", "banane"],
+    ["orange", "Orange", "orange,apfelsine"],
+    ["mandarin", "Mandarine", "mandarine,clementine"],
+    ["lemon", "Zitrone", "zitrone,zitronenschale,limette,limone"],
+    ["grapefruit", "Grapefruit", "grapefruit,pomelo"],
+    ["strawberry", "Erdbeere", "erdbeer"],
+    ["raspberry", "Himbeere", "himbeer"],
+    ["blueberry", "Heidelbeere", "heidelbeer,blaubeer"],
+    ["blackberry", "Brombeere", "brombeer"],
+    ["currant", "Johannisbeere", "johannisbeer,ribisel,cassis"],
+    ["gooseberry", "Stachelbeere", "stachelbeer"],
+    ["cranberry", "Cranberry", "cranberr,moosbeer"],
+    ["lingonberry", "Preiselbeere", "preiselbeer"],
+    ["aronia", "Aronia", "aronia,apfelbeere"],
+    ["elder", "Holunder", "holunder"],
+    ["goji", "Goji", "goji"],
+    ["cherry", "Kirsche", "kirsch,sauerkirsch,weichsel"],
+    ["plum", "Pflaume", "pflaume,zwetsch,zwetschg,mirabelle,d\xF6rrpflaume"],
+    ["apricot", "Aprikose", "aprikose,marille"],
+    ["peach", "Pfirsich", "pfirsich,nektarine"],
+    ["grape", "Weintraube", "weintraube,trauben,rosine,sultanine,korinthe"],
+    ["kiwi", "Kiwi", "kiwi"],
+    ["pineapple", "Ananas", "ananas"],
+    ["mango", "Mango", "mango"],
+    ["papaya", "Papaya", "papaya"],
+    ["melon", "Melone", "melone,wassermelone,honigmelone,cantaloupe"],
+    ["fig", "Feige", "feige"],
+    ["date", "Dattel", "dattel"],
+    ["pomegranate", "Granatapfel", "granatapfel"],
+    ["passion", "Passionsfrucht", "passionsfrucht,maracuja"],
+    ["quince", "Quitte", "quitte"],
+    ["rhubarb", "Rhabarber", "rhabarber"],
+    ["coconut", "Kokos", "kokos"],
+    ["lychee", "Litschi", "litschi,lychee"],
+    ["persimmon", "Kaki", "^kaki,sharonfrucht"],
+    ["acai", "A\xE7a\xED", "acai,a\xE7a\xED"],
+    ["seabuckthorn", "Sanddorn", "sanddorn"]
+  ],
+  legume: [
+    ["lentil", "Linsen", "linse,^dal,^dhal"],
+    ["chickpea", "Kichererbsen", "kichererbse,hummus,humus,falafel"],
+    ["pea", "Erbsen", "erbse,zuckerschote,kaiserschote"],
+    ["kidney", "Kidneybohnen", "kidneybohne,rote bohne,chili sin carne"],
+    ["whitebean", "Wei\xDFe Bohnen", "wei\xDFe bohne,weisse bohne,cannellini,baked beans,perlbohne"],
+    ["blackbean", "Schwarze Bohnen", "schwarze bohne"],
+    [
+      "greenbean",
+      "Gr\xFCne Bohnen",
+      "gr\xFCne bohne,gruene bohne,brechbohne,fisole,buschbohne,stangenbohne"
+    ],
+    ["broadbean", "Dicke Bohnen", "dicke bohne,saubohne,favabohne,ackerbohne"],
+    ["edamame", "Edamame", "edamame"],
+    ["soy", "Soja", "soja,tofu,tempeh,miso,natto,sojabohne"],
+    ["mung", "Mungbohnen", "mungbohne,mungobohne"],
+    ["lupin", "Lupine", "lupine"],
+    ["peanut", "Erdnuss", "erdnuss"],
+    ["borlotti", "Borlottibohnen", "borlotti,wachtelbohne,pintobohne"]
+  ],
+  grain: [
+    ["oat", "Hafer", "hafer,porridge,overnight oats"],
+    [
+      "wheatwhole",
+      "Weizen (Vollkorn)",
+      "weizenvollkorn,vollkornweizen,vollkornmehl,weizenkleie,weizenkeim,bulgur,couscous,gr\xFCnkern,freekeh"
+    ],
+    ["spelt", "Dinkel", "dinkel"],
+    ["rye", "Roggen", "roggen,pumpernickel"],
+    ["barley", "Gerste", "gerste,graupen,rollgerste"],
+    [
+      "brownrice",
+      "Naturreis",
+      "naturreis,vollkornreis,wildreis,roter reis,schwarzer reis,reis natur,parboiled"
+    ],
+    [
+      "rice",
+      "Reis",
+      "basmati,jasminreis,risotto,^reis,milchreis,reisnudel,reiswaffel,reisflocken,sushi"
+    ],
+    ["millet", "Hirse", "hirse"],
+    ["buckwheat", "Buchweizen", "buchweizen,soba"],
+    ["quinoa", "Quinoa", "quinoa"],
+    ["amaranth", "Amaranth", "amaranth"],
+    ["teff", "Teff", "^teff"],
+    ["maize", "Mais (Getreide)", "polenta,maismehl,maisgrie\xDF,popcorn,tortilla"],
+    ["wheat", "Weizen", "weizen,vollkornnudel,vollkornpasta,vollkorntoast,emmer,einkorn,kamut"]
+  ],
+  nut: [
+    ["almond", "Mandel", "mandel,marzipan"],
+    ["walnut", "Walnuss", "walnuss,baumnuss"],
+    ["hazelnut", "Haselnuss", "haselnuss,nougat,haselnussmus"],
+    ["cashew", "Cashew", "cashew"],
+    ["pistachio", "Pistazie", "pistazie"],
+    ["pecan", "Pekannuss", "pekan"],
+    ["brazil", "Paranuss", "paranuss"],
+    ["macadamia", "Macadamia", "macadamia"],
+    ["pine", "Pinienkerne", "pinienkern"],
+    ["chestnut", "Esskastanie", "esskastanie,maroni,marone"],
+    ["flax", "Leinsamen", "leinsamen,leinsaat,lein\xF6l"],
+    ["chia", "Chia", "chia"],
+    ["hemp", "Hanfsamen", "hanfsamen,hanfprotein"],
+    ["pumpkinseed", "K\xFCrbiskerne", "k\xFCrbiskern,kuerbiskern"],
+    ["sunflower", "Sonnenblumenkerne", "sonnenblumenkern"],
+    ["sesame", "Sesam", "sesam,tahin,tahini,gomasio"],
+    ["psyllium", "Flohsamen", "flohsamen"],
+    ["cocoa", "Kakao", "kakao,zartbitter,bitterschokolade,dunkle schokolade,cacao,kakaonibs"],
+    ["poppy", "Mohn", "mohn"],
+    ["tigernut", "Erdmandel", "erdmandel"]
+  ],
+  herb: [
+    ["basil", "Basilikum", "basilikum"],
+    ["parsley", "Petersilie", "petersilie"],
+    ["chives", "Schnittlauch", "schnittlauch"],
+    ["dill", "Dill", "^dill,dillspitzen"],
+    ["coriander", "Koriander", "koriander,cilantro"],
+    ["mint", "Minze", "pfefferminz,minze,minz"],
+    ["oregano", "Oregano", "oregano,^dost"],
+    ["marjoram", "Majoran", "majoran"],
+    ["thyme", "Thymian", "thymian,za'atar,zaatar"],
+    ["rosemary", "Rosmarin", "rosmarin"],
+    ["sage", "Salbei", "salbei"],
+    ["tarragon", "Estragon", "estragon"],
+    ["chervil", "Kerbel", "kerbel"],
+    ["lovage", "Liebst\xF6ckel", "liebst\xF6ckel,maggikraut"],
+    ["savory", "Bohnenkraut", "bohnenkraut"],
+    ["bayleaf", "Lorbeer", "lorbeer"],
+    ["lemongrass", "Zitronengras", "zitronengras"],
+    ["wildgarlic", "B\xE4rlauch", "b\xE4rlauch,baerlauch"],
+    ["garlic", "Knoblauch", "knoblauch"],
+    ["ginger", "Ingwer", "ingwer"],
+    ["turmeric", "Kurkuma", "kurkuma,curcuma,gelbwurz"],
+    ["cinnamon", "Zimt", "zimt,kaneel"],
+    ["clove", "Gew\xFCrznelke", "gew\xFCrznelke,nelke"],
+    ["nutmeg", "Muskat", "muskat,macis,muskatbl\xFCte"],
+    ["cardamom", "Kardamom", "kardamom"],
+    ["cumin", "Kreuzk\xFCmmel", "kreuzk\xFCmmel,cumin"],
+    ["caraway", "K\xFCmmel", "k\xFCmmel,kuemmel"],
+    ["nigella", "Schwarzk\xFCmmel", "schwarzk\xFCmmel,nigella"],
+    ["anise", "Anis", "^anis"],
+    ["staranise", "Sternanis", "sternanis"],
+    ["fenugreek", "Bockshornklee", "bockshornklee"],
+    ["mustard", "Senfsaat", "senfsaat,senfk\xF6rner,senfkorn,senfmehl,senf"],
+    ["blackpepper", "Pfeffer", "pfeffer,pfefferk\xF6rner"],
+    ["sichuan", "Szechuanpfeffer", "szechuanpfeffer,sichuanpfeffer,sansho,hua jiao"],
+    ["allspice", "Piment", "piment,nelkenpfeffer"],
+    ["juniper", "Wacholder", "wacholder"],
+    ["chili", "Chili", "chili,cayenne,jalape\xF1o,jalapeno,habanero,pul biber,pfefferoni"],
+    [
+      "paprikaspice",
+      "Paprikapulver",
+      "paprikapulver,paprika edels\xFC\xDF,paprika rosenscharf,paprika ger\xE4uchert,piment\xF3n,paprika"
+    ],
+    ["vanilla", "Vanille", "vanille"],
+    ["saffron", "Safran", "safran"],
+    ["sumac", "Sumach", "sumach,sumak"],
+    ["galangal", "Galgant", "galgant"],
+    ["curryleaf", "Currybl\xE4tter", "curryblatt,currybl\xE4tter"],
+    ["asafoetida", "Asant", "asant,asafoetida,^hing"],
+    ["licorice", "S\xFC\xDFholz", "s\xFC\xDFholz,lakritz"],
+    ["hibiscus", "Hibiskus", "hibiskus"],
+    ["chamomile", "Kamille", "kamille"],
+    ["rooibos", "Rooibos", "rooibos"],
+    ["greentea", "Gr\xFCner Tee", "gr\xFCner tee,gruener tee,gr\xFCntee,matcha,sencha"],
+    ["blacktea", "Schwarzer Tee", "schwarzer tee,schwarztee,earl grey,assam,darjeeling,^chai"],
+    [
+      "coffee",
+      "Kaffee",
+      "kaffee,espresso,cappuccino,latte macchiato,flat white,americano,cold brew"
+    ],
+    ["loomi", "Getrocknete Limette", "loomi,getrocknete limette"],
+    ["orangepeel", "Orangenschale", "orangenschale"]
+  ]
+};
+var PLANTS = PLANT_GROUPS.flatMap(
+  (group) => RAW[group].map(([id6, name, keys]) => ({
+    id: id6,
+    name,
+    group,
+    keys: keys.split(",").map((k) => k.trim().toLocaleLowerCase("de-DE"))
+  }))
+);
+var PLANT_BY_ID = new Map(PLANTS.map((p) => [p.id, p]));
+var SUGGESTIONS = {
+  veg: [
+    "artichoke",
+    "jerusalem",
+    "fennel",
+    "leek",
+    "kale",
+    "beetroot",
+    "asparagus",
+    "chicory",
+    "parsnip",
+    "redcabbage",
+    "mushroom",
+    "brussels"
+  ],
+  fruit: [
+    "blueberry",
+    "raspberry",
+    "pomegranate",
+    "kiwi",
+    "pear",
+    "aronia",
+    "blackberry",
+    "apple",
+    "cherry",
+    "plum"
+  ],
+  legume: ["lentil", "chickpea", "blackbean", "edamame", "whitebean", "kidney", "pea", "lupin"],
+  grain: ["oat", "barley", "buckwheat", "rye", "quinoa", "millet", "spelt", "brownrice"],
+  nut: [
+    "walnut",
+    "flax",
+    "chia",
+    "almond",
+    "pumpkinseed",
+    "hazelnut",
+    "sesame",
+    "psyllium",
+    "cocoa"
+  ],
+  herb: [
+    "turmeric",
+    "ginger",
+    "cinnamon",
+    "oregano",
+    "rosemary",
+    "cumin",
+    "garlic",
+    "parsley",
+    "greentea",
+    "clove"
+  ]
+};
+
+// src/domain/microbiome.ts
+var SPICE_POINT_KEY = "ui.microbiome_spice";
+var SPICE_POINTS = [0.25, 0.5, 1];
+var DEFAULT_SPICE_POINT = 0.25;
+function parseSpicePoint(raw) {
+  const n3 = Number(raw);
+  return SPICE_POINTS.includes(n3) ? n3 : DEFAULT_SPICE_POINT;
+}
+var PLANT_TARGET = 30;
+var FIBER_TARGET_G = 30;
+var FLAG_DAYS_TARGET = 5;
+var NEW_TARGET = 3;
+var REGULAR_MIN_PLANTS = 5;
+var WINDOW_DAYS = 7;
+var NEW_LOOKBACK_DAYS = 28;
+var ANTIBIOTICS_HINT_DAYS = 30;
+var SPICE_CATEGORIES = new Set(
+  ["Gew\xFCrze", "Kr\xE4uter", "Gew\xFCrzmischungen", "Salz & Pfeffer", "W\xFCrzmittel"].map(
+    (c) => c.toLocaleLowerCase("de-DE")
+  )
+);
+var NO_PLANT_CATEGORIES = new Set(
+  ["\xD6le", "Essige", "Crema di Aceto"].map((c) => c.toLocaleLowerCase("de-DE"))
+);
+var L = "a-z\xE4\xF6\xFC\xDF";
+var NO_PLANT = new RegExp(
+  [
+    "geschmack",
+    "aroma",
+    "flavou?r",
+    "sirup",
+    "limonade",
+    "bonbon",
+    "gummi",
+    "schorle",
+    `saft(?![${L}])`,
+    `s\xE4fte`,
+    `nektar(?![${L}])`,
+    `(\xF6l|oel)(?![${L}])`,
+    `zucker(?![${L}])`,
+    `essig(?![${L}])`,
+    `wein(?![${L}])`,
+    `bier(?![${L}])`,
+    `lik\xF6r`,
+    `schnaps`
+  ].join("|")
+);
+var FERMENTED = [
+  "joghurt",
+  "jogurt",
+  "yoghurt",
+  "kefir",
+  "skyr",
+  "ayran",
+  "lassi",
+  "buttermilch",
+  "sauermilch",
+  "dickmilch",
+  "sauerkraut",
+  "kimchi",
+  "miso",
+  "tempeh",
+  "natto",
+  "kombucha",
+  "kwas",
+  "sauerteig",
+  "milchsauer"
+];
+var PREBIOTIC_PLANTS = /* @__PURE__ */ new Set([
+  "onion",
+  "springonion",
+  "leek",
+  "garlic",
+  "wildgarlic",
+  "asparagus",
+  "jerusalem",
+  "chicory",
+  "salsify",
+  "artichoke",
+  "parsnip",
+  "banana",
+  "oat",
+  "barley",
+  "rye",
+  "lentil",
+  "chickpea",
+  "pea",
+  "kidney",
+  "whitebean",
+  "blackbean",
+  "broadbean",
+  "borlotti",
+  "mung",
+  "flax",
+  "psyllium",
+  "dandelion"
+]);
+var PREBIOTIC_WORDS = [
+  "inulin",
+  "haferkleie",
+  "flohsamen",
+  "yacon",
+  "resistente st\xE4rke",
+  "oligofructose"
+];
+var POLYPHENOL_PLANTS = /* @__PURE__ */ new Set([
+  "blueberry",
+  "raspberry",
+  "blackberry",
+  "strawberry",
+  "currant",
+  "aronia",
+  "cranberry",
+  "lingonberry",
+  "elder",
+  "cherry",
+  "plum",
+  "grape",
+  "pomegranate",
+  "apple",
+  "cocoa",
+  "greentea",
+  "blacktea",
+  "coffee",
+  "olive",
+  "walnut",
+  "pecan",
+  "hazelnut",
+  "almond",
+  "flax",
+  "soy",
+  "redcabbage",
+  "beetroot",
+  "artichoke",
+  "spinach",
+  "clove",
+  "cinnamon",
+  "oregano",
+  "thyme",
+  "rosemary",
+  "sage",
+  "mint",
+  "turmeric",
+  "ginger",
+  "capers",
+  "staranise",
+  "kale"
+]);
+var POLYPHENOL_WORDS = ["oliven\xF6l", "polyphenol"];
+var UPF_WORDS = [
+  "chips",
+  "cola",
+  "limonade",
+  "energy drink",
+  "energydrink",
+  "eistee",
+  "gummib\xE4r",
+  "fruchtgummi",
+  "s\xFC\xDFigkeit",
+  "schokoriegel",
+  "keks",
+  "donut",
+  "croissant",
+  "toastbrot",
+  "nugget",
+  "salami",
+  "w\xFCrstchen",
+  "wiener",
+  "frankfurter",
+  "leberk\xE4se",
+  "fleischk\xE4se",
+  "bratwurst",
+  "fertiggericht",
+  "fertigpizza",
+  "tiefk\xFChlpizza",
+  "instantnudel",
+  "instant-nudel",
+  "nudelsnack",
+  "ketchup",
+  "mayonnaise",
+  "milchschnitte",
+  "cornflakes",
+  "fr\xFChst\xFCcksflocken"
+];
+var UPF_CATEGORIES = /* @__PURE__ */ new Set(["s\xFC\xDFes & backen"]);
+var ALCOHOL2 = new RegExp(
+  [
+    `bier(?![${L}])`,
+    `wein(?![${L}])`,
+    "weinbrand",
+    `(^|[^${L}])sekt`,
+    "prosecco",
+    "champagner",
+    "schnaps",
+    "lik\xF6r",
+    "whisk",
+    "wodka",
+    "vodka",
+    `(^|[^${L}])gin(?![${L}])`,
+    `(^|[^${L}])rum(?![${L}])`,
+    "cocktail",
+    "aperol",
+    "spritz(?!geb)",
+    "radler",
+    "cider"
+  ].join("|")
+);
+var isLetter = (c) => !!c && /[a-zäöüß]/.test(c);
+var norm8 = (s) => s.toLocaleLowerCase("de-DE").replace(/nüsse/g, "nuss").replace(/äpfel/g, "apfel").replace(/\s+/g, " ").trim();
+var KEYS = PLANTS.flatMap(
+  (plant) => plant.keys.map((k) => ({ plant, start: k.startsWith("^"), key: k.replace(/^\^/, "") }))
+).sort((a2, b) => b.key.length - a2.key.length);
+function matchPlants(text3) {
+  let t = norm8(text3);
+  const found = /* @__PURE__ */ new Map();
+  for (const k of KEYS) {
+    let i = t.indexOf(k.key);
+    while (i >= 0) {
+      if (!k.start || !isLetter(t[i - 1])) {
+        found.set(k.plant.id, k.plant);
+        t = t.slice(0, i) + "\0".repeat(k.key.length) + t.slice(i + k.key.length);
+      }
+      i = t.indexOf(k.key, i + 1);
+    }
+  }
+  return [...found.values()];
+}
+function ingredientsOf(notes) {
+  const m = /zutaten[^:\n]{0,80}:\s*([^\n]+)/i.exec(notes ?? "");
+  if (!m?.[1]) return null;
+  const text3 = m[1].split(/\.\s|\.$/)[0]?.trim() ?? "";
+  return text3 === "" ? null : text3;
+}
+var hasAny2 = (text3, words2) => words2.some((w) => text3.includes(w));
+function analyzeFood(food, spicePoint = DEFAULT_SPICE_POINT) {
+  const name = norm8(food.name);
+  const category = norm8(food.category ?? "");
+  const ingredients = ingredientsOf(food.notes);
+  const all = `${name} ${norm8(ingredients ?? "")}`;
+  const alcohol = ALCOHOL2.test(name) && !/weintraube|weinblätter|weinessig|weinbeere|bierhefe/.test(name);
+  const upf = UPF_CATEGORIES.has(category) || hasAny2(name, UPF_WORDS);
+  const noPlants = NO_PLANT_CATEGORIES.has(category) || NO_PLANT.test(name) || alcohol || upf;
+  const spiceFood = SPICE_CATEGORIES.has(category);
+  const found = /* @__PURE__ */ new Map();
+  if (!noPlants) for (const p of matchPlants(name)) found.set(p.id, p);
+  if (!noPlants && ingredients) for (const p of matchPlants(ingredients)) found.set(p.id, p);
+  const plants = [...found.values()].map((plant) => ({
+    plant,
+    weight: spiceFood || plant.group === "herb" ? spicePoint : 1
+  }));
+  const flagPlants = noPlants && !alcohol && !upf ? matchPlants(name) : [...found.values()];
+  const ids = new Set(flagPlants.map((p) => p.id));
+  return {
+    plants,
+    fermented: hasAny2(all, FERMENTED) && !/geschmack|gummi|bonbon|drops|chips/.test(name),
+    prebiotic: [...ids].some((id6) => PREBIOTIC_PLANTS.has(id6)) || hasAny2(all, PREBIOTIC_WORDS),
+    polyphenol: [...ids].some((id6) => POLYPHENOL_PLANTS.has(id6)) || hasAny2(all, POLYPHENOL_WORDS),
+    upf,
+    alcohol
+  };
+}
+var pushOnce = (list3, v) => {
+  if (!list3.includes(v)) list3.push(v);
+};
+function analyzeDay(day2, spicePoint = DEFAULT_SPICE_POINT, cache = /* @__PURE__ */ new Map()) {
+  const out = {
+    date: day2.date,
+    plants: /* @__PURE__ */ new Map(),
+    fiberG: 0,
+    hasFood: false,
+    fermented: [],
+    prebiotic: [],
+    polyphenol: [],
+    upf: [],
+    alcohol: (day2.alcoholG ?? 0) > 0
+  };
+  for (const it of day2.items) {
+    if (!(it.amount > 0)) continue;
+    out.hasFood = true;
+    out.fiberG += it.fiberG ?? 0;
+    const key = `${it.food.name}${it.food.category ?? ""}${it.food.notes ?? ""}`;
+    let g2 = cache.get(key);
+    if (!g2) {
+      g2 = analyzeFood(it.food, spicePoint);
+      cache.set(key, g2);
+    }
+    for (const fp of g2.plants) {
+      const old = out.plants.get(fp.plant.id);
+      if (!old || old.weight < fp.weight) out.plants.set(fp.plant.id, fp);
+    }
+    const label = it.food.name;
+    if (g2.fermented) pushOnce(out.fermented, label);
+    if (g2.prebiotic) pushOnce(out.prebiotic, label);
+    if (g2.polyphenol) pushOnce(out.polyphenol, label);
+    if (g2.upf) pushOnce(out.upf, label);
+    if (g2.alcohol) out.alcohol = true;
+  }
+  return out;
+}
+var addDays7 = (iso3, n3) => {
+  const d = /* @__PURE__ */ new Date(`${iso3}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n3);
+  return d.toISOString().slice(0, 10);
+};
+var BRISTOL = [
+  { type: 1, label: "Harte Kl\xFCmpchen", hint: "einzelne, harte K\xFCgelchen \u2013 Verstopfung" },
+  { type: 2, label: "Wurst, klumpig", hint: "wurstf\xF6rmig, aber klumpig \u2013 eher Verstopfung" },
+  { type: 3, label: "Wurst mit Rissen", hint: "normal" },
+  { type: 4, label: "Glatt und weich", hint: "normal \u2013 ideal" },
+  { type: 5, label: "Weiche St\xFCcke", hint: "normal bis weich" },
+  { type: 6, label: "Breiig", hint: "flockig, breiig \u2013 eher Durchfall" },
+  { type: 7, label: "Fl\xFCssig", hint: "w\xE4ssrig \u2013 Durchfall" }
+];
+var BLOATING_LABELS = ["keine", "leicht", "mittel", "stark"];
+function goodDigestion(e) {
+  const formOk = e.bristol === null || e.bristol >= 3 && e.bristol <= 5;
+  const bloatOk = e.bloating === null || e.bloating <= 1;
+  return formOk && bloatOk && !e.pain;
+}
+function gutInputErrors(i) {
+  const errors = {};
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(i.date)) errors.date = "Bitte ein Datum w\xE4hlen.";
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(i.time))
+    errors.time = "Bitte eine Uhrzeit (hh:mm) angeben.";
+  if (i.bristol !== null && !(Number.isInteger(i.bristol) && i.bristol >= 1 && i.bristol <= 7))
+    errors.bristol = "Bristol-Typ 1 bis 7.";
+  if (i.bloating !== null && !(Number.isInteger(i.bloating) && i.bloating >= 0 && i.bloating <= 3))
+    errors.bloating = "Bl\xE4hungen 0 bis 3.";
+  if ((i.notes ?? "").length > 2e3) errors.notes = "H\xF6chstens 2000 Zeichen.";
+  if ((i.lab ?? "").length > 100) errors.lab = "H\xF6chstens 100 Zeichen.";
+  if (i.kind === "digestion" && i.bristol === null && i.bloating === null && !i.pain && !i.urgency && !i.incomplete && !i.antibiotics && !(i.notes ?? "").trim())
+    errors.bristol = "Bitte mindestens Stuhlform, Bl\xE4hungen, eine Beschwerde oder eine Notiz angeben.";
+  return errors;
+}
+var fmt6 = (n3, d = 0) => n3.toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d });
+var pointsText = (n3) => n3.toLocaleString("de-DE", { maximumFractionDigits: 2 });
+function gutWeek(days3, entries, date, spicePoint = DEFAULT_SPICE_POINT) {
+  const from = addDays7(date, -(WINDOW_DAYS - 1));
+  const lookFrom = addDays7(from, -NEW_LOOKBACK_DAYS);
+  const cache = /* @__PURE__ */ new Map();
+  const analyzed = days3.filter((d) => d.date >= lookFrom && d.date <= date).map((d) => analyzeDay(d, spicePoint, cache));
+  const week = analyzed.filter((d) => d.date >= from);
+  const before = new Set(
+    analyzed.filter((d) => d.date < from).flatMap((d) => [...d.plants.keys()])
+  );
+  const byPlant = /* @__PURE__ */ new Map();
+  for (const d of week)
+    for (const fp of d.plants.values()) {
+      const wp = byPlant.get(fp.plant.id);
+      if (wp) {
+        wp.days += 1;
+        wp.weight = Math.max(wp.weight, fp.weight);
+      } else
+        byPlant.set(fp.plant.id, {
+          plant: fp.plant,
+          weight: fp.weight,
+          days: 1,
+          isNew: !before.has(fp.plant.id)
+        });
+    }
+  const order = (a2, b) => b.days - a2.days || a2.plant.name.localeCompare(b.plant.name, "de");
+  const plants = [...byPlant.values()].sort(order);
+  const plantPoints = plants.reduce((a2, p) => a2 + p.weight, 0);
+  const groups = PLANT_GROUPS.map((group) => ({
+    group,
+    label: PLANT_GROUP_LABELS[group],
+    plants: plants.filter((p) => p.plant.group === group)
+  }));
+  const groupsHit = groups.filter((g2) => g2.plants.length > 0).length;
+  const fed = week.filter((d) => d.hasFood);
+  const fiberAvgG = fed.length ? fed.reduce((a2, d) => a2 + d.fiberG, 0) / fed.length : null;
+  const count2 = (f) => week.filter(f).length;
+  const fermentedDays = count2((d) => d.fermented.length > 0);
+  const prebioticDays = count2((d) => d.prebiotic.length > 0);
+  const polyphenolDays = count2((d) => d.polyphenol.length > 0);
+  const regularDays = count2((d) => d.plants.size >= REGULAR_MIN_PLANTS);
+  const alcoholDays = count2((d) => d.alcohol);
+  const upfDays = count2((d) => d.upf.length > 0);
+  const hadBefore = analyzed.some((d) => d.date < from && d.hasFood);
+  const newPlants = hadBefore ? plants.filter((p) => p.isNew) : [];
+  if (!hadBefore) for (const p of plants) p.isNew = false;
+  const dig = entries.filter(
+    (e) => e.kind === "digestion" && e.date >= from && e.date <= date && (e.bristol !== null || e.bloating !== null || e.pain)
+  );
+  const digestion = dig.length ? { entries: dig.length, good: dig.filter(goodDigestion).length } : null;
+  const abFrom = addDays7(date, -(ANTIBIOTICS_HINT_DAYS - 1));
+  const antibiotics = entries.some((e) => e.antibiotics && e.date >= abFrom && e.date <= date);
+  const clamp2 = (x) => Math.max(0, Math.min(1, x));
+  const part = (key, label, max, share2, value3, target) => ({
+    key,
+    label,
+    max,
+    share: clamp2(share2),
+    points: max * clamp2(share2),
+    value: value3,
+    target
+  });
+  const parts2 = [
+    part(
+      "variety",
+      "Pflanzenvielfalt",
+      25,
+      plantPoints / PLANT_TARGET,
+      `${pointsText(plantPoints)} Punkte`,
+      `${PLANT_TARGET} Pflanzenpunkte`
+    ),
+    part(
+      "breadth",
+      "Breite \xFCber 6 Gruppen",
+      10,
+      groupsHit / PLANT_GROUPS.length,
+      `${groupsHit} von 6`,
+      "jede Gruppe 1\xD7"
+    ),
+    part(
+      "fiber",
+      "Ballaststoffe",
+      20,
+      fiberAvgG === null ? 0 : fiberAvgG / FIBER_TARGET_G,
+      fiberAvgG === null ? "keine Eintr\xE4ge" : `\xD8 ${fmt6(fiberAvgG)} g/Tag`,
+      `\xD8 ${FIBER_TARGET_G} g/Tag`
+    ),
+    part(
+      "fermented",
+      "Fermentiert",
+      10,
+      fermentedDays / FLAG_DAYS_TARGET,
+      `${fermentedDays} von 7 Tagen`,
+      `an ${FLAG_DAYS_TARGET} Tagen`
+    ),
+    part(
+      "prebiotic",
+      "Pr\xE4biotika",
+      10,
+      prebioticDays / FLAG_DAYS_TARGET,
+      `${prebioticDays} von 7 Tagen`,
+      `an ${FLAG_DAYS_TARGET} Tagen`
+    ),
+    part(
+      "polyphenol",
+      "Polyphenole",
+      10,
+      polyphenolDays / FLAG_DAYS_TARGET,
+      `${polyphenolDays} von 7 Tagen`,
+      `an ${FLAG_DAYS_TARGET} Tagen`
+    ),
+    part(
+      "new",
+      "Neue Pflanzen",
+      5,
+      newPlants.length / NEW_TARGET,
+      `${newPlants.length} neu`,
+      `${NEW_TARGET} neue/Woche`
+    ),
+    part(
+      "regular",
+      "Regelm\xE4\xDFigkeit",
+      5,
+      regularDays / WINDOW_DAYS,
+      `${regularDays} von 7 Tagen`,
+      `7 Tage mit \u2265 ${REGULAR_MIN_PLANTS} Pflanzen`
+    ),
+    part(
+      "digestion",
+      "Verdauung",
+      5,
+      digestion ? digestion.good / digestion.entries : 0,
+      digestion ? `${digestion.good} von ${digestion.entries} gut` : "kein Tagebuch",
+      "Bristol 3\u20135, wenig Bl\xE4hungen"
+    )
+  ];
+  const digestionCounted = digestion !== null;
+  const raw = parts2.reduce(
+    (a2, p) => a2 + (p.key === "digestion" && !digestionCounted ? 0 : p.points),
+    0
+  );
+  const base = digestionCounted ? raw : raw * 100 / 95;
+  const penalty = Math.min(5, alcoholDays) + Math.min(5, upfDays);
+  const score2 = Math.round(Math.max(0, Math.min(100, base - penalty)));
+  const seen = /* @__PURE__ */ new Set([...before, ...byPlant.keys()]);
+  const byFew = [...groups].sort((a2, b) => a2.plants.length - b.plants.length);
+  const suggestions = [];
+  for (let round16 = 0; round16 < 3 && suggestions.length < 6; round16++)
+    for (const g2 of byFew) {
+      const next = SUGGESTIONS[g2.group].map((id6) => PLANT_BY_ID.get(id6)).filter((p) => !!p && !seen.has(p.id) && !suggestions.includes(p))[0];
+      if (next && suggestions.length < 6) suggestions.push(next);
+    }
+  const tips2 = [];
+  if (fermentedDays < FLAG_DAYS_TARGET) tips2.push("Kefir", "Sauerkraut");
+  if (polyphenolDays < FLAG_DAYS_TARGET) tips2.push("Kakao (\u2265 85 %)");
+  if (prebioticDays < FLAG_DAYS_TARGET) tips2.push("Haferflocken");
+  const last = week.find((d) => d.date === date);
+  return {
+    from,
+    to: date,
+    score: score2,
+    digestionCounted,
+    parts: parts2,
+    penalty,
+    plantPoints,
+    plants,
+    groups,
+    fiberAvgG,
+    daysWithFood: fed.length,
+    fermentedDays,
+    prebioticDays,
+    polyphenolDays,
+    newPlants,
+    regularDays,
+    digestion,
+    alcoholDays,
+    upfDays,
+    antibiotics,
+    suggestions,
+    tips: tips2,
+    today: {
+      plants: last?.plants.size ?? 0,
+      points: last ? [...last.plants.values()].reduce((a2, p) => a2 + p.weight, 0) : 0,
+      fiberG: last?.fiberG ?? 0
+    }
+  };
+}
+function gutMonth(days3, month, today, spicePoint = DEFAULT_SPICE_POINT) {
+  const cache = /* @__PURE__ */ new Map();
+  const first = `${month}-01`;
+  const wd = ((/* @__PURE__ */ new Date(`${first}T12:00:00Z`)).getUTCDay() + 6) % 7;
+  let cur = addDays7(first, -wd);
+  const byDate3 = new Map(days3.map((d) => [d.date, d]));
+  const weeks = [];
+  const all = /* @__PURE__ */ new Set();
+  let best = null;
+  while (cur.slice(0, 7) <= month) {
+    const week = [];
+    for (let i = 0; i < 7; i++) {
+      const inMonth = cur.slice(0, 7) === month;
+      const src3 = byDate3.get(cur);
+      const a2 = src3 && inMonth && cur <= today ? analyzeDay(src3, spicePoint, cache) : null;
+      const day2 = {
+        date: cur,
+        plants: a2?.plants.size ?? 0,
+        points: a2 ? [...a2.plants.values()].reduce((s, p) => s + p.weight, 0) : 0,
+        hasFood: a2?.hasFood ?? false,
+        inMonth
+      };
+      if (a2) for (const id6 of a2.plants.keys()) all.add(id6);
+      if (day2.inMonth && (!best || day2.plants > best.plants)) best = day2.plants > 0 ? day2 : best;
+      week.push(day2);
+      cur = addDays7(cur, 1);
+    }
+    weeks.push(week);
+  }
+  return { weeks, distinct: all.size, best };
+}
+function heatLevel(plants) {
+  if (plants <= 0) return 0;
+  if (plants < 4) return 1;
+  if (plants < 8) return 2;
+  if (plants < 12) return 3;
+  return 4;
+}
+function scoreTone(score2) {
+  return score2 >= 70 ? "good" : score2 >= 40 ? "mid" : "low";
+}
+function bristolIcon(type) {
+  const shapes = {
+    1: '<circle cx="7" cy="12" r="3"/><circle cx="15" cy="9" r="3"/><circle cx="23" cy="13" r="3"/><circle cx="31" cy="10" r="3"/>',
+    2: '<circle cx="9" cy="12" r="5"/><circle cx="16" cy="11" r="5.5"/><circle cx="23" cy="12" r="5"/><circle cx="30" cy="11.5" r="4.5"/>',
+    3: '<rect x="4" y="7" width="30" height="10" rx="5"/><path d="M12 7v4M19 17v-4M26 7v4" stroke="var(--c-surface)" stroke-width="1.4"/>',
+    4: '<rect x="3" y="8" width="32" height="8" rx="4"/>',
+    5: '<ellipse cx="9" cy="12" rx="5" ry="3.5"/><ellipse cx="20" cy="10" rx="5" ry="3.5"/><ellipse cx="30" cy="13" rx="5" ry="3.5"/>',
+    6: '<path d="M4 14c2-5 6-6 9-4 2-4 7-4 9-1 3-3 8-2 9 2 2 2 1 5-2 5H7c-3 0-4-1-3-2z"/>',
+    7: '<path d="M3 15c4-3 8 3 12 0s8 3 12 0 6 2 8 1v3H3z"/>'
+  };
+  return `<svg viewBox="0 0 38 22" width="38" height="22" fill="currentColor" aria-hidden="true">${shapes[type] ?? ""}</svg>`;
+}
+
 // src/domain/foodCategory.ts
 var foodCategory_exports = {};
 __export(foodCategory_exports, {
@@ -66689,6 +67677,7 @@ export {
   metricInfo as metricHelpText,
   metricSections,
   microValues,
+  microbiome_exports as microbiome,
   muscleLevels,
   muscleMap_exports as muscleMapAll,
   muscleMapForRange,

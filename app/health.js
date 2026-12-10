@@ -5,7 +5,9 @@
 // Logik: healthdata.js (wie repo/lab.rs, repo/lifetime.rs). Änderungen gehen mit der Datei
 // „Körperwerte“ an den PC.
 
-import { isPrime, primeTabList } from "./primemode.js";
+import { isPrime, primeSubFor, primeSubList, primeTabList } from "./primemode.js";
+import { microbiomeTabHtml } from "./microbiome.js";
+import { cycleTab, cycleVisible } from "./cycle.js";
 import * as PS from "./pcsettings.js";
 import * as H from "./healthdata.js";
 import * as D from "./pcdomain.js";
@@ -30,17 +32,51 @@ const esc = (v) => X.esc(v);
 const L = () => D.lab;
 const LT = () => D.lifetime;
 
-const TABS = [
-  ["draws", "Blutabnahmen"],
+// Reiter wie am PC (seit 1.0.334 gruppiert): Labor fasst Verlauf, Termine, Import, Parameter und
+// Arztbericht zusammen; die Kennungen der Unterreiter bleiben (Sprünge aus Suche und Longevity).
+const LAB_SUBS = [
   ["trend", "Verlauf"],
-  ["heart", "Heart"],
-  ["glucose", "Blutzucker"],
   ["appointments", "Termine"],
-  ["report", "Arztbericht"],
-  ["lifetime", "Once in a Lifetime"],
   ["import", "Import"],
   ["analytes", "Parameter"],
+  ["report", "Arztbericht"],
 ];
+export const HEALTH_GROUPS = [
+  ["draws", "Blutabnahmen", [["draws", "Blutabnahmen"]]],
+  ["lab", "Labor", LAB_SUBS],
+  ["heart", "Heart", [["heart", "Heart"]]],
+  ["microbiome", "Mikrobiom", [["microbiome", "Mikrobiom"]]],
+  ["glucose", "Blutzucker", [["glucose", "Blutzucker"]]],
+  // Zyklus (seit 1.270.0 hier statt unter Superhuman, wie PC 1.0.334): nur bei „weiblich“ bzw. eingeschaltet
+  ["cycle", "Zyklus", [["cycle", "Zyklus"]]],
+  ["lifetime", "Once in a Lifetime", [["lifetime", "Once in a Lifetime"]]],
+];
+/** Gruppe eines Unterreiters (unbekannt = Blutabnahmen). */
+export function healthGroupOf(tab) {
+  return HEALTH_GROUPS.find(([, , subs]) => subs.some(([v]) => v === tab)) ?? HEALTH_GROUPS[0];
+}
+
+/** Unterreiter beim Tipp auf eine Gruppe: Labor öffnet den zuletzt gewählten (in Prime den ersten sichtbaren). */
+function groupTarget(g, subs) {
+  const wanted = g === "lab" && subs.some(([v]) => v === X.S.healthLabSub) ? X.S.healthLabSub : subs[0][0];
+  return primeSubFor("health", subs, wanted);
+}
+
+/** Reiterleiste von Health mit Umschalter der Labor-Unterreiter. */
+export function healthNav(active) {
+  const group = healthGroupOf(active);
+  const subs = primeSubList("health", group[2], active);
+  const groups = HEALTH_GROUPS.filter(([g]) => g !== "cycle" || group[0] === "cycle" || cycleVisible());
+  return `<nav class="tabs" aria-label="Health">${primeTabList("health", groups, group[0]).map(
+    ([g, l, list]) => `<button class="tab ${g === group[0] ? "active" : ""}" data-act="health-tab" data-arg="${groupTarget(g, list)}" ${g === group[0] ? 'aria-current="page"' : ""}>${l}</button>`,
+  ).join("")}</nav>${
+    subs.length > 1
+      ? `<div class="subtabs-row"><div class="segmented subtabs" role="radiogroup" aria-label="${group[1]}">${subs
+          .map(([v, l]) => `<button type="button" role="radio" aria-checked="${v === active}" class="${v === active ? "is-active" : ""}" data-act="health-tab" data-arg="${v}">${l}</button>`)
+          .join("")}</div></div>`
+      : ""
+  }`;
+}
 
 async function persist() {
   try {
@@ -85,16 +121,27 @@ function analyteOptions(analytes, value, keepId = "") {
 
 export function viewHealth() {
   const S = X.S;
-  const nav = (active) =>
-    `<nav class="tabs" aria-label="Health">${primeTabList("health", TABS, active).map(
-      ([v, l]) => `<button class="tab ${v === active ? "active" : ""}" data-act="health-tab" data-arg="${v}" ${v === active ? 'aria-current="page"' : ""}>${l}</button>`,
-    ).join("")}</nav>`;
-  // Termine (1.54.0, wie am PC unter Health → Termine) – nur Ansicht, angelegt wird am PC
+  const nav = healthNav;
+  // Zyklus (seit 1.270.0 unter Health, wie PC 1.0.334)
+  if (S.healthTab === "cycle") {
+    return `${X.header("Health", { intro: "Zyklus: Periode und Blutung, Symptome und Befinden, Fruchtbarkeitszeichen, Vorhersage mit Auffälligkeiten, Labor mit Zyklustag und deine Werte je Zyklusphase." })}<main class="wrap">
+    ${nav("cycle")}
+    ${cycleTab()}
+  </main>`;
+  }
+  // Mikrobiom (1.270.0, wie PC 1.0.334): Darm-Score aus dem Ernährungstagebuch
+  if (S.healthTab === "microbiome") {
+    return `${X.header("Health", { intro: "Darm-Score aus deiner Ernährung: Pflanzenvielfalt, Ballaststoffe, Fermentiertes, Präbiotika und Polyphenole, dazu dein Verdauungstagebuch." })}<main class="wrap">
+    ${nav("microbiome")}
+    ${microbiomeTabHtml()}
+  </main>`;
+  }
+  // Termine (1.54.0, wie am PC unter Health → Labor → Termine) – nur Ansicht, angelegt wird am PC
   if (S.healthTab === "appointments" && S.catalog?.pc) {
     return `${X.header("Health")}<main class="wrap">
     ${nav("appointments")}
     <section class="card"><h3>Anstehende Termine</h3>${appointmentsHtml(buildDb())}
-      <p class="card__note">Blutabnahmen, Arzt- und Labortermine vom PC. Anlegen, ändern und als erledigt markieren am PC unter Health → Termine.</p></section>
+      <p class="card__note">Blutabnahmen, Arzt- und Labortermine vom PC. Anlegen, ändern und als erledigt markieren am PC unter Health → Labor → Termine.</p></section>
   </main>`;
   }
   // Blutzucker (1.44.0) braucht wie Heart keine Laborwerte
@@ -108,14 +155,13 @@ export function viewHealth() {
   if ((S.healthTab === "heart" || (!S.catalog?.pc?.lab_analyte?.length && hasWearable(S.catalog))) && S.catalog?.pc) {
     S.healthTab = "heart";
     return `${X.header("Health", { intro: "Herzdaten deiner Uhr: Tagesverlauf, niedrigste Herzfrequenz der Nacht, HRV, Zeit in den Trainingszonen, nächtliche Erholung und Trainings der Uhr." })}<main class="wrap">
-    <nav class="tabs" aria-label="Health">${primeTabList("health", TABS, "heart").map(
-      ([v, l]) => `<button class="tab ${v === "heart" ? "active" : ""}" data-act="health-tab" data-arg="${v}" ${v === "heart" ? 'aria-current="page"' : ""}>${l}</button>`,
-    ).join("")}</nav>
+    ${nav("heart")}
     ${heartTabHtml(S.catalog, S.heartView ?? {})}
   </main>`;
   }
   if (!S.catalog?.pc?.lab_analyte?.length) {
-    return `${X.header("Health")}<main class="wrap"><section class="card"><p class="warn">Für Health fehlen noch Daten: Bitte am PC (ab Version 1.0.121) einen neuen Export erstellen und hier unter Import/Export „Neue Exportdatei laden“.</p></section></main>`;
+    // Reiter bleiben sichtbar (1.270.0): Mikrobiom, Zyklus usw. gehen auch ohne Laborwerte vom PC
+    return `${X.header("Health")}<main class="wrap">${nav(S.healthTab ?? "draws")}<section class="card"><p class="warn">Für die Laborwerte fehlen noch Daten: Bitte am PC (ab Version 1.0.121) einen neuen Export erstellen und hier unter Import/Export „Neue Exportdatei laden“.</p></section></main>`;
   }
   const tab = S.healthTab ?? "draws";
   const pending = H.unsentHealth(S.health);
@@ -123,9 +169,7 @@ export function viewHealth() {
   const views = { trend: trendTab, report: reportTab, lifetime: lifetimeTab, import: importTab, analytes: analytesTab };
   const body = (views[tab] ?? drawsTab)(d);
   return `${X.header("Health", tab === "draws" ? { intro: "Laborwerte mit Referenzbereichen: Blutabnahmen erfassen oder aus CSV/Excel übernehmen, Verläufe mit Normbereich und markierten Ausreißern, Bericht für den Arzttermin und einmalig bestimmte Angaben wie Blutgruppe oder Gentests." } : {})}<main class="wrap">
-    <nav class="tabs" aria-label="Health">${primeTabList("health", TABS, tab).map(
-      ([v, l]) => `<button class="tab ${v === tab ? "active" : ""}" data-act="health-tab" data-arg="${v}" ${v === tab ? 'aria-current="page"' : ""}>${l}</button>`,
-    ).join("")}</nav>
+    ${nav(tab)}
     ${pending ? `<p class="muted small">${pending} ${pending === 1 ? "Änderung" : "Änderungen"} in Health noch nicht am PC · <button class="linkbtn" data-go="send">An den PC senden</button></p>` : ""}
     ${body}
   </main>`;
@@ -149,7 +193,7 @@ function primeHealthHtml({ draws, byId }) {
         const detail = A.appointmentDetail({ kind: next.kind, location: next.location ?? null, fasting: !!next.fasting });
         return detail ? `<br><span class="muted small">${esc(detail)}</span>` : "";
       })()}</p>`
-    : `<p class="muted">Kein Termin geplant. Termine legst du am PC unter Health → Termine an.</p>`;
+    : `<p class="muted">Kein Termin geplant. Termine legst du am PC unter Health → Labor → Termine an.</p>`;
   const flagsHtml = flags.length
     ? `<ul class="plain-list prime-health__flags">${flags
         .slice(0, PRIME_MAX_FLAGS)
@@ -837,9 +881,12 @@ export const healthActions = {
   },
   "health-tab": (el) => {
     X.S.healthTab = el.dataset.arg;
+    if (healthGroupOf(el.dataset.arg)[0] === "lab") X.S.healthLabSub = el.dataset.arg;
     X.S.lifeEdit = null;
+    X.S.gutEdit = null;
     X.rerender();
   },
+
   "doc-quick": (el) => {
     const r = reportState();
     r.from = D.trends.shiftDays(today(), -(Number(el.dataset.arg) - 1));

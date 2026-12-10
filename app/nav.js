@@ -201,6 +201,8 @@ export const QUICK = [
   { id: "recovery", label: "Recovery", icon: "recovery" },
   { id: "todo", label: "To-do", icon: "checklists" },
   { id: "caffeine", label: "Koffein", icon: "coffee" },
+  // Verdauung (1.270.0, wie PC 1.0.334): Health → Mikrobiom, neuer Eintrag mit Uhrzeit = jetzt
+  { id: "gut", label: "Verdauung", icon: "health" },
 ];
 
 /** `items` = Einträge in gewählter Reihenfolge (Settings → Schnellerfassung, 1.48.0). */

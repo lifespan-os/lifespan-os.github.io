@@ -198,7 +198,14 @@ export const trainingActions = {
     const S = X.S;
     const d = neatDraftNow();
     S.trainNeatDraft = d;
-    const acts = neatActDrafts(d.date);
+    const all = neatActDrafts(d.date);
+    // Sofort speichern (1.273.0): Eine begonnene neue Tätigkeit (Name ohne Minuten oder umgekehrt) bleibt im
+    // Formular stehen, bis sie vollständig ist – z. B. solange „von“ und „bis“ noch fehlen. Der Rest wird gespeichert.
+    const listed = neatActListed(d.date);
+    const fresh = all[listed] ?? null;
+    const hold = S.autosaving && fresh && !D.neatActivities.isEmptyActivity(fresh) && !(fresh.label.trim() && fresh.minutes.trim()) ? fresh : null;
+    const hadErrors = Object.keys(S.trainErrors ?? {}).length > 0;
+    const acts = hold ? all.slice(0, listed) : all;
     const filled = acts.filter((a) => !D.neatActivities.isEmptyActivity(a));
     const items = D.neatActivities.activityDraftsToInput(acts);
     const r = D.neat.neatDraftToInput(
@@ -209,7 +216,7 @@ export const trainingActions = {
         minutes: Object.fromEntries(TR.MINUTE_FIELDS.map(([k]) => [k, d[k] ?? ""])),
         notes: d.notes ?? "",
       },
-      filled.length > 0,
+      filled.length > 0 || Boolean(hold),
     );
     if (!r.ok || !items.ok) {
       S.trainErrors = { ...(r.ok ? {} : r.errors), ...(items.ok ? {} : items.errors) };
@@ -222,6 +229,14 @@ export const trainingActions = {
       TR.saveNeatActivities(S.catalogRaw, S.train, d.date, items.items, { uuid: X.uuid, now: new Date() });
       await persistTrain();
       S.trainErrors = {};
+      if (hold) {
+        // die begonnene Tätigkeit bleibt Entwurf; die Liste trägt jetzt die gespeicherten Einträge (mit Kennung)
+        S.trainNeatActs = { date: d.date, items: [...D.neatActivities.activitiesToDrafts(TR.neatActivitiesOf(S.catalogRaw, S.train, d.date)), hold], listed: items.items.length };
+        X.toast(`Alltagsbewegung für ${fmtDate(d.date)} gespeichert`);
+        // ohne Neuaufbau, solange sich an der Liste nichts verschoben hat: Fokus und Uhrzeit-Rad bleiben
+        if (items.items.length === listed && !hadErrors) return;
+        return X.rerender();
+      }
       S.trainNeatDraft = null;
       S.trainNeatActs = null;
       // Sofort speichern (1.131.0): Meldung kommt oben mit „Rückgängig“
@@ -456,8 +471,9 @@ export const trainingActions = {
 };
 
 /**
- * Eingabe in einer Tätigkeitszeile der Alltagsbewegung. Bei der Art sucht LIFESPAN den MET-Wert
- * (deshalb beim Verlassen des Feldes neu aufbauen), die übrigen Felder ändern nur den Entwurf.
+ * Eingabe in einer Tätigkeitszeile der Alltagsbewegung. Bei der Art sucht LIFESPAN den MET-Wert und trägt
+ * ihn beim Verlassen des Feldes nach; „von“, „bis“ und Minuten rechnen sich gegenseitig aus (1.273.0).
+ * Alles ohne Neuaufbau, damit das nächste Feld den Fokus behält.
  */
 function neatActInput(el, finished) {
   const S = X.S;
@@ -469,12 +485,37 @@ function neatActInput(el, finished) {
     if (field === "label") return D.neatActivities.withActivityLabel(a, el.value);
     if (field === "met") return D.neatActivities.withActivityMet(a, el.value);
     if (field === "inSteps") return { ...a, inSteps: el.checked };
-    return { ...a, minutes: el.value };
+    // Zeitraum (1.273.0): von, bis und Minuten halten sich gegenseitig aktuell
+    if (field === "start") return D.neatActivities.withActivityStart(a, el.value);
+    if (field === "end") return D.neatActivities.withActivityEnd(a, el.value);
+    return D.neatActivities.withActivityMinutes(a, el.value);
   });
   S.trainNeatActs = { date, items, listed: neatActListed(date) };
   S.trainNeatDraft = neatDraftNow();
-  if (finished && (field === "label" || field === "inSteps")) X.rerender();
+  // die anderen beiden Felder der Zeile nachziehen (ohne Neuaufbau, der Fokus bleibt)
+  const cur = items[i];
+  if (cur && (field === "start" || field === "end" || field === "minutes")) {
+    for (const f of ["start", "end", "minutes"]) {
+      const node = document.querySelector(`[data-nact="${i}"][data-nfield="${f}"]`);
+      if (node && node !== el && node.value !== (cur[f] ?? "")) node.value = cur[f] ?? "";
+    }
+  }
+  if (finished && field === "inSteps") X.rerender();
   else {
+    if (finished && field === "label" && cur) {
+      // Name aus der Liste, MET-Wert und Häkchen nachziehen – ohne Neuaufbau (1.273.0): das als Nächstes
+      // angetippte Feld (z. B. „von“) behält so den Fokus, das Uhrzeit-Rad bleibt offen
+      const at = (f) => document.querySelector(`[data-nact="${i}"][data-nfield="${f}"]`);
+      if (el.value !== cur.label) el.value = cur.label;
+      const met = at("met");
+      if (met) {
+        if (met.value !== cur.met) met.value = cur.met;
+        const lab = met.id ? document.querySelector(`label[for="${met.id}"]`) : null;
+        if (lab) lab.textContent = `MET${cur.metEstimated ? " (geschätzt)" : ""}`;
+      }
+      const inSteps = at("inSteps");
+      if (inSteps) inSteps.checked = Boolean(cur.inSteps);
+    }
     updateNeatLive();
     // „Hinzufügen“ erst mit Tätigkeit und Minuten (ohne Neuaufbau, sonst ginge der Fokus verloren)
     const fresh = items[neatActListed(date)];

@@ -522,6 +522,18 @@ export function timelineHtml(db, date, slots, glucoseOf = () => "") {
   } catch {
     naps = [];
   }
+  // Tätigkeiten der Alltagsbewegung mit Zeitraum (1.273.0, wie PC 1.0.337): nur zum Ansehen
+  let acts = [];
+  try {
+    acts = WT().activityBars(
+      [...(db.neatActsByDate?.get(date) ?? []), ...(db.neatActsByDate?.get(nextDay) ?? [])].map((r) => ({ id: r.id, date: r.date, label: r.label, minutes: r.minutes, met: r.met, startTime: r.start_time ?? null })),
+      date,
+      nextDay,
+      dayStart,
+    );
+  } catch {
+    acts = [];
+  }
   const fuel = [
     ...meals.map((m) =>
       m.kind === "meal"
@@ -564,7 +576,7 @@ export function timelineHtml(db, date, slots, glucoseOf = () => "") {
     const logs = (db.sleep ?? []).filter((r) => r.date === date || r.date === next).map((r) => ({ date: r.date, bedTime: r.bed_time, wakeTime: r.wake_time }));
     const busy = [...meals, ...icons.supplement, ...icons.water, ...icons.caffeine].map((e) => e.minute);
     // Trainings bleiben sichtbar (alle 30 Minuten ein Punkt)
-    for (const b of [...shown, ...naps]) {
+    for (const b of [...shown, ...naps, ...acts]) {
       for (let m = b.from; m < b.to; m += 30) busy.push(m);
       busy.push(b.to);
     }
@@ -680,6 +692,15 @@ export function timelineHtml(db, date, slots, glucoseOf = () => "") {
       return `<div class="mtl-train mtl-train--nap" style="top:${top.toFixed(1)}px;height:${hh.toFixed(1)}px;left:${AXIS_X + 3}px" aria-label="${esc(tip)}"></div><span class="mtl-train-label mtl-train-label--nap${covered(ly) ? " is-over" : ""}" style="top:${ly.toFixed(1)}px;left:${MEALS_LEFT + 2}px">☾ Nap · ${clockOf(n.from)}–${clockOf(n.to)}</span>`;
     })
     .join("");
+  const actsHtml = acts
+    .map((a) => {
+      const top = scale.y(a.from);
+      const hh = Math.max(20, scale.y(a.to) - top);
+      const ly = !covered(top + 2) ? top + 2 : hh >= 40 && !covered(top + hh - 20) ? top + hh - 20 : top + 2;
+      const tip = `${a.title} · ${clockOf(a.from)}–${clockOf(a.to)} · ${WT().durationText(a.minutes)} (Alltagsbewegung)`;
+      return `<div class="mtl-train mtl-train--activity" style="top:${top.toFixed(1)}px;height:${hh.toFixed(1)}px;left:${AXIS_X + 3}px" aria-label="${esc(tip)}"></div><span class="mtl-train-label mtl-train-label--activity${covered(ly) ? " is-over" : ""}" style="top:${ly.toFixed(1)}px;left:${MEALS_LEFT + 2}px">👣 ${esc(a.title)} · ${clockOf(a.from)}–${clockOf(a.to)}</span>`;
+    })
+    .join("");
   const hintsHtml =
     hintText && hints.length
       ? `<ul class="mtl-hints">${hints
@@ -770,7 +791,7 @@ export function timelineHtml(db, date, slots, glucoseOf = () => "") {
       ${hours.filter((x) => Math.abs(x.y - hy) >= 24).map((x) => `<span class="mtl-hour" style="top:${x.y.toFixed(1)}px" aria-hidden="true">${x.label}</span>`).join("")}
       ${scale.folds.map((f) => `<div class="mtl-fold" style="top:${f.y.toFixed(1)}px;height:${f.h}px;right:0"><span aria-hidden="true">☾</span><span>Schlaf ${esc(f.bed)}–${esc(f.wake)}</span><button class="linkbtn" data-act="mtl-showall">Einblenden</button></div>`).join("")}
       ${now !== null ? `<span class="mtl-now" style="top:${scale.y(now).toFixed(1)}px;right:0" aria-hidden="true"></span>` : ""}
-      ${barsHtml}${napsHtml}
+      ${barsHtml}${napsHtml}${actsHtml}
       <svg class="mtl-links" aria-hidden="true">${links}</svg>
       ${stacked.map((x) => `<span class="mtl-dot mtl-dot--${x.kind}" style="top:${x.timeY.toFixed(1)}px" aria-hidden="true"></span>`).join("")}
       ${stacked.map((x) => `<div class="mtl-slot" style="top:${x.y.toFixed(1)}px;left:${MEALS_LEFT}px;right:${lanesW}px" data-swipe="${esc(swipeKey(x))}" data-move="${esc(moveKey(x))}" data-minute="${x.minute}">${cardHtml(x)}</div>`).join("")}

@@ -645,7 +645,7 @@ export function neatTab() {
         <p class="sum-line" id="neat-sum">${minutesNow > 0 ? `Zusammen: ${esc(D.formatDuration(minutesNow))}` : ""}</p>
       </fieldset>
       <fieldset class="fast-group"><legend>Tätigkeiten</legend>
-        <p class="muted small card__note">Alles, was oben nicht vorkommt – so viele Einträge am Tag wie nötig. Aus der Liste wählen oder frei eintippen; LIFESPAN sucht den MET-Wert dazu.</p>
+        <p class="muted small card__note">Alles, was oben nicht vorkommt – so viele Einträge am Tag wie nötig. Aus der Liste wählen oder frei eintippen; LIFESPAN sucht den MET-Wert dazu. ${TR.neatPeriodKnown(X.S.catalogRaw) ? PERIOD_HINT : TR.NEAT_PERIOD_STALE}</p>
         ${neatActsHtml(acts, errors, neatActListed(date))}
       </fieldset>
       <div class="field"><label for="neat-notes">Notizen (optional)</label><textarea id="neat-notes" rows="2" maxlength="1000" data-neat="notes">${esc(val("notes", "notes"))}</textarea>${fieldError(errors, "notes")}</div>
@@ -694,11 +694,21 @@ export function neatActListed(date) {
   return TR.neatActivitiesOf(S.catalogRaw, S.train, date).length;
 }
 
+/** Hinweis unter den Tätigkeiten: wozu der Zeitraum dient (wie das ⓘ am PC) */
+export const PERIOD_HINT = "Mit „von“ und „bis“ rechnet LIFESPAN die Minuten aus. Tätigkeiten mit Zeitraum stehen als Balken in den Zeitleisten (Overview → Tag im Überblick, Nutrition → Tagebuch → Mahlzeiten).";
+
 const STEPS_HINT = "Zählt die Minuten für die Zeit zum Verteilen. Beim Verbrauch zählt nur, was über Gehen (MET 3,4) hinausgeht – den Rest decken die Schritte ab.";
 
 function neatActFields(a, i, errors) {
+  // Zeitraum erst mit PC-Daten ab 1.0.337 (Schema 109); ein Konto am Handy kann ihn immer erfassen
+  const period = TR.neatPeriodKnown(X.S.catalogRaw);
+  const off = period ? "" : ` disabled title="${esc(TR.NEAT_PERIOD_STALE)}"`;
   return `<div class="field"><label for="neat-act-${i}-label">Tätigkeit</label>
       <input id="neat-act-${i}-label" type="text" maxlength="80" list="neat-act-arten" placeholder="z. B. Staubsaugen, Spaziergang" data-nact="${i}" data-nfield="label" value="${esc(a.label)}">${fieldError(errors, `activity${i}`)}</div>
+    <div class="neat-act__row">
+      <div class="field"><label for="neat-act-${i}-start">von</label><input id="neat-act-${i}-start" type="time" data-nact="${i}" data-nfield="start" value="${esc(a.start ?? "")}"${off}></div>
+      <div class="field"><label for="neat-act-${i}-end">bis</label><input id="neat-act-${i}-end" type="time" data-nact="${i}" data-nfield="end" value="${esc(a.end ?? "")}"${off}></div>
+    </div>${period ? "" : `<p class="muted small">${esc(TR.NEAT_PERIOD_STALE)}</p>`}
     <div class="neat-act__row">
       <div class="field"><label for="neat-act-${i}-min">Minuten</label><div class="input-unit"><input id="neat-act-${i}-min" type="text" inputmode="numeric" data-nact="${i}" data-nfield="minutes" value="${esc(a.minutes)}"><span class="unit">min</span></div></div>
       <div class="field"><label for="neat-act-${i}-met">MET${a.metEstimated ? " (geschätzt)" : ""}</label><input id="neat-act-${i}-met" type="text" inputmode="decimal" data-nact="${i}" data-nfield="met" value="${esc(a.met)}"></div>
@@ -708,7 +718,9 @@ function neatActFields(a, i, errors) {
 
 /** Kurzfassung einer angelegten Tätigkeit (zugeklappte Zeile). */
 export function neatActSummary(a) {
-  const parts = [a.minutes.trim() ? `${a.minutes.trim()} min` : "– min"];
+  const min = Number.parseInt(a.minutes, 10);
+  const period = D.neatActivities.activityPeriod(a.start ?? "", Number.isFinite(min) ? min : null);
+  const parts = [...(period ? [period] : []), a.minutes.trim() ? `${a.minutes.trim()} min` : "– min"];
   if (a.met.trim()) parts.push(`MET ${a.met.trim()}${a.metEstimated ? " (geschätzt)" : ""}`);
   if (a.inSteps) parts.push("in den Schritten");
   return parts.join(" · ");
@@ -730,7 +742,7 @@ export function neatActsHtml(acts, errors, listed = acts.length) {
           .map((a, i) => {
             const expanded = open.has(i) || Boolean(errors?.[`activity${i}`]);
             return `<li class="neat-act neat-act--row${expanded ? " is-open" : ""}">
-          <div class="neat-act__head"><button type="button" class="neat-act__toggle" data-act="train-act-open" data-arg="${i}" aria-expanded="${expanded}"><b>${esc(a.label.trim() || "Ohne Namen")}</b><span class="muted small">${esc(neatActSummary(a))}</span><span class="neat-act__chev" aria-hidden="true">${expanded ? "▴" : "▾"}</span></button>
+          <div class="neat-act__head"><button type="button" class="neat-act__toggle" data-act="train-act-open" data-arg="${i}" aria-expanded="${expanded}"><span class="neat-act__text"><b>${esc(a.label.trim() || "Ohne Namen")}</b><span class="muted small">${esc(neatActSummary(a))}</span></span><span class="neat-act__chev" aria-hidden="true">${expanded ? "▴" : "▾"}</span></button>
           <button type="button" class="btn sm ghost" data-act="train-act-del" data-arg="${i}" aria-label="${esc(a.label.trim() || "Tätigkeit")} entfernen">✕</button></div>
           ${expanded ? neatActFields(a, i, errors) : ""}
         </li>`;

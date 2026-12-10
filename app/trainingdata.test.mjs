@@ -47,6 +47,37 @@ test("NEAT: Regeln wie neat::save, Eintrag je Tag", () => {
   assert.equal(TR.trainTables(l).deleted_record[0].record_id, "n-1");
 });
 
+test("NEAT: Tätigkeit mit Zeitraum (PC 1.0.337, Schema 109)", () => {
+  const d = "2026-12-10";
+  const item = { id: null, label: "Staubsaugen", met: 3.3, metEstimated: false, inSteps: false, minutes: 30, startTime: "08:15" };
+  // PC-Daten ab 1.0.337 (Schemastand 109)
+  const r = { ...raw(), schemaVersion: 109 };
+  assert.equal(TR.neatPeriodKnown(r), true);
+  const l = TR.emptyTrainLocal();
+  const saved = TR.saveNeatActivities(r, l, d, [item, { ...item, label: "Bügeln", startTime: null }], { uuid, now });
+  assert.equal(saved[0].start_time, "08:15");
+  assert.equal(saved[1].start_time, null);
+  assert.deepEqual(
+    TR.neatActivitiesOf(r, l, d).map((a) => a.startTime),
+    ["08:15", null],
+  );
+  // Zeitraum wieder leeren: der Beginn fällt weg
+  const cleared = TR.saveNeatActivities(r, l, d, [{ ...item, id: saved[0].id, startTime: "" }], { uuid, now });
+  assert.equal(cleared[0].start_time, null);
+  assert.throws(() => TR.saveNeatActivities(r, l, d, [{ ...item, startTime: "25:00" }], { uuid, now }), /Uhrzeit/);
+  // ältere PC-Daten (Schemastand 108): ohne Zeitraum geht alles wie bisher, mit Zeitraum kommt ein Hinweis
+  const old = { ...raw(), schemaVersion: 108 };
+  assert.equal(TR.neatPeriodKnown(old), false);
+  const l2 = TR.emptyTrainLocal();
+  const plain = TR.saveNeatActivities(old, l2, d, [{ ...item, startTime: null }], { uuid, now });
+  assert.equal("start_time" in plain[0], false);
+  assert.throws(() => TR.saveNeatActivities(old, l2, d, [item], { uuid, now }), /1\.0\.337/);
+  // Konto am Handy (Startpaket, auch ein älteres): immer möglich
+  const phone = { ...raw(), schemaVersion: 102, startpaket: { erzeugt: "2026-12-08T21:02:27Z" } };
+  assert.equal(TR.neatPeriodKnown(phone), true);
+  assert.equal(TR.saveNeatActivities(phone, TR.emptyTrainLocal(), d, [item], { uuid, now })[0].start_time, "08:15");
+});
+
 test("NEAT: mehrere Tätigkeiten je Tag wie neat::save_activities", () => {
   const r = raw();
   const l = TR.emptyTrainLocal();

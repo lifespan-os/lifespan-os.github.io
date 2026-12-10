@@ -700,8 +700,21 @@ export function neatActivitiesOf(raw, local, date) {
       metEstimated: !!r.met_estimated,
       inSteps: !!r.in_steps,
       minutes: r.minutes,
+      // Zeitraum (PC 1.0.337): Beginn HH:MM, das Ende ist Beginn + Minuten
+      startTime: r.start_time ?? null,
     }));
 }
+
+/**
+ * Zeitraum einer Tätigkeit (Schema 109, PC 1.0.337, Handy 1.273.0): Mit Daten vom PC geht er erst ab deren
+ * Schemastand 109 – eine Rückgabedatei mit älterem Stand würde der PC ablehnen oder den Zeitraum verlieren.
+ * Ein Konto am Handy (Startpaket) kann ihn immer erfassen: die Kontodatei trägt den Schemastand des
+ * aktuellen Startpakets (seit 1.273.0: 109).
+ */
+export const neatPeriodKnown = (raw) => Boolean(raw?.startpaket) || Number(raw?.schemaVersion) >= 109;
+
+/** Hinweis, wenn der Zeitraum mit den geladenen PC-Daten noch nicht geht. */
+export const NEAT_PERIOD_STALE = "Der Zeitraum braucht Daten von einem PC ab Version 1.0.337: am PC aktualisieren und die Datei für die Handy-App neu laden.";
 
 /**
  * Alle Tätigkeiten eines Tages speichern (wie `neat::save_activities`): mitgeschickte IDs werden
@@ -712,6 +725,7 @@ export function saveNeatActivities(raw, local, date, items, { uuid, now = new Da
   if (items.length > 50) throw new FieldError("activities", "Höchstens 50 Einträge je Tag.");
   const ts = iso(now);
   const old = rowsOf(raw, local, "neat_activity").filter((r) => r.date === date);
+  const hasStart = neatPeriodKnown(raw);
   const keep = new Set();
   let total = 0;
   const rows = items.map((item, i) => {
@@ -727,6 +741,10 @@ export function saveNeatActivities(raw, local, date, items, { uuid, now = new Da
     const prev = item.id ? (old.find((r) => r.id === item.id) ?? null) : null;
     if (item.id && !prev) throw new FieldError(field, "Diesen Eintrag gibt es an diesem Tag nicht.");
     if (prev) keep.add(prev.id);
+    // Zeitraum (PC 1.0.337, Schema 109): Beginn HH:MM, das Ende ergibt sich aus den Minuten
+    const start = item.startTime == null || String(item.startTime).trim() === "" ? null : String(item.startTime).trim();
+    if (start !== null && !TIME_RE.test(start)) throw new FieldError(field, "Bitte bei „von“ eine Uhrzeit wie 08:15 angeben.");
+    if (start !== null && !hasStart) throw new FieldError(field, `${NEAT_PERIOD_STALE} Bis dahin „von“ und „bis“ leer lassen.`);
     return {
       ...(prev ?? {}),
       id: prev?.id ?? uuid(),
@@ -737,6 +755,7 @@ export function saveNeatActivities(raw, local, date, items, { uuid, now = new Da
       met_estimated: item.metEstimated ? 1 : 0,
       in_steps: item.inSteps ? 1 : 0,
       minutes,
+      ...(hasStart ? { start_time: start } : {}),
       created_at: prev?.created_at ?? ts,
       updated_at: ts,
     };

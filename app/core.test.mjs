@@ -445,6 +445,28 @@ test("TABLE_SINCE passt zu den Migrationen der Desktop-App", () => {
   }
 });
 
+test("Startpaket trägt den Schemastand der neuesten Migration (1.273.0)", () => {
+  // Die Kontodatei eines Kontos am Handy trägt den Schemastand des Startpakets. Ist es älter als die neueste
+  // Migration, lehnt der PC neue Tabellen und Spalten ab (z. B. den Zeitraum der Tätigkeiten, Schema 109).
+  // Nach jeder Migration: scripts/tools/handy/startpaket-erzeugen.py.
+  const dir = new URL("../src-tauri/core/migrations/", import.meta.url);
+  let files;
+  try {
+    files = readdirSync(dir).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort();
+  } catch {
+    return; // Ordner fehlt (z. B. Testkopie ohne Desktop-Teil)
+  }
+  const start = JSON.parse(readFileSync(new URL("./startpaket.json", import.meta.url), "utf8"));
+  assert.equal(start.schemaVersion, Number(files[files.length - 1].slice(0, 4)));
+  assert.ok(start.tables.neat_activity.c.includes("start_time"));
+});
+
+test("Version der App und des Service Workers stimmen überein (1.273.0)", () => {
+  // `MOBILE_VERSION` steht unter Settings → Hilfe und auf dem Startbildschirm; `sw.js` entscheidet über das Update
+  const sw = readFileSync(new URL("./sw.js", import.meta.url), "utf8");
+  assert.equal(/lifespan-mobil-([\d.]+)/.exec(sw)?.[1], C.MOBILE_VERSION);
+});
+
 test("Geräteeinstellungen (1.154.0): Fußstütze Winkel, Drehachsen, Resistanceband, Reihenfolge und alte Schemastände", () => {
   assert.deepEqual(Object.values(C.SETTING_LABELS), [
     "Sitzhöhe", "Sitzweite", "Brustpolster", "Brustpolster Winkel", "Griffbreite", "Rückenlehne",

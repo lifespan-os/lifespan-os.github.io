@@ -2420,6 +2420,9 @@ html[data-theme="dark"] .mtl-mark--water { background: #12324a; }
 /* Nap (1.268.0, wie PC 1.0.332): wie ein Training, in der Farbe von Sleep */
 .mtl-train--nap { background: color-mix(in srgb, var(--blue) 12%, transparent); border-left-color: var(--blue); }
 .mtl-train-label--nap { color: var(--blue); }
+/* Tätigkeit der Alltagsbewegung mit Zeitraum (1.273.0) */
+.mtl-train--activity { background: color-mix(in srgb, var(--k-workout) 12%, transparent); border-left-color: var(--k-workout); }
+.mtl-train-label--activity { color: var(--k-workout); }
 .mtl-train.is-editing { z-index: 2; background: color-mix(in srgb, var(--blue) 16%, transparent); border: 2px dashed var(--blue); touch-action: none; cursor: grab; }
 .mtl-train-size { position: absolute; left: 0; right: 0; bottom: -8px; height: 16px; touch-action: none; }
 .mtl-train-size::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--blue); }
@@ -4165,6 +4168,8 @@ option.meal-opt--free { color: var(--ok-text); }
 .neat-act__row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .neat-act .check-row { display: flex; gap: 10px; align-items: flex-start; margin: 6px 0 2px; font-size: .9rem; }
 .neat-act .check-row input { margin-top: 3px; flex: none; }
+/* Zeitraum (1.273.0): „von“/„bis“ sind aus, solange die PC-Daten ihn noch nicht kennen */
+.neat-act input:disabled { opacity: .5; }
 
 /* Training → Einheiten: Wochenübersicht (Vorschlag B, 06.12.2026, wie PC) */
 :root { --kind-cardio-ink: #8F4A00; }
@@ -4304,8 +4309,10 @@ details.day-status:not([open]) > summary { margin-bottom: 0; }
 .neat-act--new .row-actions { margin-top: 6px; }
 .neat-act--row { padding: 6px 10px; }
 .neat-act__head { display: flex; align-items: center; gap: 6px; }
-.neat-act__toggle { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 6px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
-.neat-act__chev { margin-left: auto; color: var(--muted); }
+.neat-act__toggle { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 6px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+/* Name und Kurzfassung brechen gemeinsam um, der Pfeil bleibt rechts in der Mitte (1.273.0: Kurzfassung mit Zeitraum) */
+.neat-act__text { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.neat-act__chev { flex: none; color: var(--muted); }
 .neat-act--row.is-open .neat-act__head { margin-bottom: 8px; }
 
 /* Scanner-Seite (1.255.1, wie PC 1.0.318 – Vorschlag A): Werkzeuge als Kacheln */
@@ -4499,6 +4506,9 @@ html[data-theme="dark"] { --k-sleep: #a39be3; --k-meal: #e0a54a; --k-workout: #7
 .dtl--workout { color: var(--k-workout); }
 .dt-chart__bar.dtl--workout, .dt-chart__dot.dtl--workout { background: var(--k-workout); }
 .dtl-card--workout { border-left-color: var(--k-workout); }
+.dtl--activity { color: color-mix(in srgb, var(--k-workout) 70%, var(--muted)); }
+.dt-chart__bar.dtl--activity, .dt-chart__dot.dtl--activity { background: color-mix(in srgb, var(--k-workout) 55%, var(--surface)); }
+.dtl-card--activity { border-left-color: color-mix(in srgb, var(--k-workout) 55%, var(--surface)); }
 .dtl--caffeine { color: var(--k-caffeine); }
 .dt-chart__bar.dtl--caffeine, .dt-chart__dot.dtl--caffeine { background: var(--k-caffeine); }
 .dtl-card--caffeine { border-left-color: var(--k-caffeine); }

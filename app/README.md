@@ -3743,6 +3743,35 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
+## Version 1.273.0 (10.12.2026): Tätigkeiten mit Zeitraum, Mikrobiom mit 426 Pflanzen (wie PC 1.0.337)
+
+- **Zeitraum bei Tätigkeiten** (Training → Cardio & NEAT → NEAT): Felder „von“ und „bis“ (`data-nfield="start"|"end"`)
+  vor Minuten und MET; `trainingactions.neatActInput` rechnet mit `D.neatActivities.withActivityStart/End/Minutes`
+  und zieht die anderen Felder ohne Neuaufbau nach. Gespeichert wird `neat_activity.start_time` (PC-Schema 109,
+  `trainingdata.saveNeatActivities`, Uhrzeit geprüft). `trainingdata.neatPeriodKnown(raw)`: möglich mit PC-Daten ab
+  Schemastand 109 (PC 1.0.337) oder in einem Konto am Handy; sonst sind die Felder aus und darunter steht
+  `NEAT_PERIOD_STALE` – eine Rückgabedatei mit älterem Stand würde der PC ablehnen („unbekanntes Feld“).
+- Eingabe ohne Stolpern: Nach dem Namen trägt die App MET-Wert und Häkchen ohne Neuaufbau nach (das als Nächstes
+  angetippte Feld behält den Fokus). Beim Sofort-Speichern bleibt eine begonnene neue Tätigkeit (Name ohne Minuten)
+  Entwurf, bis sie vollständig ist – die Meldung „Bitte die Minuten eingeben“ erscheint nicht mehr mitten in der
+  Eingabe; der Rest des Formulars wird trotzdem gespeichert (`train-neat-save`, `hold`).
+- Zeitleisten: `overview.dayEvents` gibt die Tätigkeiten an `D.dayTimelineAll.dayTimeline` (Art `activity`, Symbol
+  Fußspuren in `daytimeline.js`, `.dtl--activity`, `.dtl-card--activity`); `mealtimeline.js` zeichnet sie mit
+  `D.workoutTimeline.activityBars` als Balken `.mtl-train--activity` („👣 Staubsaugen · 09:10–09:40“, nur zum
+  Ansehen, zählt beim Zusammenklappen der Schlafzeit als belegt).
+- Zugeklappte Tätigkeit: Name und Kurzfassung (jetzt mit Zeitraum) brechen gemeinsam um (`.neat-act__text`), der Pfeil
+  bleibt rechts in der Mitte.
+- `startpaket.json` neu erzeugt (`scripts/tools/handy/startpaket-erzeugen.py`, Schema 109, 3.322 Maschinen, 56
+  Lebensmittel, 212 Übungen, 140 Sportarten; sieben Five-Geräte mit dasGym-Nummer): Die Kontodatei eines Kontos am
+  Handy trägt damit den Schemastand 109 und kennt Alkohol, Verdauungstagebuch, Spiroergometrie und den Zeitraum.
+- **Mikrobiom** (`pcdomain.js` neu): 426 Pflanzen statt 190, deutsche und englische Namen, Mischungen,
+  Sammelbegriffe; Säfte, Aromen, „…geschmack“ und Sorten von Sportnahrung zählen nicht als Pflanze; „Schwein …“ kein
+  Alkohol, Rucola/Wiener Schnitzel/„chocolate“ nicht hochverarbeitet (Einzelheiten `docs/claude/funktionen.md`).
+- Versionsnummer: `core.MOBILE_VERSION` stand seit 1.234.0 still (Settings → Hilfe und der Startbildschirm zeigten
+  „1.234.0“); jetzt 1.273.0, ein Test hält sie mit `sw.js` gleich.
+- Tests `trainingdata.test.mjs` (Zeitraum, ältere PC-Daten, Konto am Handy), `core.test.mjs` (Startpaket trägt den
+  Schemastand der neuesten Migration; Version = `sw.js`); `sw.js` 1.273.0.
+
 ## Version 1.272.0 (10.12.2026): Muster für sechs Hoist-Bänke (wie PC 1.0.336)
 
 - `pcdomain.js` neu erzeugt: `gripFocus` kennt feste Bewegungsmuster für Hoist Olympic Flat/Incline/Decline Bench,

@@ -11,7 +11,7 @@ import { buildDb, today } from "./diary.js";
 import { COLOR, esc, trendSvg } from "./pcview.js";
 import { icon } from "./nav.js";
 import { heartOn } from "./trainingstats.js";
-import { watchAdoptHtml } from "./watchparity.js";
+import { watchAdoptHtml, watchEditHtml, watchSwipeAttrs } from "./watchparity.js";
 import { spiroTests } from "./spiroview.js";
 
 const DAY_MS = 86400000;
@@ -73,7 +73,8 @@ export function wearableOf(catalog) {
     heart: heart.sort(sort),
     sleep: rows(catalog, "wearable_sleep").sort(sort),
     recovery: rows(catalog, "wearable_recovery").sort(sort),
-    exercises: rows(catalog, "wearable_exercise").sort(sort),
+    // gelöschte Trainings der Uhr (1.271.0, `hidden`) bleiben nur als Löschvermerk
+    exercises: rows(catalog, "wearable_exercise").filter((r) => !r.hidden).sort(sort),
     days: rows(catalog, "wearable_day").sort(sort),
     sleepwise: rows(catalog, "wearable_sleepwise").sort(sort),
     biosensing: rows(catalog, "wearable_biosensing").sort(sort),
@@ -281,7 +282,7 @@ function exerciseItem(e) {
     [`${num(e.hrMax ?? stats?.max ?? null)} /min`, "Max. HF"],
     e.calories != null && [`${num(e.calories)} kcal`, "Kalorien"],
   ].filter(Boolean);
-  return `<li><details class="watch-ex"><summary class="meal-item"><span><b>${esc(W.sportLabel(e.sport, e.detailedSport))}</b><br><span class="muted small">${esc(D.formatDate(e.date))}${e.startTime && e.startTime.length >= 16 ? `, ${esc(e.startTime.slice(11, 16))} Uhr` : ""} · ${dur(e.durationS != null ? e.durationS / 60 : null)}</span></span><span class="muted small">Ø ${num(e.hrAvg)} / max ${num(e.hrMax)}</span></summary>
+  return `<li><details class="watch-ex"><summary class="meal-item"${watchSwipeAttrs(e)}><span><b>${esc(W.sportLabel(e.sport, e.detailedSport))}</b><br><span class="muted small">${esc(D.formatDate(e.date))}${e.startTime && e.startTime.length >= 16 ? `, ${esc(e.startTime.slice(11, 16))} Uhr` : ""} · ${dur(e.durationS != null ? e.durationS / 60 : null)}</span></span><span class="muted small">Ø ${num(e.hrAvg)} / max ${num(e.hrMax)}</span></summary>
     <div class="stat watch-ex__stats">${tiles.map(([v, l]) => `<div><b>${v}</b><span>${esc(l)}</span></div>`).join("")}</div>
     ${exerciseSvg(hr, W.zoneBands(zones))}
     ${
@@ -297,7 +298,7 @@ function exerciseItem(e) {
     ${energyCurveHtml(e)}
     <p class="muted small">${facts.length ? esc(facts.join(" · ")) : "Keine weiteren Angaben der Uhr."}</p>
     ${watchAdoptHtml(e)}
-  </details></li>`;
+  </details>${watchEditHtml(e)}</li>`;
 }
 
 /** Belastung laut Uhr (wie WatchLoadCard am PC). */
@@ -594,7 +595,7 @@ export function heartTabHtml(catalog, state = {}) {
       exercises.length
         ? `<section class="card"><div class="wo-head"><h3>Trainings der Uhr</h3></div><ul class="list">${exercises
             .map(exerciseItem)
-            .join("")}</ul>${note("Antippen für Herzfrequenz-Verlauf und Zonen. Neue Trainings erscheinen beim Abruf bzw. Datenexport von selbst unter Training (Krafttraining als eigene Einheit, sonst Cardio; begann zur selben Zeit schon eine Einheit, wird es ihr zugeordnet). In jeder Einheit lässt es sich unter den Übungen einer anderen Einheit desselben Tages zuordnen. „Ins Training übernehmen“ gibt es für ältere Trainings ohne Einheit; alles geht mit „An den PC senden“ an den PC.")}</section>`
+            .join("")}</ul>${note("Antippen für Herzfrequenz-Verlauf und Zonen. Nach rechts wischen ändert die Dauer, nach links löschen (mit Rückfrage); beides bleibt beim nächsten Abruf von der Uhr erhalten. Neue Trainings erscheinen beim Abruf bzw. Datenexport von selbst unter Training (Krafttraining als eigene Einheit, sonst Cardio; begann zur selben Zeit schon eine Einheit, wird es ihr zugeordnet). In jeder Einheit lässt es sich unter den Übungen einer anderen Einheit desselben Tages zuordnen. „Ins Training übernehmen“ gibt es für ältere Trainings ohne Einheit; alles geht mit „An den PC senden“ an den PC.")}</section>`
         : ""
     }
     ${loadHtml(w, from)}

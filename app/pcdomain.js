@@ -44886,6 +44886,24 @@ var APP_FAQ = [
     keywords: ["zyklus", "periode", "menstruation", "blutung", "superhuman", "health"]
   },
   {
+    id: "uhr-training-loeschen",
+    area: "Health",
+    device: "beide",
+    question: "Wie \xE4ndere oder l\xF6sche ich ein Training meiner Uhr?",
+    answer: "Unter Health \u2192 Heart \u2192 \u201ETrainings der Uhr\u201C: Am PC \xE4ndert der Stift die Dauer (in Minuten), der Papierkorb l\xF6scht das Training nach einer R\xFCckfrage. Am Handy wischst du die Zeile nach rechts, um die Dauer zu \xE4ndern, und nach links, um sie zu l\xF6schen. Eine ge\xE4nderte Dauer \xFCberschreibt der n\xE4chste Abruf von der Uhr nicht, ein gel\xF6schtes Training legt er nicht wieder an. Eine daraus angelegte Trainingseinheit bleibt bestehen \u2013 die l\xF6schst du unter Training.",
+    keywords: [
+      "uhr",
+      "polar",
+      "training",
+      "l\xF6schen",
+      "dauer",
+      "\xE4ndern",
+      "bearbeiten",
+      "wischen",
+      "trainings der uhr"
+    ]
+  },
+  {
     id: "verdauung-erfassen",
     area: "Health",
     device: "beide",

@@ -36,7 +36,7 @@ function metaOf(row) {
 /** Trainings der Uhr eines Tages mit Zuordnung (wie `day_trainings` am PC). */
 export function dayTrainings(date, db = buildDb()) {
   return (X.S.catalog?.pc?.wearable_exercise ?? [])
-    .filter((r) => r.date === date && r.id)
+    .filter((r) => r.date === date && r.id && !r.hidden)
     .sort((a, b) => String(a.start_time ?? "").localeCompare(String(b.start_time ?? "")))
     .map((r) => {
       const w = workoutRow(db, r.workout_id);

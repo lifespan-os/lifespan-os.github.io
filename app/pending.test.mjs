@@ -82,3 +82,14 @@ test("Löschvermerk verwerfen stellt den Eintrag wieder her; Felder lesbar", () 
   assert.equal(LG.unsentLogs(st.logs), 0);
   assert.equal(PD.pendingItems(st).length, 1);
 });
+
+test("Geänderte Zyklus-Einträge stehen unter Health, nicht unter Superhuman (1.271.0)", () => {
+  const st = state();
+  st.super = { entries: {}, products: {}, substances: {}, protocol: {}, cycle: { "c-1": { row: { id: "c-1", date: "2026-12-09", flow: 2, created_at: "a", updated_at: "a" }, updatedAt: "a" } }, deleted: { "cycle_day:c-2": { table: "cycle_day", id: "c-2", at: "a", sent: false } }, checklist: null };
+  const units = PD.pendingUnits(st).filter((u) => u.table === "cycle_day");
+  assert.equal(units.length, 2);
+  assert.ok(units.every((u) => u.area === "health"));
+  const items = PD.pendingItems(st).filter((x) => x.table === "cycle_day");
+  assert.ok(items.length >= 1);
+  assert.ok(items.every((x) => x.area === "health"));
+});

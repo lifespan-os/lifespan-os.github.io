@@ -57,10 +57,14 @@ export function emptyPolarReport() {
   return { files: 0, pcOnly: 0, heart: count(), days: count(), sleep: count(), recovery: count(), exercises: count(), weights: count(), vo2max: count(), vendor: null, warnings: [], newExerciseIds: [] };
 }
 
+/** Spalten mit festem Anfangswert (NOT NULL DEFAULT am PC), sonst leer. Schema 108: Trainings der Uhr bearbeitet/gelöscht. */
+const COLUMN_DEFAULTS = { wearable_exercise: { duration_edited: 0, hidden: 0 } };
+
 function withColumns(raw, table, row) {
   const cols = raw?.columns?.[table];
   if (!cols) return row;
-  return { ...Object.fromEntries(cols.map((c) => [c, null])), ...row };
+  const def = COLUMN_DEFAULTS[table] ?? {};
+  return { ...Object.fromEntries(cols.map((c) => [c, def[c] ?? null])), ...row };
 }
 
 function parseList(v) {

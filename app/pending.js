@@ -28,6 +28,10 @@ export const SOURCES = [
   { store: "gyms", area: "training", maps: { gyms: "gym", entries: "gym_machine" } },
 ];
 
+/** Tabellen, die unter einem anderen Bereich stehen als ihre Ablage (1.271.0: Zyklus liegt in der Superhuman-Ablage, steht aber unter Health). */
+export const TABLE_AREA = { cycle_day: "health" };
+const areaOf = (src, table) => TABLE_AREA[table] ?? src.area;
+
 /** Bereiche in der Reihenfolge des Menüs. */
 export const AREAS = [
   ["training", "Training"],
@@ -252,15 +256,15 @@ export function pendingUnits(st) {
     if (!local) continue;
     if (src.nested) {
       for (const [table, map] of Object.entries(local.rows ?? {}))
-        for (const [id, e] of Object.entries(map ?? {})) if (!e.sent) out.push({ store: src.store, area: src.area, op: "row", table, id, row: e.row, path: ["rows", table, id] });
+        for (const [id, e] of Object.entries(map ?? {})) if (!e.sent) out.push({ store: src.store, area: areaOf(src, table), op: "row", table, id, row: e.row, path: ["rows", table, id] });
     } else {
       for (const [key, table] of Object.entries(src.maps))
-        for (const [id, e] of Object.entries(local[key] ?? {})) if (e && !e.sent) out.push({ store: src.store, area: src.area, op: "row", table, id: e.row?.id ?? id, row: e.row, path: [key, id] });
+        for (const [id, e] of Object.entries(local[key] ?? {})) if (e && !e.sent) out.push({ store: src.store, area: areaOf(src, table), op: "row", table, id: e.row?.id ?? id, row: e.row, path: [key, id] });
     }
     for (const [key, d] of Object.entries(local.deleted ?? {})) {
       if (d.sent) continue;
       const t = delTarget(src, key, d);
-      out.push({ store: src.store, area: src.area, op: "del", table: t.table, id: t.id, row: null, path: ["deleted", key] });
+      out.push({ store: src.store, area: areaOf(src, t.table), op: "del", table: t.table, id: t.id, row: null, path: ["deleted", key] });
     }
   }
   return out;

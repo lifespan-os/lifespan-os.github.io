@@ -93,7 +93,87 @@ export function workoutFromWatch(e, exerciseId, now = new Date()) {
   };
 }
 
+// ------------------------------------------------------------------ Bearbeiten und löschen (1.271.0, wie PC 1.0.335)
+// Nach rechts wischen = Dauer ändern, nach links = löschen mit Rückfrage (wie Mahlzeiten im Tagesverlauf).
+// Geändert wird die Zeile selbst (`duration_s` + `duration_edited`, gelöscht `hidden`); sie geht mit
+// „An den PC senden“ zurück. Ein gelöschtes Training legt der nächste Abruf nicht wieder an.
+
+/** Wisch-Attribute für die Zeile eines Trainings der Uhr. */
+export function watchSwipeAttrs(e) {
+  if (!e.id) return "";
+  return ` data-swipe-edit="wx-edit|${esc(e.id)}" data-swipe-del="wx-del-ask|${esc(e.id)}"`;
+}
+
+/** Formular (Dauer) bzw. Rückfrage (Löschen) unter der Zeile. */
+export function watchEditHtml(e) {
+  const st = X.S.wxEdit;
+  if (!e.id || st?.id !== e.id) return "";
+  if (st.ask)
+    return `<div class="wx-edit" role="group" aria-label="Training der Uhr löschen?"><span class="small">Training der Uhr löschen? Der nächste Abruf legt es nicht wieder an; eine daraus angelegte Einheit bleibt.</span><div class="row-actions"><button class="btn sm danger" data-act="wx-del" data-arg="${esc(e.id)}">Löschen</button><button class="btn sm ghost" data-act="wx-edit-cancel">Abbrechen</button></div></div>`;
+  return `<div class="wx-edit"><label class="field"><span>Dauer (Min.)</span><input type="number" id="wx-dur" min="1" max="2880" step="1" inputmode="numeric" value="${esc(st.minutes ?? "")}"></label>${st.error ? `<p class="field-error">${esc(st.error)}</p>` : ""}<div class="row-actions"><button class="btn sm primary" data-act="wx-dur-save" data-arg="${esc(e.id)}">✓ Speichern</button><button class="btn sm ghost" data-act="wx-edit-cancel">Abbrechen</button></div></div>`;
+}
+
+/** Zeile vom PC bzw. vom Handy; null, wenn sie fehlt oder die Daten vom PC zu alt sind (Hinweis). */
+function editableRow(id) {
+  const raw = (X.S.catalog?.pc?.wearable_exercise ?? []).find((r) => r.id === id);
+  if (!raw || raw.hidden) {
+    X.toast("Dieses Training der Uhr gibt es nicht mehr.", true);
+    return null;
+  }
+  if (!("hidden" in raw)) {
+    X.toast("Zum Bearbeiten braucht das Handy neuere Daten vom PC (ab 1.0.335): am PC unter Import/Export „Für die Handy-App exportieren“ und hier laden.", true);
+    return null;
+  }
+  return raw;
+}
+
+async function saveWatchRow(row) {
+  const S = X.S;
+  S.parity = PR.normParity(S.parity);
+  PR.putRow(S.parity, "wearable_exercise", row);
+  await X.store.set("parity", S.parity);
+  refreshCatalog();
+}
+
 export const watchParityActions = {
+  "wx-edit": (el) => {
+    const raw = editableRow(el.dataset.arg);
+    if (!raw) return;
+    X.S.wxEdit = { id: raw.id, ask: false, minutes: raw.duration_s != null ? String(Math.round(raw.duration_s / 60)) : "", error: null };
+    X.rerender();
+  },
+  "wx-del-ask": (el) => {
+    const raw = editableRow(el.dataset.arg);
+    if (!raw) return;
+    X.S.wxEdit = { id: raw.id, ask: true };
+    X.rerender();
+  },
+  "wx-edit-cancel": () => {
+    X.S.wxEdit = null;
+    X.rerender();
+  },
+  "wx-dur-save": async (el) => {
+    const raw = editableRow(el.dataset.arg);
+    if (!raw) return;
+    const v = document.getElementById("wx-dur")?.value ?? X.S.wxEdit?.minutes ?? "";
+    const min = Number(String(v).replace(",", "."));
+    if (!Number.isFinite(min) || min < 1 || min > 2880) {
+      X.S.wxEdit = { ...X.S.wxEdit, minutes: String(v), error: "Die Dauer muss zwischen 1 Minute und 48 Stunden liegen." };
+      return X.rerender();
+    }
+    await saveWatchRow({ ...raw, duration_s: Math.round(min * 60), duration_edited: 1 });
+    X.S.wxEdit = null;
+    X.toast("Dauer gespeichert – der nächste Abruf von der Uhr ändert sie nicht");
+    X.rerender();
+  },
+  "wx-del": async (el) => {
+    const raw = editableRow(el.dataset.arg);
+    if (!raw) return;
+    await saveWatchRow({ ...raw, hidden: 1, workout_id: null });
+    X.S.wxEdit = null;
+    X.toast("Training der Uhr gelöscht");
+    X.rerender();
+  },
   "wx-pick": (el) => {
     X.S.wxPick = { id: el.dataset.arg, exerciseId: null };
     X.rerender();

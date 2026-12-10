@@ -3743,6 +3743,18 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
+## Version 1.271.0 (10.12.2026): Trainings der Uhr bearbeiten, Kalender wischen (wie PC 1.0.335)
+
+- `swipeedit.js` (neu): Zeilen mit `data-swipe-edit` / `data-swipe-del` („aktion|arg“) – nach rechts wischen =
+  bearbeiten, nach links = löschen mit Rückfrage (wie `mealtimeline.js`); eingebunden in `app.js` (`initSwipeEdit`).
+- `plancalendar.js`: Termine der Tagesansicht ohne Stift, wischen öffnet das Formular (`pcal-swipe-edit`) bzw. die
+  Rückfrage zum Löschen (`pcal-swipe-del`); antippen wie bisher.
+- `watchparity.js`: Trainings der Uhr – Dauer ändern (`wx-edit`, `wx-dur-save`, setzt `duration_edited`) und löschen
+  (`wx-del-ask`, `wx-del`, setzt `hidden` und löst `workout_id`); geht als Zeile mit „An den PC senden“ zurück
+  (PC-Schema 108). `heart.js`, `watchlink.js` zeigen gelöschte nicht, `polarexport.js` legt sie nicht neu an.
+- `pending.js`: `TABLE_AREA` – Zyklus-Einträge stehen unter Health statt Superhuman (Test in `pending.test.mjs`).
+- `app.css`: Kopfzeile mit Knopf und Pfeil zum Zuklappen bleibt einzeilig; Liste der Trainings der Uhr ohne Punkte.
+
 ## Version 1.270.0 (10.12.2026): Health mit Labor, Mikrobiom und Zyklus (wie PC 1.0.334)
 
 - Health in Gruppen wie am PC (`health.js` `HEALTH_GROUPS`, `healthNav`): Blutabnahmen · Labor (Unterreiter Verlauf,

@@ -382,7 +382,7 @@ export function planCalendarHtml() {
     detail = `<div class="tcal__detail"><b>${fmtDate(sel)}</b>${o ? `<span class="pcal-off pcal--${o}">${o === "rest" ? "Restday" : "Krankheit"}</span>` : ""}${rp ? `<div class="pcal-rest-planned"><span class="pcal-off pcal--rest is-planned">Restday (geplant)</span><button class="btn sm ghost" data-act="pcal-rest-del" data-arg="${sel}">Entfernen</button></div>` : ""}${p
       .map((e) => {
         const open = edit && edit.kind === "edit" && edit.key === e.key;
-        return `<button class="train-row tcal__entry pcal--${entryKind(db, list, e)} ${open ? "is-open" : ""}" data-act="pcal-open" data-arg="${esc(e.key)}"><span class="train-row__main"><strong>${esc(e.dayName)}</strong><span class="muted small">${esc(e.planName)} · ${e.time ? `${esc(e.time)} Uhr · ` : ""}${e.durationMin} min${e.slot.weekday !== null ? ` · jeden ${WEEKDAYS[e.slot.weekday]}` : ""}</span></span><span aria-hidden="true">✎</span></button>${open ? editForm(edit, e, t) : ""}`;
+        return `<button class="train-row tcal__entry pcal--${entryKind(db, list, e)} ${open ? "is-open" : ""}" data-act="pcal-open" data-arg="${esc(e.key)}" data-swipe-edit="pcal-swipe-edit|${esc(e.key)}" data-swipe-del="pcal-swipe-del|${esc(e.key)}" title="Antippen oder nach rechts wischen: bearbeiten · nach links: löschen"><span class="train-row__main"><strong>${esc(e.dayName)}</strong><span class="muted small">${esc(e.planName)} · ${e.time ? `${esc(e.time)} Uhr · ` : ""}${e.durationMin} min${e.slot.weekday !== null ? ` · jeden ${WEEKDAYS[e.slot.weekday]}` : ""}</span></span></button>${open ? editForm(edit, e, t) : ""}`;
       })
       .join("")}${w.map((x) => `<button type="button" class="pcal-done pcal--${workoutKind(db, x)}" data-go="detail" data-arg="${esc(x.id)}">✓ ${esc(x.title)}${x.start_time ? ` · ${esc(x.start_time)} Uhr` : ""}<span aria-hidden="true">›</span></button>`).join("")}${
       !p.length && !w.length ? `<span class="muted small">Kein Termin an diesem Tag.</span>` : ""
@@ -526,6 +526,17 @@ async function remove() {
   X.rerender();
 }
 
+/** Termin im Kalender öffnen; `ask` = gleich die Rückfrage zum Löschen zeigen. */
+function openEntry(key, ask) {
+  const S = X.S;
+  const r = entryOf(key);
+  if (!r) return;
+  const { durations } = settingsOf(buildDb());
+  S.planCalEdit = { kind: "edit", key, date: r.date, time: r.slot.time ?? "", dur: String(WT().plannedDuration(durations, r.day.id, r.date)), scope: "day", ask, error: null };
+  X.rerender();
+  requestAnimationFrame(() => document.querySelector(".tcal__entry.is-open + .pcal-form")?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+}
+
 export const planCalActions = {
   "plan-view": (el) => {
     X.S.plansView = el.dataset.arg === "calendar" ? "calendar" : "list";
@@ -582,12 +593,11 @@ export const planCalActions = {
       S.planCalEdit = null;
       return X.rerender();
     }
-    const r = entryOf(key);
-    if (!r) return;
-    const { durations } = settingsOf(buildDb());
-    S.planCalEdit = { kind: "edit", key, date: r.date, time: r.slot.time ?? "", dur: String(WT().plannedDuration(durations, r.day.id, r.date)), scope: "day", ask: false, error: null };
-    X.rerender();
+    openEntry(key, false);
   },
+  // Wischen (1.271.0, wie Mahlzeiten im Tagesverlauf): rechts = bearbeiten, links = löschen mit Rückfrage
+  "pcal-swipe-edit": (el) => openEntry(el.dataset.arg, false),
+  "pcal-swipe-del": (el) => openEntry(el.dataset.arg, true),
   "pcal-new": (el) => {
     X.S.planCalEdit = { kind: "new", date: el.dataset.arg, dayKey: "", time: "", dur: String(WT().DEFAULT_PLANNED_MIN), error: null };
     X.rerender();

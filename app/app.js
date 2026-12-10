@@ -9,6 +9,7 @@ import "./sheets.js";
 import { bodyParityChange } from "./bodyparity.js";
 import { goalsParityChange } from "./goalsparity.js";
 import { initRowSwipe } from "./swiperow.js";
+import { initSwipeEdit } from "./swipeedit.js";
 import * as PR from "./paritydata.js";
 import { parityChangeB as parityChange } from "./parity.js";
 import "./navshell.js";
@@ -563,6 +564,9 @@ initRowSwipe({
     requestAnimationFrame(() => document.querySelector(`[data-swipe-area="${area}"]`)?.scrollIntoView({ block: "start", behavior: "smooth" }));
   },
 });
+
+// Einträge wischen (1.271.0): rechts = bearbeiten, links = löschen mit Rückfrage (Kalender, Trainings der Uhr)
+initSwipeEdit((act, arg) => actions[act]?.({ dataset: { arg, swiped: "1" }, closest: () => null }));
 
 initDaySwipe(
   {

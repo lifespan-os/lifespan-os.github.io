@@ -7778,6 +7778,32 @@ var NACHTRAG_NO_PATTERN = [
   // Life Fitness – Adjustable Pulley Station MJ4 Stack
 ];
 
+// src/domain/machinePatternsHoist.ts
+var HOIST_PATTERNS = {
+  press_flat: [
+    "hoist-commercial-freeweight-cf-3170-a",
+    // Hoist – Olympic Flat Bench (CF-3170-A)
+    "hoist-commercial-freeweight-cf-2179-b"
+    // Hoist – 3-Way Olympic Bench (CF-2179-B)
+  ],
+  press_incline: [
+    "hoist-commercial-freeweight-cf-3172-a"
+    // Hoist – Olympic Incline Bench (CF-3172-A)
+  ],
+  press_decline: [
+    "hoist-commercial-freeweight-cf-3177-a"
+    // Hoist – Olympic Decline Bench (CF-3177-A)
+  ],
+  back_extension: [
+    "hoist-commercial-freeweight-cf-3663"
+    // Hoist – Back Hyper (CF-3663)
+  ],
+  crunch: [
+    "hoist-commercial-freeweight-cf-3264"
+    // Hoist – Adjustable Decline Ab Bench (CF-3264)
+  ]
+};
+
 // src/domain/gripFocus.ts
 var DEFAULT_GRIP_POSITION = {
   narrow: "neutral",
@@ -11243,7 +11269,8 @@ function withConfirmed(listed) {
     out[p] = /* @__PURE__ */ new Set([
       ...listed[p],
       ...CONFIRMED_PATTERNS[p] ?? [],
-      ...NACHTRAG_PATTERNS[p] ?? []
+      ...NACHTRAG_PATTERNS[p] ?? [],
+      ...HOIST_PATTERNS[p] ?? []
     ]);
   return out;
 }

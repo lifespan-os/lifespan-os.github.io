@@ -3743,6 +3743,11 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
+## Version 1.272.0 (10.12.2026): Muster für sechs Hoist-Bänke (wie PC 1.0.336)
+
+- `pcdomain.js` neu erzeugt: `gripFocus` kennt feste Bewegungsmuster für Hoist Olympic Flat/Incline/Decline Bench,
+  3-Way Olympic Bench, Back Hyper und Adjustable Decline Ab Bench (`machinePatternsHoist.ts`).
+
 ## Version 1.271.0 (10.12.2026): Trainings der Uhr bearbeiten, Kalender wischen (wie PC 1.0.335)
 
 - `swipeedit.js` (neu): Zeilen mit `data-swipe-edit` / `data-swipe-del` („aktion|arg“) – nach rechts wischen =

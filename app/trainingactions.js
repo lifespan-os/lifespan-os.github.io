@@ -73,6 +73,20 @@ export const trainingActions = {
     X.S.backfillForm.error = null;
     X.rerender();
   },
+  // Kalender in „Nachtragen“ (1.288.0): Tag wählen, vier Wochen vor/zurück
+  "bf-day": (el) => {
+    const f = X.S.backfillForm;
+    if (!f || el.dataset.arg > today()) return;
+    f.date = el.dataset.arg;
+    f.error = null;
+    X.rerender();
+  },
+  "bf-page": (el) => {
+    const f = X.S.backfillForm;
+    if (!f) return;
+    f.page = Math.min(0, (f.page ?? 0) + Number(el.dataset.arg || 0));
+    X.rerender();
+  },
   "bf-rpe": (el) => {
     const f = X.S.backfillForm;
     if (!f) return;

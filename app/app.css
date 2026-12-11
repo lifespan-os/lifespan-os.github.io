@@ -4768,3 +4768,14 @@ html[data-theme="dark"] { --rs-heat: #F57C1F; --rs-heat-soft: #4A2A12; --rs-cold
 .bf-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .bf-row .field { min-width: 0; }
 .bf-sub { margin: 4px 0 0; font-size: .9rem; }
+
+/* Nachtragen: Kalender mit vier Wochen statt Datumsfeld (1.288.0) */
+.bf-cal { display: grid; gap: 8px; }
+.bf-cal__nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bf-cal__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.bf-cal__wd { text-align: center; font-size: 11px; color: var(--muted); }
+.bf-cal__day { min-height: 46px; padding: 5px 0; }
+.bf-cal__day:disabled { opacity: .35; cursor: default; }
+.bf-cal__sel { margin: 0; }
+.bf-cal__legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; }
+.bf-cal__legend span { display: inline-flex; align-items: center; gap: 4px; }

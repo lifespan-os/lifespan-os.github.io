@@ -241,6 +241,33 @@ export function weekOverviewHtml(summaries, statuses, cardio, recovery = []) {
   </section>`;
 }
 
+/**
+ * Wochen für den Kalender in „Nachtragen“ (1.288.0, Wunsch 11.12.2026 16:18): `count` Wochen (Mo–So) bis
+ * einschließlich der Woche `offset` (0 = diese Woche), je Tag Einheiten (Art) und Restday/Krankheit –
+ * gleiche Rechnung wie „Diese Woche“ (`weekOverview.summarizeWeek`).
+ */
+export function backfillWeeks(count = 4, offset = 0) {
+  const S = X.S;
+  const db = buildDb();
+  const statuses = CD.dayStatusOf(S.catalog, S.checklists, "2000-01-01", "2099-12-31");
+  const summaries = db.workouts.map((w) => O.workoutSummary(db, w));
+  let cardio = [];
+  try {
+    cardio = cardioSessionsFull(db);
+  } catch {
+    cardio = [];
+  }
+  let recovery = [];
+  try {
+    recovery = D.recoverySessions.recoveryMobility(allSessions());
+  } catch {
+    recovery = [];
+  }
+  const W = D.weekOverview;
+  const last = P.addDays(W.mondayOf(today()), offset * 7);
+  return Array.from({ length: count }, (_, i) => W.summarizeWeek(P.addDays(last, (i - count + 1) * 7), summaries, cardio, statuses, recovery));
+}
+
 export function workoutsTab() {
   const S = X.S;
   const db = buildDb();

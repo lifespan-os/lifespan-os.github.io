@@ -8,6 +8,7 @@
 
 import { esc, fmtDate, go, header, S } from "./appbase.js";
 import { today as todayIso } from "./diary.js";
+import { backfillWeeks } from "./training.js";
 
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -31,6 +32,8 @@ export function openBackfill(date) {
     durationMin: "",
     rpe: null,
     error: null,
+    // Kalender (1.288.0): 0 = die letzten vier Wochen bis heute, -1 = vier Wochen davor …
+    page: 0,
   };
   go("backfill");
 }
@@ -83,7 +86,7 @@ export function viewBackfill() {
       <div class="bf-kinds" role="radiogroup" aria-label="Art des Eintrags">${kinds
         .map(([k, label]) => `<button type="button" role="radio" aria-checked="${f.kind === k}" class="bf-kind${f.kind === k ? " is-on" : ""}" data-act="bf-kind" data-arg="${k}">${esc(label)}</button>`)
         .join("")}</div>
-      <div class="field"><label for="bf-date">Datum</label><input id="bf-date" type="date" value="${esc(f.date)}" max="${esc(todayIso())}" data-bf="date"></div>
+      ${calendarHtml(f)}
       ${
         f.kind === "plan"
           ? `<div class="field"><label for="bf-day">Trainingstag</label><select id="bf-day" data-bf="dayId"><option value="">Bitte wählen …</option>${days
@@ -109,4 +112,53 @@ export function viewBackfill() {
     <button class="btn block" data-act="bf-cancel">Abbrechen</button>
   </main>
   <div class="bottom"><div class="inner"><button class="btn primary" data-act="bf-go">${training ? (f.kind === "plan" ? "Weiter zu den Übungen" : "Weiter – Übungen hinzufügen") : f.kind === "rest" ? "Restday eintragen" : "Krankheit eintragen"}</button></div></div>`;
+}
+
+const WD = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+const KIND_TEXT = { strength: "Kraft", cardio: "Cardio", mobility: "Mobilität", mixed: "Kraft + Cardio" };
+
+/**
+ * Kalender statt Datumsfeld (1.288.0, Wunsch 11.12.2026 16:18): vier Wochen mit Einheiten (Farbpunkt je
+ * Einheit), Restdays und Krankheit; Tag antippen wählt das Datum. Zukünftige Tage sind gesperrt.
+ */
+function calendarHtml(f) {
+  const t = todayIso();
+  let weeks = [];
+  try {
+    weeks = backfillWeeks(4, (f.page ?? 0) * 4);
+  } catch {
+    weeks = [];
+  }
+  if (!weeks.length)
+    return `<div class="field"><label for="bf-date">Datum</label><input id="bf-date" type="date" value="${esc(f.date)}" max="${esc(t)}" data-bf="date"></div>`;
+  const days = weeks.flatMap((w) => w.days);
+  const first = days[0].date;
+  const lastDay = days[days.length - 1].date;
+  const cell = (d) => {
+    const main = d.entries.find((e) => e.source !== "recovery") ?? null;
+    const tone = main ? main.kind : d.entries.length ? "mobility" : (d.status ?? "empty");
+    const dots = [
+      ...d.entries.map((e) => `<i class="wk-dot wk-dot--${e.source === "recovery" ? "mobility" : e.kind}"></i>`),
+      ...(d.status && d.entries.length ? [`<i class="wk-dot wk-dot--${d.status}"></i>`] : []),
+    ].join("");
+    const future = d.date > t;
+    const on = d.date === f.date;
+    const label = `${d.weekday} ${fmtDate(d.date)}: ${d.entries.length ? `${d.entries.length} ${d.entries.length === 1 ? "Einheit" : "Einheiten"}` : "kein Training"}${d.status === "rest" ? ", Restday" : d.status === "sick" ? ", Krankheit" : ""}`;
+    return `<button type="button" class="wk-day bf-cal__day wk-day--${tone}${d.date === t ? " is-today" : ""}${on ? " is-selected" : ""}" data-act="bf-day" data-arg="${d.date}" aria-pressed="${on}" aria-label="${esc(label)}"${future ? " disabled" : ""}><b>${d.day}</b><span class="wk-day__dots" aria-hidden="true">${dots}</span></button>`;
+  };
+  const sel = days.find((d) => d.date === f.date) ?? null;
+  const info = sel
+    ? [
+        ...sel.entries.map((e) => `${e.title}${e.source === "recovery" ? " (Recovery)" : ` · ${KIND_TEXT[e.kind] ?? e.label ?? ""}`}${e.minutes ? ` · ${e.minutes} min` : ""}`),
+        ...(sel.status === "rest" ? ["Restday"] : sel.status === "sick" ? ["Krankheit"] : []),
+      ]
+    : [];
+  return `<div class="bf-cal" role="group" aria-label="Tag wählen">
+      <div class="bf-cal__nav"><button type="button" class="btn sm" data-act="bf-page" data-arg="-1" aria-label="Vier Wochen früher">‹</button>
+        <span class="small"><b>${esc(fmtDate(first))} – ${esc(fmtDate(lastDay))}</b></span>
+        <button type="button" class="btn sm" data-act="bf-page" data-arg="1" aria-label="Vier Wochen später" ${(f.page ?? 0) >= 0 ? "disabled" : ""}>›</button></div>
+      <div class="bf-cal__grid">${WD.map((w) => `<span class="bf-cal__wd">${w}</span>`).join("")}${days.map(cell).join("")}</div>
+      <p class="small bf-cal__sel"><b>${esc(f.date ? fmtDate(f.date) : "Kein Tag gewählt")}</b>${f.date ? ` – ${info.length ? esc(info.join(" · ")) : "noch nichts eingetragen"}` : ""}</p>
+      <p class="muted small bf-cal__legend"><span><i class="wk-dot wk-dot--strength"></i> Kraft</span><span><i class="wk-dot wk-dot--cardio"></i> Cardio</span><span><i class="wk-dot wk-dot--mobility"></i> Mobilität</span><span><i class="wk-dot wk-dot--rest"></i> Restday</span><span><i class="wk-dot wk-dot--sick"></i> Krankheit</span></p>
+    </div>`;
 }

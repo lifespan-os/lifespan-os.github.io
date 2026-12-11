@@ -3743,6 +3743,14 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
+## Version 1.288.0 (11.12.2026): Kalender in „Nachtragen“
+
+- Wunsch 11.12.2026 16:18: Statt des Datumsfelds zeigt „Nachtragen“ einen Kalender mit vier Wochen (Mo–So, bis
+  einschließlich dieser Woche) – je Tag ein Farbpunkt pro Einheit (Kraft, Cardio, Mobilität), Restday und Krankheit
+  farbig. Tag antippen wählt das Datum (zukünftige Tage gesperrt), darunter steht, was an dem Tag schon eingetragen
+  ist; ‹ › blättert um vier Wochen. Daten wie „Diese Woche“ (`training.backfillWeeks` → `weekOverview.summarizeWeek`),
+  Aktionen `bf-day`, `bf-page`.
+
 ## Version 1.287.0 (11.12.2026): Nachtragen wie am PC
 
 - Wunsch 11.12.2026 15:50 (Video): „Nachtragen“ startete sofort ein freies Training mit Übungsauswahl, als wäre es

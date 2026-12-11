@@ -5,7 +5,7 @@ import * as P from "./pcdb.js";
 import * as TR from "./trainingdata.js";
 import { today } from "./diary.js";
 import { checkBackfill, openBackfill } from "./backfillform.js";
-import { statsActions, statsChange } from "./trainingstats.js";
+import { lastWorkoutCoach, statsActions, statsChange } from "./trainingstats.js";
 import { dbActions, dbChange, dbInput } from "./trainingdb.js";
 import { planCalActions, shiftState, showShiftAsk } from "./plancalendar.js";
 import { adoptWorkout, applyDay, failed, fmtDate, groupOfTab, neatActDrafts, neatActListed, neatDraftNow, persistTrain, setNotice, TRAINING_GROUPS, updateNeatLive, X } from "./training.js";
@@ -16,6 +16,8 @@ import { onBridgeSaved, sessionsOn } from "./recsessview.js";
 // ------------------------------------------------------------------ Aktionen
 
 export const trainingActions = {
+  // „Letztes Training“: iCoach-Kommentar erstellen (1.289.0)
+  "lw-coach": (el) => lastWorkoutCoach(el.dataset.arg),
   ...statsActions,
   ...dbActions,
   ...planCalActions,

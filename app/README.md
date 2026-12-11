@@ -3743,23 +3743,20 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
-## Version 1.288.0 (11.12.2026): Kalender in „Nachtragen“
+## Version 1.289.0 (11.12.2026): Timing, Restpause/Drop und Auswertung „Letztes Training“ (wie PC 1.0.349)
 
-- Wunsch 11.12.2026 16:18: Statt des Datumsfelds zeigt „Nachtragen“ einen Kalender mit vier Wochen (Mo–So, bis
-  einschließlich dieser Woche) – je Tag ein Farbpunkt pro Einheit (Kraft, Cardio, Mobilität), Restday und Krankheit
-  farbig. Tag antippen wählt das Datum (zukünftige Tage gesperrt), darunter steht, was an dem Tag schon eingetragen
-  ist; ‹ › blättert um vier Wochen. Daten wie „Diese Woche“ (`training.backfillWeeks` → `weekOverview.summarizeWeek`),
-  Aktionen `bf-day`, `bf-page`.
-
-## Version 1.287.0 (11.12.2026): Nachtragen wie am PC
-
-- Wunsch 11.12.2026 15:50 (Video): „Nachtragen“ startete sofort ein freies Training mit Übungsauswahl, als wäre es
-  ein Live-Training. Jetzt kommt zuerst das Formular „Nachtragen“ (`backfillform.js`, Ansicht `backfill`): Was war an
-  diesem Tag? – Trainingstag aus Plan, Freies Training, Restday oder Krankheit; dazu Datum, Beginn, Dauer und
-  Anstrengung (1–10). Restday/Krankheit werden direkt eingetragen (`applyDay`); ein Training wird als nachgetragene
-  Einheit angelegt (`startBackfill(date, null, { planDayId, startTime, durationMin, rpe })`, kein laufendes
-  Training) – mit den Übungen des Trainingstags (Werte der letzten Einheit) bzw. leer zum Hinzufügen.
-- Gilt auch für „+ Einheit nachtragen“ im Kalender und in der Tagesanzeige der Woche.
+- Übung im Training: vier Reiter mit Symbolen in einer Zeile (`workoutview.js` `exTabsHtml`, Entwurf B) –
+  Geräteeinstellungen, Widerstand (Profile, Drop-Gewicht in %), Timing (Satzpause, Zeit pro Wiederholung,
+  Unilateral: Seitenwechsel und Pause, Restpause- und Drop-Kurzpause), Notiz. Immer nur Symbole; Punkt = Werte
+  eingetragen, nochmal tippen klappt zu (`ex-tab`, `S.exTab`). Das Feld „Pause (Sekunden)“ ist jetzt die Satzpause
+  unter Timing. Timing als JSON in `we.timing` (PC Schema 112, Spalte `workout_exercise.timing`).
+- Satzarten: „8+3+2“ im Feld Wdh. = Restpause, „10+8+6“ mit „60+50+40“ = Drop (`D.setTiming.readSetEntry`,
+  Spalte `workout_set.parts`); Chip zum Wechseln (`set-kind`), nach dem Abhaken „+ Drop“ (−20 %, auf 2,5 kg) und
+  „+ RP“ (`set-add-block`) mit Kurzpause im Timer. Volumen zählt alle Blöcke (`core.partsExtraVolume`).
+- „Einseitig“ heißt jetzt „Unilateral“.
+- Training → Auswertung ganz oben: `lastworkout.js` „Letztes Training“ (Zeitstrahl mit Puls, Sätzen und Pausen,
+  Pausen gegen die Satzpause mit Pulserholung, Leistung gegenüber letztem Mal mit e1RM-Verlauf, Muskeln und
+  Wochenstand, letzte Mahlzeit, Fazit, iCoach-Kommentar lokal gespeichert). Rechnung `D.workoutAnalysis`.
 
 ## Version 1.286.0 (11.12.2026): Farbpunkte je Einheit, keine doppelten Termine, Restday nur einmal verschieben
 

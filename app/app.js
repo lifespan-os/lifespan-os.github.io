@@ -252,6 +252,27 @@ app.addEventListener("input", (ev) => {
     document.getElementById("results").innerHTML = pickerResults();
     return;
   }
+  if (el.dataset.f === "reps" || el.dataset.f === "weightKg") {
+    // Restpause „8+3+2“ bzw. Drop „10+8+6“ / „60+50+40“ (1.289.0, wie PC 1.0.349)
+    const s = findSet(el.dataset.we, el.dataset.set);
+    const id = `${el.dataset.we}-${el.dataset.set}`;
+    const repsText = document.getElementById(`r-${id}`)?.value ?? "";
+    const weightText = document.getElementById(`w-${id}`)?.value ?? "";
+    if (s && (repsText.includes("+") || weightText.includes("+") || s.parts)) {
+      const e = D.setTiming.readSetEntry(repsText, weightText, s.kind ?? null);
+      const r = C.parseNum(e.reps);
+      const w = C.parseNum(e.weight);
+      s.reps = r === null ? null : Number.isNaN(r) ? NaN : Math.round(r);
+      if (C.profileTotal(s.rp) === null) s.weightKg = w;
+      s.parts = e.hint ? null : D.setTiming.partsToJson(e.parts);
+      if (!s.parts) s.kind = null;
+      el.setAttribute("aria-invalid", e.hint ? "true" : "false");
+      el.style.borderColor = e.hint ? "var(--danger)" : "";
+      el.title = e.hint ?? "";
+      saveSoon();
+      return;
+    }
+  }
   if (el.dataset.f) {
     const s = findSet(el.dataset.we, el.dataset.set);
     if (!s) return;
@@ -311,6 +332,18 @@ app.addEventListener("input", (ev) => {
     we.machineId = el.value || null;
     saveSoon();
     rerenderKeepScroll();
+    return;
+  }
+  if (el.dataset.timing) {
+    // Timing der Übung (1.289.0, wie PC 1.0.349): leer = Standardwert
+    const we = findWe(el.dataset.we);
+    if (!we) return;
+    const v = C.parseNum(el.value);
+    const ok = v === null || !Number.isNaN(v);
+    el.setAttribute("aria-invalid", ok ? "false" : "true");
+    if (!ok) return;
+    we.timing = D.setTiming.withTiming(we.timing, el.dataset.timing, v);
+    saveSoon();
     return;
   }
   if (el.dataset.field === "restSeconds") {

@@ -283,6 +283,90 @@ export function addHyrox(template) {
   return first;
 }
 
+/** Symbole der Reiter (1.289.0, wie PC 1.0.349): Geräteeinstellungen, Widerstand, Timing, Notiz */
+export const EX_TAB_ICONS = {
+  g: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>',
+  w: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="13" rx="1.2"/><path d="M0.5 12H4M20 12h3.5"/><path stroke-width="1.7" d="M9 12h6M9 9v6M15 9v6M7 10.3v3.4M17 10.3v3.4"/></svg>',
+  t: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>',
+  n: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+};
+const EX_TAB_NAMES = { g: "Geräteeinstellungen", w: "Widerstand", t: "Timing", n: "Notiz" };
+
+/**
+ * Einstellungen einer Übung als vier Reiter mit Symbolen in einer Zeile (1.289.0, Entwurf B):
+ * immer nur Symbole, ein Punkt zeigt eingetragene Werte. Nochmal tippen klappt den Reiter zu;
+ * die Sätze stehen immer darunter.
+ */
+function exTabsHtml(we, ex, st, cardio) {
+  const T = PDOM.setTiming;
+  const tab = S.exTab?.[we.id] ?? null;
+  const vis = cardio ? [] : C.visibleProfiles(we, ex);
+  const raw = T ? T.parseTimingRaw(we.timing) : {};
+  const filled = {
+    g: Object.values(st).some((v) => v),
+    w: cardio ? !!we.machineId : vis.length > 0 || raw.dropPct !== undefined,
+    t: we.restSeconds != null || Object.keys(raw).some((k) => k !== "dropPct"),
+    n: !!we.notes || we.sets.some((x) => x.notes),
+  };
+  const keys = cardio ? ["g", "w", "n"] : ["g", "w", "t", "n"];
+  const buttons = keys
+    .map(
+      (k) => `<button type="button" role="tab" class="ex-tab${tab === k ? " on" : ""}" data-act="ex-tab" data-we="${we.id}" data-arg="${k}" aria-selected="${tab === k}" aria-label="${EX_TAB_NAMES[k]}" title="${EX_TAB_NAMES[k]}">${EX_TAB_ICONS[k]}${filled[k] ? '<i class="ex-tab__dot"></i>' : ""}</button>`,
+    )
+    .join("");
+  let panel = "";
+  if (tab === "g") {
+    panel = `<h4 class="ex-tabpanel__title">Geräteeinstellungen</h4>${GERAET_HTML(we, st)}`;
+  } else if (tab === "w") {
+    panel = cardio ? cardioMachinePicker(we, ex) : `${profilePicker(we, ex)}${
+      T ? `<div class="settings-grid"><div class="field"><label for="tm-${we.id}-dropPct">Drop-Gewicht (%)</label>
+        <input id="tm-${we.id}-dropPct" type="text" inputmode="numeric" placeholder="${T.TIMING_DEFAULTS.dropPct}" value="${raw.dropPct ?? ""}" data-we="${we.id}" data-timing="dropPct"></div></div>
+        <p class="muted small">Vorbelegung für „+ Drop“: so viel Prozent leichter als der vorige Block, auf 2,5 kg gerundet.</p>` : ""
+    }`;
+  } else if (tab === "t" && T) {
+    panel = `<h4 class="ex-tabpanel__title">Timing</h4><div class="settings-grid">
+      <div class="field"><label for="rest-${we.id}">Satzpause (s)</label>
+        <input id="rest-${we.id}" type="text" inputmode="numeric" value="${we.restSeconds ?? ""}" data-we="${we.id}" data-field="restSeconds"></div>
+      ${T.TIMING_FIELDS.map(
+        (f) => `<div class="field"><label for="tm-${we.id}-${f.key}">${esc(f.label)} (s)</label>
+        <input id="tm-${we.id}-${f.key}" type="text" inputmode="numeric" placeholder="${T.TIMING_DEFAULTS[f.key]}" value="${raw[f.key] ?? ""}" data-we="${we.id}" data-timing="${f.key}"></div>`,
+      ).join("")}
+    </div>
+    <p class="muted small">Satzpause startet nach jedem Abhaken den Timer. Restpause „8+3+2“, Drop „10+8+6“ mit „60+50+40“ ins Feld Wdh. bzw. kg; „+ RP“/„+ Drop“ nach dem Abhaken starten die Kurzpause. Leer = Standard (grau).</p>`;
+  } else if (tab === "n") {
+    panel = `<h4 class="ex-tabpanel__title">Notiz</h4><textarea id="note-${we.id}" rows="2" maxlength="500" placeholder="z. B. Sitz zu tief, nächstes Mal mehr Gewicht" data-we="${we.id}" data-field="notes">${esc(we.notes ?? "")}</textarea>`;
+  }
+  return `<div class="ex-tabs" role="tablist" aria-label="Einstellungen der Übung">${buttons}</div>${panel ? `<div class="ex-tabpanel" role="tabpanel">${panel}</div>` : ""}`;
+}
+
+function GERAET_HTML(we, st) {
+  return `<div class="settings-grid">
+        ${Object.entries(C.SETTING_LABELS)
+          .map(
+            ([k, l]) => `<div class="field${k === "bandResistance" ? " band-field" : ""}"><label for="st-${we.id}-${k}">${l}</label>
+            <input id="st-${we.id}-${k}" type="text" maxlength="40"${k === "bandCount" ? ' inputmode="numeric"' : ""} value="${esc(st[k] ?? "")}" data-we="${we.id}" data-setting="${k}">${
+              // Resistanceband: Farben kombinierbar (zum An-/Abwählen antippen), eigene Angaben möglich
+              k === "bandResistance"
+                ? `<div class="band-colors" role="group" aria-label="Bandfarben kombinieren">${C.BAND_RESISTANCE_OPTIONS.map((o) => {
+                    const on = C.hasBandColor(st.bandResistance, o);
+                    return `<button type="button" class="chip${on ? " on" : ""}" aria-pressed="${on}" data-act="band-color" data-we="${we.id}" data-color="${esc(o)}">${esc(o)}</button>`;
+                  }).join("")}</div>`
+                : ""
+            }</div>${
+              // Griffstellung direkt neben der Griffbreite
+              k === "gripWidth"
+                ? `<div class="field"><label for="st-${we.id}-grip">Griffstellung</label>
+          <select id="st-${we.id}-grip" data-we="${we.id}" data-setting="gripPosition">
+            <option value="">–</option>
+            ${Object.entries(C.GRIP_LABELS).map(([g, gl]) => `<option value="${g}"${st.gripPosition === g ? " selected" : ""}>${gl}</option>`).join("")}
+          </select></div>`
+                : ""
+            }`,
+          )
+          .join("")}
+      </div>`;
+}
+
 export function exerciseCard(we, i, exs, machines) {
   const ex = exs.get(we.exerciseId);
   const { name, m } = exLabel(ex, machines);
@@ -311,41 +395,7 @@ export function exerciseCard(we, i, exs, machines) {
     ${lastText(last, cardio)}
     ${bestText(we, best, last, cardio)}
     ${cardio ? "" : suggestionHtml(we, last, ex)}
-    <details class="settings"${Object.values(st).some((v) => v) ? "" : ""}>
-      <summary>Geräteeinstellungen${Object.values(st).some((v) => v) ? `: ${esc(Object.entries(C.SETTING_LABELS).filter(([k]) => st[k]).map(([k, l]) => `${l} ${st[k]}`).join(", "))}` : ""}</summary>
-      <div class="settings-grid">
-        ${Object.entries(C.SETTING_LABELS)
-          .map(
-            ([k, l]) => `<div class="field${k === "bandResistance" ? " band-field" : ""}"><label for="st-${we.id}-${k}">${l}</label>
-            <input id="st-${we.id}-${k}" type="text" maxlength="40"${k === "bandCount" ? ' inputmode="numeric"' : ""} value="${esc(st[k] ?? "")}" data-we="${we.id}" data-setting="${k}">${
-              // Resistanceband: Farben kombinierbar (zum An-/Abwählen antippen), eigene Angaben möglich
-              k === "bandResistance"
-                ? `<div class="band-colors" role="group" aria-label="Bandfarben kombinieren">${C.BAND_RESISTANCE_OPTIONS.map((o) => {
-                    const on = C.hasBandColor(st.bandResistance, o);
-                    return `<button type="button" class="chip${on ? " on" : ""}" aria-pressed="${on}" data-act="band-color" data-we="${we.id}" data-color="${esc(o)}">${esc(o)}</button>`;
-                  }).join("")}</div>`
-                : ""
-            }</div>${
-              // Griffstellung direkt neben der Griffbreite
-              k === "gripWidth"
-                ? `<div class="field"><label for="st-${we.id}-grip">Griffstellung</label>
-          <select id="st-${we.id}-grip" data-we="${we.id}" data-setting="gripPosition">
-            <option value="">–</option>
-            ${Object.entries(C.GRIP_LABELS).map(([g, gl]) => `<option value="${g}"${st.gripPosition === g ? " selected" : ""}>${gl}</option>`).join("")}
-          </select></div>`
-                : ""
-            }`,
-          )
-          .join("")}
-        <div class="field"><label for="rest-${we.id}">Pause (Sekunden)</label>
-          <input id="rest-${we.id}" type="text" inputmode="numeric" value="${we.restSeconds ?? ""}" data-we="${we.id}" data-field="restSeconds"></div>
-      </div>
-    </details>
-    ${cardio ? cardioMachinePicker(we, ex) : profilePicker(we, ex)}
-    <details class="settings ex-notes"${we.notes ? " open" : ""}>
-      <summary>Notiz zur Übung${we.notes ? "" : " (optional)"}</summary>
-      <textarea id="note-${we.id}" rows="2" maxlength="500" placeholder="z. B. Sitz zu tief, nächstes Mal mehr Gewicht" data-we="${we.id}" data-field="notes">${esc(we.notes ?? "")}</textarea>
-    </details>
+    ${exTabsHtml(we, ex, st, cardio)}
     <div class="set-head${cardio ? " cardio" : ""}${weighted ? " kg" : ""}"><span>#</span>${cardio ? `<span>Minuten</span><span>km</span>${weighted ? "<span>kg</span>" : ""}` : "<span>kg</span><span>Wdh.</span><span>RPE</span>"}<span>✓</span></div>
     ${cardio ? rpeInfoHtml() : ""}
     <div class="sets">
@@ -489,6 +539,8 @@ function cardioMoreHtml(we, s, kind) {
 
 export function setRow(we, s, si, cardio, profiles = [], weighted = false, kind = null) {
   const id = `${we.id}-${s.id}`;
+  const T = PDOM.setTiming;
+  const parts = !cardio && T ? T.parseParts(s.parts) : null;
   const warmIdx = we.sets.slice(0, si + 1).filter((x) => !x.isWarmup).length;
   const idx = s.isWarmup ? `<span class="idx w">W</span>` : `<span class="idx">${warmIdx}</span>`;
   const inputs = cardio
@@ -498,8 +550,8 @@ export function setRow(we, s, si, cardio, profiles = [], weighted = false, kind 
            ? `<input id="w-${id}" type="text" inputmode="decimal" placeholder="kg" value="${C.fmtNum(s.weightKg)}" data-we="${we.id}" data-set="${s.id}" data-f="weightKg" aria-label="Gewicht in kg">`
            : ""
        }`
-    : `<input id="w-${id}" type="text" inputmode="decimal" placeholder="kg" value="${C.fmtNum(C.profileTotal(s.rp) ?? s.weightKg)}" data-we="${we.id}" data-set="${s.id}" data-f="weightKg" aria-label="Gewicht in kg"${C.profileTotal(s.rp) !== null ? ' readonly class="sum" title="Summe der Profilgewichte"' : ""}>
-       <input id="r-${id}" type="text" inputmode="numeric" placeholder="Wdh." value="${s.reps ?? ""}" data-we="${we.id}" data-set="${s.id}" data-f="reps" aria-label="Wiederholungen">
+    : `<input id="w-${id}" type="text" inputmode="${parts && parts.k === "drop" ? "text" : "decimal"}" placeholder="kg" value="${parts && C.profileTotal(s.rp) === null ? esc(T.weightsText(parts, s.weightKg)) : C.fmtNum(C.profileTotal(s.rp) ?? s.weightKg)}" data-we="${we.id}" data-set="${s.id}" data-f="weightKg" aria-label="Gewicht in kg"${C.profileTotal(s.rp) !== null ? ' readonly class="sum" title="Summe der Profilgewichte"' : ""}>
+       <input id="r-${id}" type="text" inputmode="tel" placeholder="Wdh." value="${parts ? esc(T.repsText(parts).replace(/\+0$/, "+")) : (s.reps ?? "")}" data-we="${we.id}" data-set="${s.id}" data-f="reps" aria-label="Wiederholungen (Restpause 8+3+2)">
        <input id="p-${id}" class="rpe" type="text" inputmode="decimal" placeholder="–" value="${C.fmtNum(s.rpe, 1)}" data-we="${we.id}" data-set="${s.id}" data-f="rpe" aria-label="RPE">`;
   return `<div class="set${cardio ? " cardio" : ""}${cardio && weighted ? " kg" : ""}${s.isDone ? " done" : ""}">${idx}${inputs}
       <button class="check${s.isDone ? " on" : ""}" data-act="toggle-done" data-we="${we.id}" data-set="${s.id}" aria-label="Satz abhaken" aria-pressed="${s.isDone}">✓</button>
@@ -518,7 +570,13 @@ export function setRow(we, s, si, cardio, profiles = [], weighted = false, kind 
     <div class="set-opts">
       <button class="chip${s.isWarmup ? " on" : ""}" data-act="flag" data-flag="isWarmup" data-we="${we.id}" data-set="${s.id}">Aufwärmen</button>
       ${cardio ? "" : `<button class="chip${s.isFailure ? " on" : ""}" data-act="flag" data-flag="isFailure" data-we="${we.id}" data-set="${s.id}">Fail</button>
-      <button class="chip${s.isUnilateral ? " on" : ""}" data-act="flag" data-flag="isUnilateral" data-we="${we.id}" data-set="${s.id}">Einseitig</button>`}
+      <button class="chip${s.isUnilateral ? " on" : ""}" data-act="flag" data-flag="isUnilateral" data-we="${we.id}" data-set="${s.id}">Unilateral</button>${
+        parts ? `<button class="chip kind kind--${parts.k}" data-act="set-kind" data-we="${we.id}" data-set="${s.id}" title="${T.SET_KIND_NAME[parts.k]} – zum Wechseln tippen">${T.SET_KIND_LABEL[parts.k]}</button>` : ""
+      }${
+        T && s.isDone && !S.active?.editOf
+          ? `<button class="chip add-block" data-act="set-add-block" data-arg="drop" data-we="${we.id}" data-set="${s.id}">+ Drop</button><button class="chip add-block" data-act="set-add-block" data-arg="rp" data-we="${we.id}" data-set="${s.id}">+ RP</button>`
+          : ""
+      }`}
       <button class="chip del" data-act="del-set" data-we="${we.id}" data-set="${s.id}" aria-label="Satz löschen">✕</button>
     </div>${cardio ? `${cardioMoreHtml(we, s, kind)}${effortRow(we, s)}` : ""}`;
 }

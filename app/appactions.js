@@ -1,5 +1,6 @@
 // LIFESPAN OS Mobil – Aktionen der Knöpfe (`data-act`) der Handy-App (aus app.js, 1.74.0).
 import * as C from "./core.js";
+import * as D from "./pcdomain.js";
 import { bodyParityActions } from "./bodyparity.js";
 import { posingActions } from "./posing.js";
 import { stageActions } from "./stage.js";
@@ -226,6 +227,36 @@ export const actions = {
     saveSoon();
     rerenderKeepScroll();
   },
+  // Satzart per Chip wechseln (1.289.0): Restpause ↔ Drop
+  "set-kind": (el) => {
+    const s = findSet(el.dataset.we, el.dataset.set);
+    const p = D.setTiming.parseParts(s?.parts);
+    if (!s || !p) return;
+    s.kind = p.k === "rp" ? "drop" : "rp";
+    s.parts = D.setTiming.partsToJson({ ...p, k: s.kind });
+    saveSoon();
+    rerenderKeepScroll();
+  },
+  // „+ Drop“ / „+ RP“ nach dem Abhaken (1.289.0, wie PC 1.0.349): Block anhängen, Satz wieder
+  // öffnen und den Timer mit der Kurzpause starten; Abhaken des Blocks startet die Satzpause.
+  "set-add-block": (el) => {
+    const we = findWe(el.dataset.we);
+    const s = findSet(el.dataset.we, el.dataset.set);
+    if (!we || !s) return;
+    const T = D.setTiming;
+    const t = T.parseTiming(we.timing);
+    const kind = el.dataset.arg === "drop" ? "drop" : "rp";
+    const next = T.addBlock(T.parseParts(s.parts), kind, s.reps, s.weightKg, t);
+    s.parts = T.partsToJson(next);
+    s.kind = next.k;
+    s.isDone = false;
+    s.doneAt = null;
+    const pause = T.shortPause(kind, t);
+    if (pause > 0) startRest(pause);
+    saveSoon();
+    rerenderKeepScroll();
+    requestAnimationFrame(() => document.getElementById(`r-${we.id}-${s.id}`)?.focus());
+  },
   "toggle-profile": (el) => {
     const we = findWe(el.dataset.we);
     const ex = exById().get(we.exerciseId);
@@ -238,6 +269,13 @@ export const actions = {
   },
   "focus-info": (el) => {
     S.focusOpen = S.focusOpen === el.dataset.arg ? null : el.dataset.arg;
+    rerenderKeepScroll();
+  },
+  // Reiter der Übung (1.289.0): nochmal tippen klappt zu
+  "ex-tab": (el) => {
+    if (!S.exTab) S.exTab = {};
+    const k = el.dataset.arg;
+    S.exTab[el.dataset.we] = S.exTab[el.dataset.we] === k ? null : k;
     rerenderKeepScroll();
   },
   "toggle-ex": (el) => {

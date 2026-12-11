@@ -14,6 +14,15 @@ import * as CD from "./checklistdata.js";
 import { arrangeCards, setLayoutEditing } from "./layoutedit.js";
 import * as MI from "./machineimages.js";
 import * as CM from "./cardiomap.js";
+import { createCoach, lastWorkoutHtml } from "./lastworkout.js";
+
+/** „Kommentar erstellen“ in „Letztes Training“ (1.289.0) */
+export function lastWorkoutCoach(workoutId) {
+  const S = X.S;
+  const db = buildDb();
+  createCoach(S, db, O.setLog(db), exerciseModels(db, S.catalog), machinesOf(S.catalog), focusIndex(S.catalog), workoutId);
+  X.rerender();
+}
 
 /** Anordnung der Auswertung wie am PC (`ui.training_review_layout`, 1.65.0) */
 export const REVIEW_LAYOUT_KEY = "ui.training_review_layout";
@@ -204,6 +213,12 @@ export function viewReviewTab() {
   const exercises = exerciseModels(db, S.catalog);
   const machines = machinesOf(S.catalog);
   const focus = focusIndex(S.catalog);
+  // Auswertung des letzten Trainings ganz oben (1.289.0, wie PC 1.0.349)
+  try {
+    common.unshift({ id: "last", node: lastWorkoutHtml(S, db, log, exercises, machines, focus, X.rerender) });
+  } catch (e) {
+    console.warn("Letztes Training:", e);
+  }
   const r = D.trainingReview.trainingReview(log, exercises, D.trainingReview.REVIEW_SESSIONS);
   if (r.sessions.length === 0) {
     return shell([
@@ -880,6 +895,11 @@ export function statsChange(el) {
   if (!k) return false;
   if (k === "year") {
     S.trainYear = Number(el.value);
+    X.rerender();
+    return true;
+  }
+  if (k === "lwSel") {
+    S.lwSel = el.value;
     X.rerender();
     return true;
   }

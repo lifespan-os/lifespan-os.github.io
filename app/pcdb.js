@@ -765,6 +765,9 @@ export function workoutOf(db, w) {
         cardioKind: effectiveKind(category, ex?.cardio_kind ?? null, ex?.name ?? "", ex?.equipment ?? null, sport?.category ?? null),
         gripWidth: we.grip_width ?? null,
         gripPosition: we.grip_position ?? null,
+        // Satzpause und Timing für „Letztes Training“ (1.289.0)
+        restSeconds: we.rest_seconds ?? null,
+        timing: we.timing ?? null,
         sets: [...(db.setsByWex.get(we.id) ?? [])].sort((a, b) => (a.position ?? 0) - (b.position ?? 0)),
       };
     });

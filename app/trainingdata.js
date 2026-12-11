@@ -285,6 +285,8 @@ const settingsOf = (r) => ({
   pivotAxis2: r.pivot_axis_2 ?? null,
   bandCount: r.band_count ?? null,
   bandResistance: r.band_resistance ?? null,
+  // Timing der Übung als JSON (PC Schema 112, 1.289.0)
+  timing: r.timing ?? null,
 });
 
 const RP = [
@@ -487,6 +489,7 @@ export function savePlan(raw, local, input, { uuid, now = new Date(), exercises 
         pivot_axis_2: st.pivotAxis2 ?? null,
         band_count: st.bandCount ?? null,
         band_resistance: st.bandResistance ?? null,
+        timing: st.timing ?? oldEx?.timing ?? null,
         created_at: oldEx?.created_at ?? ts,
         updated_at: ts,
       }), oldEx);

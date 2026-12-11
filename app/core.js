@@ -11,7 +11,7 @@ import { appDay } from "./appday.js";
 
 export const FORMAT_NAME = "performance-os-export";
 export const FORMAT_VERSION = 2;
-export const MOBILE_VERSION = "1.288.0";
+export const MOBILE_VERSION = "1.289.0";
 
 // ------------------------------------------------------------------ IDs und Zeit
 
@@ -380,6 +380,7 @@ export function plansFromRows(rows) {
             .map((e) => ({
               exerciseId: e.exercise_id,
               restSeconds: e.rest_seconds ?? null,
+              timing: e.timing ?? null,
               notes: e.notes ?? null,
               settings: settingsFromRow(e),
               targetSets: e.target_sets ?? null,
@@ -446,6 +447,7 @@ export function lastSessionsFromRows(workouts, wexRows, wsetRows, nachGewicht = 
       date: w.date,
       settings: settingsFromRow(we),
       restSeconds: we.rest_seconds ?? null,
+      timing: we.timing ?? null,
       machineId: we.machine_id ?? null,
       sets: (setsByWex.get(we.id) || []).sort(byPosition).map((s) => ({
         reps: s.reps ?? null,
@@ -456,6 +458,7 @@ export function lastSessionsFromRows(workouts, wexRows, wsetRows, nachGewicht = 
         isWarmup: !!s.is_warmup,
         isUnilateral: !!s.is_unilateral,
         isFailure: !!s.is_failure,
+        parts: s.parts ?? null,
         rp: profilesFromRow(s),
       })),
     };
@@ -510,7 +513,7 @@ export function lastSessionFor(catalog, localWorkouts, exerciseId, excludeWorkou
     if (!we) continue;
     const key = `${w.date} ${w.startTime ?? "00:00"} ${w.createdAt}`;
     if (best && best.key >= key) continue;
-    best = { key, date: w.date, settings: we.settings, restSeconds: we.restSeconds, machineId: we.machineId ?? null, sets: we.sets };
+    best = { key, date: w.date, settings: we.settings, restSeconds: we.restSeconds, timing: we.timing ?? null, machineId: we.machineId ?? null, sets: we.sets };
   }
   return best;
 }
@@ -534,7 +537,7 @@ export function bestSessionFor(catalog, localWorkouts, exerciseId, excludeWorkou
     if (!we) continue;
     const key = gewichtsKey(we.sets, `${w.date} ${w.startTime ?? "00:00"} ${w.createdAt}`);
     if (!key || (best && best.key >= key)) continue;
-    best = { key, date: w.date, settings: we.settings, restSeconds: we.restSeconds, machineId: we.machineId ?? null, sets: we.sets };
+    best = { key, date: w.date, settings: we.settings, restSeconds: we.restSeconds, timing: we.timing ?? null, machineId: we.machineId ?? null, sets: we.sets };
   }
   return best;
 }
@@ -742,6 +745,8 @@ export function newSet(from = null) {
     isDone: false,
     isFailure: false,
     doneAt: null,
+    // Restpause-/Drop-Satz (1.289.0) wird wie Wdh. und Gewicht übernommen
+    parts: from?.parts ?? null,
     notes: null,
     rp: { ...emptyProfiles(), ...(from?.rp ?? {}) },
   };
@@ -788,6 +793,8 @@ export function workoutExercise({ exerciseId, planExercise = null, last = null }
     notes: null,
     settings: { ...emptySettings(), ...(fromPlan ? planExercise.settings : last?.settings ?? {}) },
     restSeconds: planExercise?.restSeconds ?? last?.restSeconds ?? 90,
+    // Timing der Übung (1.289.0, wie PC 1.0.349): aus dem Plan, sonst vom letzten Mal
+    timing: planExercise?.timing ?? last?.timing ?? null,
     // Gerät vom letzten Mal (Cardio, 1.96.0)
     machineId: last?.machineId ?? null,
     profiles: null, // null = Standardprofile der Übung
@@ -944,6 +951,8 @@ export function workoutFromPc(w, wexRows, setsByWex) {
         notes: we.notes ?? null,
         settings: settingsFromRow(we),
         restSeconds: we.rest_seconds ?? null,
+        // Timing der Übung (PC Schema 112, 1.289.0)
+        timing: we.timing ?? null,
         // Gerät der Übung (PC Schema 72, 1.96.0): Cardio nach dessen Muskelgruppen in der Körperkarte
         machineId: we.machine_id ?? null,
         profiles: null,
@@ -960,12 +969,27 @@ export function workoutFromPc(w, wexRows, setsByWex) {
           isDone: true,
           isFailure: !!s.is_failure,
           doneAt: s.done_at ?? null,
+          // Restpause-/Drop-Satz (PC Schema 112, 1.289.0)
+          parts: s.parts ?? null,
           notes: s.notes ?? null,
           rp: profilesFromRow(s),
           extra: { ...s },
         })),
       })),
   };
+}
+
+/** Volumen der weiteren Blöcke eines Restpause-/Drop-Satzes (wie PC `setTiming.extraVolume`) */
+export function partsExtraVolume(json, weightKg) {
+  if (!json) return 0;
+  try {
+    const p = JSON.parse(json);
+    let v = 0;
+    for (let i = 1; i < (p.r?.length ?? 0); i++) v += (Number(p.r[i]) || 0) * (p.w?.[i] ?? weightKg ?? 0);
+    return v;
+  } catch {
+    return 0;
+  }
 }
 
 /** Volumen wie in der Desktop-App: Wdh. × kg der Arbeitssätze, „Fail“ mit 50 %. */
@@ -975,6 +999,8 @@ export function volumeKg(w) {
     for (const s of e.sets) {
       if (s.isWarmup || !s.reps || !s.weightKg) continue;
       v += s.isFailure ? (s.reps - 1) * s.weightKg + 0.5 * s.weightKg : s.reps * s.weightKg;
+      // Restpause/Drop (1.289.0, wie PC): weitere Blöcke zählen mit
+      v += partsExtraVolume(s.parts, s.weightKg);
     }
   }
   return v;
@@ -1109,6 +1135,7 @@ export function buildReturnFile(catalog, localExercises, workouts, now = new Dat
         band_count: txt(st.bandCount, 40),
         band_resistance: txt(st.bandResistance, 40),
         machine_id: we.machineId ?? null,
+        timing: we.timing ?? null,
       });
       we.sets.forEach((s, si) => {
         const total = profileTotal(s.rp);
@@ -1132,6 +1159,7 @@ export function buildReturnFile(catalog, localExercises, workouts, now = new Dat
           is_failure: s.isFailure ? 1 : 0,
           // Zeitpunkt des Abhakens (PC Schema 82); ältere PC-Stände kennen die Spalte nicht (fit)
           done_at: s.isDone ? (s.doneAt ?? null) : null,
+          parts: s.parts ?? null,
           ...rpCols,
         });
       });

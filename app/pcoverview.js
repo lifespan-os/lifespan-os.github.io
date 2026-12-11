@@ -526,6 +526,9 @@ export function setLog(db) {
           gripPosition: e.gripPosition,
           // Satz-Zeitpunkt (PC Schema 82) für Satzpausen in Insights → Training
           doneAt: n(s.done_at),
+          // Ausführung und Restpause-/Drop-Satz für „Letztes Training“ (1.289.0)
+          isUnilateral: Boolean(s.is_unilateral),
+          parts: n(s.parts),
         });
       }
     }

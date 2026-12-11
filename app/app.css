@@ -4779,3 +4779,196 @@ html[data-theme="dark"] { --rs-heat: #F57C1F; --rs-heat-soft: #4A2A12; --rs-cold
 .bf-cal__sel { margin: 0; }
 .bf-cal__legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; }
 .bf-cal__legend span { display: inline-flex; align-items: center; gap: 4px; }
+
+/* ---------- Übung: vier Reiter mit Symbolen (1.289.0, Entwurf B) ---------- */
+.ex-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 8px 12px 4px;
+  overflow: hidden;
+}
+.ex-tab {
+  position: relative;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--line, #dce3ec);
+  background: var(--soft, #f3f6fa);
+  color: var(--navy, #0b2a4a);
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.ex-tab svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ex-tab.on {
+  background: var(--navy, #0b2a4a);
+  border-color: var(--navy, #0b2a4a);
+  color: #fff;
+}
+.ex-tab__dot {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f39a22;
+}
+.ex-tabpanel {
+  border: 1px solid var(--line, #dce3ec);
+  border-radius: 12px;
+  padding: 8px 10px;
+  margin: 0 12px 8px;
+}
+/* Restpause/Drop: „60+47,5“ bzw. „8+3+2“ passen in das Feld */
+.set input[value*="+"] {
+  font-size: 13px;
+}
+.ex-tabpanel__title {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+.ex-tabpanel details.settings.resist {
+  border: 0;
+  padding: 0;
+}
+.set-opts .chip.kind--drop {
+  background: #fff4e6;
+  border-color: #f39a22;
+  color: #a85800;
+  font-weight: 700;
+}
+.set-opts .chip.kind--rp {
+  background: #e3f0f8;
+  border-color: #0e6fa8;
+  color: #0e6fa8;
+  font-weight: 700;
+}
+.set-opts .chip.add-block {
+  border-style: dashed;
+}
+
+/* ---------- Auswertung: Letztes Training (1.289.0, wie PC 1.0.349) ---------- */
+.lw-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.lw-head select {
+  max-width: 60%;
+}
+.lw-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 8px 0;
+}
+.lw-kpi {
+  border: 1px solid var(--line, #dce3ec);
+  border-radius: 10px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+}
+.lw-kpi b {
+  font-size: 15px;
+}
+.lw-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.lw-svg text {
+  font-size: 10px;
+  fill: #55657c;
+}
+.lw-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  font-size: 11px;
+  color: #55657c;
+  margin: 2px 0 8px;
+}
+.lw-legend i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  margin-right: 4px;
+}
+.lw-perf {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.lw-perf td,
+.lw-perf th {
+  padding: 3px 4px;
+  border-bottom: 1px solid var(--line, #dce3ec);
+  text-align: left;
+}
+.lw-perf .up {
+  color: #1d7048;
+  font-weight: 700;
+}
+.lw-perf .down {
+  color: #b42318;
+  font-weight: 700;
+}
+.lw-muscle {
+  display: grid;
+  grid-template-columns: 92px 1fr 52px;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  margin: 3px 0;
+}
+.lw-muscle__bar {
+  position: relative;
+  display: flex;
+  height: 10px;
+  border-radius: 5px;
+  background: #f3f6fa;
+}
+.lw-muscle__week {
+  background: #b9c9ef;
+}
+.lw-muscle__today {
+  background: #2b59c3;
+}
+.lw-muscle__bar b {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: #14233b;
+}
+.lw-fazit {
+  padding-left: 18px;
+  margin: 4px 0;
+  font-size: 13px;
+}
+.lw-fazit .good::marker {
+  color: #1d7048;
+}
+.lw-fazit .warn::marker {
+  color: #b42318;
+}
+.lw-coach {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #fff4e6;
+  border: 1px solid #f39a22;
+  font-size: 13px;
+}

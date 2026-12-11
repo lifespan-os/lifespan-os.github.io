@@ -25403,6 +25403,22 @@ var MAGAZINE_CATEGORY_ORDER = [
 ];
 var MAGAZINES = [
   {
+    id: "darm-mikrobiom",
+    title: "Darm & Mikrobiom",
+    series: "iCoach.Me Magazin \xB7 Gesundheit \xB7 Darmgesundheit",
+    category: "gesundheit",
+    pages: 27,
+    issued: "Dezember 2026",
+    summary: "Was im Darm passiert, wer dort wohnt und was die Studien 2024\u20132026 wirklich zeigen \u2013 mit Evidenz-Stempel bei jeder Aussage. Von Ballaststoffen, 30 Pflanzen pro Woche, Fermentiertem und Probiotika \xFCber Darm-Hirn-Achse, Unvertr\xE4glichkeiten und Mythen bis zum 7-Tage-Plan; dazu, wie sich der Darm-Score in LIFESPAN OS zusammensetzt.",
+    learn: [
+      "Pflanzenvielfalt, 30 g Ballaststoffe und Fermentiertes: die Hebel mit der besten Studienlage",
+      "Was Emulgatoren, S\xFC\xDFstoffe, Antibiotika und Medikamente im Darm bewirken \u2013 und was nicht belegt ist",
+      "Laktose, Fruktose, Gluten, FODMAP und Bristol-Skala: Beschwerden richtig einordnen, nutzlose Tests erkennen",
+      "Wie der Darm-Score in LIFESPAN OS aus neun Bausteinen entsteht \u2013 mit 7-Tage-Plan und Wochen-Checkliste"
+    ],
+    bytes: 2084650
+  },
+  {
     id: "gelenkkraefte",
     title: "Gelenkkr\xE4fte, Scherkr\xE4fte & Zwangslagen",
     series: "iCoach.Me Magazin \xB7 Biomechanik \xB7 Ausgabe 01",

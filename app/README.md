@@ -3743,6 +3743,23 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
+## Version 1.280.0 (11.12.2026): Magazin „Darm & Mikrobiom“ (wie PC)
+
+- iCoach.me → Magazin: neues Heft „Darm & Mikrobiom“ (`darm-mikrobiom`, Gesundheit & Werte, 27 Seiten, 2,0 MB) ganz
+  oben – Eintrag aus `src/domain/magazines.ts` über `pcdomain.js`; Titelbild `icoach/magazin/darm-mikrobiom.jpg`,
+  PDF unter `media/icoach/magazin/darm-mikrobiom.pdf` (über `logs/website/upload/media-neu`).
+- Body & Longevity › Messgrößen: Namen mit weichen Trennstellen (`D.softHyphenate`), damit „Skelettmuskulatur“
+  bei 320 px nicht mit einem einzelnen Buchstaben umbricht (Befund der Layoutprüfung).
+
+## Version 1.279.0 (11.12.2026): 99 Precor-Geräte aus dem Katalog 2026 (wie PC-Maschinendatenbank)
+
+- `startpaket.json`: 99 neue Precor-Geräte (3.422 Maschinen, Schema unverändert) – Resolute Selectorized (23), Vitality
+  Selectorized (18), Discovery Plate Loaded (18), Discovery Benches & Racks (16), Vitality Benches & Racks (10),
+  Resolute Multi-Station (5), Dual Adjustable Pulley, FTS Glide, Functional Training (6) und der Crosstrainer
+  „800 Elliptical Fixed Handlebars (EFX 883 / EFX 833)“. Nur die Maschinentabelle wurde ergänzt (Reihenfolge wie
+  `maschinen_master.json`), alles andere ist unverändert.
+- **Maschinenbilder:** Nachtrag mit den Precor-Bildern (Import/Export → Maschinenbilder → „Alle laden“).
+
 ## Version 1.278.0 (10.12.2026): KH als Rest, NEAT ↔ Recovery, Mobility (wie PC 1.0.342)
 
 - Tagesziele: Kohlenhydrate „Rest der Kalorien“ (`goals.js`, `goalsui.js`, `pcdb.goalFor`), Hinweis bei Abweichung.

@@ -236,7 +236,7 @@ export function metricsTab() {
         (g) => `<h4 class="logs-sub">${esc(g.c.label)}</h4><ul class="plain-list bp-metrics">${g.list
           .map((m) => {
             const n = counts.get(m.id)?.length ?? 0;
-            return `<li class="${m.archived ? "is-archived" : ""}"><span><strong>${esc(m.name)}</strong> <span class="muted small">${esc(m.unit)} · ${esc(F(m.min_value, m.decimals))}–${esc(F(m.max_value, m.decimals))} · ${n} ${n === 1 ? "Wert" : "Werte"}${m.builtin ? " · vorgegeben" : ""}${m.archived ? " · archiviert" : ""}</span></span>
+            return `<li class="${m.archived ? "is-archived" : ""}"><span><strong>${esc(D.softHyphenate(m.name))}</strong> <span class="muted small">${esc(m.unit)} · ${esc(F(m.min_value, m.decimals))}–${esc(F(m.max_value, m.decimals))} · ${n} ${n === 1 ? "Wert" : "Werte"}${m.builtin ? " · vorgegeben" : ""}${m.archived ? " · archiviert" : ""}</span></span>
               <span class="row-actions">${m.builtin ? "" : `<button class="linkbtn" data-act="bp-metric-edit" data-arg="${esc(m.id)}">Bearbeiten</button>`}<button class="linkbtn" data-act="bp-metric-archive" data-arg="${esc(m.id)}">${m.archived ? "Wieder zeigen" : "Archivieren"}</button>${!m.builtin && n === 0 ? `<button class="linkbtn danger" data-act="bp-metric-delete" data-arg="${esc(m.id)}">Löschen</button>` : ""}</span></li>`;
           })
           .join("")}</ul>`,

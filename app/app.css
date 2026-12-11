@@ -4759,3 +4759,12 @@ html[data-theme="dark"] { --rs-heat: #F57C1F; --rs-heat-soft: #4A2A12; --rs-cold
 .wk-dot--mobility { background: var(--kind-mobility); }
 .wk-dot--rest { background: var(--kind-rest); }
 .wk-dot--sick { background: var(--kind-sick); }
+
+/* Nachtragen wie am PC (1.287.0): Art des Eintrags, Datum, Beginn, Dauer, Anstrengung */
+.bf { display: grid; gap: 10px; }
+.bf-kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.bf-kind { min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--fg); font: inherit; font-weight: 600; text-align: center; }
+.bf-kind.is-on { background: var(--orange); border-color: var(--orange); color: var(--orange-ink); }
+.bf-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.bf-row .field { min-width: 0; }
+.bf-sub { margin: 4px 0 0; font-size: .9rem; }

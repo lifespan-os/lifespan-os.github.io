@@ -3743,6 +3743,16 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
+## Version 1.287.0 (11.12.2026): Nachtragen wie am PC
+
+- Wunsch 11.12.2026 15:50 (Video): „Nachtragen“ startete sofort ein freies Training mit Übungsauswahl, als wäre es
+  ein Live-Training. Jetzt kommt zuerst das Formular „Nachtragen“ (`backfillform.js`, Ansicht `backfill`): Was war an
+  diesem Tag? – Trainingstag aus Plan, Freies Training, Restday oder Krankheit; dazu Datum, Beginn, Dauer und
+  Anstrengung (1–10). Restday/Krankheit werden direkt eingetragen (`applyDay`); ein Training wird als nachgetragene
+  Einheit angelegt (`startBackfill(date, null, { planDayId, startTime, durationMin, rpe })`, kein laufendes
+  Training) – mit den Übungen des Trainingstags (Werte der letzten Einheit) bzw. leer zum Hinzufügen.
+- Gilt auch für „+ Einheit nachtragen“ im Kalender und in der Tagesanzeige der Woche.
+
 ## Version 1.286.0 (11.12.2026): Farbpunkte je Einheit, keine doppelten Termine, Restday nur einmal verschieben
 
 - Wunsch 11.12.2026 14:50: In „Diese Woche“ ein Farbpunkt je Einheit des Tages (zweimal Kraft + Morgenroutine =

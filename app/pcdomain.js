@@ -68861,7 +68861,11 @@ function parseShiftedDays(raw) {
   if (!raw) return [];
   try {
     const v = JSON.parse(raw);
-    return Array.isArray(v) ? [...new Set(v.filter((d) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort() : [];
+    return Array.isArray(v) ? [
+      ...new Set(
+        v.filter((d) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d))
+      )
+    ].sort() : [];
   } catch {
     return [];
   }

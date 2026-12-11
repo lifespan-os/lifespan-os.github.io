@@ -4,6 +4,7 @@ import * as D from "./pcdomain.js";
 import * as P from "./pcdb.js";
 import * as TR from "./trainingdata.js";
 import { today } from "./diary.js";
+import { checkBackfill, openBackfill } from "./backfillform.js";
 import { statsActions, statsChange } from "./trainingstats.js";
 import { dbActions, dbChange, dbInput } from "./trainingdb.js";
 import { planCalActions, shiftState, showShiftAsk } from "./plancalendar.js";
@@ -62,9 +63,44 @@ export const trainingActions = {
       feld.focus();
     }, 0);
   },
-  "train-backfill": () => X.startBackfill(today()),
+  // 1.287.0 (wie PC): erst fragen, was an dem Tag war – Trainingstag, frei, Restday, Krankheit
+  "train-backfill": () => openBackfill(today()),
   // Kalender der Einheiten (1.103.0)
-  "train-backfill-on": (el) => X.startBackfill(el.dataset.arg || today()),
+  "train-backfill-on": (el) => openBackfill(el.dataset.arg || today()),
+  "bf-kind": (el) => {
+    if (!X.S.backfillForm) return;
+    X.S.backfillForm.kind = el.dataset.arg;
+    X.S.backfillForm.error = null;
+    X.rerender();
+  },
+  "bf-rpe": (el) => {
+    const f = X.S.backfillForm;
+    if (!f) return;
+    const n = Number(el.dataset.arg);
+    f.rpe = f.rpe === n ? null : n;
+    X.rerender();
+  },
+  "bf-cancel": () => {
+    X.S.backfillForm = null;
+    X.go("training");
+  },
+  "bf-go": async () => {
+    const S = X.S;
+    const f = S.backfillForm;
+    if (!f) return X.go("training");
+    const errors = checkBackfill(f);
+    if (errors.length) {
+      f.error = errors;
+      return X.rerender();
+    }
+    if (f.kind === "rest" || f.kind === "sick") {
+      S.backfillForm = null;
+      await applyDay(f.date, f.kind);
+      return X.go("training");
+    }
+    S.backfillForm = null;
+    await X.startBackfill(f.date, null, { planDayId: f.kind === "plan" ? f.dayId : null, startTime: f.startTime, durationMin: f.durationMin, rpe: f.rpe });
+  },
   // Wochenübersicht: Vorwoche / Folgewoche (06.12.2026)
   "train-week": (el) => {
     X.S.trainWeek = Math.min(0, (Number(X.S.trainWeek ?? 0) || 0) + Number(el.dataset.arg || 0));

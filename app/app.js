@@ -92,6 +92,7 @@ import { applyPrefs, notify, startReminders, syncSections } from "./devsettings.
 import { accountsCard, applyPendingRename, renameActiveAccount, viewAccountNew } from "./accounts.js";
 import { loadFile } from "./catalogload.js";
 import { barSlotsHtml, viewHelp, viewHome, viewPcOnly, viewPlans, viewSetup } from "./homeview.js";
+import { backfillInput, viewBackfill } from "./backfillform.js";
 import { applyDivisionWeights, findSet, findWe, pickerResults, startBackfill, startCardioPick, startPlanDay, startWorkout, viewDetail, viewFinish, viewMachine, viewPicker, viewWorkout } from "./workoutview.js";
 import { viewPending, viewSend, viewTransfer } from "./transferview.js";
 import { actions, confirmTwice } from "./appactions.js";
@@ -136,6 +137,8 @@ const VIEWS = {
   picker: viewPicker,
   machine: viewMachine,
   finish: viewFinish,
+  // Nachtragen wie am PC (1.287.0): erst Art, Datum, Beginn, Dauer, Anstrengung
+  backfill: viewBackfill,
   send: viewSend,
   pending: viewPending,
   "account-new": viewAccountNew,
@@ -226,6 +229,7 @@ restEl.addEventListener("click", (ev) => {
 });
 
 app.addEventListener("input", (ev) => {
+  if (backfillInput(ev.target)) return;
   const el = ev.target;
   if (searchInput(el)) return;
   if (settingsInput(el)) return;
@@ -344,6 +348,8 @@ app.addEventListener("input", (ev) => {
 
 app.addEventListener("change", async (ev) => {
   const el = ev.target;
+  // Nachtragen (1.287.0): Auswahl des Trainingstags neu zeichnen
+  if (backfillInput(el)) return void (el.dataset.bf === "dayId" && renderApp());
   if (el.dataset?.qfUpload !== undefined) return void quickFillUpload(el);
   if (imageSearchChange(el)) return;
   if (recipeChange(el)) return;
@@ -623,7 +629,7 @@ const trainingCtx = {
   saveExerciseRow: (row, patch) => saveExerciseRow(row, patch),
   startPlanDay: (id, light = false) => startPlanDay(id, light),
   startFree: () => startWorkout("Freies Training"),
-  startBackfill: (date) => startBackfill(date),
+  startBackfill: (date, exerciseId = null, opts = {}) => startBackfill(date, exerciseId, opts),
   startCardio: (id) => startBackfill(todayIso(), id),
   // „Cardio erfassen“ (1.257.0, wie PC 1.0.321): Übung und Art in der Einheit wählen
   startCardioPick: () => startCardioPick(todayIso()),

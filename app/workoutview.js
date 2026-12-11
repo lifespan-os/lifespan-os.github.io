@@ -842,20 +842,44 @@ export function startPlanDay(dayId, light = false) {
  * Eintrag mit Datum, Uhrzeit und Dauer, kein laufendes Training. Intern eine Bearbeitung ohne
  * Vorlage (`pcOriginal` leer), gespeichert wird mit „Speichern“.
  */
-export async function startBackfill(date, exerciseId = null) {
+export async function startBackfill(date, exerciseId = null, opts = {}) {
   if (S.active) return go("workout");
   const ex = exerciseId ? C.allExercises(S.catalog, S.localExercises).find((e) => e.id === exerciseId) : null;
-  const w = C.newWorkout({ title: ex ? ex.name : "Training", gymId: GY.activeGymIdNow() });
+  // 1.287.0: Trainingstag aus dem Plan, Beginn, Dauer und Anstrengung aus dem Formular „Nachtragen“
+  let planDay = null;
+  let planGymId = null;
+  if (opts.planDayId) {
+    for (const p of S.catalog.plans ?? []) {
+      const d = p.days.find((x) => x.row.id === opts.planDayId);
+      if (d) {
+        planDay = d;
+        planGymId = p.row.gym_id ?? null;
+        break;
+      }
+    }
+  }
+  const w = C.newWorkout({ title: ex ? ex.name : planDay ? planDay.row.name : "Training", planDayId: planDay?.row.id ?? null, gymId: planGymId || GY.activeGymIdNow() });
   w.date = date;
-  w.startTime = null;
+  w.startTime = opts.startTime || null;
   w.status = "done";
-  w.durationMin = null;
+  const dur = opts.durationMin === undefined || opts.durationMin === null || String(opts.durationMin).trim() === "" ? null : Number(String(opts.durationMin).replace(",", "."));
+  w.durationMin = Number.isFinite(dur) ? dur : null;
+  if (opts.rpe) w.perceivedExertion = opts.rpe;
   w.exported = false;
   const original = { ...w, exercises: [] };
   if (ex) w.exercises.push(C.workoutExercise({ exerciseId: ex.id, last: C.lastSessionFor(S.catalog, S.workouts, ex.id) }));
+  // Übungen des Trainingstags mit den Werten der letzten Einheit (wie am PC: Richtwerte, danach anpassen)
+  if (planDay)
+    for (const pe of planDay.exercises) {
+      const we = C.workoutExercise({ exerciseId: pe.exerciseId, planExercise: pe, last: C.lastSessionFor(S.catalog, S.workouts, pe.exerciseId) });
+      if (pe.targetRepsMin != null || pe.targetRepsMax != null) we.repRange = { min: pe.targetRepsMin ?? null, max: pe.targetRepsMax ?? null };
+      w.exercises.push(we);
+    }
   S.active = { ...C.startEdit(w), pcOriginal: original, backfill: true };
+  if (w.durationMin !== null) S.active.autoDur = false;
+  if (w.startTime) S.active.autoStart = false;
   await saveNow();
-  go(ex ? "workout" : "picker");
+  go(ex || planDay ? "workout" : "picker");
 }
 
 /** „Cardio erfassen“ (1.257.0, wie PC 1.0.321): leere Einheit, in der Übung und Art gewählt werden. */

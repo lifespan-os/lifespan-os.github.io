@@ -3743,6 +3743,20 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
+## Version 1.284.0 (11.12.2026): Persönliche Zugangscodes – Freischaltung der App
+
+- Wunsch 11.12.2026 12:59–13:07: 8-stelliger Code je Nutzer aus seiner E-Mail, am PC erzeugt, einmalige
+  Freischaltung auf Website und Handy-App, unbefristet; der gemeinsame Website-Code gilt parallel weiter.
+- Online liegt das Programm nur noch verschlüsselt (`app.bundle.enc`, AES-256-GCM); `app/index.html` lädt
+  `zugang-laden.js`: beim ersten Öffnen E-Mail + Code (oder gemeinsamer Website-Code), danach merkt sich das Gerät
+  den App-Schlüssel (`localStorage` `lsp-app-key`). Rechenregeln in `zugangkrypto.js` (+ `zugang.test.mjs`).
+- Verschlüsselt wird beim Hochladen (65 → `scripts/tools/zugang/app-verschluesseln.mjs`) mit
+  `privat/Zugaenge/app-schluessel.json`; ohne diese Datei bleibt die App unverschlüsselt. `zugang.json`
+  (Einträge je Nutzer, ohne E-Mail-Adressen) kommt in den Wurzelordner der Website.
+- Codes erzeugen, Nutzer entfernen: `privat/Zugaenge/Zugaenge.html` (nur am PC, nicht in Git, Tresor mit
+  Admin-Passwort). Lokal (mobile/index.html) lädt die App weiter `app.bundle.js` direkt.
+- `sw.js`: Bündel-Dateien werden gespeichert, soweit vorhanden (`BUNDLE_FILES`).
+
 ## Version 1.283.0 (11.12.2026): Beinbeuger mit eigenem Übungsnamen bleibt Beinbeuger (wie PC 1.0.346)
 
 - Meldung 11.12.2026 11:59: „PRIME Fitness Plate Loaded | Prone Leg Curl“ mit dem eigenen Namen „Prime Prone Curl“

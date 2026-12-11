@@ -94,9 +94,11 @@ noscript p{color:#c9cbd0;font-family:Inter,sans-serif;text-align:center;padding:
 <h1 class="gate-h1" style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 900; font-size: 108px; line-height: 0.86; text-transform: uppercase; letter-spacing: -0.01em"><span style="display: block; color: #f2f2f3">Leben.</span><span style="display: block; color: transparent; -webkit-text-stroke: 2px #8a8d93">Neu.</span><span style="display: block; color: #9a9ca1">Geschrieben.</span></h1>
 <p style="margin: 0; font-size: 18px; line-height: 1.55; color: #b4b6ba; max-width: 540px">Die geheime App, die Leben verändert. Training, Ernährung, Schlaf und Longevity in einem System, das nur Eingeweihte öffnen.</p>
 <form id="gate-form" style="display: flex; flex-direction: column; gap: 12px; max-width: 560px">
+<label for="mail-c" style="font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: #8a8d93">E-Mail <span style="letter-spacing: 0.12em; font-weight: 600; text-transform: none; color: #6c6f75">(bei persönlichem Code)</span></label>
+<input id="mail-c" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="Deine E-Mail" style="width: 100%; height: 56px; box-sizing: border-box; padding: 0 20px; background: #121214; border: 1px solid #34353a; border-radius: 0; transform: skewX(-12deg); color: #f2f2f3; font-size: 17px; letter-spacing: 0.04em">
 <label for="code-c" style="font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: #8a8d93">Code eingeben</label>
 <div style="display: flex; gap: 12px; flex-wrap: wrap">
-<input id="code-c" type="password" autocomplete="off" placeholder="Dein Zugangscode" autofocus style="flex: 1 1 260px; min-width: 0; height: 56px; box-sizing: border-box; padding: 0 20px; background: #121214; border: 1px solid #34353a; border-radius: 0; transform: skewX(-12deg); color: #f2f2f3; font-size: 17px; letter-spacing: 0.12em">
+<input id="code-c" type="password" autocomplete="off" placeholder="Dein Zugangscode" style="flex: 1 1 260px; min-width: 0; height: 56px; box-sizing: border-box; padding: 0 20px; background: #121214; border: 1px solid #34353a; border-radius: 0; transform: skewX(-12deg); color: #f2f2f3; font-size: 17px; letter-spacing: 0.12em">
 <button type="submit" style="height: 56px; padding: 0 34px; border: 0; border-radius: 0; transform: skewX(-12deg); background: #f2f2f3; color: #070708; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-size: 20px; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer">Start</button>
 </div>
 <p id="gate-msg" role="status" aria-live="polite" style="margin: 0; min-height: 20px; font-size: 14px; color: #c9cbd0"></p>
@@ -127,19 +129,37 @@ noscript p{color:#c9cbd0;font-family:Inter,sans-serif;text-align:center;padding:
 <script>
 (function(){
 var P=JSON.parse(document.getElementById('gate-data').textContent);
+var enc=new TextEncoder();
 var b64=function(s){var r=atob(s),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a;};
-var form=document.getElementById('gate-form'),input=document.getElementById('code-c'),msg=document.getElementById('gate-msg');
+var ub64=function(a){var s='';for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s);};
+var form=document.getElementById('gate-form'),input=document.getElementById('code-c'),mail=document.getElementById('mail-c'),msg=document.getElementById('gate-msg');
 function show(html){document.open();document.write(html);document.close();if(location.hash){setTimeout(function(){var t=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(t)t.scrollIntoView();},80);}}
+function aes(raw){return crypto.subtle.importKey('raw',raw,'AES-GCM',true,['decrypt']);}
 function decrypt(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:b64(P.i)},k,b64(P.d)).then(function(pt){return new TextDecoder().decode(pt);});}
-function derive(pw){return crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']).then(function(m){return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(P.s),iterations:P.n,hash:'SHA-256'},m,{name:'AES-GCM',length:256},true,['decrypt']);});}
-function remember(k){return crypto.subtle.exportKey('raw',k).then(function(r){try{sessionStorage.setItem('lsp-gate',btoa(String.fromCharCode.apply(null,new Uint8Array(r))));}catch(e){}});}
-try{var saved=sessionStorage.getItem('lsp-gate');if(saved){crypto.subtle.importKey('raw',b64(saved),'AES-GCM',true,['decrypt']).then(function(k){return decrypt(k);}).then(show).catch(function(){try{sessionStorage.removeItem('lsp-gate');}catch(e){}});}}catch(e){}
+function pbkdf(secret,salt,n){return crypto.subtle.importKey('raw',enc.encode(secret),'PBKDF2',false,['deriveKey']).then(function(m){return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:n,hash:'SHA-256'},m,{name:'AES-GCM',length:256},true,['decrypt']);});}
+function raw(k){return crypto.subtle.exportKey('raw',k).then(function(r){return new Uint8Array(r);});}
+// Persönliche Zugangscodes (11.12.2026): zugang.json enthält je Nutzer den Website-Schlüssel, verschlossen mit E-Mail + Code
+function loadZ(){return fetch('zugang.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('netz');return r.json();});}
+function norm(e){return String(e||'').trim().toLowerCase();}
+function clean(c){return String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');}
+function idOf(e){return crypto.subtle.digest('SHA-256',enc.encode('lifespan-zugang:'+norm(e))).then(function(h){return Array.prototype.map.call(new Uint8Array(h).slice(0,8),function(x){return('0'+x.toString(16)).slice(-2);}).join('');});}
+function personal(e,c){return Promise.all([loadZ(),idOf(e)]).then(function(r){var Z=r[0],u=(Z.users||[]).filter(function(x){return x.id===r[1];})[0];if(!u)throw new Error('unbekannt');
+return pbkdf(norm(e)+'|'+clean(c),b64(u.s),Z.n||310000).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:b64(u.i)},k,b64(u.w));}).then(function(s){return{site:new Uint8Array(s),Z:Z};});});}
+// Freischaltung der Handy-App auf diesem Gerät gleich mit (gleiche Adresse lifespan-os.github.io)
+function unlockApp(site,Z){var z=Z?Promise.resolve(Z):loadZ();return z.then(function(Z){if(!Z.app)return;return aes(site).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:b64(Z.app.i)},k,b64(Z.app.w));}).then(function(a){try{localStorage.setItem('lsp-app-key',ub64(new Uint8Array(a)));}catch(e){}});}).catch(function(){});}
+function fromStore(store,name){try{var saved=store.getItem(name);if(!saved)return false;aes(b64(saved)).then(decrypt).then(show).catch(function(){try{store.removeItem(name);}catch(e){}});return true;}catch(e){return false;}}
+// persönlich freigeschaltet: dauerhaft auf diesem Gerät; gemeinsamer Code: wie bisher für die Sitzung
+function auto(){fromStore(localStorage,'lsp-gate-p')||fromStore(sessionStorage,'lsp-gate');}
+if(document.readyState==='complete')auto();else addEventListener('load',auto);
 form.addEventListener('submit',function(e){
 e.preventDefault();msg.textContent='Code wird geprüft …';
-var key;derive(input.value).then(function(k){key=k;return decrypt(k);}).then(function(h){msg.textContent='Zugang gewährt.';return remember(key).then(function(){show(h);});}).catch(function(){
-msg.textContent='Code ungültig. Versuch es noch einmal.';form.classList.remove('shake');void form.offsetWidth;form.classList.add('shake');input.select();});
+var site,personalUse=mail.value.trim()!=='';
+var p=personalUse?personal(mail.value,input.value).then(function(r){site=r.site;return unlockApp(site,r.Z).then(function(){return aes(site);});})
+:pbkdf(input.value,b64(P.s),P.n).then(function(k){return raw(k).then(function(r){site=r;return unlockApp(site,null).then(function(){return k;});});});
+p.then(decrypt).then(function(h){msg.textContent='Zugang gewährt.';try{if(personalUse)localStorage.setItem('lsp-gate-p',ub64(site));else sessionStorage.setItem('lsp-gate',ub64(site));}catch(e){}show(h);}).catch(function(err){
+msg.textContent=err&&err.message==='netz'?'Keine Verbindung. Versuch es gleich noch einmal.':personalUse?'E-Mail oder Code stimmen nicht. Versuch es noch einmal.':'Code ungültig. Versuch es noch einmal.';form.classList.remove('shake');void form.offsetWidth;form.classList.add('shake');input.select();});
 });
-})();
+})()
 </script>
 <script>
 (function(){

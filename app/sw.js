@@ -1,6 +1,6 @@
 // Service Worker: hält die App offline verfügbar. Speichert nur die App-Dateien,
 // niemals Trainingsdaten (die liegen in IndexedDB auf dem Gerät).
-const VERSION = "lifespan-mobil-1.283.0";
+const VERSION = "lifespan-mobil-1.284.0";
 // Evolve-Lerngrafiken (1.228.0): eigener Speicher, der beim Versionswechsel der App erhalten bleibt
 // (rund 145 MB für alle Module, gefüllt aus den Paketen per „Modul laden“ bzw. „Alle Module laden“)
 const EVOLVE_CACHE = "lifespan-evolve";
@@ -11,9 +11,9 @@ const FILES = [
   "fonts/barlow-condensed-latin-700-normal.woff2",
   "fonts/barlow-condensed-latin-800-normal.woff2",
   "fonts/barlow-condensed-latin-800-italic.woff2",
-  // Alle Programmteile in einer Datei (1.158.0, schnellerer Start; erzeugt mit
-  // scripts/tools/handy/handy-buendeln.cmd aus den Modulen in mobile/)
-  "app.bundle.js",
+  // Freischaltung mit persönlichem Code (1.284.0): Lader und Rechenregeln
+  "zugang-laden.js",
+  "zugangkrypto.js",
   // Biomechanik-Analyse (Hebel-Labor) in den Maschinendetails (1.226.1, wie PC 1.0.294)
   "biomechanik/hebel-labor.html",
   "biomechanik/hebel-labor.js",
@@ -44,6 +44,11 @@ const FILES = [
   "sounds/skinny.mp3",
 ];
 
+// Alle Programmteile in einer Datei (1.158.0; erzeugt mit scripts/tools/handy/handy-buendeln.cmd). Seit 1.284.0
+// liegt online nur die verschlüsselte Fassung app.bundle.enc (Freischaltung), lokal app.bundle.js – es wird
+// gespeichert, was vorhanden ist.
+const BUNDLE_FILES = ["app.bundle.js", "app.bundle.enc"];
+
 // Texterkennung (Tesseract.js mit deutschen Sprachdaten, ca. 6 MB): wird mitgespeichert, damit der
 // Etikett-Scanner offline läuft. Fehlt eine Datei, bleibt die App trotzdem nutzbar.
 const OCR_FILES = [
@@ -62,6 +67,10 @@ self.addEventListener("install", (ev) => {
       .open(VERSION)
       .then(async (c) => {
         await c.addAll(FILES.map((f) => new Request(f, { cache: "reload" })));
+        const bundles = await Promise.all(
+          BUNDLE_FILES.map((f) => c.add(new Request(f, { cache: "reload" })).then(() => true, () => false)),
+        );
+        if (!bundles.some(Boolean)) throw new Error("Programm der App fehlt");
         await Promise.all(OCR_FILES.map((f) => c.add(new Request(f, { cache: "reload" })).catch(() => {})));
       })
       .then(() => self.skipWaiting()),
@@ -85,7 +94,7 @@ self.addEventListener("activate", (ev) => {
 // Alles andere (Herstellerpakete, Studio-Pakete …): online zuerst aus dem Netz, nach 3 s oder offline aus
 // dem Speicher. Schrift „Barlow Condensed“ liegt seit 1.52.0 in der App (fonts/) – keine Anfrage an Google.
 
-const APP_PATHS = new Set(FILES.map((f) => new URL(f, self.location).pathname));
+const APP_PATHS = new Set([...FILES, ...BUNDLE_FILES].map((f) => new URL(f, self.location).pathname));
 
 self.addEventListener("fetch", (ev) => {
   const req = ev.request;

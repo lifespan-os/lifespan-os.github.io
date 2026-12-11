@@ -8115,6 +8115,2058 @@ var HOIST_PATTERNS = {
   ]
 };
 
+// src/domain/machinePatternsKlassiker.ts
+var KLASSIKER_PATTERNS = {
+  abduction: [
+    "bodymasters-abductor",
+    // Body Masters – Abductor
+    "bodymasters-cx-cx115",
+    // Body Masters – Abductor (CX115)
+    "cybex-classic-abductor",
+    // Cybex – Abductor
+    "cybex-vr2-abductor",
+    // Cybex – Abductor
+    "cybex-vr3-abductor",
+    // Cybex – Abductor
+    "flexfitness-abductor",
+    // Flex Fitness – Abductor
+    "icarian-abductor",
+    // Icarian – Abductor
+    "kieser-kieser-training-a3",
+    // Kieser – Spreizung im Hüftgelenk (A3)
+    "legendfitness-performance-selectorized-950",
+    // Legend Fitness – Outer Thigh (950)
+    "magnum-abductor",
+    // Magnum – Abductor
+    "muscled-elite-plus-s-ep-ot",
+    // Muscle D Fitness – Outer Thigh (S-EP-OT)
+    "muscled-excel-pl-e-got",
+    // Muscle D Fitness – 3D Glute / Outer Thigh (PL-E-GOT)
+    "muscled-excel-pl-st-ab",
+    // Muscle D Fitness – Standing Hip Abductor (PL-ST-AB)
+    "muscled-power-leverage-v2-pl-pv2-sa",
+    // Muscle D Fitness – Standing Abductor (PL-PV2-SA)
+    "muscled-pro-strength-pl-ps-got",
+    // Muscle D Fitness – Glute / Outer Thigh (PL-PS-GOT)
+    "muscled-vogue-s-v-sa",
+    // Muscle D Fitness – Standing Abductor (S-V-SA)
+    "paramount-abductor"
+    // Paramount – Abductor
+  ],
+  adduction: [
+    "bodymasters-adductor",
+    // Body Masters – Adductor
+    "cybex-classic-adductor",
+    // Cybex – Adductor
+    "cybex-vr2-adductor",
+    // Cybex – Adductor
+    "cybex-vr3-adductor",
+    // Cybex – Adductor
+    "flexfitness-adductor",
+    // Flex Fitness – Adductor
+    "icarian-adductor",
+    // Icarian – Adductor
+    "kieser-kieser-training-a4",
+    // Kieser – Anziehung im Hüftgelenk (A4)
+    "legendfitness-performance-selectorized-949",
+    // Legend Fitness – Inner Thigh (949)
+    "magnum-adductor",
+    // Magnum – Adductor
+    "muscled-elite-plus-s-ep-it",
+    // Muscle D Fitness – Inner Thigh (S-EP-IT)
+    "paramount-adductor"
+    // Paramount – Adductor
+  ],
+  back_extension: [
+    "arsenalstrength-alpha-series-alpha-45be",
+    // Arsenal Strength – 45 Degree Back Extension (ALPHA-45BE)
+    "bodymasters-45-degree-hyper-extension",
+    // Body Masters – 45 Degree Hyper Extension
+    "cybex-45-degree-hyper-extension",
+    // Cybex – 45 Degree Hyper Extension
+    "cybex-classic-low-back",
+    // Cybex – Low Back
+    "cybex-vr3-back-extension",
+    // Cybex – Back Extension
+    "flexfitness-adjustable-45-degree-hyper-extension",
+    // Flex Fitness – Adjustable 45 Degree Hyper Extension
+    "flexfitness-low-back",
+    // Flex Fitness – Low Back
+    "kieser-kieser-training-f3-1",
+    // Kieser – Rückenstreckung (F3.1)
+    "legendfitness-basics-3127",
+    // Legend Fitness – 45 Degree Hyperextension (3127)
+    "legendfitness-basics-3151",
+    // Legend Fitness – Horizontal Hyperextension (3151)
+    "legendfitness-performance-selectorized-907",
+    // Legend Fitness – Low Back (907)
+    "maxicam-45-degree-hyper-extension",
+    // MaxiCam – 45 Degree Hyper Extension
+    "muscled-classic-s-c-be",
+    // Muscle D Fitness – Back Extension (S-C-BE)
+    "muscled-elite-s-e-lbe",
+    // Muscle D Fitness – Low Back Extension (S-E-LBE)
+    "muscled-excel-pl-e-45b",
+    // Muscle D Fitness – 45 Degree Back/Hip/Glute Extension (PL-E-45B)
+    "nebula-hyper-extension"
+    // Nebula – Hyper Extension
+  ],
+  belt_squat: [
+    "arsenalstrength-reloaded-ar-belt",
+    // Arsenal Strength – Belt Squat (AR-BELT)
+    "legendfitness-plate-loaded-3217",
+    // Legend Fitness – Belt Squat Machine (3217)
+    "muscled-excel-pl-e-bs",
+    // Muscle D Fitness – Belt Squat (PL-E-BS)
+    "muscled-power-leverage-v2-pl-pv2-bs",
+    // Muscle D Fitness – Belt Squat (PL-PV2-BS)
+    "muscled-pro-strength-pl-ps-belt"
+    // Muscle D Fitness – Belt Squat (PL-PS-BELT)
+  ],
+  biceps_curl: [
+    "arsenalstrength-alpha-series-alpha-spc",
+    // Arsenal Strength – Standing Preacher Curl Bench (ALPHA-SPC)
+    "arsenalstrength-forgex-af-bc",
+    // Arsenal Strength – Seated Iso Bicep Curl (AF-BC)
+    "arsenalstrength-m1-selectorized-m1-bc",
+    // Arsenal Strength – Bicep Curl (M1-BC)
+    "bodymasters-410",
+    // Body Masters – Bicep Curl (410)
+    "bodymasters-seated-preacher-curl",
+    // Body Masters – Seated Preacher Curl
+    "bodymasters-seated-standing-preacher-curl",
+    // Body Masters – Seated & Standing Preacher Curl
+    "cybex-bicep-preacher-cable-curl",
+    // Cybex – Bicep Preacher Cable Curl
+    "cybex-classic-arm-curl",
+    // Cybex – Arm Curl
+    "cybex-classic-flat-top-bicep-curl",
+    // Cybex – Flat Top Bicep Curl
+    "cybex-galileo-bicep-curl",
+    // Cybex – Bicep Curl
+    "cybex-plate-loaded-iso-lateral-bicep-curl",
+    // Cybex – Iso-Lateral Bicep Curl
+    "cybex-plate-loaded-iso-lateral-concentration-curl",
+    // Cybex – Iso-Lateral Concentration Curl
+    "cybex-preacher-curl-bench",
+    // Cybex – Preacher Curl Bench
+    "cybex-prestige-bicep-curl",
+    // Cybex – Bicep Curl
+    "cybex-vr2-bicep-curl",
+    // Cybex – Bicep Curl
+    "cybex-vr3-bicep-curl",
+    // Cybex – Bicep Curl
+    "flexfitness-bicep-curl",
+    // Flex Fitness – Bicep Curl
+    "flexfitness-bisolator-bicep-curl",
+    // Flex Fitness – Bisolator Bicep Curl
+    "flexfitness-leverage-bicep-curl-plate-loaded",
+    // Flex Fitness – Leverage Bicep Curl (Plate Loaded)
+    "flexfitness-preacher-curl",
+    // Flex Fitness – Preacher Curl
+    "icarian-204",
+    // Icarian – Camber Curl (Cable Preacher Curl) (204)
+    "icarian-205",
+    // Icarian – Flat Bicep Curl (205)
+    "icarian-double-sided-standing-preacher-spider-curl",
+    // Icarian – Double Sided Standing Preacher & Spider Curl
+    "icarian-flite-520",
+    // Icarian – Bicep Curl (520)
+    "icarian-preacher-curl",
+    // Icarian – Preacher Curl
+    "kieser-kieser-training-h1",
+    // Kieser – Armbeugung (H1)
+    "legendfitness-basics-3114",
+    // Legend Fitness – Preacher Curl (3114)
+    "legendfitness-basics-3166",
+    // Legend Fitness – Standing Preacher Curl (3166)
+    "legendfitness-leveredge-6007",
+    // Legend Fitness – Unilateral Seated Bicep Curl (6007)
+    "legendfitness-performance-selectorized-966",
+    // Legend Fitness – Standing Bicep (966)
+    "legendfitness-selectedge-1104",
+    // Legend Fitness – Bicep Curl (1104)
+    "magnum-bicep-curl",
+    // Magnum – Bicep Curl
+    "maxicam-cable-bicep-preacher-curl",
+    // MaxiCam – Cable Bicep Preacher Curl
+    "muscled-classic-s-c-bc",
+    // Muscle D Fitness – Biceps Curl (S-C-BC)
+    "muscled-classic-v2-s-cv2-b",
+    // Muscle D Fitness – Biceps Curl (S-CV2-B)
+    "muscled-elite-leverage-pl-el-bc",
+    // Muscle D Fitness – Biceps Curl (PL-EL-BC)
+    "muscled-elite-plus-s-ep-bc",
+    // Muscle D Fitness – Biceps Curl (S-EP-BC)
+    "muscled-elite-s-e-bc",
+    // Muscle D Fitness – Biceps Curl (S-E-BC)
+    "muscled-excel-pl-e-bc",
+    // Muscle D Fitness – Seated Biceps (PL-E-BC)
+    "muscled-power-leverage-v2-pl-pv2-bc",
+    // Muscle D Fitness – Biceps Curl / Preacher Curl (PL-PV2-BC)
+    "muscled-power-leverage-v2-pl-pv2-bc2",
+    // Muscle D Fitness – Iso Lateral Biceps Curl / Preacher Curl (PL-PV2-BC2)
+    "muscled-pro-strength-pl-ps-bc",
+    // Muscle D Fitness – Biceps Curl (PL-PS-BC)
+    "muscled-vogue-s-v-bc",
+    // Muscle D Fitness – Iso-Lateral Biceps Curl (S-V-BC)
+    "nebula-bicep-curl",
+    // Nebula – Bicep Curl
+    "nebula-preacher-curl-bench",
+    // Nebula – Preacher Curl Bench
+    "nebula-standing-double-sided-preacher-spider-curl",
+    // Nebula – Standing Double Sided Preacher & Spider Curl
+    "paramount-bicep-curl"
+    // Paramount – Bicep Curl
+  ],
+  calf_seated: [
+    "arsenalstrength-reloaded-ar-sc",
+    // Arsenal Strength – Seated Calf Raise (AR-SC)
+    "bodymasters-seated-calf-raise-plate-loaded",
+    // Body Masters – Seated Calf Raise (Plate Loaded)
+    "cybex-plate-loaded-seated-calf",
+    // Cybex – Seated Calf
+    "flexfitness-seated-calf-plate-loaded",
+    // Flex Fitness – Seated Calf (Plate Loaded)
+    "icarian-seated-calf-plate-loaded",
+    // Icarian – Seated Calf (Plate Loaded)
+    "legendfitness-plate-loaded-3119",
+    // Legend Fitness – Seated Calf (3119)
+    "maxicam-seated-calf-raise",
+    // MaxiCam – Seated Calf Raise
+    "muscled-classic-v2-s-cv2-calf",
+    // Muscle D Fitness – Seated Calf (S-CV2-CALF)
+    "muscled-elite-leverage-pl-el-sc",
+    // Muscle D Fitness – Seated Calf (PL-EL-SC)
+    "muscled-excel-pl-e-cr",
+    // Muscle D Fitness – Seated Calf Raise (PL-E-CR)
+    "nebula-seated-calf-plate-loaded",
+    // Nebula – Seated Calf (Plate Loaded)
+    "paramount-seated-calf-plate-loaded",
+    // Paramount – Seated Calf (Plate Loaded)
+    "polaris-seated-calf"
+    // Polaris – Seated Calf
+  ],
+  calf_standing: [
+    "arsenalstrength-m1-selectorized-m1-dc",
+    // Arsenal Strength – Donkey Calf Raise (M1-DC)
+    "arsenalstrength-m1-selectorized-m1-sc",
+    // Arsenal Strength – Standing Calf Raise (M1-SC)
+    "bodymasters-donkey-calf",
+    // Body Masters – Donkey Calf
+    "bodymasters-standing-calf",
+    // Body Masters – Standing Calf
+    "cybex-classic-standing-calf",
+    // Cybex – Standing Calf
+    "cybex-galileo-standing-calf",
+    // Cybex – Standing Calf
+    "cybex-plate-loaded-45-degree-donkey-calf",
+    // Cybex – 45 Degree Donkey Calf
+    "cybex-plate-loaded-calf-raise",
+    // Cybex – Calf Raise
+    "cybex-plate-loaded-rotary-calf",
+    // Cybex – Rotary Calf
+    "cybex-standing-calf-raise",
+    // Cybex – Standing Calf Raise
+    "cybex-vr-standing-calf-raise",
+    // Cybex – Standing Calf Raise
+    "cybex-vr2-rotary-calf",
+    // Cybex – Rotary Calf
+    "cybex-vr3-standing-calf-raise",
+    // Cybex – Standing Calf Raise
+    "flexfitness-donkey-calf",
+    // Flex Fitness – Donkey Calf
+    "flexfitness-standing-calf",
+    // Flex Fitness – Standing Calf
+    "icarian-623",
+    // Icarian – Donkey Calf (623)
+    "icarian-donkey-calf-raise",
+    // Icarian – Donkey Calf Raise
+    "icarian-standing-angled-calf",
+    // Icarian – Standing Angled Calf
+    "icarian-standing-calf",
+    // Icarian – Standing Calf
+    "legendfitness-performance-selectorized-915",
+    // Legend Fitness – Standing Calf (915)
+    "legendfitness-plate-loaded-3152",
+    // Legend Fitness – Standing Calf (3152)
+    "legendfitness-selectedge-1111",
+    // Legend Fitness – Calf Extension (1111)
+    "legendfitness-selectedge-1115",
+    // Legend Fitness – Standing Calf Raise (1115)
+    "magnum-standing-calf",
+    // Magnum – Standing Calf
+    "magnum-standing-calf-plate-loaded",
+    // Magnum – Standing Calf (Plate Loaded)
+    "muscled-classic-v2-s-cv2-sc",
+    // Muscle D Fitness – Standing Calf Raise (S-CV2-SC)
+    "muscled-excel-s-ex-sc",
+    // Muscle D Fitness – Standing Calf (S-EX-SC)
+    "muscled-free-weight-fw-lch-45s",
+    // Muscle D Fitness – 45 Degree Linear Calf Hack (FW-LCH-45S)
+    "muscled-power-leverage-pl-p-icr",
+    // Muscle D Fitness – Incline Calf Raise (PL-P-ICR)
+    "nebula-standing-calf",
+    // Nebula – Standing Calf
+    "nebula-standing-calf-plate-loaded",
+    // Nebula – Standing Calf (Plate Loaded)
+    "paramount-45-degree-donkey-calf"
+    // Paramount – 45 Degree Donkey Calf
+  ],
+  crunch: [
+    "bodymasters-adjustable-decline-ab-bench",
+    // Body Masters – Adjustable Decline Ab Bench
+    "bodymasters-cx-adjustable-abdominal-crunch",
+    // Body Masters – Adjustable Abdominal Crunch
+    "bodymasters-cx-cx221",
+    // Body Masters – Ab Crunch (CX221)
+    "bodymasters-md-md122a",
+    // Body Masters – Abdominal Crunch (MD122A)
+    "cybex-vr3-abdominal-crunch",
+    // Cybex – Abdominal Crunch
+    "flexfitness-abdominal",
+    // Flex Fitness – Abdominal
+    "icarian-712",
+    // Icarian – Abdominal Isolator (712)
+    "icarian-ab101",
+    // Icarian – Ab Bench Pro (AB101)
+    "kieser-kieser-training-f2-1",
+    // Kieser – Rückenflexion (F2.1)
+    "legendfitness-basics-3311",
+    // Legend Fitness – Core Spider (3311)
+    "legendfitness-performance-selectorized-941",
+    // Legend Fitness – Ab Crunch (941)
+    "legendfitness-selectedge-1106",
+    // Legend Fitness – Ab Crunch (1106)
+    "magnum-abdominal-crunch-plate-loaded",
+    // Magnum – Abdominal Crunch (Plate Loaded)
+    "muscled-classic-v2-s-cv2-ac",
+    // Muscle D Fitness – Abdominal Crunch (S-CV2-AC)
+    "muscled-elite-plus-s-ep-ac",
+    // Muscle D Fitness – Ab Crunch (S-EP-AC)
+    "muscled-elite-s-e-ac",
+    // Muscle D Fitness – Ab Crunch (S-E-AC)
+    "muscled-excel-pl-e-aoc",
+    // Muscle D Fitness – Abdominal/Oblique Crunch (PL-E-AOC)
+    "muscled-power-leverage-v2-pl-pv2-ac",
+    // Muscle D Fitness – Abdominal Crunch (PL-PV2-AC)
+    "muscled-pro-strength-pl-ps-ac",
+    // Muscle D Fitness – Abdominal Crunch (PL-PS-AC)
+    "muscled-vogue-s-v-ac"
+    // Muscle D Fitness – Ab Crunch (S-V-AC)
+  ],
+  deadlift: [
+    "icarian-flite-deadlift-squat-lunge-row-shrug",
+    // Icarian – Deadlift / Squat / Lunge / Row / Shrug
+    "legendfitness-leveredge-6008",
+    // Legend Fitness – Unilateral Trap Shrug/Lunge/Deadlift (6008)
+    "maxicam-iso-lateral-deadlift-lunge-row-shrug-plate-loaded",
+    // MaxiCam – Iso-Lateral Deadlift / Lunge / Row / Shrug (Plate Loaded)
+    "muscled-excel-pl-e-hp",
+    // Muscle D Fitness – Squat High Pull (PL-E-HP)
+    "muscled-excel-pl-e-mfd",
+    // Muscle D Fitness – Multi-Function Deadlift / Shrug Station (PL-E-MFD)
+    "muscled-power-leverage-v2-pl-pv2-dls"
+    // Muscle D Fitness – Deadlift / Shrug (PL-PV2-DLS)
+  ],
+  dip: [
+    "bodymasters-seated-dip-chest",
+    // Body Masters – Seated Dip & Chest
+    "cybex-classic-seated-dip",
+    // Cybex – Seated Dip
+    "cybex-galileo-biangular-seated-dip-chest-press",
+    // Cybex – Biangular Seated Dip & Chest Press
+    "cybex-vr3-seated-dip",
+    // Cybex – Seated Dip
+    "flexfitness-parallel-angled-dip-bars",
+    // Flex Fitness – Parallel Angled Dip Bars
+    "flexfitness-seated-dip",
+    // Flex Fitness – Seated Dip
+    "icarian-215",
+    // Icarian – Seated Dip (215)
+    "kieser-kieser-training-d7",
+    // Kieser – Barrenstütz sitzend (D7)
+    "muscled-elite-leverage-pl-el-dt",
+    // Muscle D Fitness – Dip/Tricep (PL-EL-DT)
+    "muscled-excel-pl-e-d",
+    // Muscle D Fitness – Seated Dip (PL-E-D)
+    "muscled-power-leverage-v2-pl-pv2-dp2",
+    // Muscle D Fitness – Iso-Lateral Dip (PL-PV2-DP2)
+    "muscled-vogue-s-v-tp",
+    // Muscle D Fitness – Seated Dip / Triceps Press-Down (S-V-TP)
+    "nebula-reverse-dip-bars"
+    // Nebula – Reverse Dip Bars
+  ],
+  fly: [
+    "arsenalstrength-forgex-af-fly",
+    // Arsenal Strength – Upright Decline Fly (AF-FLY)
+    "arsenalstrength-reloaded-ar-fly",
+    // Arsenal Strength – Incline Fly (AR-FLY)
+    "cybex-classic-pec-fly",
+    // Cybex – Pec Fly
+    "cybex-vr2-adjustable-pec-fly",
+    // Cybex – Adjustable Pec Fly
+    "flexfitness-30-degree-pec-fly",
+    // Flex Fitness – 30 Degree Pec Fly
+    "flexfitness-pec-fly",
+    // Flex Fitness – Pec Fly
+    "icarian-405",
+    // Icarian – Adjustable Vertical Pec Deck (405)
+    "kieser-kieser-training-d5",
+    // Kieser – Armkreuzen (D5)
+    "legendfitness-performance-selectorized-901",
+    // Legend Fitness – Pec Deck (901)
+    "magnum-pec-fly",
+    // Magnum – Pec Fly
+    "muscled-excel-pl-e-ipf",
+    // Muscle D Fitness – Incline Pec Fly (PL-E-IPF)
+    "muscled-excel-pl-e-ipf2",
+    // Muscle D Fitness – Leverage Contoured Incline Pec Fly (PL-E-IPF2)
+    "muscled-power-leverage-v2-pl-pv2-ipf",
+    // Muscle D Fitness – Incline Pec Fly (PL-PV2-IPF)
+    "muscled-power-leverage-v2-pl-pv2-pf",
+    // Muscle D Fitness – Lying Pec Fly (PL-PV2-PF)
+    "muscled-sweet-pl-sw-cf-s",
+    // Muscle D Fitness – Chest Fly (PL-SW-CF-S)
+    "nebula-pec-fly"
+    // Nebula – Pec Fly
+  ],
+  forearm: [
+    "cybex-wrist-forearm",
+    // Cybex – Wrist & Forearm
+    "kieser-kieser-training-h3-7"
+    // Kieser – Griffkraft (H3-7)
+  ],
+  glute_kick: [
+    "arsenalstrength-m1-selectorized-m1-glute",
+    // Arsenal Strength – Glute Isolator (M1-GLUTE)
+    "bodymasters-cx-cx119",
+    // Body Masters – Glute Trainer (CX119)
+    "cybex-glute-kickback",
+    // Cybex – Glute Kickback
+    "cybex-prestige-glute-kickback",
+    // Cybex – Glute Kickback
+    "cybex-vr-glute-kickback",
+    // Cybex – Glute Kickback
+    "cybex-vr1-glute-kickback",
+    // Cybex – Glute Kickback
+    "cybex-vr3-glute-kickback",
+    // Cybex – Glute Kickback
+    "flexfitness-glute-flexor",
+    // Flex Fitness – Glute Flexor
+    "icarian-618",
+    // Icarian – Glute Isolator (618)
+    "kieser-kieser-training-a1",
+    // Kieser – Streckung im Hüftgelenk (A1)
+    "legendfitness-performance-selectorized-947",
+    // Legend Fitness – Glute Press (947)
+    "legendfitness-selectedge-1110",
+    // Legend Fitness – Glute Press (1110)
+    "magnum-glute-kickback",
+    // Magnum – Glute Kickback
+    "magnum-standing-hip-glute",
+    // Magnum – Standing Hip & Glute
+    "maxicam-butt-blaster",
+    // MaxiCam – Butt Blaster
+    "muscled-classic-v2-s-cv2-gk",
+    // Muscle D Fitness – Glute Kick (S-CV2-GK)
+    "muscled-elite-plus-s-ep-gb",
+    // Muscle D Fitness – Glute Blaster (S-EP-GB)
+    "muscled-elite-s-e-g",
+    // Muscle D Fitness – Glute (S-E-G)
+    "muscled-excel-pl-e-gk",
+    // Muscle D Fitness – Glute Kick (PL-E-GK)
+    "muscled-excel-pl-e-gs",
+    // Muscle D Fitness – Glute Swing (PL-E-GS)
+    "muscled-excel-pl-e-kge",
+    // Muscle D Fitness – Kneeling Glute / Hip Extension (PL-E-KGE)
+    "muscled-excel-pl-e-lbg",
+    // Muscle D Fitness – Linear Bearing Glute Kick (PL-E-LBG)
+    "muscled-power-leverage-v2-pl-pv2-gk",
+    // Muscle D Fitness – Glute Kick (PL-PV2-GK)
+    "muscled-vogue-s-v-ge"
+    // Muscle D Fitness – Glute Extension (S-V-GE)
+  ],
+  hack_squat: [
+    "arsenalstrength-reloaded-ar-hhp",
+    // Arsenal Strength – Hip Hack Press (AR-HHP)
+    "arsenalstrength-reloaded-ar-hs",
+    // Arsenal Strength – Linear Hack Squat (AR-HS)
+    "arsenalstrength-reloaded-ar-pndlm",
+    // Arsenal Strength – Pendulum Squat (AR-PNDLM)
+    "arsenalstrength-reloaded-ar-ps",
+    // Arsenal Strength – Power Squat (AR-PS)
+    "bodymasters-le-le401a",
+    // Body Masters – Linear Hack Squat (LE401A)
+    "bodymasters-le-le409",
+    // Body Masters – Power Squat (LE409)
+    "bodymasters-linear-hack-squat",
+    // Body Masters – Linear Hack Squat
+    "bodymasters-lxp-lxp742",
+    // Body Masters – 40 Degree Linear Hack Squat (LXP742)
+    "bodymasters-power-systems-ps300",
+    // Body Masters – Squat (PS300)
+    "cybex-plate-loaded-45-degree-linear-hack-squat",
+    // Cybex – 45 Degree Linear Hack Squat
+    "cybex-plate-loaded-squat-press",
+    // Cybex – Squat Press
+    "cybex-trotter-hack-squat",
+    // Cybex – Trotter Hack Squat
+    "flexfitness-linear-hack-squat",
+    // Flex Fitness – Linear Hack Squat
+    "flexfitness-power-squat",
+    // Flex Fitness – Power Squat
+    "icarian-624",
+    // Icarian – Super Squat (624)
+    "icarian-linear-hack-squat",
+    // Icarian – Linear Hack Squat
+    "icarian-low-handle-35-degree-hack-squat",
+    // Icarian – Low Handle 35 Degree Hack Squat
+    "legendfitness-plate-loaded-3123",
+    // Legend Fitness – Hack Squat (3123)
+    "magnum-45-degree-linear-hack-squat",
+    // Magnum – 45 Degree Linear Hack Squat
+    "maxicam-linear-hack-squat",
+    // MaxiCam – Linear Hack Squat
+    "muscled-excel-pl-e-lhs",
+    // Muscle D Fitness – Linear Hack Slide (PL-E-LHS)
+    "muscled-excel-pl-e-ps2",
+    // Muscle D Fitness – Counterbalanced Pendulum Squat (PL-E-PS2)
+    "muscled-excel-pl-g-hs",
+    // Muscle D Fitness – Glute Line Hack Squat / Front Squat (PL-G-HS)
+    "muscled-free-weight-fw-lhs-30s",
+    // Muscle D Fitness – 30-Degree Linear Hack Squat (FW-LHS-30S)
+    "muscled-power-leverage-v2-pl-pv2-h45",
+    // Muscle D Fitness – 45-Degree Hack Squat (PL-PV2-H45)
+    "muscled-power-leverage-v2-pl-pv2-ps",
+    // Muscle D Fitness – Pendulum Squat (PL-PV2-PS)
+    "muscled-pro-strength-pl-ps-ds",
+    // Muscle D Fitness – Drop Squat (PL-PS-DS)
+    "muscled-pro-strength-pl-ps-phs",
+    // Muscle D Fitness – Power Hack Squat (PL-PS-PHS)
+    "muscled-pro-strength-pl-ps-s",
+    // Muscle D Fitness – Hack / Front Squat V-Squat (PL-PS-S)
+    "muscled-pro-strength-pl-sw-hs-b",
+    // Muscle D Fitness – Hack Squat (PL-SW-HS-B)
+    "nebula-35-degree-hack-squat",
+    // Nebula – 35 Degree Hack Squat
+    "paramount-total-leg-pendulum-swing-squat",
+    // Paramount – Total Leg Pendulum Swing Squat
+    "polaris-40-degree-linear-hack-squat"
+    // Polaris – 40 Degree Linear Hack Squat
+  ],
+  hip_flexion: [
+    "bodymasters-adjustable-super-abdominal-oblique-leg-raise",
+    // Body Masters – Adjustable Super Abdominal & Oblique Leg Raise
+    "flexfitness-abdominal-oblique-leg-raise",
+    // Flex Fitness – Abdominal & Oblique Leg Raise
+    "kieser-kieser-training-a2",
+    // Kieser – Beugung im Hüftgelenk (A2)
+    "magnum-vkr-leg-raise"
+    // Magnum – VKR Leg Raise
+  ],
+  hip_thrust: [
+    "arsenalstrength-reloaded-ar-gbm",
+    // Arsenal Strength – Glute Bridge (AR-GBM)
+    "muscled-excel-pl-e-smht",
+    // Muscle D Fitness – 3D Smith Machine Hip Thruster (PL-E-SMHT)
+    "muscled-excel-pl-st-ht",
+    // Muscle D Fitness – Standing Hip Thrust (PL-ST-HT)
+    "muscled-excel-s-ex-ht",
+    // Muscle D Fitness – Selector Hip Thrust (S-EX-HT)
+    "muscled-excel-s-g-htg",
+    // Muscle D Fitness – Hip Thrust Glute (S-G-HTG)
+    "muscled-pro-strength-pl-ps-bs",
+    // Muscle D Fitness – Booty Shaper (PL-PS-BS)
+    "muscled-pro-strength-pl-ps-gbht",
+    // Muscle D Fitness – Glute Bridge & Hip Thruster (PL-PS-GBHT)
+    "muscled-pro-strength-pl-ps-ht"
+    // Muscle D Fitness – Hip Thruster (PL-PS-HT)
+  ],
+  lateral_raise: [
+    "arsenalstrength-m1-selectorized-m1-slr",
+    // Arsenal Strength – Standing Lateral Raise (M1-SLR)
+    "bodymasters-lateral-raise",
+    // Body Masters – Lateral Raise
+    "cybex-classic-lateral-raise",
+    // Cybex – Lateral Raise
+    "cybex-galileo-lateral-raise",
+    // Cybex – Lateral Raise
+    "cybex-prestige-lateral-raise",
+    // Cybex – Lateral Raise
+    "cybex-vr2-lateral-raise",
+    // Cybex – Lateral Raise
+    "cybex-vr3-seated-lateral-raise",
+    // Cybex – Seated Lateral Raise
+    "flexfitness-lateral-raise",
+    // Flex Fitness – Lateral Raise
+    "icarian-504",
+    // Icarian – Lateral Raise (504)
+    "icarian-seated-lateral-raise",
+    // Icarian – Seated Lateral Raise
+    "kieser-kieser-training-e2",
+    // Kieser – Seitheben (E2)
+    "legendfitness-performance-selectorized-962",
+    // Legend Fitness – Lateral Raise (962)
+    "legendfitness-selectedge-1112",
+    // Legend Fitness – Seated Lateral Raise (1112)
+    "legendfitness-selectedge-1113",
+    // Legend Fitness – Standing Lateral Raise (1113)
+    "magnum-side-lateral-raise",
+    // Magnum – Side Lateral Raise
+    "muscled-classic-v2-s-cv2-lr",
+    // Muscle D Fitness – Lateral Raise (S-CV2-LR)
+    "muscled-classic-v2-s-cv2-slr",
+    // Muscle D Fitness – Standing Lateral Raise (S-CV2-SLR)
+    "muscled-elite-plus-s-ep-sl",
+    // Muscle D Fitness – Side Lateral (S-EP-SL)
+    "muscled-elite-s-e-sl",
+    // Muscle D Fitness – Side Lateral Raise (S-E-SL)
+    "muscled-power-leverage-v2-pl-pv2-ltr",
+    // Muscle D Fitness – Lateral Raise (PL-PV2-LTR)
+    "muscled-pro-strength-pl-sw-lr-b",
+    // Muscle D Fitness – Side Lateral Raise (PL-SW-LR-B)
+    "paramount-lateral-raise"
+    // Paramount – Lateral Raise
+  ],
+  leg_curl_lying: [
+    "arsenalstrength-alpha-series-alpha-ghd",
+    // Arsenal Strength – Glute/Ham Developer (ALPHA-GHD)
+    "arsenalstrength-forgex-af-llc",
+    // Arsenal Strength – Lying Leg Curl (AF-LLC)
+    "arsenalstrength-m1-selectorized-m1-llc",
+    // Arsenal Strength – Lying Leg Curl (M1-LLC)
+    "arsenalstrength-m1-selectorized-m1-slc",
+    // Arsenal Strength – Standing Leg Curl (M1-SLC)
+    "bodymasters-cm420",
+    // Body Masters – Adjustable Standing Leg Curl (CM420)
+    "bodymasters-cx-cx111",
+    // Body Masters – Prone Lying Leg Curl (CX111)
+    "bodymasters-prone-lying-leg-curl",
+    // Body Masters – Prone Lying Leg Curl
+    "bodymasters-s110a",
+    // Body Masters – Standing Leg Curl (S110A)
+    "cybex-classic-leg-curl",
+    // Cybex – Leg Curl
+    "cybex-classic-prone-lying-leg-curl",
+    // Cybex – Prone Lying Leg Curl
+    "cybex-galileo-prone-lying-leg-curl",
+    // Cybex – Prone Lying Leg Curl
+    "cybex-glute-ham-developer-ghd",
+    // Cybex – Glute Ham Developer (GHD)
+    "cybex-plate-loaded-kneeling-leg-curl",
+    // Cybex – Kneeling Leg Curl
+    "cybex-prestige-leg-curl",
+    // Cybex – Leg Curl
+    "cybex-prestige-prone-lying-leg-curl",
+    // Cybex – Prone Lying Leg Curl
+    "cybex-vr-prone-lying-leg-curl",
+    // Cybex – Prone Lying Leg Curl
+    "cybex-vr1-leg-curl",
+    // Cybex – Leg Curl
+    "cybex-vr2-prone-lying-leg-curl",
+    // Cybex – Prone Lying Leg Curl
+    "cybex-vr3-prone-lying-leg-curl",
+    // Cybex – Prone Lying Leg Curl
+    "dynamicfitness-iconic-inverse-curl",
+    // Dynamic Fitness – Inverse Curl
+    "flexfitness-center-driven-prone-lying-leg-curl",
+    // Flex Fitness – Center Driven Prone Lying Leg Curl
+    "flexfitness-hamflexor-kneeling-leg-curl",
+    // Flex Fitness – Hamflexor Kneeling Leg Curl
+    "flexfitness-hamtractor",
+    // Flex Fitness – Hamtractor
+    "icarian-606",
+    // Icarian – Prone Lying Leg Curl (606)
+    "icarian-607",
+    // Icarian – Standing Leg Curl (607)
+    "icarian-flite-prone-lying-leg-curl",
+    // Icarian – Prone Lying Leg Curl
+    "kieser-kieser-training-b5",
+    // Kieser – Beugung im Kniegelenk in Bauchlage (B5)
+    "legendfitness-basics-3130",
+    // Legend Fitness – Glute/Ham Developer (3130)
+    "legendfitness-basics-3350",
+    // Legend Fitness – Partner Glute/Ham Developer (3350)
+    "legendfitness-performance-selectorized-912",
+    // Legend Fitness – Leg Curl (912)
+    "legendfitness-performance-selectorized-970",
+    // Legend Fitness – Standing Leg Curl (970)
+    "legendfitness-plate-loaded-3175",
+    // Legend Fitness – Standing Leg Curl (3175)
+    "legendfitness-pro-series-3214",
+    // Legend Fitness – Glute/Ham Developer (3214)
+    "legendfitness-selectedge-1107",
+    // Legend Fitness – Hamstring Curl (1107)
+    "magnum-prone-lying-leg-curl",
+    // Magnum – Prone Lying Leg Curl
+    "magnum-prone-lying-leg-curl-plate-loaded",
+    // Magnum – Prone Lying Leg Curl (Plate Loaded)
+    "muscled-classic-v2-s-cv2-plc",
+    // Muscle D Fitness – Prone Leg Curl (S-CV2-PLC)
+    "muscled-elite-leverage-pl-el-klc",
+    // Muscle D Fitness – Kneeling Leg Curl (PL-EL-KLC)
+    "muscled-elite-plus-s-ep-plc",
+    // Muscle D Fitness – Prone Leg Curl (S-EP-PLC)
+    "muscled-elite-s-e-plc",
+    // Muscle D Fitness – Prone Leg Curl (S-E-PLC)
+    "muscled-excel-pl-e-klc",
+    // Muscle D Fitness – Iso-Lateral Kneeling Leg Curl (PL-E-KLC)
+    "muscled-excel-pl-e-lc",
+    // Muscle D Fitness – Iso-Lateral Leg Curl (PL-E-LC)
+    "muscled-excel-s-ex-plc",
+    // Muscle D Fitness – Prone Leg Curl (S-EX-PLC)
+    "muscled-power-leverage-pl-p-klc",
+    // Muscle D Fitness – Iso Lateral Kneeling Leg Curl (PL-P-KLC)
+    "muscled-power-leverage-v2-pl-pv2-plc",
+    // Muscle D Fitness – Prone Leg Curl (PL-PV2-PLC)
+    "muscled-pro-strength-pl-ps-klc",
+    // Muscle D Fitness – Kneeling Leg Curl (PL-PS-KLC)
+    "muscled-pro-strength-pl-sw-klc",
+    // Muscle D Fitness – Adjustable Kneeling Leg Curl (PL-SW-KLC)
+    "muscled-sweet-s-sw-plc",
+    // Muscle D Fitness – Prone Leg Curl (S-SW-PLC)
+    "nebula-glute-ham-developer-ghd",
+    // Nebula – Glute Ham Developer (GHD)
+    "nebula-kneeling-leg-curl",
+    // Nebula – Kneeling Leg Curl
+    "nebula-prone-lying-leg-curl",
+    // Nebula – Prone Lying Leg Curl
+    "nebula-standing-leg-curl",
+    // Nebula – Standing Leg Curl
+    "paramount-prone-lying-leg-curl-plate-loaded"
+    // Paramount – Prone Lying Leg Curl (Plate Loaded)
+  ],
+  leg_curl_seated: [
+    "bodymasters-seated-leg-curl",
+    // Body Masters – Seated Leg Curl
+    "cybex-classic-seated-leg-curl",
+    // Cybex – Seated Leg Curl
+    "cybex-galileo-seated-leg-curl",
+    // Cybex – Seated Leg Curl
+    "cybex-seated-leg-curl",
+    // Cybex – Seated Leg Curl
+    "cybex-vr2-seated-leg-curl",
+    // Cybex – Seated Leg Curl
+    "cybex-vr3-seated-leg-curl",
+    // Cybex – Seated Leg Curl
+    "icarian-seated-leg-curl",
+    // Icarian – Seated Leg Curl
+    "kieser-kieser-training-b7",
+    // Kieser – Beugung im Kniegelenk sitzend (B7)
+    "legendfitness-performance-selectorized-956",
+    // Legend Fitness – Seated Leg Curl (956)
+    "magnum-seated-leg-curl",
+    // Magnum – Seated Leg Curl
+    "muscled-classic-v2-s-cv2-slc",
+    // Muscle D Fitness – Seated Leg Curl (S-CV2-SLC)
+    "muscled-elite-plus-s-ep-slc",
+    // Muscle D Fitness – Seated Leg Curl (S-EP-SLC)
+    "muscled-elite-s-e-slc",
+    // Muscle D Fitness – Seated Leg Curl (S-E-SLC)
+    "muscled-excel-s-ex-slc",
+    // Muscle D Fitness – Seated Leg Curl (S-EX-SLC)
+    "muscled-power-leverage-v2-pl-pv2-slc",
+    // Muscle D Fitness – Seated Leg Curl (PL-PV2-SLC)
+    "muscled-vogue-s-v-slc",
+    // Muscle D Fitness – Seated Leg Curl (S-V-SLC)
+    "paramount-seated-leg-curl"
+    // Paramount – Seated Leg Curl
+  ],
+  leg_extension: [
+    "arsenalstrength-forgex-af-le",
+    // Arsenal Strength – Leg Extension (AF-LE)
+    "arsenalstrength-m1-selectorized-m1-le",
+    // Arsenal Strength – Leg Extension (M1-LE)
+    "bodymasters-110",
+    // Body Masters – Leg Extension (110)
+    "bodymasters-cx-cx110",
+    // Body Masters – Leg Extension (CX110)
+    "bodymasters-super-leg-extension",
+    // Body Masters – Super Leg Extension
+    "cybex-classic-leg-extension",
+    // Cybex – Leg Extension
+    "cybex-galileo-leg-extension",
+    // Cybex – Leg Extension
+    "cybex-leg-extension",
+    // Cybex – Leg Extension
+    "cybex-plate-loaded-leg-extension",
+    // Cybex – Leg Extension
+    "cybex-prestige-leg-extension",
+    // Cybex – Leg Extension
+    "cybex-vr-leg-extension",
+    // Cybex – Leg Extension
+    "cybex-vr1-leg-extension",
+    // Cybex – Leg Extension
+    "cybex-vr2-leg-extension",
+    // Cybex – Leg Extension
+    "cybex-vr3-leg-extension",
+    // Cybex – Leg Extension
+    "flexfitness-leg-extension",
+    // Flex Fitness – Leg Extension
+    "icarian-605",
+    // Icarian – Leg Extension (605)
+    "kieser-kieser-training-b1",
+    // Kieser – Streckung im Kniegelenk (B1)
+    "legendfitness-selectedge-1108",
+    // Legend Fitness – Leg Extension (1108)
+    "magnum-leg-extension",
+    // Magnum – Leg Extension
+    "muscled-classic-v2-s-cv2-le",
+    // Muscle D Fitness – Leg Extension (S-CV2-LE)
+    "muscled-elite-plus-s-ep-le",
+    // Muscle D Fitness – Leg Extension (S-EP-LE)
+    "muscled-elite-s-e-le",
+    // Muscle D Fitness – Leg Extension (S-E-LE)
+    "muscled-excel-pl-e-le",
+    // Muscle D Fitness – Iso-Lateral Leg Extension (PL-E-LE)
+    "muscled-excel-s-ex-sle",
+    // Muscle D Fitness – Seated Leg Extension (S-EX-SLE)
+    "muscled-power-leverage-pl-p-le",
+    // Muscle D Fitness – Iso Lateral Leg Extension (PL-P-LE)
+    "muscled-power-leverage-v2-pl-pv2-le",
+    // Muscle D Fitness – Leg Extension (PL-PV2-LE)
+    "muscled-vogue-s-v-le",
+    // Muscle D Fitness – Leg Extension (S-V-LE)
+    "nebula-center-driven-leg-extension",
+    // Nebula – Center Driven Leg Extension
+    "paramount-leg-extension",
+    // Paramount – Leg Extension
+    "paramount-leg-extension-plate-loaded",
+    // Paramount – Leg Extension (Plate Loaded)
+    "polaris-leg-extension"
+    // Polaris – Leg Extension
+  ],
+  leg_press: [
+    "arsenalstrength-forgex-af-plp",
+    // Arsenal Strength – Pivot Leg Press (AF-PLP)
+    "arsenalstrength-reloaded-ar-blp",
+    // Arsenal Strength – Bilateral Leg Press (AR-BLP)
+    "arsenalstrength-reloaded-ar-hlp",
+    // Arsenal Strength – Horizontal Leg Press (AR-HLP)
+    "arsenalstrength-reloaded-ar-llp",
+    // Arsenal Strength – Linear Leg Press (AR-LLP)
+    "arsenalstrength-reloaded-ar-vlp",
+    // Arsenal Strength – Vertical Leg Press (AR-VLP)
+    "bodymasters-45-degree-linear-leg-press-plate-loaded",
+    // Body Masters – 45 Degree Linear Leg Press (Plate Loaded)
+    "bodymasters-cx-cx123",
+    // Body Masters – Seated Leg Press (CX123)
+    "bodymasters-le-le411",
+    // Body Masters – 45 Degree Super Seated Leg Press (LE411)
+    "bodymasters-lxp-lxp740",
+    // Body Masters – 40 Degree Linear Leg Press (LXP740)
+    "bodymasters-md-md117",
+    // Body Masters – Super Horizontal Leg Press (MD117)
+    "bodymasters-md-md122",
+    // Body Masters – Super Horizontal & Seated Leg Press Combo (MD122)
+    "cybex-galileo-horizontal-leg-press",
+    // Cybex – Horizontal Leg Press
+    "cybex-horizontal-lying-leg-press",
+    // Cybex – Horizontal Lying Leg Press
+    "cybex-plate-loaded-45-degree-linear-leg-press",
+    // Cybex – 45 Degree Linear Leg Press
+    "cybex-prestige-seated-leg-press",
+    // Cybex – Seated Leg Press
+    "cybex-vr2-seated-leg-press",
+    // Cybex – Seated Leg Press
+    "cybex-vr3-seated-leg-press",
+    // Cybex – Seated Leg Press
+    "flexfitness-45-degree-linear-leg-press-plate-loaded",
+    // Flex Fitness – 45 Degree Linear Leg Press (Plate Loaded)
+    "flexfitness-lying-horizontal-leg-press",
+    // Flex Fitness – Lying Horizontal Leg Press
+    "icarian-601",
+    // Icarian – 45 Degree Linear Leg Press (Plate Loaded) (601)
+    "icarian-602",
+    // Icarian – Leg Sled (Horizontal Leg Press) (602)
+    "icarian-602-2",
+    // Icarian – Leg Sled (Seated Leg Press) (602)
+    "kieser-kieser-training-b6",
+    // Kieser – Beinpressen (B6)
+    "kieser-kieser-training-i-b6",
+    // Kieser – Infimetrische Beinpresse (i-B6)
+    "legendfitness-performance-selectorized-931",
+    // Legend Fitness – Seated Leg Press (931)
+    "legendfitness-plate-loaded-3122",
+    // Legend Fitness – Angle Leg Press (3122)
+    "legendfitness-plate-loaded-3308",
+    // Legend Fitness – Unilateral Angle Leg Press (3308)
+    "legendfitness-plate-loaded-3906",
+    // Legend Fitness – Supine Leg Press (3906)
+    "legendfitness-selectedge-1109",
+    // Legend Fitness – Leg Press (1109)
+    "magnum-45-degree-linear-leg-press-plate-loaded",
+    // Magnum – 45 Degree Linear Leg Press (Plate Loaded)
+    "magnum-horizontal-leg-press",
+    // Magnum – Horizontal Leg Press
+    "maxicam-45-degree-linear-leg-press-plate-loaded",
+    // MaxiCam – 45 Degree Linear Leg Press (Plate Loaded)
+    "maxicam-70-degree-leg-press",
+    // MaxiCam – 70 Degree Leg Press
+    "muscled-classic-v2-s-cv2-ilp",
+    // Muscle D Fitness – Iso-Lateral Selectorized Leg Press 440 lb Stack (S-CV2-ILP)
+    "muscled-classic-v2-s-cv2-lp",
+    // Muscle D Fitness – Leg Press (S-CV2-LP)
+    "muscled-elite-plus-s-ep-lpc",
+    // Muscle D Fitness – Leg Press Calf Raise (S-EP-LPC)
+    "muscled-elite-s-e-lp",
+    // Muscle D Fitness – Leg Press (S-E-LP)
+    "muscled-excel-pl-e-llp",
+    // Muscle D Fitness – Linear Leg Press (PL-E-LLP)
+    "muscled-excel-pl-e-lp",
+    // Muscle D Fitness – Iso-Lateral Leg Press (PL-E-LP)
+    "muscled-excel-pl-e-lp2",
+    // Muscle D Fitness – Leverage Leg Press (PL-E-LP2)
+    "muscled-excel-pl-e-rlp",
+    // Muscle D Fitness – Roller Bearing Leg Press (PL-E-RLP)
+    "muscled-excel-pl-e-vlp",
+    // Muscle D Fitness – Vertical Leg Press (PL-E-VLP)
+    "muscled-excel-s-ex-hlp",
+    // Muscle D Fitness – Horizontal Leg Press (S-EX-HLP)
+    "muscled-free-weight-fw-clp-45",
+    // Muscle D Fitness – 45-Degree Compact Leg Press (FW-CLP-45)
+    "muscled-free-weight-fw-llp-45s",
+    // Muscle D Fitness – 45 Degree Linear Leg Press (FW-LLP-45S)
+    "muscled-power-leverage-v2-pl-pv2-lpi",
+    // Muscle D Fitness – Iso Lateral 45 Degree Leg Press (PL-PV2-LPI)
+    "muscled-power-leverage-v2-pl-pv2-vlp",
+    // Muscle D Fitness – Vertical Leg Press (PL-PV2-VLP)
+    "muscled-pro-strength-pl-ps-lp",
+    // Muscle D Fitness – Squat Press (Leg Press) (PL-PS-LP)
+    "muscled-pro-strength-pl-ps-lp2",
+    // Muscle D Fitness – Linear Bearing Leg Press (PL-PS-LP2)
+    "muscled-pro-strength-pl-ps-lpd",
+    // Muscle D Fitness – Dual Leg Press (PL-PS-LPD)
+    "muscled-pro-strength-pl-ps-vlp",
+    // Muscle D Fitness – Heavy Vertical Leg Press (PL-PS-VLP)
+    "muscled-pro-strength-pl-sw-lp-b",
+    // Muscle D Fitness – Heavy Duty Leg Press (PL-SW-LP-B)
+    "muscled-sweet-s-sw-slp",
+    // Muscle D Fitness – Seated Leg Press (S-SW-SLP)
+    "muscled-vogue-s-v-lp",
+    // Muscle D Fitness – Leg Press (S-V-LP)
+    "nebula-35-degree-linear-leg-press",
+    // Nebula – 35 Degree Linear Leg Press
+    "nebula-vertical-leg-press",
+    // Nebula – Vertical Leg Press
+    "paramount-45-degree-leg-press",
+    // Paramount – 45 Degree Leg Press
+    "paramount-compact-seated-leg-press",
+    // Paramount – Compact Seated Leg Press
+    "paramount-seated-leg-press"
+    // Paramount – Seated Leg Press
+  ],
+  neck: [
+    "kieser-kieser-training-ce",
+    // Kieser – Nackenstreckung (Cervical Extension) (CE)
+    "kieser-kieser-training-g3-5",
+    // Kieser – Halsbeugung/Nackenstreckung (G3-5)
+    "legendfitness-performance-selectorized-960"
+    // Legend Fitness – Neck Machine (960)
+  ],
+  press_decline: [
+    "arsenalstrength-alpha-series-alpha-odb",
+    // Arsenal Strength – Olympic Decline Bench (ALPHA-ODB)
+    "cybex-olympic-decline-bench-press",
+    // Cybex – Olympic Decline Bench Press
+    "flexfitness-leverage-decline-chest-press-plate-loaded",
+    // Flex Fitness – Leverage Decline Chest Press (Plate Loaded)
+    "legendfitness-basics-3109",
+    // Legend Fitness – Olympic Decline Bench (3109)
+    "muscled-elite-leverage-pl-el-dcp",
+    // Muscle D Fitness – Decline Chest Press (PL-EL-DCP)
+    "muscled-excel-pl-e-dcp",
+    // Muscle D Fitness – Iso-Lateral Decline Chest Press (PL-E-DCP)
+    "muscled-power-leverage-v2-pl-pv2-dcf",
+    // Muscle D Fitness – Decline Chest Fly / Most Muscular (PL-PV2-DCF)
+    "muscled-power-leverage-v2-pl-pv2-dcp",
+    // Muscle D Fitness – Decline Chest Press (PL-PV2-DCP)
+    "muscled-pro-strength-pl-ps-dcp"
+    // Muscle D Fitness – Decline Chest Press (PL-PS-DCP)
+  ],
+  press_flat: [
+    "arsenalstrength-alpha-series-alpha-compbench",
+    // Arsenal Strength – Competition Flat Bench (ALPHA-COMPBENCH)
+    "arsenalstrength-alpha-series-alpha-ofb",
+    // Arsenal Strength – Olympic Flat Bench (ALPHA-OFB)
+    "arsenalstrength-forgex-af-ccp",
+    // Arsenal Strength – Converging Chest Press (AF-CCP+)
+    "arsenalstrength-forgex-af-wcp",
+    // Arsenal Strength – Wide Chest Press (AF-WCP)
+    "arsenalstrength-reloaded-ar-fcp",
+    // Arsenal Strength – Iso Flat Press (AR-FCP)
+    "arsenalstrength-reloaded-ar-scp",
+    // Arsenal Strength – Standing Chest Press (AR-SCP)
+    "arsenalstrength-reloaded-ar-vcp",
+    // Arsenal Strength – Vertical Chest Press (AR-VCP)
+    "bodymasters-md-md310a",
+    // Body Masters – Chest Press (MD310A)
+    "bodymasters-power-systems-ps100",
+    // Body Masters – Adjustable Flat to Incline Bench Press (PS100)
+    "bodymasters-vertical-chest-press",
+    // Body Masters – Vertical Chest Press
+    "cybex-classic-chest-press",
+    // Cybex – Chest Press
+    "cybex-olympic-bench-press",
+    // Cybex – Olympic Bench Press
+    "cybex-plate-loaded-chest-press",
+    // Cybex – Chest Press
+    "cybex-prestige-chest-press",
+    // Cybex – Chest Press
+    "cybex-vr2-dual-axis-chest-press",
+    // Cybex – Dual Axis Chest Press
+    "cybex-vr3-chest-press",
+    // Cybex – Chest Press
+    "flexfitness-chest-press",
+    // Flex Fitness – Chest Press
+    "flexfitness-leverage-chest-press-plate-loaded",
+    // Flex Fitness – Leverage Chest Press (Plate Loaded)
+    "icarian-chest-press",
+    // Icarian – Chest Press
+    "icarian-flite-546",
+    // Icarian – Iso-Lateral Horizontal Bench Press (546)
+    "icarian-olympic-flat-bench-press",
+    // Icarian – Olympic Flat Bench Press
+    "kieser-kieser-training-d6",
+    // Kieser – Brustdrücken (D6)
+    "legendfitness-basics-3105",
+    // Legend Fitness – Olympic Flat Bench (3105)
+    "legendfitness-leveredge-6003",
+    // Legend Fitness – Unilateral Converging Flat Chest Press (6003)
+    "legendfitness-leveredge-6006",
+    // Legend Fitness – Unilateral Converging Vertical Wide Chest Press (6006)
+    "legendfitness-performance-selectorized-900",
+    // Legend Fitness – Chest Press (900)
+    "legendfitness-performance-selectorized-972",
+    // Legend Fitness – Lying Chest Press (972)
+    "legendfitness-performance-selectorized-991",
+    // Legend Fitness – Unilateral Chest Press (991)
+    "legendfitness-pro-series-3240",
+    // Legend Fitness – Olympic Flat Bench (3240)
+    "legendfitness-selectedge-1100",
+    // Legend Fitness – Chest Press (1100)
+    "magnum-biangular-horizontal-converging-bench-press-plate-loaded",
+    // Magnum – Biangular Horizontal Converging Bench Press (Plate Loaded)
+    "magnum-biangular-multi-grip-chest-press",
+    // Magnum – Biangular Multi Grip Chest Press
+    "muscled-classic-s-c-cp",
+    // Muscle D Fitness – Iso Lateral Chest Press (S-C-CP)
+    "muscled-classic-v2-s-cv2-cp",
+    // Muscle D Fitness – Chest Press (S-CV2-CP)
+    "muscled-elite-plus-s-ep-cp",
+    // Muscle D Fitness – Chest Press (S-EP-CP)
+    "muscled-elite-s-e-cp",
+    // Muscle D Fitness – Chest Press (S-E-CP)
+    "muscled-excel-pl-e-bp",
+    // Muscle D Fitness – Iso-Lateral Bench Press (PL-E-BP)
+    "muscled-excel-pl-e-hcp",
+    // Muscle D Fitness – Iso-Lateral Horizontal Press (PL-E-HCP)
+    "muscled-excel-pl-e-wcp",
+    // Muscle D Fitness – Iso-Lateral Wide Chest Press (PL-E-WCP)
+    "muscled-excel-s-ex-cp",
+    // Muscle D Fitness – Seated Chest Press (S-EX-CP)
+    "muscled-power-leverage-v2-pl-pv2-cp",
+    // Muscle D Fitness – Chest Press (PL-PV2-CP)
+    "muscled-power-leverage-v2-pl-pv2-dcb",
+    // Muscle D Fitness – Flat / Decline Convergent Bench (PL-PV2-DCB)
+    "muscled-power-leverage-v2-pl-pv2-hcp",
+    // Muscle D Fitness – Horizontal Chest Press (PL-PV2-HCP)
+    "muscled-pro-strength-pl-ps-cp",
+    // Muscle D Fitness – Wide Chest Press (PL-PS-CP)
+    "muscled-sweet-s-sw-cp",
+    // Muscle D Fitness – Chest Press (S-SW-CP)
+    "muscled-vogue-s-v-cp",
+    // Muscle D Fitness – Chest Press (S-V-CP)
+    "paramount-art-rotary-rotary-chest"
+    // Paramount – Rotary Chest
+  ],
+  press_incline: [
+    "arsenalstrength-reloaded-ar-icp",
+    // Arsenal Strength – Iso Incline Press (AR-ICP)
+    "bodymasters-incline-chest-press",
+    // Body Masters – Incline Chest Press
+    "bodymasters-md-md311a",
+    // Body Masters – Multi Grip Incline Chest Press (MD311A)
+    "cybex-classic-incline-chest-press",
+    // Cybex – Incline Chest Press
+    "cybex-plate-loaded-incline-chest-press",
+    // Cybex – Incline Chest Press
+    "cybex-vr2-dual-axis-incline-chest-press",
+    // Cybex – Dual Axis Incline Chest Press
+    "flexfitness-incline-chest-press",
+    // Flex Fitness – Incline Chest Press
+    "flexfitness-leverage-incline-chest-press-plate-loaded",
+    // Flex Fitness – Leverage Incline Chest Press (Plate Loaded)
+    "icarian-flite-541",
+    // Icarian – Iso-Lateral Incline Chest Press (541)
+    "icarian-multi-grip-incline-chest-press",
+    // Icarian – Multi Grip Incline Chest Press
+    "legendfitness-basics-3106",
+    // Legend Fitness – Olympic Incline Bench (3106)
+    "legendfitness-leveredge-6002",
+    // Legend Fitness – Unilateral Converging Incline Chest Press (6002)
+    "magnum-biangular-incline-chest-press",
+    // Magnum – Biangular Incline Chest Press
+    "magnum-biangular-incline-press-plate-loaded",
+    // Magnum – Biangular Incline Press (Plate Loaded)
+    "magnum-iso-lateral-incline-chest-press-plate-loaded",
+    // Magnum – Iso-Lateral Incline Chest Press (Plate Loaded)
+    "muscled-elite-leverage-pl-el-icp",
+    // Muscle D Fitness – Incline Chest Press (PL-EL-ICP)
+    "muscled-excel-pl-e-ip",
+    // Muscle D Fitness – Iso-Lateral Incline Press (PL-E-IP)
+    "muscled-power-leverage-v2-pl-pv2-icp",
+    // Muscle D Fitness – Incline Chest Press (PL-PV2-ICP)
+    "muscled-pro-strength-pl-ps-icp",
+    // Muscle D Fitness – Iso-Lateral Incline Press (PL-PS-ICP)
+    "paramount-art-rotary-rotary-incline-chest"
+    // Paramount – Rotary Incline Chest
+  ],
+  pulldown: [
+    "arsenalstrength-reloaded-ar-ilp",
+    // Arsenal Strength – Iso Lat Pulldown (AR-ILP)
+    "bodymasters-lat-pulldown",
+    // Body Masters – Lat Pulldown
+    "bodymasters-power-systems-ps400",
+    // Body Masters – Lat Pulldown (PS400)
+    "cybex-classic-lat-pulldown",
+    // Cybex – Lat Pulldown
+    "cybex-galileo-lat-pulldown",
+    // Cybex – Lat Pulldown
+    "cybex-lat-pulldown",
+    // Cybex – Lat Pulldown
+    "cybex-plate-loaded-converging-pulldown",
+    // Cybex – Converging Pulldown
+    "cybex-vr-lat-pulldown",
+    // Cybex – Lat Pulldown
+    "cybex-vr2-diverging-lat-pulldown",
+    // Cybex – Diverging Lat Pulldown
+    "cybex-vr3-lat-pulldown",
+    // Cybex – Lat Pulldown
+    "flexfitness-lat-pulldown",
+    // Flex Fitness – Lat Pulldown
+    "icarian-lat-pulldown",
+    // Icarian – Lat Pulldown
+    "kieser-kieser-training-c2-3",
+    // Kieser – Armzug (C2/3)
+    "legendfitness-leveredge-6005",
+    // Legend Fitness – Unilateral Diverging Lat Pulldown (6005)
+    "legendfitness-performance-selectorized-905",
+    // Legend Fitness – Lat Pulldown (905)
+    "legendfitness-plate-loaded-3241",
+    // Legend Fitness – Lever Lat Pulldown (3241)
+    "magnum-biangular-diverging-lat-pulldown-plate-loaded",
+    // Magnum – Biangular Diverging Lat Pulldown (Plate Loaded)
+    "magnum-biangular-lat-pulldown",
+    // Magnum – Biangular Lat Pulldown
+    "magnum-e-series-lat-pulldown",
+    // Magnum – Lat Pulldown
+    "muscled-classic-s-c-lpd",
+    // Muscle D Fitness – Lat Pulldown (S-C-LPD)
+    "muscled-classic-v2-s-cv2-lpd",
+    // Muscle D Fitness – Seated Lat Pull (S-CV2-LPD)
+    "muscled-classic-v2-s-cv2-rlp",
+    // Muscle D Fitness – Rotary Lat Pulldown (S-CV2-RLP)
+    "muscled-elite-leverage-pl-el-flp",
+    // Muscle D Fitness – Front Lat Pulldown (PL-EL-FLP)
+    "muscled-elite-plus-s-ep-lpd",
+    // Muscle D Fitness – Lat Pulldown (S-EP-LPD)
+    "muscled-elite-s-e-lpd",
+    // Muscle D Fitness – Lat Pulldown (S-E-LPD)
+    "muscled-excel-pl-e-flp",
+    // Muscle D Fitness – Iso-Lateral Front Lat Pulldown (PL-E-FLP)
+    "muscled-excel-pl-e-rlpd",
+    // Muscle D Fitness – Rotary Lat Pulldown (PL-E-RLPD)
+    "muscled-excel-pl-e-wlp",
+    // Muscle D Fitness – Iso-Lateral Wide Pulldown (PL-E-WLP)
+    "muscled-excel-s-ex-lpd",
+    // Muscle D Fitness – Lat Pulldown (S-EX-LPD)
+    "muscled-power-leverage-pl-p-ltp",
+    // Muscle D Fitness – Iso Lateral Lat Pulldown (PL-P-LTP)
+    "muscled-power-leverage-v2-pl-pv2-flp",
+    // Muscle D Fitness – Reverse Grip Lat Pulldown (PL-PV2-FLP)
+    "muscled-power-leverage-v2-pl-pv2-lp",
+    // Muscle D Fitness – Iso Lateral Lat Pull (PL-PV2-LP)
+    "muscled-power-leverage-v2-pl-pv2-rlp",
+    // Muscle D Fitness – Rotary Lat Pulldown (PL-PV2-RLP)
+    "muscled-pro-strength-pl-ps-flp",
+    // Muscle D Fitness – Front Lat Pulldown (PL-PS-FLP)
+    "muscled-pro-strength-pl-ps-rlp",
+    // Muscle D Fitness – Rotary Lat Pull-Down (PL-PS-RLP)
+    "muscled-sweet-s-sw-lp",
+    // Muscle D Fitness – Lat Pulldown (S-SW-LP)
+    "nebula-lat-pulldown",
+    // Nebula – Lat Pulldown
+    "paramount-art-rotary-rotary-lat-pulldown"
+    // Paramount – Rotary Lat Pulldown
+  ],
+  pullover: [
+    "camstar-pullover",
+    // Camstar – Pullover
+    "cybex-classic-pullover",
+    // Cybex – Pullover
+    "kieser-kieser-training-c1",
+    // Kieser – Überzug (C1)
+    "legendfitness-selectedge-1114",
+    // Legend Fitness – Seated Pullover (1114)
+    "magnum-pullover",
+    // Magnum – Pullover
+    "muscled-classic-v2-s-cv2-po",
+    // Muscle D Fitness – Pullover (S-CV2-PO)
+    "muscled-excel-pl-e-po",
+    // Muscle D Fitness – Pull-Over (PL-E-PO)
+    "muscled-power-leverage-v2-pl-pv2-po"
+    // Muscle D Fitness – Pullover (PL-PV2-PO)
+  ],
+  reverse_fly: [
+    "cybex-plate-loaded-rear-delt",
+    // Cybex – Rear Delt
+    "kieser-kieser-training-c5",
+    // Kieser – Rudern im Schultergelenk (C5)
+    "muscled-excel-pl-e-lpf",
+    // Muscle D Fitness – Iso-Lateral Rear Delt (PL-E-LPF)
+    "muscled-power-leverage-v2-pl-pv2-rd"
+    // Muscle D Fitness – Rear Delt (PL-PV2-RD)
+  ],
+  reverse_hyper: [
+    "legendfitness-pro-series-974",
+    // Legend Fitness – Reverse Back Extension (974)
+    "muscled-power-leverage-v2-pl-pv2-rh"
+    // Muscle D Fitness – Reverse Hyper (PL-PV2-RH)
+  ],
+  rotation: [
+    "cybex-classic-rotary-torso",
+    // Cybex – Rotary Torso
+    "cybex-prestige-torso-rotation",
+    // Cybex – Torso Rotation
+    "cybex-vr2-torso-rotation",
+    // Cybex – Torso Rotation
+    "cybex-vr3-rotary-torso",
+    // Cybex – Rotary Torso
+    "kieser-kieser-training-f1-1",
+    // Kieser – Rumpfdrehung (F1.1)
+    "legendfitness-basics-3160",
+    // Legend Fitness – Oblique Flexor (3160)
+    "legendfitness-selectedge-1116",
+    // Legend Fitness – Torso Rotation (1116)
+    "muscled-classic-s-c-rt",
+    // Muscle D Fitness – Rotary Torso (S-C-RT)
+    "muscled-elite-plus-s-ep-rt",
+    // Muscle D Fitness – Rotary Torso (S-EP-RT)
+    "muscled-elite-s-e-rt",
+    // Muscle D Fitness – Rotary Torso (S-E-RT)
+    "muscled-vogue-s-v-rt"
+    // Muscle D Fitness – Rotary Torso (S-V-RT)
+  ],
+  row: [
+    "arsenalstrength-alpha-series-alpha-brb",
+    // Arsenal Strength – Pro Bent Row Bench (ALPHA-BRB)
+    "arsenalstrength-alpha-series-alpha-dbrow",
+    // Arsenal Strength – Dumbbell Row Bench (ALPHA-DBROW)
+    "arsenalstrength-forgex-af-dr",
+    // Arsenal Strength – Diverging Row (AF-DR+)
+    "arsenalstrength-forgex-af-shr",
+    // Arsenal Strength – Scorpion High Row (AF-SHR)
+    "arsenalstrength-forgex-af-sr",
+    // Arsenal Strength – Seated Row (AF-SR)
+    "arsenalstrength-reloaded-ar-lr",
+    // Arsenal Strength – Lever Row (AR-LR)
+    "arsenalstrength-reloaded-ar-lsr",
+    // Arsenal Strength – Linear Smith Row (AR-LSR)
+    "arsenalstrength-reloaded-ar-mr",
+    // Arsenal Strength – Iso Multi Row (AR-MR)
+    "arsenalstrength-reloaded-ar-tbar",
+    // Arsenal Strength – T-Bar Row (AR-TBAR)
+    "arsenalstrength-reloaded-ar-vr",
+    // Arsenal Strength – Vertical Row (AR-VR)
+    "bodymasters-214",
+    // Body Masters – Low Cable Row (214)
+    "bodymasters-chest-supported-t-bar-lever-row",
+    // Body Masters – Chest Supported T Bar Lever Row
+    "bodymasters-low-row",
+    // Body Masters – Low Row
+    "bodymasters-md-md213b",
+    // Body Masters – Row (MD213B)
+    "cybex-classic-row-rear-delt",
+    // Cybex – Row / Rear Delt
+    "cybex-galileo-low-row",
+    // Cybex – Low Row
+    "cybex-low-cable-row",
+    // Cybex – Low Cable Row
+    "cybex-plate-loaded-row",
+    // Cybex – Row
+    "cybex-plate-loaded-t-bar-row",
+    // Cybex – T-Bar Row
+    "cybex-prestige-biangular-row",
+    // Cybex – Biangular Row
+    "cybex-vr-row-rear-delt",
+    // Cybex – Row / Rear Delt
+    "cybex-vr1-row-rear-delt",
+    // Cybex – Row / Rear Delt
+    "cybex-vr2-row-rear-delt",
+    // Cybex – Row / Rear Delt
+    "cybex-vr3-seated-row",
+    // Cybex – Seated Row
+    "flexfitness-dorsiflexor-row",
+    // Flex Fitness – Dorsiflexor Row
+    "flexfitness-leverage-row-plate-loaded",
+    // Flex Fitness – Leverage Row (Plate Loaded)
+    "flexfitness-standing-t-bar-row",
+    // Flex Fitness – Standing T-Bar Row
+    "flexfitness-uni-lateral-lat-kneeling-row",
+    // Flex Fitness – Uni-Lateral Lat / Kneeling Row
+    "flexfitness-vertical-row",
+    // Flex Fitness – Vertical Row
+    "icarian-302",
+    // Icarian – Long Pull (Cable Row) (302)
+    "icarian-309",
+    // Icarian – Multi Grip Vertical Row (309)
+    "icarian-310",
+    // Icarian – Row (310)
+    "icarian-chest-supported-t-bar-row",
+    // Icarian – Chest Supported T-Bar Row
+    "icarian-ft332",
+    // Icarian – Iso-Lateral Row (FT332)
+    "kieser-kieser-training-c7",
+    // Kieser – Ruderzug (C7)
+    "legendfitness-leveredge-6004",
+    // Legend Fitness – Unilateral Diverging Seated Vertical Row (6004)
+    "legendfitness-leveredge-6009",
+    // Legend Fitness – Unilateral Diverging High Row (6009)
+    "legendfitness-performance-selectorized-904",
+    // Legend Fitness – Vertical Row (904)
+    "legendfitness-performance-selectorized-906",
+    // Legend Fitness – Seated Row (906)
+    "legendfitness-plate-loaded-3110",
+    // Legend Fitness – Incline Lever Row (3110)
+    "legendfitness-plate-loaded-3136",
+    // Legend Fitness – Lat/Low Row (3136)
+    "legendfitness-plate-loaded-3260",
+    // Legend Fitness – T-Bar Row (3260)
+    "legendfitness-pro-series-3225",
+    // Legend Fitness – Prone High Row (3225)
+    "legendfitness-pro-series-3229",
+    // Legend Fitness – Incline Lever Row (3229)
+    "legendfitness-selectedge-1103",
+    // Legend Fitness – Seated Mid Row (1103)
+    "magnum-biangular-seated-row",
+    // Magnum – Biangular Seated Row
+    "magnum-chest-supported-multi-grip-t-bar-row",
+    // Magnum – Chest Supported Multi Grip T Bar Row
+    "maxicam-chest-supported-t-bar-row",
+    // MaxiCam – Chest Supported T-Bar Row
+    "maxicam-leverage-multi-grip-row-plate-loaded",
+    // MaxiCam – Leverage Multi Grip Row (Plate Loaded)
+    "maxicam-standing-t-bar-row-plate-loaded",
+    // MaxiCam – Standing T-Bar Row (Plate Loaded)
+    "muscled-classic-s-c-sr",
+    // Muscle D Fitness – Seated Row (S-C-SR)
+    "muscled-classic-v2-s-cv2-sr",
+    // Muscle D Fitness – Seated Row (S-CV2-SR)
+    "muscled-dual-function-df-ll",
+    // Muscle D Fitness – Lat-Low Row Combo (DF-LL)
+    "muscled-elite-leverage-pl-el-hlr",
+    // Muscle D Fitness – High Lat Row (PL-EL-HLR)
+    "muscled-elite-plus-s-ep-lpr",
+    // Muscle D Fitness – Long Pull Row (S-EP-LPR)
+    "muscled-elite-plus-s-ep-sr",
+    // Muscle D Fitness – Seated Row (S-EP-SR)
+    "muscled-elite-s-e-llr",
+    // Muscle D Fitness – Lat / Low Row (S-E-LLR)
+    "muscled-elite-s-e-sr",
+    // Muscle D Fitness – Seated Row (S-E-SR)
+    "muscled-excel-pl-e-cstbr",
+    // Muscle D Fitness – Chest Supported T-Bar Row (PL-E-CSTBR)
+    "muscled-excel-pl-e-hr",
+    // Muscle D Fitness – Iso-Lateral High Row (PL-E-HR)
+    "muscled-excel-pl-e-lr",
+    // Muscle D Fitness – Iso-Lateral Low Row (PL-E-LR)
+    "muscled-excel-pl-e-sr",
+    // Muscle D Fitness – Iso-Lateral Seated Row (PL-E-SR)
+    "muscled-excel-pl-e-stbr",
+    // Muscle D Fitness – Standing Multi-Grip T-Bar Row (PL-E-STBR)
+    "muscled-excel-pl-e-tbr",
+    // Muscle D Fitness – T-Bar Row (PL-E-TBR)
+    "muscled-excel-s-ex-sr",
+    // Muscle D Fitness – Seated Row (S-EX-SR)
+    "muscled-power-leverage-v2-pl-pv2-cslbr",
+    // Muscle D Fitness – Chest Supported Linear Bearing Row (PL-PV2-CSLBR)
+    "muscled-power-leverage-v2-pl-pv2-lbr",
+    // Muscle D Fitness – Linear Bearing Row (PL-PV2-LBR)
+    "muscled-power-leverage-v2-pl-pv2-lbtbr",
+    // Muscle D Fitness – Linear Bearing T-Bar Row (PL-PV2-LBTBR)
+    "muscled-power-leverage-v2-pl-pv2-lr",
+    // Muscle D Fitness – Rotating Handle Low Row (PL-PV2-LR)
+    "muscled-power-leverage-v2-pl-pv2-sr",
+    // Muscle D Fitness – Iso Lateral Seated Row (PL-PV2-SR)
+    "muscled-power-leverage-v2-pl-pv2-sr2",
+    // Muscle D Fitness – Dual Hinge Seated Row (PL-PV2-SR2)
+    "muscled-power-leverage-v2-pl-pv2-tbr",
+    // Muscle D Fitness – T-Bar Row (PL-PV2-TBR)
+    "muscled-pro-strength-pl-ps-clbr",
+    // Muscle D Fitness – Convertible / Orbital Linear Bearing Row (PL-PS-CLBR)
+    "muscled-pro-strength-pl-ps-csr",
+    // Muscle D Fitness – Dynamic Row (PL-PS-CSR)
+    "muscled-pro-strength-pl-ps-sar",
+    // Muscle D Fitness – Single Arm Row (PL-PS-SAR)
+    "muscled-pro-strength-pl-ps-slr",
+    // Muscle D Fitness – Seated Row (PL-PS-SLR)
+    "muscled-sweet-s-sw-sr",
+    // Muscle D Fitness – Seated Row (S-SW-SR)
+    "muscled-vogue-s-v-dlr",
+    // Muscle D Fitness – Diverging Low Row (S-V-DLR)
+    "muscled-vogue-s-v-sr",
+    // Muscle D Fitness – Seated Row (S-V-SR)
+    "nebula-low-cable-row",
+    // Nebula – Low Cable Row
+    "nebula-standing-t-bar-row-plate-loaded",
+    // Nebula – Standing T Bar Row (Plate Loaded)
+    "paramount-art-rotary-rotary-upper-back-row",
+    // Paramount – Rotary Upper Back Row
+    "paramount-multi-grip-seated-row",
+    // Paramount – Multi Grip Seated Row
+    "polaris-multi-grip-row",
+    // Polaris – Multi Grip Row
+    "universal-multi-grip-row"
+    // Universal – Multi Grip Row
+  ],
+  shoulder_press: [
+    "arsenalstrength-alpha-series-alpha-omb",
+    // Arsenal Strength – Olympic Military Bench (ALPHA-OMB)
+    "arsenalstrength-forgex-af-sp",
+    // Arsenal Strength – Shoulder Press (AF-SP)
+    "arsenalstrength-reloaded-ar-lsp",
+    // Arsenal Strength – Linear Smith Shoulder Press (AR-LSP)
+    "arsenalstrength-reloaded-ar-sp",
+    // Arsenal Strength – Iso Converging Shoulder Press (AR-SP)
+    "arsenalstrength-reloaded-ar-vp",
+    // Arsenal Strength – Viking Press (AR-VP)
+    "bodymasters-cx-overhead-shoulder-press",
+    // Body Masters – Overhead Shoulder Press
+    "bodymasters-md-md320a",
+    // Body Masters – Multi Grip Shoulder Press (MD320A)
+    "bodymasters-power-systems-ps200",
+    // Body Masters – Overhead Shoulder Press (PS200)
+    "cybex-classic-multi-grip-overhead-shoulder-press",
+    // Cybex – Multi Grip Overhead Shoulder Press
+    "cybex-galileo-biangular-overhead-shoulder-press",
+    // Cybex – Biangular Overhead Shoulder Press
+    "cybex-plate-loaded-converging-shoulder-press",
+    // Cybex – Converging Shoulder Press
+    "cybex-prestige-overhead-shoulder-press",
+    // Cybex – Overhead Shoulder Press
+    "cybex-vr3-overhead-shoulder-press",
+    // Cybex – Overhead Shoulder Press
+    "flexfitness-multi-grip-overhead-shoulder-press",
+    // Flex Fitness – Multi Grip Overhead Shoulder Press
+    "flexfitness-overhead-shoulder-press-plate-loaded",
+    // Flex Fitness – Overhead Shoulder Press (Plate Loaded)
+    "icarian-flite-550",
+    // Icarian – Iso-Lateral Shoulder Press (550)
+    "icarian-multi-grip-overhead-shoulder-press",
+    // Icarian – Multi Grip Overhead Shoulder Press
+    "kieser-kieser-training-e1-3",
+    // Kieser – Nackendrücken (E1/3)
+    "legendfitness-basics-3108",
+    // Legend Fitness – Olympic Shoulder Bench (3108)
+    "legendfitness-leveredge-6001",
+    // Legend Fitness – Unilateral Converging Shoulder Press (6001)
+    "legendfitness-performance-selectorized-902",
+    // Legend Fitness – Shoulder Press (902)
+    "legendfitness-performance-selectorized-990",
+    // Legend Fitness – Unilateral Shoulder Press (990)
+    "legendfitness-selectedge-1101",
+    // Legend Fitness – Shoulder Press (1101)
+    "magnum-biangular-multi-grip-converging-shoulder-press-plate-loaded",
+    // Magnum – Biangular Multi Grip Converging Shoulder Press (Plate Loaded)
+    "magnum-biangular-shoulder-press",
+    // Magnum – Biangular Shoulder Press
+    "muscled-classic-s-c-sp",
+    // Muscle D Fitness – Shoulder Press (S-C-SP)
+    "muscled-classic-v2-s-cv2-sp",
+    // Muscle D Fitness – Shoulder Press (S-CV2-SP)
+    "muscled-elite-leverage-pl-el-isp",
+    // Muscle D Fitness – Incline Shoulder Press (PL-EL-ISP)
+    "muscled-elite-plus-s-ep-sp",
+    // Muscle D Fitness – Shoulder Press (S-EP-SP)
+    "muscled-elite-s-e-sp",
+    // Muscle D Fitness – Shoulder Press (S-E-SP)
+    "muscled-excel-pl-e-sp",
+    // Muscle D Fitness – Iso-Lateral Shoulder Press (PL-E-SP)
+    "muscled-excel-pl-e-vp",
+    // Muscle D Fitness – Viking Press (PL-E-VP)
+    "muscled-excel-s-ex-sp",
+    // Muscle D Fitness – Shoulder Press (S-EX-SP)
+    "muscled-power-leverage-pl-p-sp",
+    // Muscle D Fitness – Iso Lateral Shoulder Press (PL-P-SP)
+    "muscled-power-leverage-v2-pl-pv2-lbsp",
+    // Muscle D Fitness – Linear Bearing Shoulder Press (PL-PV2-LBSP)
+    "muscled-power-leverage-v2-pl-pv2-sp",
+    // Muscle D Fitness – Shoulder Press (PL-PV2-SP)
+    "muscled-power-leverage-v2-pl-pv2-vp",
+    // Muscle D Fitness – Viking Press / Calf (PL-PV2-VP)
+    "muscled-pro-strength-pl-ps-sp",
+    // Muscle D Fitness – Shoulder Press (PL-PS-SP)
+    "muscled-sweet-s-sw-sp",
+    // Muscle D Fitness – Shoulder Press (S-SW-SP)
+    "muscled-vogue-s-v-sp",
+    // Muscle D Fitness – Shoulder Press (S-V-SP)
+    "nebula-iso-lateral-shoulder-press-plate-loaded",
+    // Nebula – Iso-Lateral Shoulder Press (Plate Loaded)
+    "paramount-art-rotary-rotary-shoulder-press",
+    // Paramount – Rotary Shoulder Press
+    "paramount-multi-grip-overhead-shoulder-press"
+    // Paramount – Multi Grip Overhead Shoulder Press
+  ],
+  shrug: [
+    "bodymasters-power-systems-ps500",
+    // Body Masters – Shrug (PS500)
+    "kieser-kieser-training-g1",
+    // Kieser – Schulterheben (G1)
+    "legendfitness-plate-loaded-3165",
+    // Legend Fitness – Trap Shrugger (3165)
+    "muscled-excel-pl-e-sh"
+    // Muscle D Fitness – Seated/Standing Shrug (PL-E-SH)
+  ],
+  sissy_squat: [
+    "arsenalstrength-alpha-series-alpha-ss",
+    // Arsenal Strength – Sissy Squat Stand (ALPHA-SS)
+    "legendfitness-basics-3162"
+    // Legend Fitness – Sissy Squat (3162)
+  ],
+  step_up: [
+    "icarian-625"
+    // Icarian – Lunge (625)
+  ],
+  tibialis: [
+    "kieser-kieser-training-b8"
+    // Kieser – Fußheben (B8)
+  ],
+  triceps: [
+    "arsenalstrength-forgex-af-te",
+    // Arsenal Strength – Seated Tricep Extension (AF-TE)
+    "arsenalstrength-reloaded-ar-tri",
+    // Arsenal Strength – Tricep Kickback/Dip (AR-TRI)
+    "cybex-classic-flat-top-tricep-extension",
+    // Cybex – Flat Top Tricep Extension
+    "cybex-plate-loaded-tricep-extension",
+    // Cybex – Tricep Extension
+    "cybex-prestige-tricep-extension",
+    // Cybex – Tricep Extension
+    "cybex-vr2-tricep-extension",
+    // Cybex – Tricep Extension
+    "cybex-vr3-tricep-extension",
+    // Cybex – Tricep Extension
+    "flexfitness-tricep-extension",
+    // Flex Fitness – Tricep Extension
+    "icarian-210",
+    // Icarian – Flat Top Tricep Extension (210)
+    "icarian-flite-520-2",
+    // Icarian – Tricep (Plate Loaded) (520)
+    "icarian-flite-521",
+    // Icarian – Tricep Extension (521)
+    "icarian-tricep-extension",
+    // Icarian – Tricep Extension
+    "kieser-kieser-training-h2",
+    // Kieser – Armstreckung (H2)
+    "legendfitness-leveredge-6010",
+    // Legend Fitness – Unilateral Seated Tricep Press (6010)
+    "legendfitness-performance-selectorized-910",
+    // Legend Fitness – Tricep Extension (910)
+    "legendfitness-performance-selectorized-967",
+    // Legend Fitness – Standing Tricep (967)
+    "muscled-classic-v2-s-cv2-t",
+    // Muscle D Fitness – Triceps Extension (S-CV2-T)
+    "muscled-elite-plus-s-ep-tp",
+    // Muscle D Fitness – Triceps Press (S-EP-TP)
+    "muscled-elite-s-e-tp",
+    // Muscle D Fitness – Triceps Press (S-E-TP)
+    "muscled-power-leverage-v2-pl-pv2-hgt",
+    // Muscle D Fitness – Hammer Grip Triceps (PL-PV2-HGT)
+    "muscled-vogue-s-v-te",
+    // Muscle D Fitness – Triceps Extension (S-V-TE)
+    "polaris-tricep-extension"
+    // Polaris – Tricep Extension
+  ],
+  triceps_overhead: [
+    "arsenalstrength-m1-selectorized-m1-ote",
+    // Arsenal Strength – Overhead Tricep Extension (M1-OTE)
+    "bodymasters-overhead-tricep-extension",
+    // Body Masters – Overhead Tricep Extension
+    "cybex-eagle-overhead-tricep-extension",
+    // Cybex – Overhead Tricep Extension
+    "flexfitness-overhead-tricep-extension",
+    // Flex Fitness – Overhead Tricep Extension
+    "icarian-209",
+    // Icarian – Tricep French Curl (209)
+    "muscled-power-leverage-v2-pl-pv2-otp",
+    // Muscle D Fitness – Overhead Triceps (PL-PV2-OTP)
+    "muscled-pro-strength-pl-ps-ote",
+    // Muscle D Fitness – Overhead Triceps Extension (PL-PS-OTE)
+    "paramount-overhead-tricep-extension"
+    // Paramount – Overhead Tricep Extension
+  ]
+};
+var KLASSIKER_COMBOS = {
+  "Adduktion / Abduktion": [
+    ["arsenalstrength-m1-selectorized-m1-iot", "Inner/Outer Thigh (M1-IOT)"],
+    // Arsenal Strength
+    ["cybex-abductor-adductor-combo", "Abductor / Adductor Combo"],
+    // Cybex
+    ["cybex-galileo-abductor-adductor-combo", "Abductor / Adductor Combo"],
+    // Cybex
+    ["legendfitness-performance-selectorized-964", "Inner/Outer Thigh Combo (964)"],
+    // Legend Fitness
+    ["legendfitness-selectedge-1123", "Inner/Outer Thigh Combo (1123)"],
+    // Legend Fitness
+    ["muscled-classic-v2-s-cv2-iot", "Inner/Outer Thigh Combo (S-CV2-IOT)"],
+    // Muscle D Fitness
+    ["muscled-dual-function-df-io", "Inner-Outer Thigh Combo (DF-IO)"],
+    // Muscle D Fitness
+    ["muscled-elite-plus-s-ep-iot", "Inner Outer Thigh (S-EP-IOT)"],
+    // Muscle D Fitness
+    ["muscled-elite-s-e-iot", "Inner & Outer Thigh (S-E-IOT)"],
+    // Muscle D Fitness
+    ["muscled-excel-s-ex-iot", "Inner/Outer Thigh Combo (S-EX-IOT)"],
+    // Muscle D Fitness
+    ["muscled-power-leverage-v2-pl-pv2-abad", "Abductor/Adductor (PL-PV2-ABAD)"],
+    // Muscle D Fitness
+    ["muscled-sweet-s-sw-iot", "Inner / Outer Thigh (S-SW-IOT)"],
+    // Muscle D Fitness
+    ["muscled-vogue-s-v-iot", "Inner/Outer Thigh (S-V-IOT)"],
+    // Muscle D Fitness
+    ["paramount-abductor-adductor-combo", "Abductor / Adductor Combo"]
+    // Paramount
+  ],
+  "Bauch / R\xFCckenstrecker": [
+    ["cybex-back-extension-abdominal-crunch-combo", "Back Extension & Abdominal Crunch Combo"],
+    // Cybex
+    ["muscled-classic-v2-s-cv2-bac", "Back / Ab Combo (S-CV2-BAC)"],
+    // Muscle D Fitness
+    ["muscled-excel-s-ex-ba", "Back/Ab Combo (S-EX-BA)"],
+    // Muscle D Fitness
+    ["muscled-vogue-s-v-ab", "AB/Back Combo (S-V-AB)"]
+    // Muscle D Fitness
+  ],
+  "Beinpresse / Hack-Squat": [
+    ["legendfitness-plate-loaded-3224", "Leg Press/Hack Squat (3224)"],
+    // Legend Fitness
+    ["muscled-excel-pl-e-hlp", "Linear Hack/Leg Press (PL-E-HLP)"]
+    // Muscle D Fitness
+  ],
+  "Beinstrecker / Beinbeuger liegend": [
+    [
+      "cybex-modular-leg-extension-prone-leg-curl-combo",
+      "Modular Leg Extension / Prone Leg Curl Combo"
+    ],
+    // Cybex
+    ["muscled-classic-v2-s-cv2-leplc", "Leg Extension / Prone Leg Curl Combo (S-CV2-LEPLC)"],
+    // Muscle D Fitness
+    ["muscled-elite-plus-s-ep-leplc", "Leg Extension / Prone Leg Curl Combo (S-EP-LEPLC)"],
+    // Muscle D Fitness
+    [
+      "muscled-power-leverage-v2-pl-pv2-lelc",
+      "Seated Leg Extension / Prone Leg Curl Combo (PL-PV2-LELC)"
+    ],
+    // Muscle D Fitness
+    ["muscled-pro-strength-pl-ps-lelc", "Leg Extension / Prone Leg Curl Combo (PL-PS-LELC)"],
+    // Muscle D Fitness
+    ["muscled-vogue-s-v-leplc", "Leg Extension / Prone Leg Curl Combo (S-V-LEPLC)"]
+    // Muscle D Fitness
+  ],
+  "Beinstrecker / Beinbeuger sitzend": [
+    ["arsenalstrength-reloaded-ar-le-slc", "Leg Extension/Seated Leg Curl (AR-LE/SLC)"],
+    // Arsenal Strength
+    ["cybex-vr1-leg-extension-leg-curl-combo", "Leg Extension / Leg Curl Combo"],
+    // Cybex
+    ["legendfitness-leveredge-6011", "Unilateral Leg Extension/Curl Combo (6011)"],
+    // Legend Fitness
+    ["legendfitness-performance-selectorized-918", "Leg Extension/Leg Curl (918)"],
+    // Legend Fitness
+    ["legendfitness-plate-loaded-3135", "Leg Extension/Curl (3135)"],
+    // Legend Fitness
+    ["legendfitness-selectedge-1125", "Leg Extension/Curl Combo (1125)"],
+    // Legend Fitness
+    ["magnum-leg-extension-seated-leg-curl-combo", "Leg Extension / Seated Leg Curl Combo"],
+    // Magnum
+    ["muscled-classic-v2-s-cv2-leslc", "Leg Extension / Seated Leg Curl Combo (S-CV2-LESLC)"],
+    // Muscle D Fitness
+    ["muscled-elite-plus-s-ep-leslc", "Leg Extension / Seated Leg Curl Combo (S-EP-LESLC)"],
+    // Muscle D Fitness
+    ["muscled-elite-s-e-lcle", "Leg Extension Seated Leg Curl Combo (S-E-LCLE)"],
+    // Muscle D Fitness
+    ["muscled-excel-pl-b-lelc-s", "Base Leg Extension / Leg Curl Combo (PL-B-LELC-S)"],
+    // Muscle D Fitness
+    ["muscled-vogue-s-v-leslc", "Leg Extension/Seated Leg Curl (S-V-LESLC)"],
+    // Muscle D Fitness
+    ["paramount-fl-30", "Leg Extension & Leg Curl Combo (FL-30)"]
+    // Paramount
+  ],
+  "Bizeps / Trizeps": [
+    ["cybex-vr1-bicep-tricep-combo", "Bicep / Tricep Combo"],
+    // Cybex
+    ["muscled-classic-v2-s-cv2-btc", "Biceps/Triceps Combo (S-CV2-BTC)"],
+    // Muscle D Fitness
+    ["muscled-classic-v2-s-cv2-fat", "Functional Arm Trainer (S-CV2-FAT)"],
+    // Muscle D Fitness
+    ["muscled-vogue-s-v-btc", "Biceps Triceps Combo (S-V-BTC)"],
+    // Muscle D Fitness
+    ["paramount-bicep-tricep-combo", "Bicep & Tricep Combo"]
+    // Paramount
+  ],
+  "Brustpresse / Butterfly": [
+    ["cybex-plate-loaded-converging-bench-press-fly", "Converging Bench Press & Fly"],
+    // Cybex
+    ["cybex-plate-loaded-incline-press-fly", "Incline Press & Fly"]
+    // Cybex
+  ],
+  "Brustpresse / Schulterpresse": [
+    ["cybex-multi-press", "Multi Press"],
+    // Cybex
+    ["legendfitness-performance-selectorized-963", "Multi Press (963)"],
+    // Legend Fitness
+    ["muscled-classic-v2-s-cv2-mp", "Multi-Press Chest & Shoulder Press (S-CV2-MP)"],
+    // Muscle D Fitness
+    ["muscled-dual-function-df-mpc", "Multi Press Combo (DF-MPC)"],
+    // Muscle D Fitness
+    ["muscled-excel-s-ex-mpc", "Multi-Press Combo (S-EX-MPC)"],
+    // Muscle D Fitness
+    ["muscled-power-leverage-v2-pl-pv2-cb", "Convergent Bench (PL-PV2-CB)"],
+    // Muscle D Fitness
+    ["muscled-pro-strength-pl-ps-mb", "Multi-Press Flat Bench (PL-PS-MB)"],
+    // Muscle D Fitness
+    ["paramount-multi-press-flat-incline-shoulder", "Multi Press (Flat / Incline / Shoulder)"]
+    // Paramount
+  ],
+  "Butterfly / Reverse Butterfly": [
+    ["arsenalstrength-m1-selectorized-m1-fly", "Pec Fly/Rear Delt (M1-FLY)"],
+    // Arsenal Strength
+    ["bodymasters-md-md504", "Adjustable Pec Fly & Rear Delt Combo (MD504)"],
+    // Body Masters
+    ["bodymasters-pec-fly-rear-delt", "Pec Fly & Rear Delt"],
+    // Body Masters
+    ["cybex-prestige-pec-fly-rear-delt", "Pec Fly / Rear Delt"],
+    // Cybex
+    ["cybex-vr1-pec-fly-rear-delt", "Pec Fly / Rear Delt"],
+    // Cybex
+    ["cybex-vr3-pec-fly-rear-delt", "Pec Fly / Rear Delt"],
+    // Cybex
+    ["flexfitness-adjustable-pec-fly-rear-delt-combo", "Adjustable Pec Fly & Rear Delt Combo"],
+    // Flex Fitness
+    ["flexfitness-pec-fly-rear-delt-combo", "Pec Fly & Rear Delt Combo"],
+    // Flex Fitness
+    ["icarian-pec-fly-rear-delt-combo", "Pec Fly & Rear Delt Combo"],
+    // Icarian
+    ["legendfitness-performance-selectorized-942", "Rear Delt/Pec Fly Combo (942)"],
+    // Legend Fitness
+    ["legendfitness-selectedge-1121", "Rear Delt/Pec Fly Combo (1121)"],
+    // Legend Fitness
+    ["magnum-e-series-pec-fly-rear-delt-combo", "Pec Fly & Rear Delt Combo"],
+    // Magnum
+    ["muscled-classic-v2-s-cv2-pdrd", "Pec / Rear Delt Combo (S-CV2-PDRD)"],
+    // Muscle D Fitness
+    ["muscled-elite-plus-s-ep-prd", "Pec Deck Rear Delt (S-EP-PRD)"],
+    // Muscle D Fitness
+    ["muscled-elite-s-e-pdrd", "Pec Deck/Rear Delt (S-E-PDRD)"],
+    // Muscle D Fitness
+    ["muscled-excel-s-ex-pdrd", "Pec Deck / Rear Delt Combo (S-EX-PDRD)"],
+    // Muscle D Fitness
+    ["muscled-power-leverage-v2-pl-pv2-spf", "Seated Pec Fly / Rear Delt Combo (PL-PV2-SPF)"],
+    // Muscle D Fitness
+    ["muscled-sweet-s-sw-mft", "Multi-Flight Trainer (S-SW-MFT)"],
+    // Muscle D Fitness
+    ["muscled-sweet-s-sw-pdrd", "Pec Deck / Rear Delt Combo (S-SW-PDRD)"],
+    // Muscle D Fitness
+    ["muscled-vogue-s-v-pdrd", "Pec Deck Rear Delt (S-V-PDRD)"],
+    // Muscle D Fitness
+    ["paramount-pec-fly-rear-delt-combo", "Pec Fly & Rear Delt Combo"]
+    // Paramount
+  ],
+  "H\xFCftbeugen / Dips": [
+    ["arsenalstrength-alpha-series-alpha-vkr", "Vertical Knee Raise/Dip Station (ALPHA-VKR)"],
+    // Arsenal Strength
+    ["cybex-prestige-vkr-power-tower", "VKR Power Tower"],
+    // Cybex
+    ["cybex-vkr-dip-leg-raise", "VKR Dip & Leg Raise"],
+    // Cybex
+    ["legendfitness-basics-3113", "Dip/Ab/Push-Up (3113)"],
+    // Legend Fitness
+    ["magnum-power-tower-dip-pull-up-vkr", "Power Tower (Dip / Pull-up / VKR)"],
+    // Magnum
+    ["maxicam-dip-vkr-leg-raise-station", "Dip / VKR Leg Raise Station"],
+    // MaxiCam
+    ["nebula-vkr-power-tower-dip-pull-up", "VKR Power Tower (Dip / Pull-up)"]
+    // Nebula
+  ],
+  "Klimmzug / Dips": [
+    ["cybex-assisted-dip-pull-up", "Assisted Dip & Pull-up"],
+    // Cybex
+    ["cybex-eagle-assisted-dip-pull-up", "Assisted Dip & Pull-up"],
+    // Cybex
+    ["cybex-galileo-assisted-dip-pull-up", "Assisted Dip & Pull-up"],
+    // Cybex
+    ["cybex-low-row-assisted-dip-pull-up-combo", "Low Row / Assisted Dip & Pull-up Combo"],
+    // Cybex
+    ["cybex-prestige-assisted-dip-pull-up", "Assisted Dip & Pull-up"],
+    // Cybex
+    ["cybex-vr3-assisted-dip-pull-up", "Assisted Dip & Pull-up"],
+    // Cybex
+    ["flexfitness-assisted-dip-pull-up", "Assisted Dip & Pull-up"],
+    // Flex Fitness
+    ["flexfitness-vkr-dip-pull-up-leg-raise", "VKR Dip / Pull-up / Leg Raise"],
+    // Flex Fitness
+    ["icarian-320", "Assisted Dip & Pull-up (320)"],
+    // Icarian
+    ["legendfitness-performance-selectorized-933", "Dip/Chin Assist (933)"],
+    // Legend Fitness
+    ["legendfitness-selectedge-1122", "Dip/Chin Assist Combo (1122)"],
+    // Legend Fitness
+    ["muscled-dual-function-df-cd", "Assisted Chin-Dip Combo (DF-CD)"],
+    // Muscle D Fitness
+    ["muscled-elite-plus-s-ep-acd", "Assisted Chin Dip (S-EP-ACD)"],
+    // Muscle D Fitness
+    ["muscled-elite-s-e-acd", "Assisted Chin/Dip (S-E-ACD)"],
+    // Muscle D Fitness
+    ["muscled-excel-s-ex-cdc", "Assisted Chin & Dip (S-EX-CDC)"],
+    // Muscle D Fitness
+    ["muscled-vogue-s-v-acd", "Assisted Chin Dip (S-V-ACD)"]
+    // Muscle D Fitness
+  ],
+  "Latzug / Rudern": [
+    ["arsenalstrength-reloaded-ar-mpd", "Multi Grip Pulldown/High Row (AR-MPD)"],
+    // Arsenal Strength
+    ["cybex-vr1-row-pulldown-combo", "Row / Pulldown Combo"],
+    // Cybex
+    ["legendfitness-selectedge-1120", "Lat Pulldown/Low Row Combo (1120)"],
+    // Legend Fitness
+    ["muscled-classic-v2-s-cv2-llr", "Lat Pulldown / Low Row Combo (S-CV2-LLR)"],
+    // Muscle D Fitness
+    ["muscled-elite-plus-s-ep-llr", "Lat Pulldown Low Row Combo (S-EP-LLR)"],
+    // Muscle D Fitness
+    ["muscled-power-leverage-v2-pl-pv2-mglp", "Multi-Grip Lat Pulldown / High Row (PL-PV2-MGLP)"],
+    // Muscle D Fitness
+    ["muscled-vogue-s-v-llr", "Lat Pulldown Low Row Combo (S-V-LLR)"]
+    // Muscle D Fitness
+  ],
+  "Multi-Hip": [
+    ["bodymasters-adjustable-multi-hip-glute", "Adjustable Multi Hip & Glute"],
+    // Body Masters
+    ["bodymasters-multi-hip-glute", "Multi Hip & Glute"],
+    // Body Masters
+    ["cybex-galileo-standing-rotary-multi-hip-glute", "Standing Rotary Multi Hip & Glute"],
+    // Cybex
+    ["cybex-rotary-multi-hip-glute", "Rotary Multi Hip & Glute"],
+    // Cybex
+    ["cybex-vr-rotary-hip-glute", "Rotary Hip & Glute"],
+    // Cybex
+    ["legendfitness-performance-selectorized-916", "Total Hip Combo (916)"],
+    // Legend Fitness
+    ["muscled-classic-v2-s-cv2-mh", "Multi-Hip (S-CV2-MH)"],
+    // Muscle D Fitness
+    ["muscled-excel-s-ex-mh", "Multi-Hip (S-EX-MH)"],
+    // Muscle D Fitness
+    ["muscled-vogue-s-v-mh", "Multi-Hip (S-V-MH)"],
+    // Muscle D Fitness
+    ["polaris-multi-hip-glute", "Multi Hip & Glute"]
+    // Polaris
+  ],
+  "Squat / Wade": [
+    ["legendfitness-plate-loaded-3129", "Squat Machine with Calf Blaster (3129)"],
+    // Legend Fitness
+    ["magnum-perfect-squat-calf-combo-plate-loaded", "Perfect Squat & Calf Combo (Plate Loaded)"],
+    // Magnum
+    ["muscled-power-leverage-v2-pl-pv2-hs", "Hack Squat / Calf Raise (PL-PV2-HS)"],
+    // Muscle D Fitness
+    ["muscled-pro-strength-pl-ps-scc", "Squat Calf Combo (PL-PS-SCC)"]
+    // Muscle D Fitness
+  ],
+  "Wade / Tibialis": [
+    ["muscled-power-leverage-v2-pl-pv2-sct", "Seated Calf / Tib (PL-PV2-SCT)"]
+    // Muscle D Fitness
+  ]
+};
+var KLASSIKER_NO_PATTERN = [
+  "arsenalstrength-alpha-series-alpha-11-hr",
+  // Arsenal Strength – Alpha 11 Half Rack (ALPHA-11-HR)
+  "arsenalstrength-alpha-series-alpha-11-pr",
+  // Arsenal Strength – Alpha 11 Power Rack (ALPHA-11-PR)
+  "arsenalstrength-alpha-series-alpha-7-hr",
+  // Arsenal Strength – Alpha 7 Half Rack (ALPHA-7-HR)
+  "arsenalstrength-alpha-series-alpha-7-pr",
+  // Arsenal Strength – Alpha 7 Power Rack (ALPHA-7-PR)
+  "arsenalstrength-alpha-series-alpha-adb",
+  // Arsenal Strength – Adjustable Decline Bench (ALPHA-ADB)
+  "arsenalstrength-alpha-series-alpha-alb",
+  // Arsenal Strength – Adjustable Lumbar Incline Bench (ALPHA-ALB)
+  "arsenalstrength-alpha-series-alpha-combo",
+  // Arsenal Strength – Combo Rack (ALPHA-COMBO)
+  "arsenalstrength-alpha-series-alpha-fb",
+  // Arsenal Strength – Alpha Flat Bench (ALPHA-FB)
+  "arsenalstrength-alpha-series-alpha-fub",
+  // Arsenal Strength – Upright Utility Bench (ALPHA-FUB)
+  "arsenalstrength-alpha-series-alpha-mab-l",
+  // Arsenal Strength – Multi Adjustable Bench (Ladder) (ALPHA-MAB-L)
+  "arsenalstrength-alpha-series-alpha-smith",
+  // Arsenal Strength – Smith Machine (0 or 7 Degree) (ALPHA-SMITH)
+  "arsenalstrength-m1-selectorized-m1-ft",
+  // Arsenal Strength – Functional Trainer (M1-FT)
+  "arsenalstrength-reloaded-alpha-pcd",
+  // Arsenal Strength – Posterior Chain Developer (ALPHA-PCD)
+  "arsenalstrength-reloaded-ar-flex",
+  // Arsenal Strength – Multi Flex (AR-FLEX)
+  "atlantis-e155",
+  // Atlantis – Smith Machine
+  "atlantis-rs611-8",
+  // Atlantis – Half Rack 8'
+  "atlantis-rs613-8",
+  // Atlantis – Power Rack 8'
+  "bodymasters-angled-super-incline-adjustable-bench",
+  // Body Masters – Angled Super Incline Adjustable Bench
+  "bodymasters-cable-crossover",
+  // Body Masters – Cable Crossover
+  "bodymasters-linear-smith-machine-counterbalanced",
+  // Body Masters – Linear Smith Machine (Counterbalanced)
+  "bodymasters-squat-rack",
+  // Body Masters – Squat Rack
+  "cybex-0-90-degree-adjustable-bench",
+  // Cybex – 0-90 Degree Adjustable Bench
+  "cybex-75-degree-utility-bench",
+  // Cybex – 75 Degree Utility Bench
+  "cybex-bravo-18080",
+  // Cybex – Bravo Pro Functional Trainer (18080)
+  "cybex-bravo-8800",
+  // Cybex – Functional Trainer (8800)
+  "cybex-bravo-8810",
+  // Cybex – Functional Trainer (Tall) (8810)
+  "cybex-bravo-8840",
+  // Cybex – Functional Trainer (Tall, Chin-up) (8840)
+  "cybex-bravo-ft-450",
+  // Cybex – Dual Adjustable Pulley Functional Trainer (FT-450)
+  "cybex-cable-crossover",
+  // Cybex – Cable Crossover
+  "cybex-classic-adjustable-incline-decline-bench",
+  // Cybex – Adjustable Incline / Decline Bench
+  "cybex-dual-adjustable-pulley-cable-column-functional-trainer",
+  // Cybex – Dual Adjustable Pulley Cable Column Functional Trainer
+  "cybex-dual-adjustable-pulley-cable-crossover",
+  // Cybex – Dual Adjustable Pulley Cable Crossover
+  "cybex-eagle-adjustable-incline-decline-bench",
+  // Cybex – Adjustable Incline / Decline Bench
+  "cybex-eagle-dual-adjustable-pulley-cable-crossover",
+  // Cybex – Dual Adjustable Pulley Cable Crossover
+  "cybex-fid-adjustable-bench-on-wheels",
+  // Cybex – FID Adjustable Bench on Wheels
+  "cybex-ft360",
+  // Cybex – Functional Trainer (FT360)
+  "cybex-galileo-dual-adjustable-pulley-cable-crossover",
+  // Cybex – Dual Adjustable Pulley Cable Crossover
+  "cybex-power-rack",
+  // Cybex – Power Rack
+  "cybex-prestige-0-90-degree-adjustable-bench",
+  // Cybex – 0-90 Degree Adjustable Bench
+  "cybex-squat-rack",
+  // Cybex – Squat Rack
+  "flexfitness-dual-adjustable-pulley-cable-crossover",
+  // Flex Fitness – Dual Adjustable Pulley Cable Crossover
+  "flexfitness-linear-smith-machine-counterbalanced",
+  // Flex Fitness – Linear Smith Machine (Counterbalanced)
+  "flexfitness-utility-chair",
+  // Flex Fitness – Utility Chair
+  "icarian-0-90-degree-adjustable-super-bench",
+  // Icarian – 0-90 Degree Adjustable Super Bench
+  "icarian-610",
+  // Icarian – Squat Rack (610)
+  "icarian-dual-adjustable-pulley-cable-crossover",
+  // Icarian – Dual Adjustable Pulley Cable Crossover
+  "icarian-fts-functional-trainer-dual-adjustable-pulley",
+  // Icarian – FTS Functional Trainer (Dual Adjustable Pulley)
+  "icarian-linear-smith-machine-counterbalanced",
+  // Icarian – Linear Smith Machine (Counterbalanced)
+  "kieser-kieser-training-a5",
+  // Kieser – Beckenbodenmuskulatur (A5)
+  "legendfitness-basics-3103",
+  // Legend Fitness – Three-Way Utility Bench (3103)
+  "legendfitness-basics-3133",
+  // Legend Fitness – Power Cage (3133)
+  "legendfitness-basics-3142",
+  // Legend Fitness – Half Cage (3142)
+  "legendfitness-basics-3220",
+  // Legend Fitness – Ground Based Grappler (3220)
+  "legendfitness-performance-selectorized-919",
+  // Legend Fitness – Cable Crossover (919)
+  "legendfitness-performance-selectorized-952",
+  // Legend Fitness – Adjustable Cable Column (952)
+  "legendfitness-performance-selectorized-953",
+  // Legend Fitness – Functional Trainer (953)
+  "legendfitness-plate-loaded-3124",
+  // Legend Fitness – Smith Machine (3124)
+  "legendfitness-plate-loaded-3140",
+  // Legend Fitness – Destroyer (3140)
+  "legendfitness-plate-loaded-3171",
+  // Legend Fitness – Cable Crossover Plus (3171)
+  "legendfitness-pro-series-3221",
+  // Legend Fitness – Power Cage (3221)
+  "legendfitness-selectedge-1130",
+  // Legend Fitness – Functional Trainer (1130)
+  "legendfitness-selectedge-1131",
+  // Legend Fitness – Cable Crossover (1131)
+  "legendfitness-selectedge-1132",
+  // Legend Fitness – Cable Crossover Plus (1132)
+  "magnum-dual-adjustable-pulley-functional-trainer",
+  // Magnum – Dual Adjustable Pulley Functional Trainer
+  "muscled-classic-v2-s-cv2-mftr",
+  // Muscle D Fitness – Muscle-Flight Trainer (S-CV2-MFTR)
+  "muscled-dual-function-df-hlp",
+  // Muscle D Fitness – High-Low Pulley Combo (DF-HLP)
+  "muscled-excel-pl-e-bis",
+  // Muscle D Fitness – Convergent Flat/Incline/Decline Bench (PL-E-BIS)
+  "muscled-excel-pl-e-cbc",
+  // Muscle D Fitness – Iso-Lateral Chest/Back Combo (PL-E-CBC)
+  "muscled-excel-pl-e-j",
+  // Muscle D Fitness – Jammer (PL-E-J)
+  "muscled-max-rack-max-r",
+  // Muscle D Fitness – MAX Rack (Multi-Dimensional Smith Machine) (MAX-R)
+  "muscled-megatron-mt-daft",
+  // Muscle D Fitness – Dual Adjustable Functional Trainer (MT-DAFT)
+  "muscled-megatron-mt-dap88-b",
+  // Muscle D Fitness – Dual Adjustable Pulley (MT-DAP88-B)
+  "muscled-megatron-mt-dap95-b",
+  // Muscle D Fitness – 95" Dual Adjustable Pulley (MT-DAP95-B)
+  "muscled-megatron-mt-dcc-s",
+  // Muscle D Fitness – Deluxe Cable Crossover (MT-DCC-S)
+  "muscled-megatron-mt-dsc",
+  // Muscle D Fitness – Dual Adjustable Pulley Smith Combo – Full Body Trainer (MT-DSC)
+  "muscled-megatron-mt-mft",
+  // Muscle D Fitness – Multi-Functional Trainer (MT-MFT)
+  "muscled-megatron-mt-qft",
+  // Muscle D Fitness – Quad Functional Trainer (MT-QFT)
+  "muscled-megatron-mt-scc-b",
+  // Muscle D Fitness – Standard Cable Crossover Machine with Pull-Up Bar (MT-SCC-B)
+  "muscled-power-leverage-v2-pl-pv2-j",
+  // Muscle D Fitness – Jammer (PL-PV2-J)
+  "muscled-power-leverage-v2-pl-pv2-st",
+  // Muscle D Fitness – Iso Lateral Sprint Trainer (PL-PV2-ST)
+  "muscled-pro-strength-pl-ps-smb",
+  // Muscle D Fitness – Seated Multi-Press Bench (PL-PS-SMB)
+  "muscled-pro-strength-pl-ps-st",
+  // Muscle D Fitness – Stride Trainer (PL-PS-ST)
+  "muscled-sweet-s-sw-dap",
+  // Muscle D Fitness – Dual Adjustable Pulley (S-SW-DAP)
+  "muscled-vogue-s-v-cc",
+  // Muscle D Fitness – Cable Crossover (S-V-CC)
+  "nebula-power-rack",
+  // Nebula – Power Rack
+  "nebula-skull-crusher-bench",
+  // Nebula – Skull Crusher Bench
+  "paramount-ft-150",
+  // Paramount – Functional Training System (FT-150)
+  "paramount-pft-200",
+  // Paramount – Dual Stack Functional Trainer (PFT-200)
+  "paramount-total-chest-incline-decline-flat-plate-loaded"
+  // Paramount – Total Chest – Incline / Decline / Flat (Plate Loaded)
+];
+
 // src/domain/gripFocus.ts
 var DEFAULT_GRIP_POSITION = {
   narrow: "neutral",
@@ -11581,13 +13633,15 @@ function withConfirmed(listed) {
       ...listed[p],
       ...CONFIRMED_PATTERNS[p] ?? [],
       ...NACHTRAG_PATTERNS[p] ?? [],
-      ...HOIST_PATTERNS[p] ?? []
+      ...HOIST_PATTERNS[p] ?? [],
+      ...KLASSIKER_PATTERNS[p] ?? []
     ]);
   return out;
 }
 var NO_PATTERN_MACHINE_IDS = /* @__PURE__ */ new Set([
   ...CONFIRMED_NO_PATTERN,
-  ...NACHTRAG_NO_PATTERN
+  ...NACHTRAG_NO_PATTERN,
+  ...KLASSIKER_NO_PATTERN
 ]);
 var LISTED_COMBOS = [
   {
@@ -11956,7 +14010,8 @@ var COMBO_MACHINES = LISTED_COMBOS.map((c) => ({
   machines: new Map([
     ...c.machines,
     ...CONFIRMED_COMBOS[c.label] ?? [],
-    ...NACHTRAG_COMBOS[c.label] ?? []
+    ...NACHTRAG_COMBOS[c.label] ?? [],
+    ...KLASSIKER_COMBOS[c.label] ?? []
   ])
 }));
 var SITTING_WORDS = "(?:sitzend|sitzen|im sitzen|seated|sitting|abgeknickt|angewinkelt|gebeugt\\w*|gewinkelt|90 ?(?:\xB0|grad))";

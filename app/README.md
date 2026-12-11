@@ -3743,6 +3743,13 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
+## Version 1.291.0 (11.12.2026): Bewegungsmuster für 967 neue Geräte (wie PC 1.0.350)
+
+- Körperkarte und Biomechanik: die am 11.12. aufgenommenen Klassiker (Arsenal, Nebula, Kieser, Cybex Classic/VR,
+  Paramount, Body Masters, Flex, Icarian, Magnum, Muscle D, Legend u. a.) und drei Atlantis-Geräte stehen auf einer
+  festen Liste (`src/domain/machinePatternsKlassiker.ts`, über `pcdomain.js`): 758 mit Muster, 120 Kombigeräte,
+  89 Mehrzweckgeräte ohne festes Muster.
+
 ## Version 1.290.0 (11.12.2026): Startpaket mit 4.389 Maschinen, Maschinenbilder als neues Gesamtpaket
 
 - `startpaket.json`: Maschinentabelle aus der aktuellen `maschinen_master.json` (4.389 statt 3.422 Maschinen:

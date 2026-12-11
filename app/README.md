@@ -3743,6 +3743,17 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
+## Version 1.285.0 (11.12.2026): Wochenübersicht zeigt den Tag, Einheiten-Liste gibt den Bildlauf frei
+
+- Wunsch 11.12.2026 14:32 (Video): Tag in „Diese Woche“ antippen sprang direkt in die erste Einheit des Tages.
+  Jetzt öffnet sich unter der Wochenleiste der Tag: alle Einheiten mit Uhrzeit, Gym, Art und Minuten zum Auswählen,
+  dazu Restday/Krankheit, Mobility aus Recovery und „+ Einheit nachtragen“. Erneutes Antippen oder ✕ schließt
+  (Aktion `train-week-day`, Zustand `S.trainWeekDay`).
+- Beim Scrollen in der Einheiten-Liste verschwand der Kopf „Trainingseinheiten“ und war nur über den Reiter
+  „Training“ wieder erreichbar: die Liste hielt den Bildlauf fest (`overscroll-behavior: contain`) und war höher
+  als der Bildschirm. Jetzt läuft der Bildlauf am Listenanfang auf die Seite weiter und die Liste ist höchstens
+  70 % der Bildschirmhöhe; der Kopf bleibt nicht fixiert, ist aber durch Hochscrollen immer erreichbar.
+
 ## Version 1.284.0 (11.12.2026): Persönliche Zugangscodes – Freischaltung der App
 
 - Wunsch 11.12.2026 12:59–13:07: 8-stelliger Code je Nutzer aus seiner E-Mail, am PC erzeugt, einmalige

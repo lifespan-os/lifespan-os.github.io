@@ -3743,6 +3743,14 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
+## Version 1.290.0 (11.12.2026): Startpaket mit 4.389 Maschinen, Maschinenbilder als neues Gesamtpaket
+
+- `startpaket.json`: Maschinentabelle aus der aktuellen `maschinen_master.json` (4.389 statt 3.422 Maschinen:
+  +964 Klassiker und Bodybuilding-Marken wie Arsenal Strength, Nebula, Kieser, Cybex Classic/VR, Paramount, Body Masters,
+  Flex Fitness, Icarian, Magnum, Muscle D, Legend; +3 Atlantis). Muskelgruppen jetzt bei allen Kraft- und
+  Funktionsgeräten ausgefüllt. Übrige Tabellen unverändert (Schema 112).
+- Maschinenbilder: ein neues Gesamtpaket „Alle Maschinen“ (`bilderpakete-erzeugen.cmd`), die Nachträge entfallen.
+
 ## Version 1.289.0 (11.12.2026): Timing, Restpause/Drop und Auswertung „Letztes Training“ (wie PC 1.0.349)
 
 - Übung im Training: vier Reiter mit Symbolen in einer Zeile (`workoutview.js` `exTabsHtml`, Entwurf B) –

@@ -3743,6 +3743,13 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
+## Version 1.283.0 (11.12.2026): Beinbeuger mit eigenem Übungsnamen bleibt Beinbeuger (wie PC 1.0.346)
+
+- Meldung 11.12.2026 11:59: „PRIME Fitness Plate Loaded | Prone Leg Curl“ mit dem eigenen Namen „Prime Prone Curl“
+  zeigte in der Muskel-Körperkarte den Bizeps. Ursache: Das Wort „Curl“ im eigenen Teil des Übungsnamens ging vor
+  dem Muster der Maschine. Jetzt (`src/domain/gripFocus.ts` über `pcdomain.js`/`focusdata.js`): „Curl“ macht einen
+  Beinbeuger nicht zum Bizepscurl, und „Prone/Lying/Kneeling Curl“, „Curl liegend“ zählen als Beinbeuger liegend.
+
 ## Version 1.282.0 (11.12.2026): Restday verschiebt Einheiten auch rückwirkend (wie PC 1.0.345)
 
 - Meldung 11.12.2026 11:23: Restday am 10.12. eingetragen, die geplanten Einheiten blieben stehen und am 11.12. stand

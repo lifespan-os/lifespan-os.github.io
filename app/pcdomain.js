@@ -11730,6 +11730,11 @@ var NAME_PATTERNS = [
     "leg_curl_seated"
   ],
   [/beincurl|leg[- ]?curl|beinbeuger/i, "leg_curl_lying"],
+  // 11.12.2026: „Prime Prone Curl“ u. Ä. – Curl im Liegen/Knien ist ein Beinbeuger, kein Bizepscurl
+  [
+    /(prone|lying|kneeling|liegend\w*|kniend\w*|ham(string)?s?)[- ]?curl|curl[- ]?(liegend|prone)/i,
+    "leg_curl_lying"
+  ],
   [/beinstreck|leg[- ]?extension/i, "leg_extension"],
   [
     new RegExp(`${CALF_WORDS}\\w*.*${SITTING_WORDS}|${SITTING_WORDS}.*${CALF_WORDS}`, "i"),
@@ -11823,7 +11828,11 @@ function gripPatternOf(machineId, exerciseName, machineNames = []) {
     const pattern = PATTERN_OF.get(machineId);
     if (pattern && machineNames.length > 0) {
       const own = nameHint(exerciseName, machineNames);
-      for (const [rule, p] of NAME_PATTERNS) if (rule.test(own)) return p;
+      for (const [rule, p] of NAME_PATTERNS) {
+        if (!rule.test(own)) continue;
+        if (p === "biceps_curl" && pattern.startsWith("leg_curl")) return pattern;
+        return p;
+      }
     }
     if (pattern) return pattern;
   }

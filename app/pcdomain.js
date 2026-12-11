@@ -2203,6 +2203,7 @@ var addDay = (iso3, n3) => {
 };
 function plannedEntries(plans, from, to, { skips = [], durations = {} } = {}) {
   const out = [];
+  const seen = /* @__PURE__ */ new Set();
   for (let date = from; date <= to; date = addDay(date, 1)) {
     const wd = isoWeekday(date);
     for (const plan of plans) {
@@ -2211,6 +2212,9 @@ function plannedEntries(plans, from, to, { skips = [], durations = {} } = {}) {
         (day2.slots ?? []).forEach((slot, slotIndex) => {
           const hit2 = slot.weekday !== null ? slot.weekday === wd : slot.date === date;
           if (!hit2 || skips.includes(skipKey(day2.id, slot, date))) return;
+          const once = `${day2.id}|${date}|${slot.time ?? ""}`;
+          if (seen.has(once)) return;
+          seen.add(once);
           out.push({
             key: `${plan.id}:${day2.id}:${slotIndex}:${date}`,
             date,
@@ -68842,10 +68846,33 @@ function bristolIcon(type) {
 // src/domain/restShift.ts
 var restShift_exports = {};
 __export(restShift_exports, {
+  SHIFTED_DAYS_SETTING: () => SHIFTED_DAYS_SETTING,
   SHIFT_QUESTION: () => SHIFT_QUESTION,
+  markShifted: () => markShifted,
   openPlannedOn: () => openPlannedOn,
-  shiftPlannedFrom: () => shiftPlannedFrom
+  parseShiftedDays: () => parseShiftedDays,
+  shiftPlannedFrom: () => shiftPlannedFrom,
+  shiftedNotice: () => shiftedNotice,
+  wasShifted: () => wasShifted
 });
+var SHIFTED_DAYS_SETTING = "ui.training_shifted_days";
+var SHIFTED_DAYS_MAX = 200;
+function parseShiftedDays(raw) {
+  if (!raw) return [];
+  try {
+    const v = JSON.parse(raw);
+    return Array.isArray(v) ? [...new Set(v.filter((d) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort() : [];
+  } catch {
+    return [];
+  }
+}
+function wasShifted(list3, date) {
+  return list3.includes(date);
+}
+function markShifted(list3, date) {
+  return [.../* @__PURE__ */ new Set([...list3, date])].sort().slice(-SHIFTED_DAYS_MAX);
+}
+var shiftedNotice = (dateLabel) => `Die Einheiten ab ${dateLabel} wurden schon einmal verschoben \u2013 nur einmal je Tag m\xF6glich.`;
 var SHIFT_QUESTION = "Geplante Einheiten um einen Tag verschieben?";
 function openPlannedOn(date, plans, skips, keep = /* @__PURE__ */ new Set()) {
   return plannedEntries(plans, date, date, { skips }).filter(

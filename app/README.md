@@ -3743,6 +3743,18 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
+## Version 1.286.0 (11.12.2026): Farbpunkte je Einheit, keine doppelten Termine, Restday nur einmal verschieben
+
+- Wunsch 11.12.2026 14:50: In „Diese Woche“ ein Farbpunkt je Einheit des Tages (zweimal Kraft + Morgenroutine =
+  drei Punkte), Recovery als Mobilität, Restday/Krankheit als eigener Punkt (`wk-day__dots`, `wk-dot--*`).
+- Fehler 11.12.2026 14:43 (doppelte Termine im Plan-Kalender): Das Handy hatte am 09.12. eigene Kopien der Termine
+  von „Project Vienna“ angelegt; beim Abgleich kamen sie am PC zusätzlich dazu. `rowsOf` lässt einen am Handy
+  gespeicherten Termin jetzt den vom PC an derselben Stelle (Trainingstag + Position) ersetzen; der PC ordnet
+  solche Termine beim Abgleich ebenso zu (1.0.347). `plannedEntries` zeigt gleiche Termine nur einmal.
+- Fehler 11.12.2026 14:45 (Restday am 15. mit Trainings): Der Restday vom 10.12. war am PC und danach am Handy
+  verschoben worden – Restdays rückten zweimal. Verschobene Tage stehen jetzt in `ui.training_shifted_days`
+  (abgeglichen); ein Tag wird nur einmal verschoben (`restShift.wasShifted`).
+
 ## Version 1.285.0 (11.12.2026): Wochenübersicht zeigt den Tag, Einheiten-Liste gibt den Bildlauf frei
 
 - Wunsch 11.12.2026 14:32 (Video): Tag in „Diese Woche“ antippen sprang direkt in die erste Einheit des Tages.

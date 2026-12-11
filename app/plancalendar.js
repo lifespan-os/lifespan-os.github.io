@@ -184,12 +184,16 @@ export function shiftState(date) {
   }
   const match = D.plannedDone.matchPlannedDone(entries, doneList.map((w) => ({ id: w.id, date: w.date, title: w.title ?? "", planDayId: w.plan_day_id ?? null })));
   const keep = new Set(entries.filter((e) => match.has(e.key)).map((e) => `${e.planId}:${e.dayId}:${e.slotIndex}`));
-  return { date, plans: list, rawRest: raw(TS().PLANNED_REST_SETTING), rawDurations: raw(WT().TRAINING_DURATIONS_SETTING), rawSkips, keep, open: RS().openPlannedOn(date, list, skips, keep) };
+  // 1.286.0 (wie PC 1.0.347): ein Tag wird nur einmal verschoben – auch wenn es schon am PC geschah
+  const rawShifted = raw(RS().SHIFTED_DAYS_SETTING);
+  const shifted = RS().wasShifted(RS().parseShiftedDays(rawShifted), date);
+  return { date, plans: list, rawRest: raw(TS().PLANNED_REST_SETTING), rawDurations: raw(WT().TRAINING_DURATIONS_SETTING), rawSkips, rawShifted, shifted, keep, open: shifted ? 0 : RS().openPlannedOn(date, list, skips, keep) };
 }
 
 /** Verschieben und speichern; „Rückgängig“ liegt danach in `S.shiftUndo`. Rückgabe: Anzahl verschobener Termine. */
 export async function applyShift(st, extraRest = null) {
   const S = X.S;
+  if (st.shifted) return 0;
   const r = RS().shiftPlannedFrom({ date: st.date, plans: st.plans, plannedRest: TS().parsePlannedRest(st.rawRest), durations: WT().parseDurations(st.rawDurations), skips: WT().parseSkips(st.rawSkips), keep: st.keep });
   const before = st.plans.filter((p) => r.plans.some((x) => x.id === p.id));
   for (const p of r.plans) TR.savePlan(S.catalogRaw, S.train, planInput(p, "", []), { uuid: X.uuid, now: new Date(), exercises: allExercises() });
@@ -201,7 +205,8 @@ export async function applyShift(st, extraRest = null) {
   await putSetting(TS().PLANNED_REST_SETTING, JSON.stringify(rest));
   await putSetting(WT().TRAINING_DURATIONS_SETTING, JSON.stringify(r.durations));
   await putSetting(WT().TRAINING_SKIPS_SETTING, JSON.stringify(r.skips));
-  S.shiftUndo = { plans: before, rawRest: st.rawRest, rawDurations: st.rawDurations, rawSkips: st.rawSkips, offDate: actual ? extraRest : null };
+  await putSetting(RS().SHIFTED_DAYS_SETTING, JSON.stringify(RS().markShifted(RS().parseShiftedDays(st.rawShifted), st.date)));
+  S.shiftUndo = { plans: before, rawRest: st.rawRest, rawDurations: st.rawDurations, rawSkips: st.rawSkips, rawShifted: st.rawShifted ?? "[]", offDate: actual ? extraRest : null };
   return r.moved;
 }
 
@@ -217,6 +222,7 @@ export async function undoShift() {
   await putSetting(TS().PLANNED_REST_SETTING, u.rawRest);
   await putSetting(WT().TRAINING_DURATIONS_SETTING, u.rawDurations);
   await putSetting(WT().TRAINING_SKIPS_SETTING, u.rawSkips);
+  if (u.rawShifted !== undefined) await putSetting(RS().SHIFTED_DAYS_SETTING, u.rawShifted);
 }
 
 /** Rückfrage sichtbar machen (1.282.0: sie stand oben über dem Kalender und blieb beim Tippen weiter unten unbemerkt) */
@@ -719,6 +725,10 @@ export const planCalActions = {
     const date = el.dataset.arg;
     try {
       const st = shiftState(date);
+      if (st.shifted) {
+        X.toast(RS().shiftedNotice(fmtDate(date)));
+        return X.rerender();
+      }
       if (!st.open) {
         X.toast(`Am ${fmtDate(date)} sind keine offenen Einheiten geplant.`);
         return X.rerender();

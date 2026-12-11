@@ -76,7 +76,14 @@ export function rowsOf(raw, local, table) {
   const l = trainState(local);
   const m = new Map();
   for (const r of rawRows(raw, table)) if (!l.deleted[`${table}:${r.id}`]) m.set(r.id, r);
-  for (const e of Object.values(l.rows[table] ?? {})) m.set(e.row.id, e.row);
+  for (const e of Object.values(l.rows[table] ?? {})) {
+    // Termine (1.286.0, wie PC 1.0.347): ein am Handy gespeicherter Termin ersetzt den vom PC an derselben
+    // Stelle (Trainingstag + Position), auch mit anderer Kennung – sonst stand er doppelt da
+    if (table === "training_plan_slot") {
+      for (const [id, r] of m) if (id !== e.row.id && r.plan_day_id === e.row.plan_day_id && (r.position ?? 0) === (e.row.position ?? 0) && !l.rows[table]?.[id]) m.delete(id);
+    }
+    m.set(e.row.id, e.row);
+  }
   return [...m.values()];
 }
 

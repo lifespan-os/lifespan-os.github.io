@@ -179,7 +179,13 @@ export function weekOverviewHtml(summaries, statuses, cardio, recovery = []) {
     const rec = d.entries.find((e) => e.source === "recovery");
     const tone = main ? main.kind : rec ? "mobility" : (d.status ?? "empty");
     const label = main ? `${main.title} (${main.label ?? W.WEEK_KIND_LABELS[main.kind]})` : rec ? `${rec.title} ${rec.minutes} min aus Recovery` : d.status === "rest" ? "Restday" : d.status === "sick" ? "Krankheit" : "kein Eintrag";
-    const inner = `<span class="wk-day__wd">${d.weekday}</span><b>${d.day}</b><span class="wk-day__dot" aria-hidden="true"></span>`;
+    // Ein Farbpunkt je Einheit (1.286.0): zweimal Kraft + Morgenroutine = drei Punkte; Recovery als Mobilität
+    const dots = d.entries.length
+      ? d.entries.map((e) => `<i class="wk-dot wk-dot--${e.source === "recovery" ? "mobility" : e.kind}"></i>`).join("")
+      : d.status
+        ? `<i class="wk-dot wk-dot--${d.status}"></i>`
+        : "";
+    const inner = `<span class="wk-day__wd">${d.weekday}</span><b>${d.day}</b><span class="wk-day__dots" aria-hidden="true">${dots}</span>`;
     // Tag antippen zeigt den Tag mit seinen Einheiten (1.285.0) – keine Einheit wird mehr direkt geöffnet
     const on = d.date === selDay;
     return `<button type="button" class="wk-day wk-day--${tone}${d.date === day0 ? " is-today" : ""}${on ? " is-selected" : ""}" data-act="train-week-day" data-arg="${d.date}" aria-pressed="${on}" aria-label="${esc(`${d.weekday} ${d.day}.: ${label} – Tag anzeigen`)}">${inner}</button>`;

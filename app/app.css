@@ -4749,3 +4749,13 @@ html[data-theme="dark"] { --rs-heat: #F57C1F; --rs-heat-soft: #4A2A12; --rs-cold
 .wk-sel__go { color: var(--muted); }
 .wk-sel__note { display: flex; align-items: center; gap: 6px; }
 .wk-sel > .btn { justify-self: start; }
+
+/* Wochenleiste: ein Farbpunkt je Einheit des Tages (1.286.0) */
+.wk-day__dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; min-height: 6px; max-width: 100%; }
+.wk-dot { width: 6px; height: 6px; border-radius: 3px; background: var(--kind-other); }
+.wk-dot--strength { background: var(--kind-strength); }
+.wk-dot--mixed { background: linear-gradient(90deg, var(--kind-strength) 50%, var(--kind-cardio) 50%); }
+.wk-dot--cardio { background: var(--kind-cardio); }
+.wk-dot--mobility { background: var(--kind-mobility); }
+.wk-dot--rest { background: var(--kind-rest); }
+.wk-dot--sick { background: var(--kind-sick); }

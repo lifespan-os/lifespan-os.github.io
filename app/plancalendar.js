@@ -15,6 +15,10 @@
 // Einheiten und in den Checklisten; zukünftige bleiben geplant und werden an ihrem Tag eingetragen
 // (`promotePlannedRest` beim Start, Regel `trainingScheme.promotePlannedRest`). Der Kalender kann jeden
 // Restday bzw. jede Krankheit entfernen.
+//
+// Seit 1.282.0 (wie PC 1.0.345, Meldung 11.12.2026 11:23): Ein Restday verschiebt die offenen Einheiten auch
+// rückwirkend (Restday für gestern nachgetragen), die Rückfrage scrollt ins Bild, und an einem Tag mit Restday und
+// noch offenen Einheiten gibt es „Geplante Einheiten einen Tag verschieben“.
 
 import * as D from "./pcdomain.js";
 import * as P from "./pcdb.js";
@@ -215,6 +219,11 @@ export async function undoShift() {
   await putSetting(WT().TRAINING_SKIPS_SETTING, u.rawSkips);
 }
 
+/** Rückfrage sichtbar machen (1.282.0: sie stand oben über dem Kalender und blieb beim Tippen weiter unten unbemerkt) */
+export function showShiftAsk() {
+  requestAnimationFrame(() => document.getElementById("shift-ask-title")?.closest("section")?.scrollIntoView({ block: "center", behavior: "smooth" }));
+}
+
 /** Rückfrage (nur Bestätigung, Entscheidung 10.12.2026 15:25) */
 export function shiftDialogHtml() {
   const a = X.S.shiftAsk;
@@ -236,10 +245,12 @@ async function drop(key, date) {
       return X.rerender();
     }
     S.shiftUndo = null;
-    if (date >= today() && shiftState(date).open > 0) {
+    // 1.282.0: auch rückwirkend (gestern vergessen) – offene Einheiten des Tages rücken mit
+    if (shiftState(date).open > 0) {
       S.planCalDay = date;
       S.shiftAsk = { kind: "plan-rest", date };
-      return X.rerender();
+      X.rerender();
+      return showShiftAsk();
     }
     S.planCalDay = date;
     if (date <= today()) {
@@ -493,7 +504,7 @@ export function planCalendarHtml() {
     const w = done.get(sel) ?? [];
     const o = off.get(sel);
     const rp = !o && restPlanned.has(sel);
-    detail = `<div class="tcal__detail"><b>${fmtDate(sel)}</b>${o ? `<div class="pcal-rest-planned"><span class="pcal-off pcal--${o}">${o === "rest" ? "Restday" : "Krankheit"}</span><button class="btn sm ghost" data-act="pcal-rest-del" data-arg="${sel}">Entfernen</button></div>` : ""}${rp ? `<div class="pcal-rest-planned"><span class="pcal-off pcal--rest is-planned">Restday (geplant)</span><button class="btn sm ghost" data-act="pcal-rest-del" data-arg="${sel}">Entfernen</button></div>` : ""}${p
+    detail = `<div class="tcal__detail"><b>${fmtDate(sel)}</b>${o ? `<div class="pcal-rest-planned"><span class="pcal-off pcal--${o}">${o === "rest" ? "Restday" : "Krankheit"}</span><button class="btn sm ghost" data-act="pcal-rest-del" data-arg="${sel}">Entfernen</button></div>` : ""}${rp ? `<div class="pcal-rest-planned"><span class="pcal-off pcal--rest is-planned">Restday (geplant)</span><button class="btn sm ghost" data-act="pcal-rest-del" data-arg="${sel}">Entfernen</button></div>` : ""}${(o || rp) && p.length && shiftState(sel).open > 0 ? `<button class="btn sm block pcal-rest-shift" data-act="pcal-rest-shift" data-arg="${sel}">Geplante Einheiten einen Tag verschieben</button>` : ""}${p
       .map((e) => {
         const open = edit && edit.kind === "edit" && edit.key === e.key;
         return `<button class="train-row tcal__entry pcal--${entryKind(db, list, e)} ${open ? "is-open" : ""}" data-act="pcal-open" data-arg="${esc(e.key)}" data-swipe-edit="pcal-swipe-edit|${esc(e.key)}" data-swipe-del="pcal-swipe-del|${esc(e.key)}" title="Antippen oder nach rechts wischen: bearbeiten · nach links: löschen"><span class="train-row__main"><strong>${esc(e.dayName)}</strong><span class="muted small">${esc(e.planName)} · ${e.time ? `${esc(e.time)} Uhr · ` : ""}${e.durationMin} min${e.slot.weekday !== null ? ` · jeden ${WEEKDAYS[e.slot.weekday]}` : ""}</span></span></button>${open ? editForm(edit, e, t) : ""}`;
@@ -661,7 +672,7 @@ export const planCalActions = {
       const st = shiftState(a.date);
       if (a.kind === "rest" || a.kind === "sick") await applyDay(a.date, a.kind);
       const moved = await applyShift(st, a.kind === "plan-rest" ? a.date : null);
-      setNotice("ok", `${a.kind === "sick" ? "Krankheit eingetragen" : a.kind === "rest" ? "Restday eingetragen" : `Restday am ${fmtDate(a.date)} geplant`} – ${moved} ${moved === 1 ? "Einheit" : "Einheiten"} einen Tag später.`);
+      setNotice("ok", `${a.kind === "sick" ? "Krankheit eingetragen" : a.kind === "rest" ? "Restday eingetragen" : `Restday am ${fmtDate(a.date)} ${a.date <= today() ? "eingetragen" : "geplant"}`} – ${moved} ${moved === 1 ? "Einheit" : "Einheiten"} einen Tag später.`);
     } catch (e) {
       setNotice("error", e.message);
     }
@@ -701,6 +712,22 @@ export const planCalActions = {
   "pcal-pick": (el) => {
     if (el.dataset.dragged) return;
     X.S.pcalPick = X.S.pcalPick === el.dataset.arg ? null : el.dataset.arg;
+    X.rerender();
+  },
+  /** 1.282.0 (wie PC 1.0.345): Restday steht schon, Einheiten des Tages nachträglich verschieben */
+  "pcal-rest-shift": async (el) => {
+    const date = el.dataset.arg;
+    try {
+      const st = shiftState(date);
+      if (!st.open) {
+        X.toast(`Am ${fmtDate(date)} sind keine offenen Einheiten geplant.`);
+        return X.rerender();
+      }
+      const moved = await applyShift(st, null);
+      setNotice("ok", `${moved} ${moved === 1 ? "Einheit" : "Einheiten"} ab ${fmtDate(date)} einen Tag später.`);
+    } catch (e) {
+      setNotice("error", e.message);
+    }
     X.rerender();
   },
   "pcal-rest-del": async (el) => {

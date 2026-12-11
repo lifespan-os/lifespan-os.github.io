@@ -3743,6 +3743,16 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
+## Version 1.282.0 (11.12.2026): Restday verschiebt Einheiten auch rückwirkend (wie PC 1.0.345)
+
+- Meldung 11.12.2026 11:23: Restday am 10.12. eingetragen, die geplanten Einheiten blieben stehen und am 11.12. stand
+  der falsche Trainingstag. Ursachen: Nur Tage ab heute fragten nach dem Verschieben; die Rückfrage stand oben über
+  dem Kalender und blieb beim Tippen weiter unten unbemerkt.
+- Restday (Kachel im Kalender) fragt jetzt auch für vergangene Tage, wenn dort noch offene Einheiten stehen; die
+  Rückfrage scrollt ins Bild (`showShiftAsk`, auch beim Knopf „Restday“ unter Einheiten).
+- Tag mit Restday/Krankheit und offenen Einheiten: Knopf „Geplante Einheiten einen Tag verschieben“
+  (`pcal-rest-shift`), danach „Rückgängig“.
+
 ## Version 1.281.0 (11.12.2026): Health › Mikrobiom – Karte „Pflanzen heute“ (wie PC)
 
 - Neue Karte über „Pflanzen dieser Woche“: alle Pflanzen des gewählten Tages nach Gruppen mit Pflanzenpunkten

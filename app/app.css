@@ -4608,6 +4608,8 @@ html[data-theme="dark"] { --k-sleep: #a39be3; --k-meal: #e0a54a; --k-workout: #7
 .gut-bar .gut-bar--nut { background: var(--c-protein); }
 .gut-bar .gut-bar--herb { background: var(--c-water); }
 .gut-group + .gut-group { margin-top: 10px; }
+.gut-today__marks { display: flex; flex-direction: column; gap: 3px; margin: 12px 0 0; padding: 8px 0 0; border-top: 1px solid var(--line); list-style: none; font-size: .82rem; color: var(--muted); }
+.gut-today__marks strong { color: var(--fg); }
 .gut-group__title { margin: 0 0 4px; font-size: .84rem; font-weight: 700; }
 .gut-c--veg { color: var(--c-success); }
 .gut-c--fruit { color: var(--c-danger); }

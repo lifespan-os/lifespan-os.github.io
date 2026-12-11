@@ -3743,6 +3743,13 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
+## Version 1.281.0 (11.12.2026): Health › Mikrobiom – Karte „Pflanzen heute“ (wie PC)
+
+- Neue Karte über „Pflanzen dieser Woche“: alle Pflanzen des gewählten Tages nach Gruppen mit Pflanzenpunkten
+  und Ballaststoffen; kräftig umrandet = an diesem Tag zum ersten Mal seit 5 Wochen. Darunter die Lebensmittel,
+  die als fermentiert, präbiotisch oder polyphenolreich zählen. Für einen anderen Tag heißt sie „Pflanzen am …“.
+- Rechnung `gutWeek(…).today` aus `src/domain/microbiome.ts` (über `pcdomain.js`), Karte `todayCardHtml`.
+
 ## Version 1.280.0 (11.12.2026): Magazin „Darm & Mikrobiom“ (wie PC)
 
 - iCoach.me → Magazin: neues Heft „Darm & Mikrobiom“ (`darm-mikrobiom`, Gesundheit & Werte, 27 Seiten, 2,0 MB) ganz

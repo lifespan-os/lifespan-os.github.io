@@ -68748,11 +68748,32 @@ function gutWeek(days3, entries, date, spicePoint = DEFAULT_SPICE_POINT) {
     antibiotics,
     suggestions,
     tips: tips2,
-    today: {
-      plants: last?.plants.size ?? 0,
-      points: last ? [...last.plants.values()].reduce((a2, p) => a2 + p.weight, 0) : 0,
-      fiberG: last?.fiberG ?? 0
-    }
+    today: todayOf(analyzed, date, last)
+  };
+}
+function todayOf(analyzed, date, last) {
+  const earlier = analyzed.filter((d) => d.date < date);
+  const seen = new Set(earlier.flatMap((d) => [...d.plants.keys()]));
+  const hadEarlier = earlier.some((d) => d.hasFood);
+  const plants = [...last?.plants.values() ?? []].map((fp) => ({
+    plant: fp.plant,
+    weight: fp.weight,
+    isNew: hadEarlier && !seen.has(fp.plant.id)
+  })).sort((a2, b) => b.weight - a2.weight || a2.plant.name.localeCompare(b.plant.name, "de"));
+  return {
+    date,
+    plants: plants.length,
+    points: plants.reduce((a2, p) => a2 + p.weight, 0),
+    fiberG: last?.fiberG ?? 0,
+    hasFood: last?.hasFood ?? false,
+    groups: PLANT_GROUPS.map((group) => ({
+      group,
+      label: PLANT_GROUP_LABELS[group],
+      plants: plants.filter((p) => p.plant.group === group)
+    })),
+    fermented: last?.fermented ?? [],
+    prebiotic: last?.prebiotic ?? [],
+    polyphenol: last?.polyphenol ?? []
   };
 }
 function gutMonth(days3, month, today, spicePoint = DEFAULT_SPICE_POINT) {

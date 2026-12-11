@@ -1,7 +1,7 @@
 // LIFESPAN OS Mobil – Health → Mikrobiom (1.270.0, wie PC 1.0.334 MicrobiomeTab.tsx, Vorschlag A „Score-Cockpit“):
 // Darm-Score der letzten 7 Tage aus dem Ernährungstagebuch, Pflanzen der Woche nach Gruppen, „Neu ausprobieren“,
 // Monats-Heatmap, Verdauungstagebuch mit Stuhltests (Befund im Speicher dieses Handys) und die Zusammensetzung
-// des Scores. Rechnung aus src/domain/microbiome.ts über pcdomain.js; Einträge in healthdata.js (Tabelle gut_log,
+// des Scores; „Pflanzen heute“ (1.281.0). Rechnung aus src/domain/microbiome.ts über pcdomain.js; Einträge in healthdata.js (Tabelle gut_log,
 // gehen mit „An den PC senden“ an den PC).
 
 import * as D from "./pcdomain.js";
@@ -111,6 +111,26 @@ function scoreCardHtml(week, previous, date) {
         <p class="gut-part__sub">Alkohol an ${week.alcoholDays} ${week.alcoholDays === 1 ? "Tag" : "Tagen"} · Hochverarbeitetes an ${week.upfDays} ${week.upfDays === 1 ? "Tag" : "Tagen"} · Antibiotika: ${week.antibiotics ? "in den letzten 30 Tagen vermerkt" : "keine"}</p></div></div>
     ${week.daysWithFood === 0 ? `<p class="muted">In diesen 7 Tagen steht nichts im Ernährungstagebuch – trag unter Nutrition → Tagebuch ein, was du isst, dann füllt sich der Score.</p>` : ""}
     <p class="card__note">Darm-Score 0–100 aus deinem Ernährungstagebuch der letzten 7 Tage: Pflanzenvielfalt (Ziel 30 Pflanzenpunkte, Kräuter und Gewürze je ¼, Mischungen nach Bestandteilen), Breite über 6 Gruppen, Ballaststoffe (Ø 30 g), Fermentiertes, Präbiotika und Polyphenole (je an 5 Tagen), neue Pflanzen, Regelmäßigkeit und – mit Tagebuch – deine Verdauung. Alkohol und Hochverarbeitetes ziehen bis zu 10 Punkte ab; Antibiotika stehen nur als Hinweis da.</p>
+  </section>`;
+}
+
+function todayCardHtml(day) {
+  const title = day.date === today() ? "Pflanzen heute" : `Pflanzen am ${SHORT_DAY[new Date(`${day.date}T12:00:00`).getDay()]} ${D.formatDateShort(day.date)}`;
+  const groups = day.groups.filter((g) => g.plants.length);
+  const body = groups.length
+    ? groups
+        .map((g) => {
+          const sum = g.plants.reduce((a, p) => a + p.weight, 0);
+          return `<div class="gut-group"><h4 class="gut-group__title gut-c--${g.group}">${esc(g.label)} · ${esc(M().pointsText(sum))} P.</h4><ul class="gut-chips">${g.plants.map((p) => `<li class="gut-chip gut-chip--${g.group}${p.isNew ? " is-new" : ""}">${esc(p.plant.name)}${weightMark(p.weight)}</li>`).join("")}</ul></div>`;
+        })
+        .join("")
+    : `<p class="muted">${day.hasFood ? "An diesem Tag keine Pflanzen im Tagebuch." : "An diesem Tag steht noch nichts im Ernährungstagebuch."}</p>`;
+  const marks = [["Fermentiert", day.fermented], ["Präbiotisch", day.prebiotic], ["Polyphenole", day.polyphenol]].filter(([, l]) => l.length);
+  return `<section class="card gut-plants gut-today"><h3>${esc(title)}</h3>
+    <p class="muted small">${day.plants} ${day.plants === 1 ? "Pflanze" : "Pflanzen"} · ${esc(M().pointsText(day.points))} Pflanzenpunkte · ${D.formatNumber(day.fiberG, 0)} g Ballaststoffe</p>
+    ${body}
+    ${marks.length ? `<ul class="gut-today__marks">${marks.map(([l, list]) => `<li><strong>${l}:</strong> ${esc(list.join(", "))}</li>`).join("")}</ul>` : ""}
+    <p class="card__note">Alle Pflanzen des gewählten Tages aus dem Ernährungstagebuch, nach Gruppen. Kräftig umrandet = an diesem Tag zum ersten Mal seit 5 Wochen. Darunter die Lebensmittel, die als fermentiert, präbiotisch oder polyphenolreich zählen.</p>
   </section>`;
 }
 
@@ -295,6 +315,7 @@ export function microbiomeTabHtml() {
   const week = M().gutWeek(days, entries, v.date, spice);
   const previous = M().gutWeek(days, entries, D.addDaysIso(v.date, -7), spice);
   return `${scoreCardHtml(week, previous, v.date)}
+    ${todayCardHtml(week.today)}
     ${plantsCardHtml(week)}
     ${tryCardHtml(week)}
     ${monthCardHtml(days, v.month, spice)}

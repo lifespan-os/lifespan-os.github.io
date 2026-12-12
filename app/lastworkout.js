@@ -10,6 +10,7 @@ import * as P from "./pcdb.js";
 import * as store from "./store.js";
 import { workoutHeartOf } from "./heart.js";
 import { esc } from "./appbase.js";
+import { appDay } from "./appday.js";
 
 const EX_COLORS = ["#2B59C3", "#F39A22", "#1E7A72", "#A8415F", "#5446B8", "#14A3C7"];
 const STATUS_COLOR = { ok: "#1D7048", long: "#D9480F", short: "#7C8798", switch: "#C3CEDC" };
@@ -40,7 +41,7 @@ function localCoach(S, rerender) {
 function contextOf(db, w) {
   const ctx = {};
   try {
-    if (!w.startTime) return ctx;
+    if (!w.startTime) throw new Error("ohne Uhrzeit");
     const start = Number(w.startTime.slice(0, 2)) * 60 + Number(w.startTime.slice(3, 5));
     const meals = (db.mealsByDate?.get(w.date) ?? [])
       .filter((m) => m.time)
@@ -51,6 +52,20 @@ function contextOf(db, w) {
     if (last) ctx.meal = { name: last.m.name ?? "Mahlzeit", minutesBefore: start - last.min, kcal: null, proteinG: null, carbsG: null };
   } catch {
     // ohne Mahlzeit
+  }
+  // Muskelkater/Schmerz je Region der letzten 7 Tage (1.298.0, wie PC 1.0.357)
+  try {
+    const today = appDay(new Date());
+    const from = new Date(Date.parse(`${today}T00:00:00Z`) - 7 * 86400000).toISOString().slice(0, 10);
+    ctx.soreness = {
+      today,
+      entries: (db.recovery ?? [])
+        .filter((r) => r.date >= from && r.date <= today)
+        .map((r) => ({ date: r.date, regions: D.soreness.parseRegions(r.soreness_regions) }))
+        .filter((e) => e.regions.length > 0),
+    };
+  } catch {
+    // ohne Muskelkater
   }
   return ctx;
 }

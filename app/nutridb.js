@@ -216,7 +216,18 @@ export function viewSuppCompare() {
   const S = X.S;
   const { db, list } = suppLookup();
   const C = D.supplementCompare;
-  const chosen = (S.suppCmp ?? []).map((id) => list.find((s) => s.id === id)).filter(Boolean).slice(0, C.MAX_COMPARE);
+  // Vergleichsmenge je Supplement (1.298.0, wie PC 1.0.357): z. B. 4 statt 1 Kapsel – nur für den Vergleich
+  const amts = S.suppCmpAmt ?? {};
+  const amtOf = (id) => {
+    const t = String(amts[id] ?? "").trim().replace(",", ".");
+    const n = Number(t);
+    return t === "" || !Number.isFinite(n) ? null : n;
+  };
+  const chosen = (S.suppCmp ?? [])
+    .map((id) => list.find((s) => s.id === id))
+    .filter(Boolean)
+    .slice(0, C.MAX_COMPARE)
+    .map((s) => (C.scaledForCompare ? C.scaledForCompare(s, amtOf(s.id)) : s));
   if (chosen.length < 2) {
     S.view = "supp-db";
     return viewSuppDb();
@@ -228,9 +239,10 @@ export function viewSuppCompare() {
     <section class="card">
       <div class="wo-head"><h3>Inhaltsstoffe vergleichen</h3><span class="tag">${chosen.length} Supplemente</span></div>
       <label class="goal-check"><input type="checkbox" data-sdb="cmpShared" ${only ? "checked" : ""}> Nur gemeinsame Inhaltsstoffe</label>
-      <div class="cmp-scroll"><table class="cmp-table"><thead><tr><th>Inhaltsstoff</th>${chosen.map((s) => `<th>${esc(s.name)}<span class="muted small">${esc(SB.perServingLabel(s.servingAmount, s.unit))}</span></th>`).join("")}</tr></thead>
+      <div class="cmp-scroll"><table class="cmp-table"><thead><tr><th>Inhaltsstoff</th>${chosen.map((s) => `<th>${esc(s.name)}<span class="muted small">${esc(SB.perServingLabel(s.servingAmount, s.unit))}</span><label class="cmp-amt"><span class="muted small">Vergleichen je</span><input type="text" inputmode="decimal" data-sdb="cmpAmt" data-id="${esc(s.id)}" value="${esc(amts[s.id] ?? String(s.servingAmount).replace(".", ","))}" aria-label="Menge für den Vergleich: ${esc(s.name)} in ${esc(s.unit)}"><span class="muted small">${esc(s.unit)}</span></label></th>`).join("")}</tr></thead>
       <tbody>${rows.length ? rows.join("") : `<tr><td colspan="${chosen.length + 1}" class="muted">${only ? "Kein gemeinsamer Inhaltsstoff." : "Keine Inhaltsstoffe eingetragen."}</td></tr>`}</tbody></table></div>
-      <p class="muted small card__note">„–“: dieses Supplement enthält den Inhaltsstoff nicht. Der höchste Wert einer Zeile ist hervorgehoben. Bei mehr Spalten lässt sich die Tabelle seitlich wischen.</p>
+      ${Object.keys(amts).length ? `<button class="btn sm ghost" data-act="sdb-cmp-amt-reset">Mengen zurücksetzen</button>` : ""}
+      <p class="muted small card__note">Unter „Vergleichen je“ lässt sich die Menge ändern, z. B. 4 statt 1 Kapsel – die Werte werden umgerechnet, die Datenbank bleibt unverändert. „–“: dieses Supplement enthält den Inhaltsstoff nicht. Der höchste Wert einer Zeile ist hervorgehoben. Bei mehr Spalten lässt sich die Tabelle seitlich wischen.</p>
     </section>
   </main>`;
 }
@@ -484,8 +496,13 @@ export const nutriDbActions = {
     X.S.suppCmp = C.toggleCompare(cur, el.dataset.arg);
     X.rerender();
   },
+  "sdb-cmp-amt-reset": () => {
+    X.S.suppCmpAmt = {};
+    X.rerender();
+  },
   "sdb-cmp-clear": () => {
     X.S.suppCmp = [];
+    X.S.suppCmpAmt = {};
     X.rerender();
   },
   "db-top": (el) => {
@@ -727,6 +744,11 @@ export function nutriDbChange(el) {
     else if (el.dataset.fdb === "category") S.foodDb.category = el.value;
     else return el.dataset.fdb === "query";
     S.foodDb.shown = PAGE;
+    X.rerender();
+    return true;
+  }
+  if (el.dataset?.sdb === "cmpAmt") {
+    S.suppCmpAmt = { ...(S.suppCmpAmt ?? {}), [el.dataset.id]: el.value };
     X.rerender();
     return true;
   }

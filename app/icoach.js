@@ -802,7 +802,7 @@ function askTab() {
   }
   return `<section class="card faq">
     <div class="wo-head"><h3>Ask iCoach.me</h3></div>
-    <p class="muted small">${D.formatNumber(lib.fragen.length, 0)} Fragen aus ${lib.collections.length} Büchern · ${esc(sources)}</p>
+    <details class="lw-info faq-sources"><summary aria-label="Welche Bücher">ⓘ ${D.formatNumber(lib.fragen.length, 0)} Fragen aus ${lib.collections.length} ${lib.collections.length === 1 ? "Buch" : "Büchern"}</summary><span class="small">${esc(sources)}</span></details>
     <div class="field"><input type="search" id="ic-q" data-ic="q" value="${esc(query)}" placeholder="Schlagwort, z. B. Kreatin, Schlaf, Ferritin …" autocomplete="off" aria-label="Fragen durchsuchen"></div>
     ${active ? "" : `<p class="muted small">Sucht in allen Büchern: Fragen, Antworten, Stichworte und Kapitel.</p>`}
     ${body}

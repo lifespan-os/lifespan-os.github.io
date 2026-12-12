@@ -167,6 +167,17 @@ export function compareTab() {
 
 const notes = () => [...(X.S.catalog?.pc?.lifestyle_note ?? [])].sort((a, b) => b.date.localeCompare(a.date) || String(b.updated_at).localeCompare(String(a.updated_at)));
 
+// Gedanke des Tages (1.298.0, wie PC 1.0.357): Auswahl nach Datum in pcdomain.js (`D.dailyThought`),
+// am PC und am Handy am selben Tag derselbe. Die Flamme aus dem Logo legt ihn als Notiz von heute an.
+function dailyThoughtHtml() {
+  const T = D.dailyThought;
+  if (!T) return "";
+  const date = today();
+  const thought = T.thoughtForDate(date);
+  const saved = T.isThoughtSaved(notes(), date, thought);
+  return `<div class="daily-thought"><p class="daily-thought__text">${esc(thought)}<button class="daily-thought__save${saved ? " is-saved" : ""}" data-act="bp-thought-save" aria-pressed="${saved}" aria-label="${saved ? "Gedanke ist als Notiz gespeichert" : "Gedanken als Notiz speichern"}"><img src="icons/flamme.png" alt="" width="28" height="28"></button></p></div>`;
+}
+
 export function lifestyleTab() {
   const S = X.S;
   const ed = S.bpNote;
@@ -185,6 +196,7 @@ export function lifestyleTab() {
   const filter = S.bpNoteCat ?? "";
   const list = notes().filter((n) => !filter || n.category === filter);
   return `<section class="card"><h3>Gewohnheiten &amp; Lebensstil</h3>
+    ${dailyThoughtHtml()}
     <div class="bp-tools">${sel("note-cat", [["", "Alle Themen"], ...cats.map((c) => [c.value, c.label])], filter, "Thema")}</div>
     <button class="btn primary block" data-act="bp-note-new">Neue Notiz</button>
     ${
@@ -271,6 +283,18 @@ export const bodyParityActions = {
     if (!n) return;
     X.S.bpNote = { id: n.id, date: n.date, category: n.category, text: n.text, created_at: n.created_at };
     X.S.bpNoteErr = null;
+    X.rerender();
+  },
+  "bp-thought-save": async () => {
+    const S = X.S;
+    const T = D.dailyThought;
+    const date = today();
+    const thought = T.thoughtForDate(date);
+    if (T.isThoughtSaved(notes(), date, thought)) return X.toast("Schon als Notiz von heute gespeichert");
+    S.parity = PR.normParity(S.parity);
+    PR.putRow(S.parity, "lifestyle_note", { id: X.uuid(), date, category: T.DAILY_THOUGHT_CATEGORY, text: T.thoughtNoteText(thought), created_at: new Date().toISOString() });
+    await saveParity();
+    X.toast("Gedanke als Notiz von heute gespeichert");
     X.rerender();
   },
   "bp-note-cancel": () => {

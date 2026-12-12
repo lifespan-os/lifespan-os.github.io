@@ -50392,6 +50392,22 @@ function parsePageArrange(json2) {
 var INTERACTIVE = "input, textarea, select, button, a, label, [contenteditable], [role='slider'], [role='button'], [role='tab'], [data-no-arrange]";
 var SKIP = "dialog, [role='dialog'], .sheet, .modal, [data-arrange-skip]";
 var EDGE = 70;
+function onScrollbar(target, x, y) {
+  let el = target instanceof Element ? target : null;
+  while (el && el !== document.documentElement) {
+    if (el instanceof HTMLElement) {
+      const vbar = el.offsetWidth - el.clientWidth - el.clientLeft * 2;
+      const hbar = el.offsetHeight - el.clientHeight - el.clientTop * 2;
+      if (vbar > 0 || hbar > 0) {
+        const r2 = el.getBoundingClientRect();
+        if (vbar > 0 && x >= r2.left + el.clientLeft + el.clientWidth && x <= r2.right) return true;
+        if (hbar > 0 && y >= r2.top + el.clientTop + el.clientHeight && y <= r2.bottom) return true;
+      }
+    }
+    el = el.parentElement;
+  }
+  return false;
+}
 function titleOf(card2) {
   const h = card2.querySelector(".card__title, h2, h3");
   return (h?.textContent ?? "").trim();
@@ -50704,6 +50720,7 @@ function startArranger(o) {
       return;
     }
     if (!hit2 || ev.target.closest(INTERACTIVE)) return;
+    if (onScrollbar(ev.target, ev.clientX, ev.clientY)) return;
     cancelPending();
     html.dataset.arrangePending = "1";
     const p = { unit: hit2.unit, x: ev.clientX, y: ev.clientY, id: ev.pointerId, timer: 0 };
@@ -50763,7 +50780,9 @@ function startArranger(o) {
   const onRoute = () => leave();
   const observer = new MutationObserver(schedule);
   observer.observe(o.root, { childList: true, subtree: true });
+  const onScroll = () => cancelPending();
   o.root.addEventListener("pointerdown", onDown);
+  window.addEventListener("scroll", onScroll, true);
   window.addEventListener("pointermove", onMove, { passive: false });
   window.addEventListener("pointerup", onUp);
   window.addEventListener("pointercancel", onUp);
@@ -50781,6 +50800,7 @@ function startArranger(o) {
     observer.disconnect();
     cancelAnimationFrame(frame);
     o.root.removeEventListener("pointerdown", onDown);
+    window.removeEventListener("scroll", onScroll, true);
     window.removeEventListener("pointermove", onMove);
     window.removeEventListener("pointerup", onUp);
     window.removeEventListener("pointercancel", onUp);
@@ -62718,6 +62738,441 @@ function movementSummary(steps, goal, equiv, mode) {
   };
 }
 
+// src/domain/dailyThought.ts
+var dailyThought_exports = {};
+__export(dailyThought_exports, {
+  DAILY_THOUGHTS: () => DAILY_THOUGHTS,
+  DAILY_THOUGHT_CATEGORY: () => DAILY_THOUGHT_CATEGORY,
+  DAILY_THOUGHT_PREFIX: () => DAILY_THOUGHT_PREFIX,
+  dayNumber: () => dayNumber7,
+  isThoughtSaved: () => isThoughtSaved,
+  roundOrder: () => roundOrder,
+  thoughtForDate: () => thoughtForDate,
+  thoughtIndexForDate: () => thoughtIndexForDate,
+  thoughtNoteText: () => thoughtNoteText
+});
+
+// src/domain/dailyThoughtTexts.ts
+var DAILY_THOUGHTS = [
+  "Der K\xF6rper merkt sich nicht deine Vors\xE4tze, sondern deine Wiederholungen.",
+  "Ein Spaziergang heute ist mehr wert als ein perfekter Trainingsplan f\xFCr morgen.",
+  "Schlaf ist kein Luxus, den du dir verdienst. Er ist das Fundament, auf dem alles andere steht.",
+  "Wer jeden Tag ein wenig tut, braucht selten viel auf einmal.",
+  "Deine Gewohnheiten sind die Stimmen, mit denen du f\xFCr deine Zukunft w\xE4hlst.",
+  "M\xFCdigkeit ist manchmal ein Signal und manchmal eine Ausrede. Lerne, beide zu unterscheiden.",
+  "Kraft im Alter beginnt mit der Kniebeuge von heute.",
+  "Nicht jeder Tag muss ein Fortschritt sein. Manche Tage d\xFCrfen einfach ein Halten sein.",
+  "Wasser trinken ist die unscheinbarste aller guten Entscheidungen.",
+  "Du musst nicht motiviert sein, um anzufangen. Meist kommt die Motivation erst beim Tun.",
+  "Ein ruhiger Abend ist der erste Teil eines guten Morgens.",
+  "Gesundheit f\xFChlt sich selten spektakul\xE4r an. Meist f\xFChlt sie sich nach nichts an \u2013 und das ist das Geschenk.",
+  "Wer seinen Puls kennt, h\xF6rt seinem Herzen besser zu.",
+  "Iss so, dass du dich nach dem Essen besser f\xFChlst als davor.",
+  "Die Treppe ist ein Trainingsger\xE4t, das in fast jedem Haus steht.",
+  "Pausen sind kein Gegenteil von Leistung. Sie sind ihr Bauplan.",
+  "Ein kleiner Schritt, den du h\xE4ltst, schl\xE4gt einen gro\xDFen, den du abbrichst.",
+  "Dein K\xF6rper ist kein Projekt mit Enddatum, sondern ein Zuhause auf Lebenszeit.",
+  "Messen ist gut. Verstehen ist besser. Handeln ist am besten.",
+  "Sonnenlicht am Morgen stellt die innere Uhr leiser und genauer als jeder Wecker.",
+  "Zucker gibt dir einen Moment. Ein gutes Fr\xFChst\xFCck gibt dir einen Vormittag.",
+  "Der beste Zeitpunkt f\xFCr Bewegung ist der, an dem du sie wirklich machst.",
+  "Atme langsamer, und die Welt wird ein wenig weniger laut.",
+  "Wer heute Muskeln aufbaut, spart morgen Arztbesuche.",
+  "Disziplin ist Selbstf\xFCrsorge mit langem Atem.",
+  "Nicht die eine Mahlzeit entscheidet, sondern die vielen kleinen dazwischen.",
+  "Erholung ist der Teil des Trainings, bei dem du nichts tust und trotzdem st\xE4rker wirst.",
+  "Ein voller Kalender ist kein Beweis f\xFCr ein volles Leben.",
+  "Gute Laune l\xE4sst sich nicht erzwingen, aber ein Spaziergang l\xE4dt sie ein.",
+  "Wer nie ins Schwitzen kommt, verpasst eine der ehrlichsten Formen der Freude.",
+  "Fortschritt ist leise. Er zeigt sich erst, wenn du zur\xFCckschaust.",
+  "Du bist nicht dein schlechtester Tag. Du bist der Durchschnitt deiner Wochen.",
+  "Ein Glas Wasser vor dem Kaffee ist ein kleines Versprechen an deinen K\xF6rper.",
+  "Bewegung ist das einzige Medikament, dessen Nebenwirkung gute Laune ist.",
+  "Langlebigkeit ist kein Ziel, das man erreicht, sondern ein Weg, den man jeden Tag geht.",
+  "Wenn du nur eine Sache \xE4nderst, dann \xE4ndere die, die du jeden Tag tust.",
+  "Dein Handy hat einen Ladestand. Du auch. Achte auf beide.",
+  "Gem\xFCse zuerst ist eine einfache Regel mit gro\xDFer Wirkung.",
+  "Die Komfortzone ist gem\xFCtlich, aber dort w\xE4chst wenig.",
+  "Ein gutes Training endet nicht im Studio, sondern im Bett.",
+  "Wer sich vergleicht, verliert oft den Blick f\xFCr den eigenen Weg.",
+  "Das Gewicht auf der Waage ist eine Zahl, kein Urteil.",
+  "Stress l\xE4sst sich selten vermeiden, aber die Erholung danach l\xE4sst sich planen.",
+  "Die Haltung, mit der du sitzt, ist die Haltung, mit der du alterst.",
+  "Ein Tag ohne Bildschirm am Abend ist ein Geschenk an deine Nacht.",
+  "Freundschaften sind ein Gesundheitsfaktor, der in keiner Tabelle steht.",
+  "Du musst nicht alles optimieren. Manche Dinge darfst du einfach genie\xDFen.",
+  "Wer langsam isst, h\xF6rt rechtzeitig, wann er satt ist.",
+  "Zwei Minuten Dehnen sind besser als zwanzig Minuten, die nie stattfinden.",
+  "Der K\xF6rper verzeiht viel, aber er vergisst nichts.",
+  "Gewohnheiten sind wie Zinsen: Klein angelegt, gro\xDF \xFCber die Jahre.",
+  "Am Ende z\xE4hlt nicht, wie alt du wirst, sondern wie lange du dich gut f\xFChlst.",
+  "Ein Plan ist hilfreich. Flexibilit\xE4t macht ihn haltbar.",
+  "Nach dem Essen zehn Minuten gehen \u2013 dein Blutzucker wird es dir danken.",
+  "Wer fr\xFCh ins Bett geht, hat morgens Zeit, die anderen fehlt.",
+  "Ein Nein zu etwas Unwichtigem ist ein Ja zu dir selbst.",
+  "Die Muskeln, die du heute trainierst, tragen dich in zwanzig Jahren die Treppe hinauf.",
+  "Gesund leben hei\xDFt nicht verzichten, sondern w\xE4hlen.",
+  "K\xE4lte, W\xE4rme, Hunger, Anstrengung \u2013 ein wenig Herausforderung h\xE4lt den K\xF6rper wach.",
+  "Was du misst, beachtest du. Was du beachtest, ver\xE4nderst du.",
+  "Die beste Investition hat keinen Kurs: Sie hei\xDFt Gesundheit.",
+  "Manchmal ist das st\xE4rkste Training ein Ruhetag.",
+  "Lachen ist Bewegung f\xFCr die Seele.",
+  "Wer sich Zeit f\xFCr die Gesundheit nimmt, muss sich sp\xE4ter keine Zeit f\xFCr die Krankheit nehmen.",
+  "Das Fr\xFChst\xFCck muss nicht gro\xDF sein. Es muss nur gut sein.",
+  "Ein fester Rhythmus gibt dem K\xF6rper Sicherheit.",
+  "Keine \xDCbung ist zu klein, um den Tag besser zu machen.",
+  "Dein Atem ist immer da. Nutze ihn, wenn alles andere zu viel wird.",
+  "Ein Ziel ohne Gewohnheit bleibt ein Wunsch.",
+  "Ersch\xF6pfung ist kein Abzeichen, das man stolz tr\xE4gt.",
+  "Frische Luft kostet nichts und wirkt doch wie ein Neustart.",
+  "Wenn es schwer wird, mach es kleiner \u2013 aber h\xF6r nicht auf.",
+  "Gute Ern\xE4hrung beginnt im Einkaufswagen, nicht am Teller.",
+  "Was heute anstrengend ist, wird morgen normal.",
+  "Wer seinem K\xF6rper zuh\xF6rt, muss ihn seltener anschreien.",
+  "Das Gl\xFCck liegt oft in Routinen, die niemand bemerkt.",
+  "Ein Abendspaziergang sortiert die Gedanken des Tages.",
+  "Gesundheit ist ein Mannschaftssport: Umgib dich mit Menschen, die mitspielen.",
+  "Eiwei\xDF ist kein Trend, sondern ein Baustoff.",
+  "Wer sich bewegt, bleibt beweglich \u2013 im K\xF6rper und im Kopf.",
+  "Nicht die Motivation tr\xE4gt dich durch das Jahr, sondern die Struktur.",
+  "Der Morgen geh\xF6rt dir, bevor die Welt ihn beansprucht.",
+  "Eine gute Nacht beginnt mit einem dunklen, k\xFChlen Zimmer.",
+  "Wer sich selbst freundlich behandelt, h\xE4lt l\xE4nger durch.",
+  "R\xFCckschl\xE4ge geh\xF6ren zum Weg. Sie sind kein Grund, ihn zu verlassen.",
+  "Jede Wiederholung ist eine Stimme f\xFCr die Person, die du werden willst.",
+  "Der K\xF6rper braucht Belastung, um stark zu werden, und Ruhe, um es zu bleiben.",
+  "Ein L\xE4cheln am Morgen ist das leichteste Training des Tages.",
+  "Achtsam essen hei\xDFt, beim Essen auch wirklich zu essen.",
+  "Gehen ist die untersch\xE4tzteste Form der Fitness.",
+  "Gesundheit ist keine Frage des Wissens, sondern des Tuns.",
+  "Der erste Schritt muss nicht weit sein, nur in die richtige Richtung.",
+  "Wer nachts gut schl\xE4ft, trifft tags\xFCber bessere Entscheidungen.",
+  "Kleine Siege verdienen es, gefeiert zu werden.",
+  "Dein K\xF6rper ist das einzige Ger\xE4t, das mit der Nutzung besser wird.",
+  "Ern\xE4hrung ist Information f\xFCr jede Zelle.",
+  "Stille ist kein leerer Raum, sondern ein Ort der Erholung.",
+  "Je \xE4lter du wirst, desto wichtiger wird Kraft.",
+  "Konsequenz schl\xE4gt Intensit\xE4t \u2013 fast immer.",
+  "Einmal tief durchatmen ist die k\xFCrzeste Pause der Welt.",
+  "Wer seine Grenzen kennt, kann sie klug verschieben.",
+  "Ein gutes Gespr\xE4ch kann so erholsam sein wie eine Stunde Schlaf.",
+  "Was du regelm\xE4\xDFig isst, wirst du mit der Zeit.",
+  "Ausdauer beginnt im Kopf und endet in den Beinen.",
+  "Gesundheit ist das Verm\xF6gen, das man erst bemerkt, wenn es schwindet.",
+  "Bewegung ist ein Gespr\xE4ch zwischen dir und deinem K\xF6rper.",
+  "Die sch\xF6nste Medaille ist ein K\xF6rper, der dich ein Leben lang tr\xE4gt.",
+  "Ein Glas Wasser ist manchmal die Antwort auf das Hungergef\xFChl.",
+  "Wer immer erreichbar ist, ist f\xFCr sich selbst selten erreichbar.",
+  "Ein Training, das Freude macht, ist eines, das man wiederholt.",
+  "Der Weg zu besserer Gesundheit ist meist langweilig \u2013 und genau deshalb wirksam.",
+  "Erholung ist keine Belohnung, sondern ein Bestandteil.",
+  "Dein Herz schl\xE4gt rund hunderttausendmal am Tag. G\xF6nn ihm gute Bedingungen.",
+  "Wer sich Ziele aufschreibt, gibt ihnen eine Adresse.",
+  "Die Balance zu halten ist ein Training, das sich lohnt \u2013 auf einem Bein und im Leben.",
+  "Nichts ver\xE4ndert sich, bis du etwas ver\xE4nderst.",
+  "Eine Stunde fr\xFCher schlafen kann mehr bewirken als jedes Nahrungserg\xE4nzungsmittel.",
+  "Das Leben ist zu kurz f\xFCr schlechtes Essen und zu lang f\xFCr ungesundes.",
+  "Achte auf das, was du jeden Tag tust, mehr als auf das, was du manchmal tust.",
+  "Wer sich bewegt, findet L\xF6sungen, die im Sitzen nicht einfallen.",
+  "Gesunde Gewohnheiten sind langweilig, bis sie dein Leben ver\xE4ndern.",
+  "Ein gesunder Darm ist ein ruhiger Mitbewohner.",
+  "Der Schwei\xDF von heute ist die Leichtigkeit von morgen.",
+  "Ein Tag mit Bewegung ist selten ein verlorener Tag.",
+  "Wer immer nur funktioniert, vergisst zu leben.",
+  "Dein K\xF6rper erz\xE4hlt deine Geschichte. Schreib ein gutes Kapitel.",
+  "Pflanzen auf dem Teller sind Vielfalt f\xFCr den Darm.",
+  "Der Abend entscheidet oft, wie gut der n\xE4chste Tag beginnt.",
+  "Wer die eigene Energie kennt, plant den Tag um sie herum.",
+  "Ein bewusster Atemzug kann eine Reaktion in eine Entscheidung verwandeln.",
+  "Fitness ist keine Form, sondern eine F\xE4higkeit.",
+  "Es gibt kein schlechtes Wetter f\xFCr einen Spaziergang, nur die falsche Jacke.",
+  "Wer regelm\xE4\xDFig schwer hebt, tr\xE4gt das Leben leichter.",
+  "Hunger und Appetit sind zwei verschiedene G\xE4ste. Lerne sie zu unterscheiden.",
+  "Ein kurzer Mittagsschlaf ist kein Zeichen von Schw\xE4che.",
+  "Die wichtigsten Werte stehen nicht im Labor, sondern im Alltag.",
+  "Jeder Tag ist eine neue Chance, es ein bisschen besser zu machen.",
+  "Wer sich Ruhe g\xF6nnt, g\xF6nnt sich Zukunft.",
+  "Die Zukunft deines K\xF6rpers wird heute gebaut.",
+  "Fortschritt braucht Geduld. Geduld braucht Vertrauen.",
+  "Ein Ruhepuls, der sinkt, ist ein leises Lob.",
+  "Natur ist das \xE4lteste Erholungsprogramm der Welt.",
+  "Die Kunst liegt nicht im Anfangen, sondern im Weitermachen.",
+  "Wer barfu\xDF geht, sp\xFCrt den Boden und sich selbst.",
+  "Kein Supplement ersetzt einen guten Schlaf.",
+  "Dein Alltag ist dein wichtigstes Trainingsprogramm.",
+  "Wer fr\xFCh lernt, Pausen zu machen, braucht sp\xE4ter keine Zwangspause.",
+  "Die Gesundheit von morgen h\xE4ngt an den Entscheidungen von heute Abend.",
+  "Langsam ist auch eine Geschwindigkeit.",
+  "Vielfalt auf dem Teller ist Vielfalt im K\xF6rper.",
+  "Die st\xE4rkste Gewohnheit ist die, die du ohne Nachdenken ausf\xFChrst.",
+  "Ein ehrlicher Blick in das Tagebuch sagt mehr als hundert gute Vors\xE4tze.",
+  "Wer sich fordert, w\xE4chst. Wer sich \xFCberfordert, bricht.",
+  "Freude an der Bewegung ist der beste Trainer.",
+  "Eine aufrechte Haltung ver\xE4ndert auch die innere Haltung.",
+  "Weniger Bildschirm, mehr Himmel.",
+  "Kraft ist das Fundament jeder anderen F\xE4higkeit.",
+  "Das Leben belohnt die, die dranbleiben.",
+  "Mach es dir leicht, das Richtige zu tun, und schwer, das Falsche zu tun.",
+  "Ein Tag beginnt am Vorabend.",
+  "Wer gut f\xFCr sich sorgt, kann besser f\xFCr andere da sein.",
+  "Eine Gewohnheit zu \xE4ndern dauert l\xE4nger als eine Woche, aber k\xFCrzer als ein Leben.",
+  "Ein Kilometer zu Fu\xDF ist ein Kilometer f\xFCr dein Herz.",
+  "Wasser, Licht, Bewegung, Schlaf \u2013 die einfachsten Dinge sind oft die wichtigsten.",
+  "Die Zahl auf dem Ger\xE4t ist ein Hinweis, kein Befehl.",
+  "Leichtigkeit entsteht, wenn man Schweres oft genug getragen hat.",
+  "Wer sich vornimmt, alles zu \xE4ndern, \xE4ndert oft nichts. Fang mit einem an.",
+  "Ein guter Tag ist eine Sammlung kleiner guter Entscheidungen.",
+  "Die Gesundheit wartet nicht auf den Montag.",
+  "Das Gehirn liebt Bewegung mindestens so sehr wie die Muskeln.",
+  "Gesund alt werden ist Teamarbeit zwischen dir von heute und dir von morgen.",
+  "Wer sich selbst vertraut, braucht weniger Best\xE4tigung von au\xDFen.",
+  "Ein Teller voller Farben ist ein Teller voller N\xE4hrstoffe.",
+  "Kaffee weckt, aber Schlaf erholt.",
+  "Ein Ruhetag ohne schlechtes Gewissen ist ein gut genutzter Tag.",
+  "Bewegung im Alltag summiert sich leise zu gro\xDFer Wirkung.",
+  "Je einfacher der Plan, desto eher wird er umgesetzt.",
+  "Dein K\xF6rper ist schlauer als jede App. Die App hilft dir nur, ihn zu verstehen.",
+  "Zeit in der Natur ist keine verlorene Zeit.",
+  "Wer Fehler zul\xE4sst, lernt schneller.",
+  "Das Beste an einer guten Gewohnheit ist, dass sie irgendwann von selbst l\xE4uft.",
+  "Gelassenheit ist trainierbar.",
+  "Ein stabiler Rumpf tr\xE4gt dich durch jede Bewegung.",
+  "Manchmal ist der kl\xFCgste Satz: F\xFCr heute reicht es.",
+  "Wer sich Zeit zum Kochen nimmt, nimmt sich Zeit f\xFCr sich.",
+  "Die Waage misst das Gewicht, nicht den Wert.",
+  "Ein Abend ohne Alkohol ist ein Morgen mit klarem Kopf.",
+  "Gute Vors\xE4tze verlieren gegen gute Systeme.",
+  "Je \xE4lter du wirst, desto wertvoller wird jede Stunde Bewegung.",
+  "Wer seinen Rhythmus findet, muss nicht st\xE4ndig gegen sich ank\xE4mpfen.",
+  "Dankbarkeit ist ein leiser Gegenspieler von Stress.",
+  "Ein Muskel w\xE4chst nicht beim Training, sondern danach.",
+  "Wer gesund isst, muss nicht perfekt essen.",
+  "Der K\xF6rper liebt Wiederholung, der Geist liebt Abwechslung. Gib beiden, was sie brauchen.",
+  "Ein ruhiger Puls ist ein Zeichen von St\xE4rke.",
+  "Achte darauf, womit du deinen Kopf f\xFCtterst, genauso wie deinen Magen.",
+  "Ein Tag ohne Plan ist kein schlechter Tag, solange er ein bewusster ist.",
+  "Wer Treppen steigt, steigt im Leben selten ab.",
+  "Wer gut schl\xE4ft, braucht weniger Willenskraft.",
+  "Das Ziel ist nicht, mehr zu tun, sondern das Richtige.",
+  "Ein Spaziergang mit einem Freund ist doppelte Gesundheit.",
+  "Dein K\xF6rper h\xF6rt jedes Wort, das du \xFCber ihn sagst.",
+  "Wer heute die Hantel hebt, hebt morgen die Enkel.",
+  "Nicht jede M\xFCdigkeit braucht Kaffee. Manche braucht Ruhe.",
+  "Ein kleiner Fortschritt ist immer noch ein Fortschritt.",
+  "Die beste Ern\xE4hrung ist die, die du langfristig durchh\xE4ltst.",
+  "Wer sich bewegt, ver\xE4ndert seine Stimmung, bevor er es merkt.",
+  "Ein ruhiger Geist ist ein guter Ratgeber.",
+  "Ein gesunder Lebensstil ist kein Sprint, sondern eine Wanderung.",
+  "Plane deine Erholung so ernsthaft wie dein Training.",
+  "Wer Pausen ignoriert, bekommt sie irgendwann verordnet.",
+  "Ein Ziel, das dich l\xE4cheln l\xE4sst, ist ein Ziel, das du erreichst.",
+  "Du kannst nicht alles kontrollieren, aber deine n\xE4chste Mahlzeit schon.",
+  "Ein gutes Gef\xFChl nach dem Training ist der ehrlichste Beweis.",
+  "Gesundheit beginnt nicht im Wartezimmer, sondern im Wohnzimmer.",
+  "Wer seine Werte kennt, kann seine Entscheidungen leichter treffen.",
+  "Ein langsamer Atem beruhigt ein schnelles Herz.",
+  "Die Wiederholung macht den Meister \u2013 auch beim Ausruhen.",
+  "Bewegung ist Lebensfreude in Aktion.",
+  "Wer morgens Wasser trinkt, beginnt den Tag mit einem Ja.",
+  "Gute Gewohnheiten sind Geschenke an dein zuk\xFCnftiges Ich.",
+  "Der Weg ist leichter, wenn du nicht alleine gehst.",
+  "Wer im Kleinen achtsam ist, wird es auch im Gro\xDFen.",
+  "Ein ausgeschlafener Mensch ist ein freundlicherer Mensch.",
+  "Ein gutes Leben hat Platz f\xFCr Anstrengung und f\xFCr Faulheit.",
+  "Deine Gesundheit ist die Summe deiner Tage.",
+  "Bewegung ist das \xD6l, das die Gelenke geschmeidig h\xE4lt.",
+  "Was dich heute fordert, macht dich morgen frei.",
+  "Wer sich Zeit l\xE4sst, kommt oft weiter.",
+  "Ein Teller mit Eiwei\xDF ist ein Teller, der satt macht.",
+  "Wer achtsam trainiert, trainiert lange.",
+  "Die Ruhe vor dem Schlafen ist so wichtig wie der Schlaf selbst.",
+  "Ein L\xE4cheln kostet nichts, aber es ver\xE4ndert die Stimmung im Raum.",
+  "Wer t\xE4glich \xFCbt, braucht keinen perfekten Tag.",
+  "Fit sein hei\xDFt, den Alltag mit Leichtigkeit zu bew\xE4ltigen.",
+  "Ein guter Lauf beginnt mit einem langsamen ersten Kilometer.",
+  "Dein Wohlbefinden ist kein Zufall.",
+  "Wer sich um seinen Schlaf k\xFCmmert, k\xFCmmert sich um seine Zukunft.",
+  "Gesunde Entscheidungen f\xFChlen sich am Abend gut an.",
+  "Ein gesundes Leben ist ein Leben mit Pausen.",
+  "Der K\xF6rper ist ein Garten. Was du pflegst, w\xE4chst.",
+  "Wer sich selbst ernst nimmt, nimmt auch seine Grenzen ernst.",
+  "Ein Glas Wasser mehr ist fast nie ein Fehler.",
+  "Wer anf\xE4ngt, hat schon einen gro\xDFen Teil geschafft.",
+  "Die besten Ideen kommen oft beim Gehen.",
+  "Wer sich bewegt, bleibt neugierig auf das Leben.",
+  "Ein Tag voller Bewegung macht die Nacht tiefer.",
+  "Deine Zukunft beginnt mit deiner n\xE4chsten Gewohnheit.",
+  "Ein langer Weg wird k\xFCrzer, wenn man ihn gern geht.",
+  "Wer seinen K\xF6rper ehrt, ehrt sein Leben.",
+  "Ein gesunder Morgen braucht keinen Bildschirm.",
+  "Wer sich Pausen g\xF6nnt, bleibt l\xE4nger leistungsf\xE4hig.",
+  "Ein bewusster Bissen ist ein genussvoller Bissen.",
+  "St\xE4rke zeigt sich nicht im Gewicht auf der Stange, sondern im Durchhalten.",
+  "Wer Freude an kleinen Fortschritten hat, bleibt dran.",
+  "Ruhe ist keine verlorene Zeit, sondern gewonnene Kraft.",
+  "Dein K\xF6rper ist dein Begleiter, nicht dein Gegner.",
+  "Wer zu viel will, verliert schnell die Freude.",
+  "Ein Spaziergang nach einem schwierigen Gespr\xE4ch ordnet den Kopf.",
+  "Wer genug schl\xE4ft, isst bewusster.",
+  "Kleine Rituale geben gro\xDFen Halt.",
+  "Ein gesunder Lebensstil ist die Summe vieler kleiner Ja.",
+  "Wer sich selbst motiviert, braucht keinen Applaus.",
+  "Ein ehrliches Gef\xFChl ist mehr wert als eine perfekte Zahl.",
+  "Wer sich bewegt, bewegt auch etwas in sich.",
+  "Ein ruhiger Morgen ist der beste Start in einen vollen Tag.",
+  "Wer achtsam lebt, lebt bewusster.",
+  "Kraft und Ausdauer sind Geschwister, die sich erg\xE4nzen.",
+  "Wer neugierig bleibt, bleibt jung.",
+  "Ein gesunder K\xF6rper braucht einen ruhigen Geist.",
+  "Wer sich Ziele setzt, gibt seinem Tag eine Richtung.",
+  "Eine Pause im richtigen Moment rettet den ganzen Tag.",
+  "Wer t\xE4glich lernt, bleibt geistig fit.",
+  "Ein L\xE4cheln am Spiegel ist ein guter Start.",
+  "Wer sich bewusst ern\xE4hrt, isst mit Genuss und nicht mit Schuld.",
+  "Bewegung ist Freiheit, die man sp\xFCrt.",
+  "Wer sich Zeit f\xFCr Freunde nimmt, gewinnt Lebenszeit.",
+  "Ein langsamer Tag kann ein sehr guter Tag sein.",
+  "Wer regelm\xE4\xDFig an die frische Luft geht, schl\xE4ft besser.",
+  "Dein K\xF6rper verdient Respekt, nicht Perfektion.",
+  "Wer mit Freude trainiert, trainiert l\xE4nger.",
+  "Ein gesunder Abend endet mit einem guten Buch statt einem Bildschirm.",
+  "Wer gut atmet, denkt klarer.",
+  "Die besten Gewohnheiten sind die, die zu deinem Leben passen.",
+  "Wer sich selbst kennt, braucht weniger Regeln.",
+  "Ein Tag mit Sonnenlicht ist ein Tag mit besserer Laune.",
+  "Wer Belastung und Erholung im Gleichgewicht h\xE4lt, bleibt gesund.",
+  "Ein bewusster Moment ist ein geschenkter Moment.",
+  "Wer sich bewegt, rostet nicht.",
+  "Ein gutes Fr\xFChst\xFCck ist ein Versprechen an den Tag.",
+  "Wer achtsam isst, braucht keine Di\xE4t.",
+  "Eine kleine Ver\xE4nderung heute ist eine gro\xDFe in einem Jahr.",
+  "Wer dranbleibt, sieht irgendwann den Unterschied.",
+  "Ein ruhiger Geist findet leichter in den Schlaf.",
+  "Wer gesund lebt, lebt nicht verbissen, sondern bewusst.",
+  "Ein Training ist erst dann vorbei, wenn du dich erholt hast.",
+  "Wer sich Zeit f\xFCr Bewegung nimmt, gewinnt Zeit im Leben.",
+  "Ein gesunder Lebensstil ist eine Haltung, keine Liste.",
+  "Wer Grenzen respektiert, kann sie mit der Zeit erweitern.",
+  "Eine gute Nacht macht viele Sorgen kleiner.",
+  "Wer sich selbst lobt, bleibt motiviert.",
+  "Ein Spaziergang im Regen ist auch ein Spaziergang.",
+  "Wer achtsam lebt, bemerkt die kleinen Wunder des Alltags.",
+  "Ein Tag ohne Hektik ist ein Tag mit mehr Leben.",
+  "Wer sich bewegt, sp\xFCrt, dass er lebt.",
+  "Ein gesunder Rhythmus ist der Takt eines guten Lebens.",
+  "Wer regelm\xE4\xDFig trainiert, braucht keinen Neuanfang.",
+  "Ein gutes Gef\xFChl beginnt mit einer guten Entscheidung.",
+  "Wer sich Ruhe g\xF6nnt, findet Kraft.",
+  "Ein bewusster Tag ist ein gelebter Tag.",
+  "Wer heute etwas f\xFCr sich tut, muss morgen weniger reparieren.",
+  "Ein gesunder Geist wohnt gern in einem bewegten K\xF6rper.",
+  "Wer Geduld mit sich hat, kommt weiter als wer sich antreibt.",
+  "Ein L\xE4cheln ist die k\xFCrzeste Verbindung zwischen zwei Menschen.",
+  "Wer achtsam trainiert, verletzt sich seltener.",
+  "Ein Abend in Ruhe ist ein Abend f\xFCr die Gesundheit.",
+  "Wer sich selbst nicht verliert, findet seinen Weg.",
+  "Eine gute Gewohnheit braucht einen festen Platz im Tag.",
+  "Wer das Wesentliche kennt, muss nicht alles machen.",
+  "Ein ausgeglichener Tag hat Zeit f\xFCr Arbeit, Bewegung und Ruhe.",
+  "Wer t\xE4glich ein wenig geht, geht weit.",
+  "Ein ruhiges Herz ist ein starkes Herz.",
+  "Wer sich bewegt, bleibt im Fluss.",
+  "Ein gutes Leben ist kein Zufall, sondern eine Folge vieler Entscheidungen.",
+  "Wer sich selbst achtet, achtet auf sich.",
+  "Ein gesunder Tag beginnt mit einem ersten bewussten Atemzug.",
+  "Wer heute aufsteht und sich bewegt, hat schon gewonnen.",
+  "Ein kleiner Schritt ist der Anfang jeder gro\xDFen Ver\xE4nderung.",
+  "Wer sich Zeit f\xFCr sich nimmt, hat mehr Zeit f\xFCr alles andere.",
+  "Ein gesunder K\xF6rper ist der beste Ort zum Leben.",
+  "Wer achtsam bleibt, bleibt gesund.",
+  "Ein ruhiger Abend ist der Anfang einer erholsamen Nacht.",
+  "Wer sich selbst treu bleibt, bleibt auch seinen Gewohnheiten treu.",
+  "Ein Tag mit Bewegung ist ein Tag mit Energie.",
+  "Wer nicht aufgibt, kommt irgendwann an.",
+  "Ein bewusstes Leben ist ein gesundes Leben.",
+  "Wer gut f\xFCr sich sorgt, hat mehr vom Leben.",
+  "Ein gesunder Lebensstil ist das sch\xF6nste Geschenk an dich selbst.",
+  "Wer sich bewegt, bleibt lebendig.",
+  "Ein ruhiger Moment am Tag ist ein Anker f\xFCr die Seele.",
+  "Wer heute beginnt, ist morgen schon einen Tag weiter.",
+  "Ein gesundes Leben braucht keine Perfektion, sondern Best\xE4ndigkeit.",
+  "Wer sich selbst zuh\xF6rt, h\xF6rt, was er braucht.",
+  "Ein guter Tag endet mit Dankbarkeit.",
+  "Langlebigkeit entsteht nicht in einem Moment, sondern in vielen gew\xF6hnlichen Tagen.",
+  "Ein Muskelkater erinnert dich daran, dass sich etwas getan hat.",
+  "Die Jahre z\xE4hlen weniger als das, was du in ihnen bewegst.",
+  "Hinfallen ist erlaubt. Liegenbleiben ist eine Entscheidung.",
+  "Dein Teller ist eine t\xE4gliche Abstimmung \xFCber deine Gesundheit.",
+  "Gute Laune ist oft nur zwanzig Minuten Bewegung entfernt.",
+  "Ballaststoffe sind das Futter f\xFCr die Helfer in deinem Darm.",
+  "Morgens die Vorh\xE4nge auf, abends das Licht ged\xE4mpft \u2013 so einfach kann Schlafhygiene sein.",
+  "Beweglichkeit verliert man schleichend und gewinnt man geduldig zur\xFCck.",
+  "Das Handy im Nebenzimmer ist der beste Schlafberater.",
+  "Erfolg im Training riecht nach Schwei\xDF, nicht nach Ausreden.",
+  "Ein Puls, der nach der Belastung schnell sinkt, erz\xE4hlt von einem fitten Herzen.",
+  "Es ist nie zu sp\xE4t, st\xE4rker zu werden.",
+  "Hunger nach Bewegung ist ein Hunger, den man ruhig stillen darf.",
+  "Gemeinsam essen n\xE4hrt mehr als nur den K\xF6rper.",
+  "Ein Ziel, das du teilst, ist ein Ziel, das dich tr\xE4gt.",
+  "Die Treppe nimmt dir niemand \xFCbel, den Aufzug manchmal dein K\xF6rper.",
+  "Kalt duschen ist kein Muss, aber ein guter Beweis, dass du mehr kannst, als du denkst.",
+  "Heute ist der j\xFCngste Tag deines restlichen Lebens. Nutze ihn.",
+  "Wenn der Kopf voll ist, hilft es, die F\xFC\xDFe zu bewegen.",
+  "Ein langes Leben ist sch\xF6n. Ein langes gesundes Leben ist das eigentliche Ziel."
+];
+
+// src/domain/dailyThought.ts
+var EPOCH_MS = Date.UTC(2026, 11, 12);
+var DAY_MS4 = 864e5;
+var DAILY_THOUGHT_PREFIX = "Gedanke des Tages: ";
+var DAILY_THOUGHT_CATEGORY = "other";
+function mulberry32(seed) {
+  let a2 = seed >>> 0;
+  return () => {
+    a2 = a2 + 1831565813 >>> 0;
+    let t = a2;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+var orderCache = /* @__PURE__ */ new Map();
+function roundOrder(round19, count2 = DAILY_THOUGHTS.length) {
+  const key = round19 * 1e5 + count2;
+  const hit2 = orderCache.get(key);
+  if (hit2) return hit2;
+  const order = Array.from({ length: count2 }, (_, i) => i);
+  const rnd = mulberry32(24301 + round19 * 7919);
+  for (let i = count2 - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    const tmp = order[i] ?? i;
+    order[i] = order[j] ?? j;
+    order[j] = tmp;
+  }
+  orderCache.set(key, order);
+  return order;
+}
+function dayNumber7(isoDate) {
+  const [y = 1970, m = 1, d = 1] = isoDate.split("-").map(Number);
+  return Math.floor((Date.UTC(y, (m || 1) - 1, d || 1) - EPOCH_MS) / DAY_MS4);
+}
+function thoughtIndexForDate(isoDate, count2 = DAILY_THOUGHTS.length) {
+  const n3 = dayNumber7(isoDate);
+  const round19 = Math.floor(n3 / count2);
+  const pos = n3 - round19 * count2;
+  return roundOrder(round19, count2)[pos] ?? 0;
+}
+function thoughtForDate(isoDate) {
+  return DAILY_THOUGHTS[thoughtIndexForDate(isoDate)] ?? DAILY_THOUGHTS[0] ?? "";
+}
+function thoughtNoteText(thought) {
+  return `${DAILY_THOUGHT_PREFIX}${thought}`;
+}
+function isThoughtSaved(notes, isoDate, thought) {
+  const text3 = thoughtNoteText(thought);
+  return notes.some((n3) => n3.date === isoDate && n3.text.trim() === text3);
+}
+
 // src/domain/chestStrap.ts
 var chestStrap_exports = {};
 __export(chestStrap_exports, {
@@ -67149,6 +67604,7 @@ __export(supplementCompare_exports, {
   MAX_COMPARE: () => MAX_COMPARE,
   compareSupplements: () => compareSupplements,
   matchesSupplement: () => matchesSupplement,
+  scaledForCompare: () => scaledForCompare,
   toggleCompare: () => toggleCompare
 });
 var MAX_COMPARE = 5;
@@ -67201,6 +67657,14 @@ function compareSupplements(supplements, catalog, onlyShared = false) {
     group.rows.push({ def, values, highest, shared });
   }
   return groups.filter((g2) => g2.rows.length > 0);
+}
+function scaledForCompare(s, amount) {
+  const serving = s.servingAmount > 0 ? s.servingAmount : 1;
+  if (amount === null || !Number.isFinite(amount) || amount <= 0 || amount === serving) return s;
+  const factor = amount / serving;
+  const values = {};
+  for (const [k, v] of Object.entries(s.values)) values[k] = Math.round(v * factor * 1e3) / 1e3;
+  return { ...s, servingAmount: amount, dailyDose: false, values };
 }
 
 // src/domain/vitalsEstimate.ts
@@ -73017,6 +73481,7 @@ __export(workoutAnalysis_exports, {
   formatMinSec: () => mmss,
   parseCoachText: () => parseCoachText,
   setTotalReps: () => setTotalReps,
+  soreGroupsOf: () => soreGroupsOf,
   statusOf: () => statusOf
 });
 var SWITCH_WARN_FACTOR = 1.25;
@@ -73113,6 +73578,42 @@ function fingerprintOf(parts2) {
   }
   return (h >>> 0).toString(36);
 }
+var relevantSore = (r2) => r2.kind !== "doms" || r2.value >= SORENESS_RULES.reduce;
+var DAY_MS5 = 864e5;
+var daysBetween8 = (a2, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a2}T00:00:00Z`)) / DAY_MS5);
+function soreGroupsOf(soreness, groups) {
+  if (!soreness) return [];
+  const entries = soreness.entries.filter((e) => e.regions.length > 0).filter((e) => {
+    const d = daysBetween8(e.date, soreness.today);
+    return d >= 0 && d <= 7;
+  }).sort((a2, b) => b.date.localeCompare(a2.date));
+  const todayEntry = entries.find((e) => e.date === soreness.today);
+  const use = todayEntry ? [todayEntry] : entries;
+  const out = [];
+  for (const g2 of groups) {
+    const def = MUSCLE_GROUPS.find((m) => m.id === g2.id);
+    if (!def) continue;
+    const regionIds = new Set(
+      def.parts.map((p) => regionOfPart(p)?.id).filter((x) => !!x)
+    );
+    for (const e of use) {
+      const hits = e.regions.filter((r2) => regionIds.has(r2.region) && relevantSore(r2));
+      if (hits.length) {
+        out.push({
+          id: g2.id,
+          label: g2.label,
+          status: todayEntry ? "current" : "ask",
+          date: e.date,
+          regions: hits
+        });
+        break;
+      }
+    }
+  }
+  return out;
+}
+var shortDate2 = (iso3) => `${iso3.slice(8, 10)}.${iso3.slice(5, 7)}.`;
+var soreText = (r2) => `${SORENESS_KIND_LABELS[r2.kind]} ${r2.value}${r2.side ? ` ${SORENESS_SIDE_LABELS[r2.side]}` : ""}`;
 function analyzeWorkout(input) {
   const { workout: w, log } = input;
   const focus = input.focus ?? NO_FOCUS;
@@ -73297,6 +73798,7 @@ function analyzeWorkout(input) {
     exercises: performances,
     muscles,
     week,
+    sore: soreGroupsOf(input.context?.soreness ?? null, week),
     context: input.context ?? {},
     perceivedExertion: w.perceivedExertion,
     fazit: [],
@@ -73318,7 +73820,14 @@ function analyzeWorkout(input) {
       ]),
       w.exercises.map((e) => [e.restSeconds, e.timing]),
       hrPoints2.length,
-      w.perceivedExertion
+      w.perceivedExertion,
+      // Muskelkater/Schmerz ändert Fazit und Empfehlung (1.0.357)
+      soreGroupsOf(input.context?.soreness ?? null, week).map((g2) => [
+        g2.id,
+        g2.status,
+        g2.date,
+        g2.regions.map((r2) => [r2.kind, r2.value])
+      ])
     ])
   };
   analysis.fazit = fazitOf(analysis);
@@ -73384,14 +73893,30 @@ function fazitOf(a2) {
         text: `Gleichm\xE4\xDFige Erholung in den Pausen (\xD8 \u2212${Math.round(avg3(recov))} /min in 60 s).`
       });
   }
+  const soreIds = new Set(a2.sore.map((g2) => g2.id));
   const behind = a2.week.filter(
-    (g2) => g2.sets < g2.target * 0.5 && a2.muscles.some((m) => m.id === g2.id)
+    (g2) => g2.sets < g2.target * 0.5 && a2.muscles.some((m) => m.id === g2.id) && !soreIds.has(g2.id)
   );
   if (behind.length)
     out.push({
       tone: "info",
       text: `Wochenziel noch offen: ${behind.map((g2) => `${g2.label} ${String(g2.sets).replace(".", ",")}/${g2.target}`).join(", ")} S\xE4tze.`
     });
+  for (const g2 of a2.sore) {
+    const what = g2.regions.map(soreText).join(", ");
+    const wk = a2.week.find((x) => x.id === g2.id);
+    const open = wk && wk.sets < wk.target * 0.5;
+    if (g2.status === "current")
+      out.push({
+        tone: "warn",
+        text: `${g2.label}: heute ${what} eingetragen \u2013 vorerst weniger Volumen f\xFCr diese Region${open ? ", das offene Wochenziel darf warten" : ""}.`
+      });
+    else
+      out.push({
+        tone: "info",
+        text: `${g2.label}: am ${shortDate2(g2.date)} ${what} dokumentiert. Hast du dort noch Beschwerden? Dann ist weniger Volumen sinnvoll${open ? " \u2013 das erkl\xE4rt auch das offene Wochenziel" : ""}. Bitte heute unter Recovery eintragen.`
+      });
+  }
   const meal = a2.context.meal;
   if (meal && meal.minutesBefore > 240)
     out.push({
@@ -73429,8 +73954,19 @@ function coachText(a2) {
     );
   if (best && (best.e1rmDeltaPct ?? 0) <= 0)
     tips2.push(`bei ${best.name} die Wiederholungen zuerst am oberen Ende der Spanne festigen`);
-  if (a2.week.some((g2) => g2.sets < g2.target * 0.5))
+  const soreIds = new Set(a2.sore.map((g2) => g2.id));
+  if (a2.week.some((g2) => g2.sets < g2.target * 0.5 && !soreIds.has(g2.id)))
     tips2.push("die offenen Muskelgruppen in der n\xE4chsten Einheit der Woche priorisieren");
+  const current2 = a2.sore.filter((g2) => g2.status === "current");
+  const ask = a2.sore.filter((g2) => g2.status === "ask");
+  if (current2.length)
+    tips2.push(
+      `${current2.map((g2) => g2.label).join(", ")} wegen Muskelkater bzw. Schmerz vorerst mit weniger Volumen trainieren \u2013 das Wochenziel darf warten`
+    );
+  if (ask.length)
+    tips2.push(
+      `vorher kl\xE4ren, ob ${ask.map((g2) => `${g2.label} (am ${shortDate2(g2.date)} eingetragen)`).join(", ")} noch Beschwerden machen \u2013 dann dort weniger Volumen statt Aufholen`
+    );
   if (tips2.length) parts2.push(`F\xFCr die n\xE4chste Einheit: ${tips2.join(", ")}.`);
   return parts2.join(" ");
 }
@@ -73556,6 +74092,7 @@ export {
   cycle_exports as cycle,
   dailyAssociations,
   dailyNeed,
+  dailyThought_exports as dailyThought,
   dashboard_exports as dashboard,
   dashboardGroups,
   dashboardTile,

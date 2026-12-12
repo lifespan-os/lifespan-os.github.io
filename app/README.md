@@ -3743,6 +3743,20 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
+## Version 1.298.0 (12.12.2026): Gedanke des Tages, Bücherliste hinter ⓘ (wie PC 1.0.357)
+
+- Body & Longevity → Gewohnheiten & Lebensstil: „Gedanke des Tages“ (`bodyparity.js` `dailyThoughtHtml`, Rechnung
+  `src/domain/dailyThought.ts` über `D.dailyThought`). 365 eigene Denkanstöße (`dailyThoughtTexts.ts`), je Kalendertag
+  einer; Reihenfolge je Runde fest gemischt, Wiederholung erst nach allen – PC und Handy zeigen denselben.
+  Die Flamme aus dem Logo (`icons/flamme.png`) legt eine Notiz von heute an (Thema Sonstiges, Text
+  „Gedanke des Tages: …“, Aktion `bp-thought-save`); gespeichert = Flamme farbig.
+- Letztes Training (`lastworkout.js` `contextOf`): Muskelkater/Schmerz je Region der letzten 7 Tage geht als
+  `context.soreness` in `workoutAnalysis` (`soreGroupsOf`): heute eingetragen → weniger Volumen statt Wochenziel
+  aufholen; nur ältere Einträge → Fazit und iCoach fragen nach, ob die Beschwerden noch bestehen.
+- Supplementdatenbank → Vergleichen (`nutridb.js` `viewSuppCompare`): je Spalte „Vergleichen je [Menge] Einheit“
+  (`S.suppCmpAmt`, umgerechnet mit `D.supplementCompare.scaledForCompare`, nur für den Vergleich), „Mengen zurücksetzen“.
+- Ask iCoach.me (`icoach.js`): die lange Bücherliste steht hinter „ⓘ … Fragen aus … Büchern“ (wie PC).
+
 ## Version 1.297.0 (12.12.2026): Abgleich – der neueste Zeitstempel gewinnt (wie PC 1.0.356)
 
 - Grundsatz des Nutzers (12.12.2026 12:14): „Egal von welchem Gerät, der letzte aktuellere Zeitstempel gewinnt.“

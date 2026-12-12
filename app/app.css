@@ -4281,6 +4281,9 @@ button.wk-day { cursor: pointer; }
 .cmp-table .cmp-group th { padding-top: 12px; font-weight: 700; color: inherit; }
 .cmp-table td.num { white-space: nowrap; }
 .cmp-table td.is-high { font-weight: 800; }
+/* 1.298.0 – Vergleichsmenge je Supplement */
+.cmp-amt { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-top: 6px; font-weight: 400; }
+.cmp-amt input { width: 4.2em; min-height: 32px; padding: 2px 6px; text-align: right; }
 .cmp-table td.is-miss { color: var(--muted); }
 
 /* Checklisten, Vorschlag A „Tagesfokus“ (1.248.0) */
@@ -5205,3 +5208,15 @@ html[data-theme="dark"] .start-card .start-card__backfill { background: #02a5dd;
 .lw-hz-strip--cardio { background: #1e7a72; }
 .lw-hz-key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #5446b8; margin-right: 4px; vertical-align: -1px; }
 .lw-hz-key--cardio { background: #1e7a72; }
+
+/* 1.298.0 – Ask iCoach.me: Bücherliste hinter dem ⓘ */
+.faq-sources { margin: 0 0 8px; }
+.faq-sources > span { display: block; margin-top: 4px; color: var(--muted, #6b778a); }
+
+/* 1.298.0 – Gedanke des Tages unter Gewohnheiten & Lebensstil (wie PC) */
+.daily-thought { margin: 4px 0 12px; padding: 12px 14px; border-left: 4px solid var(--orange); border-radius: 6px; background: rgba(242, 138, 26, .1); }
+.daily-thought__text { margin: 0; font-size: 1.05rem; font-style: italic; line-height: 1.5; }
+.daily-thought__save { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin-left: 6px; padding: 2px; border: 0; border-radius: 50%; background: transparent; vertical-align: -8px; opacity: .45; filter: grayscale(.7); transition: opacity .15s, filter .15s, transform .15s; }
+.daily-thought__save:active { transform: scale(1.15); }
+.daily-thought__save.is-saved { opacity: 1; filter: none; }
+.daily-thought__save img { width: 100%; height: 100%; }

@@ -27,6 +27,7 @@ import * as CF from "./caffeinedata.js";
 import * as GLD from "./glucosedata.js";
 import * as SD from "./superdata.js";
 import { primeCoreHtml } from "./primecore.js";
+import * as SQ from "./stepequiv.js";
 
 let X = null; // { S, buildDb, rerender, today }
 
@@ -798,6 +799,23 @@ export function stepGoalBar(steps, goal, entryDate = null) {
     <div class="goal-bar goal-bar--energy" role="img" aria-label="${esc(`${F(p.steps)} von ${F(p.goal)} Schritten`)}"><span class="goal-bar__fill" style="width:${Math.min(100, p.percent)}%;background:${COLOR.training}"></span></div></div>`;
 }
 
+/**
+ * Overview, Alltagsbewegung (1.292.0, wie PC 1.0.351): zwei Ringe „Schritte“ und „Bewegung gesamt“
+ * (Schritt-Äquivalent aus Cardio); ohne Ziel und ohne Cardio der bisherige Balken.
+ */
+function neatStepsHtml(steps, stepGoal, data) {
+  const eq = SQ.equivOfEnergy(data.energyToday);
+  if (eq.total <= 0 && stepGoal === null) return stepGoalBar(steps, stepGoal, data.date);
+  let mode = "total";
+  try {
+    mode = SQ.goalModeOf(buildDb());
+  } catch {
+    mode = "total";
+  }
+  const s = D.stepEquivalent.movementSummary(steps, stepGoal, eq.total, mode);
+  return `${SQ.ringsHtml(s)}<p class="card__note"><button type="button" class="linkbtn steps-link" ${stepsEntryAttrs(data.date)}>Schritte eintragen und Rechnung ansehen</button></p>`;
+}
+
 function liveCards(data, week, widgets, isToday) {
   const dayMeta = isToday ? "Heute" : D.formatDate(data.date);
   const onDay = isToday ? "Heute" : "An diesem Tag";
@@ -967,7 +985,7 @@ function liveCards(data, week, widgets, isToday) {
     "Alltagsbewegung (NEAT)",
     dayMeta,
     neat
-      ? `<div class="neat-overview"><div>${stepGoalBar(neat.steps, stepGoal, data.date)}
+      ? `<div class="neat-overview"><div>${neatStepsHtml(neat.steps, stepGoal, data)}
           ${
             minutes.length
               ? `${keepNote(`Weitere Alltagsbewegung: ${dur(neat.totalMin)}`)}<ul class="neat-bars" aria-label="Minuten je Tätigkeit">${minutes

@@ -15005,6 +15005,55 @@ function sparkline(points2, width, height, pad14 = 3) {
   const area = `${line} L${lx} ${base} L${fx} ${base} Z`;
   return { line, area, last: { x: lx, y: ly } };
 }
+var CORE_LIMIT = 4;
+var DEFAULT_CORE_PATTERNS = [
+  /^körpergewicht$/i,
+  /^körperfettanteil$/i,
+  /^skelettmuskelmasse$/i,
+  /viszeralfett/i
+];
+function defaultCoreIds(metrics) {
+  const ids = [];
+  for (const re of DEFAULT_CORE_PATTERNS) {
+    const hit2 = metrics.find((m) => re.test(m.name.trim()) && !ids.includes(m.id));
+    if (hit2) ids.push(hit2.id);
+  }
+  return ids;
+}
+function parseCoreIds(json2) {
+  if (!json2) return null;
+  try {
+    const v = JSON.parse(json2);
+    if (!Array.isArray(v)) return null;
+    const ids = v.filter((x) => typeof x === "string");
+    return [...new Set(ids)].slice(0, CORE_LIMIT);
+  } catch {
+    return null;
+  }
+}
+function toggleCore(ids, id6) {
+  if (ids.includes(id6)) return ids.filter((x) => x !== id6);
+  return [...ids, id6].slice(-CORE_LIMIT);
+}
+function dashboardGroups(sections2, coreIds) {
+  const all = sections2.flatMap((s) => s.groups.flatMap((g2) => g2.metrics));
+  const core = coreIds.map((id6) => all.find((m) => m.id === id6)).filter((m) => m !== void 0);
+  const isCore = new Set(core.map((m) => m.id));
+  const groups = [];
+  for (const s of sections2) {
+    const split = s.category === "composition" && s.groups.length > 1;
+    const parts2 = split ? s.groups.map((g2) => ({
+      key: `${s.category}:${g2.label ?? ""}`,
+      label: g2.label === "Weitere" || !g2.label ? `${s.label} \u2013 weitere` : g2.label,
+      metrics: g2.metrics
+    })) : [{ key: s.category, label: s.label, metrics: s.groups.flatMap((g2) => g2.metrics) }];
+    for (const p of parts2) {
+      const metrics = p.metrics.filter((m) => !isCore.has(m.id));
+      if (metrics.length) groups.push({ ...p, metrics });
+    }
+  }
+  return { core, groups };
+}
 
 // src/domain/helpTexts.ts
 var ANS_INFO = `Messmethoden : RMSSD (Root Mean Square of Successive Differences):
@@ -62030,12 +62079,15 @@ __export(functionTests_exports, {
   FUNCTION_TEST_METRIC_ROWS: () => FUNCTION_TEST_METRIC_ROWS,
   SIT_REACH_NORMS: () => SIT_REACH_NORMS,
   SRT_CAVEAT: () => SRT_CAVEAT,
+  SRT_REFERENCE: () => SRT_REFERENCE,
+  SRT_REFERENCE_SOURCE: () => SRT_REFERENCE_SOURCE,
   SRT_SOURCE: () => SRT_SOURCE,
   SRT_URL: () => SRT_URL,
   STANCE_CAVEAT: () => STANCE_CAVEAT,
   STANCE_NORMS: () => STANCE_NORMS,
   STANCE_SOURCE: () => STANCE_SOURCE,
   STANCE_URL: () => STANCE_URL,
+  functionNormHint: () => functionNormHint,
   srtAssessment: () => srtAssessment,
   srtGroup: () => srtGroup,
   stanceAssessment: () => stanceAssessment,
@@ -62184,6 +62236,200 @@ var SRT_LEVEL = {
 function srtAssessment(score2) {
   const group = srtGroup(score2);
   return { group, ...SRT_LEVEL[group], text: SRT_TEXT[group] };
+}
+var SRT_REFERENCE = [
+  { ageMin: 16, ageMax: 21, male: [10, null], female: [10, null] },
+  { ageMin: 21, ageMax: 26, male: [10, null], female: [10, null] },
+  { ageMin: 26, ageMax: 31, male: [9.5, null], female: [10, null] },
+  { ageMin: 31, ageMax: 36, male: [9, null], female: [10, null] },
+  { ageMin: 36, ageMax: 41, male: [9, null], female: [10, null] },
+  { ageMin: 41, ageMax: 46, male: [8.5, null], female: [9.5, null] },
+  { ageMin: 46, ageMax: 51, male: [8.5, 10], female: [9, 10] },
+  { ageMin: 51, ageMax: 56, male: [8, 9.5], female: [8.5, 10] },
+  { ageMin: 56, ageMax: 61, male: [8, 9], female: [8, 9.5] },
+  { ageMin: 61, ageMax: 66, male: [8, 8.5], female: [7, 8.5] },
+  { ageMin: 66, ageMax: 71, male: [7.5, 8.5], female: [6, 8.5] },
+  { ageMin: 71, ageMax: 76, male: [6, 8], female: [3.5, 6.5] },
+  { ageMin: 76, ageMax: 81, male: [4, 6.5], female: [1.5, 3.5] },
+  { ageMin: 81, ageMax: 86, male: [3, 5.5], female: [1, 2.5] },
+  { ageMin: 86, ageMax: null, male: [0.5, 4], female: [0.5, 1.5] }
+];
+var SRT_REFERENCE_SOURCE = "Ara\xFAjo et al., Eur J Prev Cardiol 2020 (Referenzwerte aus 6.141 Erwachsenen, Quartile)";
+var SEX_LABEL = { male: "M\xE4nner", female: "Frauen" };
+var ageLabel = (min2, max) => max === null ? `${min2}+ Jahre` : `${min2}\u2013${max - 1} Jahre`;
+function pointAt(band2, percentile) {
+  const hit2 = band2?.points.find(([p]) => p === percentile);
+  return hit2 && Number.isFinite(hit2[1]) ? hit2[1] : null;
+}
+function hintText(h) {
+  const f = (v) => `${formatNumber(v, h.unit === "Punkte" && Number.isInteger(v) ? 0 : h.decimals)} ${h.unit}`;
+  const parts2 = [`Besser als 50 %: ab ${f(h.median)}`];
+  if (h.top10 !== null) parts2.push(`beste 10 %: ab ${f(h.top10)}`);
+  else if (h.top25 !== null) parts2.push(`oberstes Viertel: ab ${f(h.top25)}`);
+  return `${parts2.join(" \xB7 ")} (${h.group})`;
+}
+function functionNormHint(metricId, age, sex) {
+  if (age === null || sex === null || !Number.isFinite(age)) return null;
+  const finish2 = (h) => ({ ...h, text: hintText(h) });
+  if (metricId === LONGEVITY_METRICS.vo2max || metricId === FUNCTION_TEST_METRICS.sitReach) {
+    const table2 = metricId === LONGEVITY_METRICS.vo2max ? VO2MAX_NORMS : SIT_REACH_NORMS;
+    const band2 = bandFor(table2, sex, age);
+    const median7 = pointAt(band2, 50);
+    if (!band2 || median7 === null) return null;
+    const isVo2 = table2 === VO2MAX_NORMS;
+    return finish2({
+      median: median7,
+      top10: pointAt(band2, 90),
+      top25: null,
+      unit: isVo2 ? "ml/kg/min" : "cm",
+      decimals: 1,
+      group: `${bandLabel(band2)}, ${SEX_LABEL[sex]}`,
+      source: table2.source,
+      note: table2.caveat
+    });
+  }
+  if (metricId === FUNCTION_TEST_METRICS.srt) {
+    const row2 = SRT_REFERENCE.find((r2) => age >= r2.ageMin && (r2.ageMax === null || age < r2.ageMax)) ?? (age < 16 ? SRT_REFERENCE[0] : SRT_REFERENCE.at(-1));
+    if (!row2) return null;
+    const [median7, top25] = row2[sex];
+    return finish2({
+      median: median7,
+      top10: null,
+      top25,
+      unit: "Punkte",
+      decimals: 1,
+      group: `${ageLabel(row2.ageMin, row2.ageMax)}, ${SEX_LABEL[sex]}`,
+      source: SRT_REFERENCE_SOURCE,
+      note: "Die Referenz zeigt nur Quartile: \u201Ebesser als 50 %\u201C = kleinste Punktzahl im 3. Quartil. Ein 90. Perzentil ist nicht ver\xF6ffentlicht; statt der besten 10 % steht das oberste Viertel da. In jungen Gruppen erreicht schon der Median 10 Punkte \u2013 dort gibt es kein h\xF6heres Viertel."
+    });
+  }
+  if (metricId === FUNCTION_TEST_METRICS.stance) {
+    const row2 = STANCE_NORMS.find((r2) => age >= r2.ageMin && (r2.ageMax === null || age < r2.ageMax));
+    const sd3 = row2 ? STANCE_SD.find((r2) => r2.ageMin === row2.ageMin) : void 0;
+    if (!row2 || !sd3) return null;
+    const mean15 = row2[sex];
+    const top10 = Math.min(45, Math.round((mean15 + 1.28 * sd3[sex]) * 10) / 10);
+    return finish2({
+      median: mean15,
+      top10,
+      top25: null,
+      unit: "s",
+      decimals: 1,
+      group: `${ageLabel(row2.ageMin, row2.ageMax)}, ${SEX_LABEL[sex]}`,
+      source: "Springer et al., J Geriatr Phys Ther 2007 (bester von 3 Versuchen, Augen offen)",
+      note: "Die Studie nennt Mittelwert und Streuung, keine Perzentile, und endet bei 45 Sekunden. \u201EBesser als 50 %\u201C ist hier der Mittelwert der Gruppe, \u201Ebeste 10 %\u201C gesch\xE4tzt als Mittelwert + 1,28 \xD7 Streuung, h\xF6chstens 45 Sekunden."
+    });
+  }
+  return null;
+}
+var STANCE_SD = [
+  { ageMin: 18, male: 4.1, female: 0.1 },
+  { ageMin: 40, male: 10.2, female: 9.5 },
+  { ageMin: 50, male: 10.5, female: 10 },
+  { ageMin: 60, male: 16, female: 16.4 },
+  { ageMin: 70, male: 18.1, female: 15 },
+  { ageMin: 80, male: 12.6, female: 13.2 }
+];
+
+// src/domain/stepEquivalent.ts
+var stepEquivalent_exports = {};
+__export(stepEquivalent_exports, {
+  EQUIV_EXCLUDED_KINDS: () => EQUIV_EXCLUDED_KINDS,
+  KIND_LABEL: () => KIND_LABEL,
+  KIND_MET: () => KIND_MET,
+  STEPS_GOAL_MODE_KEY: () => STEPS_GOAL_MODE_KEY,
+  STEPS_GOAL_MODE_LABELS: () => STEPS_GOAL_MODE_LABELS,
+  equivalentByDay: () => equivalentByDay,
+  movementSummary: () => movementSummary,
+  parseStepsGoalMode: () => parseStepsGoalMode,
+  stepEquivalents: () => stepEquivalents,
+  stepsFromMet: () => stepsFromMet
+});
+var STEPS_GOAL_MODE_KEY = "ui.steps_goal_mode";
+var STEPS_GOAL_MODE_LABELS = {
+  total: "Bewegung gesamt",
+  steps: "Nur echte Schritte"
+};
+var parseStepsGoalMode = (v) => v === "steps" ? "steps" : "total";
+var EQUIV_EXCLUDED_KINDS = ["run", "walk", "stairs"];
+var KIND_MET = {
+  run: 9.8,
+  walk: 3.5,
+  stairs: 8.8,
+  cycle: 6.8,
+  row: 7,
+  ski: 6.8,
+  swim: 6,
+  elliptical: 5,
+  other: 4.5
+};
+var KIND_LABEL = {
+  run: "Laufen",
+  walk: "Gehen",
+  stairs: "Treppe",
+  cycle: "Radfahren",
+  row: "Rudern",
+  ski: "Ski-Ergometer",
+  swim: "Schwimmen",
+  elliptical: "Crosstrainer",
+  other: "Cardio"
+};
+var WALK_MET = 3;
+var WALK_CADENCE = 100;
+function stepsFromMet(minutes3, met) {
+  if (!Number.isFinite(minutes3) || !Number.isFinite(met) || minutes3 <= 0) return 0;
+  return Math.round(minutes3 * Math.max(0, met - 1) / (WALK_MET - 1) * WALK_CADENCE);
+}
+function basisOf(methods) {
+  if (methods?.includes("power")) return "Leistung";
+  if (methods?.includes("heartRate")) return "Puls";
+  if (methods?.some((m) => m === "pace" || m === "speed" || m === "distance")) return "Tempo";
+  return "MET der Art";
+}
+function stepEquivalents(blocks, weightKg) {
+  const items = [];
+  for (const b of blocks) {
+    if (EQUIV_EXCLUDED_KINDS.includes(b.kind)) continue;
+    const minutes3 = b.durationSeconds / 60;
+    if (!(minutes3 > 0)) continue;
+    const kcal3 = b.kcal ?? 0;
+    const fromEnergy = weightKg !== null && weightKg > 0 && kcal3 > 0;
+    const met = fromEnergy ? 1 + kcal3 / (weightKg * (minutes3 / 60)) : KIND_MET[b.kind];
+    items.push({
+      name: b.exerciseName || KIND_LABEL[b.kind],
+      kind: b.kind,
+      minutes: Math.round(minutes3),
+      met: Math.round(met * 10) / 10,
+      basis: fromEnergy ? basisOf(b.methods) : "MET der Art",
+      steps: stepsFromMet(minutes3, met)
+    });
+  }
+  return { items, total: items.reduce((a2, i) => a2 + i.steps, 0) };
+}
+function equivalentByDay(sessions2, weightKg) {
+  const byDay = /* @__PURE__ */ new Map();
+  for (const s of sessions2) {
+    const n3 = stepEquivalents([s], weightKg).total;
+    if (n3 > 0) byDay.set(s.date, (byDay.get(s.date) ?? 0) + n3);
+  }
+  return byDay;
+}
+function movementSummary(steps, goal, equiv, mode) {
+  const s = Math.max(0, steps ?? 0);
+  const e = Math.max(0, Math.round(equiv));
+  const total = s + e;
+  const g2 = goal !== null && goal > 0 ? goal : null;
+  const pct3 = (v) => g2 === null ? null : Math.round(v / g2 * 1e3) / 10;
+  return {
+    steps: s,
+    equiv: e,
+    total,
+    goal: g2,
+    stepsPercent: pct3(s),
+    totalPercent: pct3(total),
+    reached: g2 !== null && (mode === "steps" ? s : total) >= g2,
+    mode
+  };
 }
 
 // src/domain/chestStrap.ts
@@ -72307,14 +72553,55 @@ var workoutAnalysis_exports = {};
 __export(workoutAnalysis_exports, {
   COACH_TEXT_KEY: () => COACH_TEXT_KEY,
   PAUSE_STATUS_LABEL: () => PAUSE_STATUS_LABEL,
+  SWITCH_WARN_FACTOR: () => SWITCH_WARN_FACTOR,
   analyzeWorkout: () => analyzeWorkout,
   coachText: () => coachText,
+  exerciseBlocks: () => exerciseBlocks,
   fazitOf: () => fazitOf,
   formatMinSec: () => mmss,
   parseCoachText: () => parseCoachText,
   setTotalReps: () => setTotalReps,
   statusOf: () => statusOf
 });
+var SWITCH_WARN_FACTOR = 1.25;
+function exerciseBlocks(sets2, pauses, restSeconds) {
+  const blocks = [];
+  const switches = [];
+  sets2.forEach((s, i) => {
+    const last = blocks[blocks.length - 1];
+    const pause = i > 0 ? pauses[i - 1] : void 0;
+    if (last && last.exerciseIndex === s.exerciseIndex && pause?.status !== "switch") {
+      last.end = s.end;
+      last.setIdx.push(i);
+      if (pause) last.pauseIdx.push(i - 1);
+      if (!s.isWarmup) last.workSets += 1;
+      return;
+    }
+    if (last && pause) {
+      const refs = [restSeconds[last.exerciseIndex], restSeconds[s.exerciseIndex]].filter(
+        (v) => typeof v === "number" && v > 0
+      );
+      const reference = refs.length ? refs.reduce((a2, b) => a2 + b, 0) / refs.length : null;
+      switches.push({
+        start: pause.start,
+        end: pause.end,
+        seconds: pause.seconds,
+        reference,
+        warn: reference !== null && pause.seconds > reference * SWITCH_WARN_FACTOR
+      });
+    }
+    blocks.push({
+      exerciseIndex: s.exerciseIndex,
+      name: s.exerciseName,
+      start: s.start,
+      end: s.end,
+      setIdx: [i],
+      pauseIdx: [],
+      workSets: s.isWarmup ? 0 : 1
+    });
+  });
+  return { blocks, switches };
+}
 var WINDOW_MIN = 45;
 var RECOVERY_SECONDS = 60;
 var round16 = (v) => Math.round(v * 10) / 10;
@@ -72558,6 +72845,11 @@ function analyzeWorkout(input) {
     perceivedExertion: w.perceivedExertion,
     fazit: [],
     noTimes,
+    ...exerciseBlocks(
+      sets2,
+      pauses,
+      w.exercises.map((e) => e.restSeconds)
+    ),
     fingerprint: fingerprintOf([
       own.map((s) => [
         s.exerciseId,
@@ -72808,6 +73100,7 @@ export {
   dailyAssociations,
   dailyNeed,
   dashboard_exports as dashboard,
+  dashboardGroups,
   dashboardTile,
   dataCheck,
   dataQuality_exports as dataQuality,
@@ -72821,6 +73114,7 @@ export {
   dayTimelineView_exports as dayTimelineView,
   dayVerdict_exports as dayVerdict,
   decodeBarcode,
+  defaultCoreIds,
   defaultRepeatEnd,
   derivedComposition,
   describeAcwr,
@@ -72996,6 +73290,7 @@ export {
   painNotes_exports as painNotes,
   parseBarcodeInput,
   parseChecklistText,
+  parseCoreIds,
   parseCsv,
   parseDashRange,
   parseDecimal,
@@ -73080,6 +73375,7 @@ export {
   startCardCollapse,
   startTabOrder,
   stats_exports as stats,
+  stepEquivalent_exports as stepEquivalent,
   stepsByTime_exports as stepsByTime,
   sumNutrients,
   sumOptional,
@@ -73090,6 +73386,7 @@ export {
   targetFor,
   targetGoals_exports as targetGoals,
   todayStart_exports as todayStart,
+  toggleCore,
   trainingAdvisor_exports as trainingAdvisor,
   trainingAdvisorMore_exports as trainingAdvisorMore,
   trainingCalc_exports as trainingCalc,

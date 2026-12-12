@@ -1,5 +1,5 @@
 // LIFESPAN OS Mobil – Training → Auswertung, ganz oben: „Letztes Training“ (1.289.0, wie PC
-// 1.0.349 `LastWorkoutCard.tsx`, Entwurf A „Zeitstrahl“). Rechnung in pcdomain.js
+// 1.0.349 `LastWorkoutCard.tsx`, Entwurf A „Zeitstrahl“; seit 1.0.351 Zeitband je Übung). Rechnung in pcdomain.js
 // (`workoutAnalysis`): Pausen aus dem Abhaken und der geschätzten Satzdauer, Puls, Leistung gegenüber
 // letztem Mal, Dichte, Muskeln und Wochenstand, Kontext, Fazit. Wird bei jedem Anzeigen neu
 // berechnet – später ankommende Pulswerte fließen also automatisch ein. Der iCoach-Text ist
@@ -12,7 +12,7 @@ import { workoutHeartOf } from "./heart.js";
 import { esc } from "./appbase.js";
 
 const EX_COLORS = ["#2B59C3", "#F39A22", "#1E7A72", "#A8415F", "#5446B8", "#14A3C7"];
-const STATUS_COLOR = { ok: "#1D7048", long: "#D9480F", short: "#2F86B8", switch: "#C3CEDC" };
+const STATUS_COLOR = { ok: "#1D7048", long: "#D9480F", short: "#7C8798", switch: "#C3CEDC" };
 const LOCAL_KEY = "lwCoach";
 
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
@@ -127,26 +127,53 @@ export function lastWorkoutHtml(S, db, log, exercises, machines, focus, rerender
   </section>`;
 }
 
+const WARN_ICON = `<svg class="lw-warn" width="12" height="12" viewBox="0 0 24 24" role="img" aria-label="Hinweis"><path d="M12 3 2 21h20L12 3z" fill="#FEB11D" stroke="#B7791F" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 10v5M12 18h.01" stroke="#3B2A07" stroke-width="2" stroke-linecap="round"/></svg>`;
+
+/**
+ * Zeitband (1.291.x, wie PC 1.0.351, Vorschlag B mit klarer Trennung): Puls oben, darunter je Übung
+ * ein Abschnitt (Name, Sätze, bewertete Pausen, „n Sätze · Dauer“), dazwischen der Übungswechsel
+ * als gestrichelter Schnitt mit eigener Zeit; gelbes Dreieck, wenn der Wechsel mehr als 25 % über
+ * dem Durchschnitt der Satzpausen-Vorgaben davor und danach liegt (nur Hinweis, keine Wertung).
+ */
 function timelineSvg(a) {
   const W = 360;
-  const hasHr = a.heart && a.heart.points.length > 1;
-  const H = hasHr ? 130 : 56;
-  const top = H - 46;
+  const H = 54;
   const x = (s) => (Math.max(0, s) / Math.max(1, a.totalSeconds)) * W;
   const pts = (a.heart?.points ?? []).filter(([s]) => s >= 0 && s <= a.totalSeconds);
   const lo = pts.length ? Math.min(...pts.map((p) => p[1])) - 5 : 0;
   const hi = pts.length ? Math.max(...pts.map((p) => p[1])) + 5 : 1;
-  const y = (b) => 6 + (1 - (b - lo) / Math.max(1, hi - lo)) * (top - 14);
-  const legend = [...new Map(a.sets.map((s) => [s.exerciseIndex, s.exerciseName])).entries()]
-    .map(([i, n]) => `<span><i style="background:${EX_COLORS[i % EX_COLORS.length]}"></i>${esc(n)}</span>`)
+  const y = (b) => 4 + (1 - (b - lo) / Math.max(1, hi - lo)) * (H - 8);
+  const pulse =
+    pts.length > 1
+      ? `<svg class="lw-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Puls ${lo + 5} bis ${hi - 5} pro Minute"><polyline fill="none" stroke="#D9480F" stroke-width="1.5" points="${pts.map(([s, b]) => `${x(s).toFixed(1)},${y(b).toFixed(1)}`).join(" ")}"/><text x="2" y="10">Puls ${lo + 5}–${hi - 5}</text></svg>`
+      : "";
+  const blocks = a.blocks ?? [];
+  const switches = a.switches ?? [];
+  const band = blocks
+    .map((b, k) => {
+      const color = EX_COLORS[b.exerciseIndex % EX_COLORS.length];
+      const row = b.setIdx
+        .map((si, n) => {
+          const set = a.sets[si];
+          if (!set) return "";
+          const p = n > 0 ? a.pauses[si - 1] : null;
+          const pause = p
+            ? `<span class="lw-tp lw-tp--${p.status}" style="flex-grow:${Math.max(1, p.seconds)}">${mmss(p.seconds)}</span>`
+            : "";
+          return `${pause}<span class="lw-ts${set.isWarmup ? " warm" : ""}" style="flex-grow:${Math.max(1, set.end - set.start)};background:${color}"></span>`;
+        })
+        .join("");
+      const sw = k > 0 ? switches[k - 1] : null;
+      const cut = sw
+        ? `<div class="lw-tsw${sw.warn ? " warn" : ""}" style="flex-grow:${Math.max(1, sw.seconds)}"><i></i><span>${sw.warn ? WARN_ICON : ""}${mmss(sw.seconds)}</span></div>`
+        : "";
+      return `${cut}<div class="lw-tb" style="flex-grow:${Math.max(1, b.end - b.start)}"><span class="lw-tb-name" style="border-left-color:${color}">${esc(b.name)}</span><span class="lw-tb-row">${row}</span><span class="lw-tb-meta">${b.workSets} ${b.workSets === 1 ? "Satz" : "Sätze"} · ${mmss(b.end - b.start)}</span></div>`;
+    })
     .join("");
-  return `<svg class="lw-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Zeitstrahl mit Puls, Sätzen und Pausen">
-    ${pts.length > 1 ? `<polyline fill="none" stroke="#D9480F" stroke-width="1.5" points="${pts.map(([s, b]) => `${x(s).toFixed(1)},${y(b).toFixed(1)}`).join(" ")}"/><text x="2" y="10">Puls ${lo + 5}–${hi - 5}</text>` : ""}
-    ${a.pauses.map((p) => `<rect x="${x(p.start).toFixed(1)}" y="${top + 24}" width="${Math.max(1, x(p.end) - x(p.start)).toFixed(1)}" height="8" rx="2" fill="${STATUS_COLOR[p.status]}"/>`).join("")}
-    ${a.sets.map((s) => `<rect x="${x(s.start).toFixed(1)}" y="${top + 6}" width="${Math.max(2, x(s.end) - x(s.start)).toFixed(1)}" height="15" rx="3" fill="${EX_COLORS[s.exerciseIndex % EX_COLORS.length]}" opacity="${s.isWarmup ? 0.45 : 1}"/>`).join("")}
-    <text x="2" y="${H - 2}">0′</text><text x="${W - 24}" y="${H - 2}">${Math.round(a.totalSeconds / 60)}′</text>
-  </svg>
-  <div class="lw-legend">${legend}<span><i style="background:${STATUS_COLOR.ok}"></i>passt</span><span><i style="background:${STATUS_COLOR.long}"></i>zu lang</span><span><i style="background:${STATUS_COLOR.short}"></i>zu kurz</span></div>`;
+  const anyWarn = switches.some((s) => s.warn);
+  return `${pulse}<div class="lw-band" role="list" aria-label="Ablauf je Übung">${band}</div>
+  <div class="lw-axis"><span>0′</span><span>${Math.round(a.totalSeconds / 60)}′</span></div>
+  <div class="lw-legend"><span><i class="lw-tp--ok"></i>passt</span><span><i class="lw-tp--long"></i>zu lang</span><span><i class="lw-tp--short"></i>zu kurz</span><span><i class="lw-key-sw"></i>Wechsel</span>${anyWarn ? `<span>${WARN_ICON} Wechsel &gt; Ø Satzpause + 25 %</span>` : ""}</div>`;
 }
 
 function pauseSvg(a) {

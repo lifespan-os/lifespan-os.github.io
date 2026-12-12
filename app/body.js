@@ -7,7 +7,7 @@ import * as B from "./bodydata.js";
 import * as BP from "./bodyparity.js";
 import * as D from "./pcdomain.js";
 import { appDay } from "./appday.js";
-import { longevityTabHtml } from "./longevityview.js";
+import { ageOn, longevityTabHtml } from "./longevityview.js";
 import { spiroCardHtml } from "./spiroview.js";
 import { guideFigureHtml } from "./functionguide.js";
 import { protocolsTabHtml } from "./protocolsview.js";
@@ -16,7 +16,7 @@ import { autoAttrs, autoSaveHtml } from "./autosave.js";
 import { gripActions, gripLatestText, gripPanelHtml, initGrip } from "./gripview.js";
 import { heartActions, heartFieldsHtml, initHeartFields } from "./heartfields.js";
 import { weightJumpNoteHtml } from "./connections.js";
-import { dashActions, dashboardTabHtml } from "./bodydash.js";
+import { coreToggleHtml, dashActions, dashboardTabHtml } from "./bodydash.js";
 
 let X = null; // { S, esc, header, toast, store, uuid, rerender, go, confirmTwice }
 
@@ -316,6 +316,7 @@ export function viewBodyMetric() {
     <section class="card"><div class="wo-head"><h3>Verlauf</h3>${l ? `<span class="tag">${fmtNum(l.value, m.decimals)} ${esc(m.unit)}</span>` : ""}</div>
       ${values.length > 1 ? chart(m, values) : `<p class="muted small">Für einen Verlauf werden mindestens zwei Werte benötigt.</p>`}
       ${values.length > 1 ? facts(m, values) : ""}
+      <p class="small">${coreToggleHtml(m.id)}</p>
     </section>
     ${formCard({ fixed: true })}
     <section class="card"><h3>Werte</h3>
@@ -638,6 +639,15 @@ export function viewBodyEntry() {
   const all = B.allValues(X.S.catalog, st.local);
   const sections = B.metricSections(metrics());
   const derived = derivedFor(d);
+  // Richtwerte der Altersgruppe unter VO2max und den Funktionstests (wie PC 1.0.351)
+  const profile = X.S.catalog?.pc?.profile?.[0] ?? null;
+  const normAge = ageOn(profile, d.date);
+  const normSex = profile?.sex === "male" || profile?.sex === "female" ? profile.sex : null;
+  const normCache = new Map();
+  const normOf = (id) => {
+    if (!normCache.has(id)) normCache.set(id, D.functionTests?.functionNormHint?.(id, normAge, normSex) ?? null);
+    return normCache.get(id);
+  };
   const wd = WEEKDAYS[new Date(`${d.date}T12:00:00`).getDay()];
   return `${X.header("Werte erfassen", { back: "body" })}<main class="wrap body-entry" ${autoAttrs("body-day")}>
     <section class="card day-nav">
@@ -670,6 +680,7 @@ export function viewBodyEntry() {
                   <span class="entry-row__input"><input type="text" inputmode="decimal" enterkeyhint="next" data-bd="value" data-id="${esc(m.id)}"
                     value="${esc(calc ? fmtNum(calc.value, m.decimals ?? 1) : (d.values[m.id] ?? ""))}" ${calc ? "disabled" : ""} ${d.errors[m.id] ? 'aria-invalid="true"' : ""} aria-label="${esc(m.name)}"><span class="unit">${esc(m.unit)}</span></span>
                   ${calc ? `<span class="muted small entry-row__err">${esc(calc.note)}</span>` : ""}
+                  ${normOf(m.id) ? `<span class="muted small entry-row__err entry-row__norm" title="${esc(`${normOf(m.id).note} Quelle: ${normOf(m.id).source}.`)}">${esc(normOf(m.id).text)}</span>` : ""}
                   ${d.errors[m.id] ? `<span class="err small entry-row__err">${esc(d.errors[m.id])}</span>` : ""}
                 </label>`;
               })

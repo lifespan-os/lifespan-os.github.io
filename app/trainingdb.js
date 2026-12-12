@@ -902,17 +902,10 @@ export const dbActions = {
     window.scrollTo(0, 0);
   },
   "train-machine-close": () => {
-    const id = X.S.trainMachine;
-    const { shown } = machineList();
-    const i = shown.findIndex((m) => m.id === id);
-    const limit = X.S.trainMachineLimit ?? 30;
-    if (i >= limit) X.S.trainMachineLimit = Math.ceil((i + 1) / 30) * 30;
+    // Nach „Schließen“ wieder ganz nach oben (Wunsch des Nutzers 12.12.2026)
     X.S.trainMachine = null;
     X.rerender();
-    requestAnimationFrame(() => {
-      const rowEl = i >= 0 ? document.querySelector(`[data-machine-row="${CSS.escape(id)}"]`) : null;
-      (rowEl ?? document.getElementById("machines-title"))?.scrollIntoView({ block: rowEl ? "center" : "start" });
-    });
+    requestAnimationFrame(() => window.scrollTo(0, 0));
   },
   "train-machine-bio": () => {
     X.S.trainBio = X.S.trainBio === X.S.trainMachine ? null : X.S.trainMachine;

@@ -3368,6 +3368,44 @@ html[data-theme="dark"] .start-card__row select option { color: var(--fg); }
 /* Body & Longevity → Dashboard (1.191.0): Kacheln mit letztem Wert und kleinem Verlauf */
 .dash-range { display: flex; flex-wrap: wrap; margin: 0 0 12px; }
 .dash-tile__cat { font-size: .66rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); hyphens: auto; overflow-wrap: break-word; }
+/* Body-Dashboard (1.292.0, wie PC 1.0.351): Kernwerte oben, Sachgruppen darunter */
+.dash-core {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0 6px;
+}
+.dash-tile--core {
+  border-color: var(--blue) !important;
+}
+.dash-tile--core .dash-tile__value {
+  font-size: 1.35rem;
+}
+.dash-group {
+  margin-top: 10px;
+}
+.dash-group__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 0;
+  margin-bottom: 6px;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid var(--orange);
+  color: var(--fg);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+}
+.dash-group__label {
+  flex: 1;
+}
+.dash-group__count {
+  font-weight: 400;
+  font-size: 12px;
+}
 .dash-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); gap: 10px; }
 .dash-tile { display: grid; gap: 4px; min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: var(--radius);
   background: var(--surface); color: var(--fg); text-align: left; font: inherit; cursor: pointer; }
@@ -4906,6 +4944,127 @@ html[data-theme="dark"] { --rs-heat: #F57C1F; --rs-heat-soft: #4A2A12; --rs-cold
   border-radius: 3px;
   margin-right: 4px;
 }
+/* Zeitband je Übung (wie PC 1.0.351) */
+.lw-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  row-gap: 8px;
+  margin: 4px 0 2px;
+}
+.lw-tb {
+  display: flex;
+  flex-direction: column;
+  flex-basis: 0;
+  min-width: 72px;
+}
+.lw-tb-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fg);
+  border-left: 3px solid var(--line);
+  padding: 0 0 2px 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lw-tb-row {
+  display: flex;
+  gap: 2px;
+  height: 26px;
+  padding: 2px;
+  background: var(--surface-2);
+  border-radius: 6px;
+}
+.lw-tb-meta {
+  font-size: 10px;
+  color: var(--muted);
+  padding: 2px 0 0 4px;
+  white-space: nowrap;
+}
+.lw-ts {
+  flex-basis: 0;
+  min-width: 4px;
+  border-radius: 3px;
+}
+.lw-ts.warm {
+  opacity: 0.45;
+}
+.lw-tp {
+  flex-basis: 0;
+  min-width: 3px;
+  border-radius: 3px;
+  font-size: 9.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--fg);
+}
+.lw-tp--ok,
+.lw-legend i.lw-tp--ok {
+  background: color-mix(in srgb, var(--ok) 24%, transparent);
+}
+.lw-tp--long,
+.lw-legend i.lw-tp--long {
+  background: color-mix(in srgb, var(--orange) 28%, transparent);
+}
+.lw-tp--short,
+.lw-legend i.lw-tp--short {
+  background: transparent;
+  border: 1.5px dashed var(--muted);
+  box-sizing: border-box;
+}
+.lw-tp--switch {
+  background: var(--line);
+}
+.lw-tsw {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  flex-basis: 0;
+  min-width: 34px;
+  padding: 0 2px;
+}
+.lw-tsw i {
+  display: block;
+  height: 26px;
+  width: 0;
+  border-left: 1.5px dashed var(--muted);
+  margin-bottom: 2px;
+}
+.lw-tsw span {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.lw-tsw.warn span {
+  color: var(--fg);
+  font-weight: 600;
+}
+.lw-warn {
+  flex: none;
+  vertical-align: -2px;
+}
+.lw-axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  padding-top: 2px;
+}
+.lw-legend i.lw-key-sw {
+  width: 3px;
+  border-radius: 0;
+  border-left: 1.5px dashed var(--muted);
+  background: transparent;
+}
 .lw-perf {
   width: 100%;
   border-collapse: collapse;
@@ -4972,3 +5131,22 @@ html[data-theme="dark"] { --rs-heat: #F57C1F; --rs-heat-soft: #4A2A12; --rs-cold
   border: 1px solid #f39a22;
   font-size: 13px;
 }
+
+/* Schritt-Äquivalent aus Cardio (1.292.0, wie PC 1.0.351) */
+.step-split__bar { position: relative; display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--surface-2); }
+.step-split__bar span { display: block; height: 100%; }
+.step-split__bar i { position: absolute; top: -2px; bottom: -2px; width: 0; border-left: 2px solid var(--fg); }
+.step-split__legend { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 4px; }
+.step-split__legend i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+.step-equiv { margin-top: 8px; }
+.step-equiv > summary { cursor: pointer; font-size: 12px; color: var(--muted); }
+.step-equiv__table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 6px 0; }
+.step-equiv__table td { padding: 4px 0; border-bottom: 1px solid var(--line); }
+.step-equiv__table .num { text-align: right; white-space: nowrap; padding-left: 8px; }
+.step-equiv__plus { color: var(--orange-text); }
+.step-equiv__sum td { font-weight: 700; border-bottom: 0; }
+.step-rings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; text-align: center; margin-bottom: 4px; }
+.step-ring { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+.step-ring b { font-size: 13px; }
+.step-ring .small { overflow-wrap: anywhere; }
+.step-ring__pct { font-size: 16px; font-weight: 700; fill: var(--fg); }

@@ -44,11 +44,28 @@ export function dashSections(catalog, local, range, day, only = null) {
   return B.metricSections(withTile);
 }
 
-function tileHtml(m, section) {
+const CORE_KEY = "lifespan.bodyDash.core";
+const CLOSED_KEY = "lifespan.bodyDash.closed";
+const readStore = (k) => {
+  try {
+    return localStorage.getItem(k);
+  } catch {
+    return null;
+  }
+};
+const writeStore = (k, v) => {
+  try {
+    localStorage.setItem(k, v);
+  } catch {
+    // ohne Speicher gilt die Wahl bis zum Neuladen
+  }
+};
+
+function tileHtml(m, section, core = false) {
   const t = m.tile;
   const d = m.decimals ?? 1;
-  return `<button type="button" class="dash-tile ${t.outOfRange ? "dash-tile--old" : ""}" data-go="body-metric" data-arg="${esc(m.id)}">
-    <span class="dash-tile__cat">${esc(D.softHyphenate(section))}</span>
+  return `<button type="button" class="dash-tile${core ? " dash-tile--core" : ""} ${t.outOfRange ? "dash-tile--old" : ""}" data-go="body-metric" data-arg="${esc(m.id)}">
+    ${section ? `<span class="dash-tile__cat">${esc(D.softHyphenate(section))}</span>` : ""}
     <span class="dash-tile__name">${esc(D.softHyphenate(m.name))}</span>
     <span class="dash-tile__value">${fmtNum(t.latest.value, d)} ${esc(m.unit)}</span>
     <span class="dash-tile__meta">${
@@ -69,17 +86,59 @@ export function dashboardTabHtml({ only = null, title = "Dashboard" } = {}) {
   const seg = D.DASHBOARD_RANGES.map(
     (r) => `<button class="${r.value === range ? "is-active" : ""}" data-act="body-dash-range" data-arg="${r.value}" aria-pressed="${r.value === range}">${esc(r.label)}</button>`,
   ).join("");
-  // eine durchgehende Fläche (Reihenfolge wie die Bereiche), der Bereich steht klein in der Kachel
-  const tiles = sections.flatMap((sec) => sec.groups.flatMap((g) => g.metrics).map((m) => tileHtml(m, sec.label)));
+  let body;
+  if (only) {
+    // Prime: eine durchgehende Fläche, der Bereich steht klein in der Kachel
+    const tiles = sections.flatMap((sec) => sec.groups.flatMap((g) => g.metrics).map((m) => tileHtml(m, sec.label)));
+    body = tiles.length ? `<div class="dash-grid">${tiles.join("")}</div>` : "";
+  } else {
+    // 1.292.0 (wie PC 1.0.351): vier Kernwerte oben, darunter Sachgruppen zum Aufklappen
+    const metrics = X.S.catalog?.body?.metrics ?? [];
+    if (X.S.bodyDashCore === undefined) X.S.bodyDashCore = D.parseCoreIds(readStore(CORE_KEY));
+    if (X.S.bodyDashClosed === undefined) X.S.bodyDashClosed = D.parseCoreIds(readStore(CLOSED_KEY)) ?? [];
+    const layout = D.dashboardGroups(sections, X.S.bodyDashCore ?? D.defaultCoreIds(metrics));
+    X.S.bodyDashCoreNow = layout.core.map((m) => m.id);
+    const core = layout.core.length ? `<div class="dash-core">${layout.core.map((m) => tileHtml(m, null, true)).join("")}</div>` : "";
+    const groups = layout.groups
+      .map((g) => {
+        const isClosed = X.S.bodyDashClosed.includes(g.key);
+        return `<section class="dash-group"><button type="button" class="dash-group__head" data-act="body-dash-group" data-arg="${esc(g.key)}" aria-expanded="${!isClosed}">
+          <span aria-hidden="true">${isClosed ? "▸" : "▾"}</span><span class="dash-group__label">${esc(g.label)}</span><span class="dash-group__count muted">${g.metrics.length}</span></button>
+          ${isClosed ? "" : `<div class="dash-grid">${g.metrics.map((m) => tileHtml(m, null)).join("")}</div>`}</section>`;
+      })
+      .join("");
+    body = core || groups ? `${core}${groups}` : "";
+  }
   return `<section class="card card--body"><div class="card__head"><h3>${esc(title)}</h3></div>
     <p class="card__note">Veränderung, Min/Max und Verlauf beziehen sich auf den gewählten Zeitraum. Gibt es darin keinen
-      Wert, zeigt die Kachel grau den letzten bekannten. Tippen öffnet den Verlauf mit allen Werten.</p>
+      Wert, zeigt die Kachel grau den letzten bekannten. Tippen öffnet den Verlauf mit allen Werten${only ? "" : "; dort lässt sich ein Wert oben als Kernwert zeigen"}.</p>
     <span class="segmented dash-range" role="group" aria-label="Zeitraum">${seg}</span>
-    ${tiles.length ? `<div class="dash-grid">${tiles.join("")}</div>` : `<p class="empty">Noch keine Werte. Unter „Erfassen“ trägst du sie ein.</p>`}
+    ${body || `<p class="empty">Noch keine Werte. Unter „Erfassen“ trägst du sie ein.</p>`}
   </section>`;
 }
 
+/** Knopf im Verlauf einer Messgröße: als Kernwert oben zeigen bzw. herausnehmen */
+export function coreToggleHtml(metricId) {
+  const ids = X.S.bodyDashCoreNow ?? X.S.bodyDashCore ?? D.defaultCoreIds(X.S.catalog?.body?.metrics ?? []);
+  const isCore = ids.includes(metricId);
+  return `<button type="button" class="linkbtn small" data-act="body-dash-core" data-arg="${esc(metricId)}">${isCore ? "Aus den Kernwerten nehmen" : "📌 Im Dashboard oben als Kernwert zeigen"}</button>`;
+}
+
 export const dashActions = {
+  "body-dash-group": (el) => {
+    const k = el.dataset.arg;
+    const list = X.S.bodyDashClosed ?? [];
+    X.S.bodyDashClosed = list.includes(k) ? list.filter((x) => x !== k) : [...list, k];
+    writeStore(CLOSED_KEY, JSON.stringify(X.S.bodyDashClosed));
+    X.rerender();
+  },
+  "body-dash-core": (el) => {
+    const ids = X.S.bodyDashCoreNow ?? X.S.bodyDashCore ?? D.defaultCoreIds(X.S.catalog?.body?.metrics ?? []);
+    X.S.bodyDashCore = D.toggleCore(ids, el.dataset.arg);
+    X.S.bodyDashCoreNow = X.S.bodyDashCore;
+    writeStore(CORE_KEY, JSON.stringify(X.S.bodyDashCore));
+    X.rerender();
+  },
   "body-dash-range": (el) => {
     X.S.bodyDashRange = D.parseDashRange(el.dataset.arg);
     X.rerender();

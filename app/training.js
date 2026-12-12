@@ -16,6 +16,7 @@ import * as CD from "./checklistdata.js";
 import { buildDb, today } from "./diary.js";
 import { hasWearable, wearableOf, workoutHeartHtml, workoutHeartOf } from "./heart.js";
 import { energyHtml, focusIndex, machinesOf, stepGoalBar } from "./overview.js";
+import * as SQ from "./stepequiv.js";
 import { REVIEW_LAYOUT_KEY, cardioSessionsFull, viewCardioTab, viewProgressTab, viewReviewTab } from "./trainingstats.js";
 import { DB_LAYOUT_KEY, viewCheckinsTab, viewDatabaseTab } from "./trainingdb.js";
 import { posingTabHtml } from "./posing.js";
@@ -706,7 +707,7 @@ export function neatTab() {
         <p class="muted small">Gesamtzahl des Tages, z. B. vom Handy oder der Uhr</p>
         <div class="field"><label>Kalorienverbrauch/Schritte</label><div class="input-unit"><input id="neat-kcal" type="text" value="${kcalNow !== null ? F(kcalNow) : "–"}" disabled><span class="unit">kcal</span></div><p class="muted small">${esc(weightNote)}</p></div>
         ${step.weightKg !== null && !step.weighedOnDate ? `<p class="warn small">An diesem Tag ist kein Gewicht eingetragen. Für genaue Werte bitte unter Body &amp; Longevity wiegen – bis dahin gilt ${F(step.weightKg, 1)} kg vom ${fmtDate(step.weightDate ?? "")}.</p>` : ""}
-        <div id="neat-goal">${stepGoalBar(Number.isFinite(stepsNow) ? stepsNow : null, goal)}</div>
+        <div id="neat-goal">${neatGoalHtml(Number.isFinite(stepsNow) ? stepsNow : null, goal, energy, db)}</div>
         <div id="neat-awake">${awakeBarHtml(db, date, minutesNow)}</div>
       </fieldset>
       <fieldset class="fast-group"><legend>Weitere Alltagsbewegung (Minuten)</legend>
@@ -744,6 +745,17 @@ export function neatTab() {
           : `<div class="empty-state"><p><strong>Noch keine Alltagsbewegung erfasst</strong></p><p class="muted small">Trage oben deine Schritte und Minuten für heute ein.</p></div>`
       }
     </section>`;
+}
+
+/**
+ * Schritte gegen das Ziel (1.292.0, wie PC 1.0.351): mit Cardio ohne echte Schritte der geteilte
+ * Balken (echte Schritte + Äquivalent) und die Aufstellung zum Nachrechnen, sonst der bisherige Balken.
+ */
+function neatGoalHtml(steps, goal, energy, db) {
+  const eq = SQ.equivOfEnergy(energy);
+  if (eq.total <= 0) return stepGoalBar(steps, goal);
+  const s = D.stepEquivalent.movementSummary(steps, goal, eq.total, SQ.goalModeOf(db));
+  return `${SQ.splitBarHtml(s)}${SQ.equivListHtml(s, eq.items)}`;
 }
 
 /**
@@ -852,7 +864,15 @@ export function updateNeatLive() {
   const kEl = document.getElementById("neat-kcal");
   if (kEl) kEl.value = kcal !== null ? F(kcal) : "–";
   const g = document.getElementById("neat-goal");
-  if (g) g.innerHTML = stepGoalBar(Number.isFinite(steps) ? steps : null, P.goalFor(db, date)?.steps ?? null);
+  if (g) {
+    let energy = null;
+    try {
+      energy = P.energyFor(db, date);
+    } catch {
+      energy = null;
+    }
+    g.innerHTML = neatGoalHtml(Number.isFinite(steps) ? steps : null, P.goalFor(db, date)?.steps ?? null, energy, db);
+  }
   const min =
     TR.MINUTE_FIELDS.reduce((a, [k]) => a + (Number.parseInt(d[k] ?? "", 10) || 0), 0) +
     D.neatActivities.activityMinutes(neatActDrafts(date)) +

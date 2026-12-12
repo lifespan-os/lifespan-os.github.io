@@ -690,6 +690,7 @@ function goalsRowsCard(db) {
       ${row("sleep", "Schlaf", g?.sleepMin != null ? `${F(g.sleepMin / 60, g.sleepMin % 60 ? 1 : 0)} h` : "–")}
       ${row("scale", "Zielgewicht", g?.weightKg != null ? `${F(g.weightKg, 1)} kg` : "–")}
       ${row("steps", "Tagesschrittziel", g?.steps != null ? `${F(g.steps, 0)} Schritte` : "–")}
+      ${srowHtml({ icon: "steps", label: "Schrittziel zählt Cardio mit", inline: true, control: switchInput('data-stepsmode="1"', setting(db, "ui.steps_goal_mode") !== "steps", "Schrittziel zählt das Schritt-Äquivalent aus Cardio mit") })}
       ${row("water", "Trinkziel (Wasser)", g?.waterL != null ? `${F(g.waterL, 1)} l` : "–")}
       </div>
     </section>`;
@@ -1092,6 +1093,14 @@ export function settingsChange(el) {
   if (el.dataset?.transfer === "autoMark") {
     S.prefs.transfer = { ...S.prefs.transfer, autoMark: el.checked };
     void savePrefs();
+    return true;
+  }
+  if (el.dataset?.stepsmode) {
+    // Settings → Tagesziele (1.292.0, wie PC 1.0.351): „Bewegung gesamt“ (Standard) oder nur echte Schritte
+    void putSetting("ui.steps_goal_mode", el.checked ? null : "steps").then(() => {
+      X.toast(el.checked ? "Schrittziel zählt Cardio mit" : "Schrittziel zählt nur echte Schritte");
+      X.rerender();
+    });
     return true;
   }
   if (el.dataset?.alcfree) {

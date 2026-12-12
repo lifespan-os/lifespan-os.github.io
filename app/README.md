@@ -3743,6 +3743,20 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
+## Version 1.292.0 (12.12.2026): Schritt-Äquivalent, Normwerte, Body-Dashboard, Zeitband (wie PC 1.0.351)
+
+- Schritt-Äquivalent aus Cardio (`stepequiv.js`, Rechnung `src/domain/stepEquivalent.ts`): Overview → NEAT zwei Ringe
+  „Schritte“ und „Bewegung gesamt“; Training → NEAT geteilter Balken und Aufstellung „So wird gerechnet“. Minuten ×
+  (MET − 1) ÷ 2 × 100, MET aus dem Mehrverbrauch des Blocks, sonst MET der Art; Gehen/Laufen/Treppe ohne Äquivalent.
+  Settings → Tagesziele „Schrittziel zählt Cardio mit“ (`ui.steps_goal_mode`, mit dem PC abgeglichen).
+- Body & Longevity → Erfassen: unter VO2max und den Funktionstests „Besser als 50 % … · beste 10 % …“ der Alters- und
+  Geschlechtsgruppe (`functionTests.functionNormHint`).
+- Body & Longevity → Dashboard: vier Kernwerte oben, darunter Sachgruppen zum Aufklappen (Zustand je Gerät); im
+  Verlauf einer Messgröße „Im Dashboard oben als Kernwert zeigen“.
+- Training → Auswertung → Letztes Training: Zeitband je Übung mit Pausendauer und Übungswechsel; gelbes Dreieck, wenn
+  ein Wechsel länger als 1,25 × Ø Satzpausen-Vorgabe der Übungen davor und danach dauert.
+- Maschinendatenbank: „‹ Zurück zur Datenbank“ springt wieder ganz nach oben.
+
 ## Version 1.291.0 (11.12.2026): Bewegungsmuster für 967 neue Geräte (wie PC 1.0.350)
 
 - Körperkarte und Biomechanik: die am 11.12. aufgenommenen Klassiker (Arsenal, Nebula, Kieser, Cybex Classic/VR,

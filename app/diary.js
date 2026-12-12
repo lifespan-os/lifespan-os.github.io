@@ -15,7 +15,7 @@ import * as SP from "./supplements.js";
 import * as GL from "./goals.js";
 import { phoneLogs } from "./logsdata.js";
 import { CATALOG, GROUPS } from "./nutrientcatalog.js";
-import { barTrendSvg, COLOR, compareHtml, dayGoalHtml, macroBreakdownHtml } from "./pcview.js";
+import { COLOR, compareHtml, dayGoalHtml, macroBreakdownHtml } from "./pcview.js";
 import * as FT from "./fastdata.js";
 import * as QM from "./quickmeal.js";
 import * as GLD from "./glucosedata.js";
@@ -845,6 +845,56 @@ export function microCard(catalog, groups, micro, refGroup, withFast, fromFoods 
 
 // ------------------------------------------------------------------ Verlauf (NutritionHistoryTab.tsx)
 
+// Energiebilanz (1.300.0, wie PC 1.0.360 domain/energyBalance.ts): Zufuhr − Verbrauch je Tag
+const KCAL_PER_KG = 7700;
+const signedKcal = (v) => {
+  const r = Math.round(v);
+  return r > 0 ? `+${D.formatNumber(r, 0)}` : r < 0 ? `−${D.formatNumber(-r, 0)}` : "±0";
+};
+function expenditureOf(e, calibrate = true) {
+  if (!e) return null;
+  const v = calibrate && e.calibratedTotalKcal != null ? e.calibratedTotalKcal : e.totalKcal;
+  return v != null && Number.isFinite(v) && v > 0 ? Math.round(v) : null;
+}
+/** Säulen wie EnergyBalanceChart.tsx: Strich = Verbrauch, rot = Überschuss, grün gestrichelt = Defizit */
+function balanceSvg(days, { label = "" } = {}) {
+  const W = 340, H = 220, L = 38, R = 6, T = 18, B = 22;
+  const max = Math.max(1, ...days.map((d) => Math.max(d.intake, d.need ?? 0)));
+  const mag = 10 ** Math.floor(Math.log10(max));
+  const nice = Math.ceil(max / (mag / 2)) * (mag / 2);
+  const step = (W - L - R) / Math.max(1, days.length);
+  const bw = Math.max(0.4, step * 0.66);
+  const y = (v) => T + (1 - v / nice) * (H - T - B);
+  const every = Math.ceil(days.length / 7);
+  const last = days.length - 1;
+  const labels = days.length <= 14;
+  const short = (iso) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
+  return `<svg class="pc-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">
+    ${[0, nice / 2, nice].map((v) => `<line x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="grid"/><text x="${L - 4}" y="${(y(v) + 3).toFixed(1)}" text-anchor="end">${esc(D.formatNumber(v, 0))}</text>`).join("")}
+    ${days
+      .map((d, i) => {
+        const x = L + i * step + (step - bw) / 2;
+        const op = i === last ? 1 : 0.35;
+        const tip = `${D.formatDate(d.date)}: ${D.formatNumber(d.intake, 0)} kcal${d.need != null ? ` · Verbrauch ${D.formatNumber(d.need, 0)} kcal` : ""}${d.balance != null ? ` · ${signedKcal(d.balance)} kcal` : ""}`;
+        const known = d.balance != null && d.need != null;
+        const base = known ? Math.min(d.intake, d.need) : d.intake;
+        let out = base > 0 ? `<rect x="${x.toFixed(1)}" y="${y(base).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H - B - y(base)).toFixed(1)}" fill="${COLOR.nutrition}" fill-opacity="${op}"><title>${esc(tip)}</title></rect>` : "";
+        if (known) {
+          const yTop = y(Math.max(d.intake, d.need));
+          const yNeed = y(d.need);
+          const h = Math.max(0, y(base) - yTop);
+          out += d.balance > 0
+            ? `<rect x="${x.toFixed(1)}" y="${yTop.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${COLOR.danger}" fill-opacity=".55"><title>${esc(tip)}</title></rect>`
+            : `<rect x="${(x + 0.75).toFixed(1)}" y="${(yTop + 0.75).toFixed(1)}" width="${Math.max(0, bw - 1.5).toFixed(1)}" height="${Math.max(0, h - 1.5).toFixed(1)}" fill="${COLOR.success}" fill-opacity=".12" stroke="${COLOR.success}" stroke-width="1.3" stroke-dasharray="3 2"><title>${esc(tip)}</title></rect>`;
+          out += `<line x1="${(x - 2).toFixed(1)}" x2="${(x + bw + 2).toFixed(1)}" y1="${yNeed.toFixed(1)}" y2="${yNeed.toFixed(1)}" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="pc-chart__need"/>`;
+          if (labels) out += `<text x="${(x + bw / 2).toFixed(1)}" y="${(yTop - 4).toFixed(1)}" text-anchor="middle" fill="${d.balance > 0 ? COLOR.danger : COLOR.success}" class="pc-chart__bal">${esc(signedKcal(d.balance))}</text>`;
+        }
+        return `${out}${i % every === 0 ? `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${short(d.date)}</text>` : ""}`;
+      })
+      .join("")}
+  </svg>`;
+}
+
 export function viewNutritionHistory() {
   const S = X.S;
   if (!S.catalog?.pc) return viewDiary();
@@ -861,6 +911,24 @@ export function viewNutritionHistory() {
   const avg = logged.length ? logged.reduce((s, t) => s + t.energyKcal, 0) / logged.length : null;
   // Spalte „Ziel kcal“ nur mit festem kcal-Ziel im Zeitraum (1.52.0)
   const hasGoal = totals.some((t) => P.goalFor(db, t.date)?.energyKcal != null);
+  // Bilanz je Tag (1.300.0): nur Tage mit Einträgen und berechnetem Verbrauch
+  const cache = new Map();
+  const balance = series.map(({ date, value }) => {
+    let need = null;
+    if (value > 0) {
+      try {
+        need = expenditureOf(P.energyFor(db, date, cache), P.goalFor(db, date)?.calibrate ?? true);
+      } catch {
+        need = null;
+      }
+    }
+    return { date, intake: value, need, balance: value > 0 && need !== null ? Math.round(value - need) : null };
+  });
+  const balOf = new Map(balance.map((b) => [b.date, b]));
+  const known = balance.filter((b) => b.balance !== null);
+  const sum = known.reduce((s, b) => s + b.balance, 0);
+  const hasBal = known.length > 0;
+  const maxAbs = Math.max(1, ...known.map((b) => Math.abs(b.balance)));
   return `${X.header("Nutrition")}<main class="wrap">
     ${nutritionTabs("food-history")}
     <section class="card card--nutrition">
@@ -869,15 +937,19 @@ export function viewNutritionHistory() {
       ${
         logged.length === 0
           ? `<p class="muted">In diesem Zeitraum gibt es keine erfassten Mahlzeiten.</p>`
-          : `${barTrendSvg(series, { color: COLOR.nutrition, format: (v) => `${D.formatNumber(v, 0)} kcal`, height: 200, label: `Energie je Tag der letzten ${days} Tage` })}
-        <p class="card__note">Mittel über ${logged.length} Tage mit Einträgen: ${avg !== null ? `${esc(D.formatNumber(avg, 0))} kcal` : "–"}. Tage ohne Einträge zählen nicht mit.</p>
-        <div class="table-scroll"><table class="data-table"><thead><tr><th>Datum</th><th class="tnum">kcal</th>${hasGoal ? `<th class="tnum">Ziel kcal</th>` : ""}<th class="tnum">Protein</th><th class="tnum">KH</th><th class="tnum">Fett</th></tr></thead>
+          : `${balanceSvg(balance, { label: `Energie und Bilanz je Tag der letzten ${days} Tage` })}
+        ${hasBal ? `<p class="energy-balance__legend" aria-hidden="true"><span class="energy-balance__key energy-balance__key--need"></span> Verbrauch <span class="energy-balance__key energy-balance__key--plus"></span> Überschuss <span class="energy-balance__key energy-balance__key--minus"></span> Defizit</p>` : ""}
+        <p class="card__note">Mittel über ${logged.length} Tage mit Einträgen: ${avg !== null ? `${esc(D.formatNumber(avg, 0))} kcal` : "–"}. Tage ohne Einträge zählen nicht mit.${hasBal ? ` Bilanz über ${known.length} Tage: ${esc(signedKcal(sum))} kcal (Ø ${esc(signedKcal(sum / known.length))} kcal je Tag, rechnerisch ${sum > 0 ? "+" : sum < 0 ? "−" : "±"}${esc(D.formatNumber(Math.abs(sum / KCAL_PER_KG), 2))} kg).` : ""}</p>
+        <div class="table-scroll"><table class="data-table"><thead><tr><th>Datum</th><th class="tnum">kcal</th>${hasGoal ? `<th class="tnum">Ziel kcal</th>` : ""}${hasBal ? `<th class="tnum">Verbrauch</th><th class="tnum">Bilanz</th>` : ""}<th class="tnum">Protein</th><th class="tnum">KH</th><th class="tnum">Fett</th></tr></thead>
         <tbody>${[...totals]
           .reverse()
           .map((t) => {
             const g = P.goalFor(db, t.date);
+            const b = balOf.get(t.date);
+            const bal = b?.balance ?? null;
             return `<tr><td>${esc(D.formatDate(t.date))}</td><td class="tnum">${esc(D.formatNumber(t.energyKcal, 0))}</td>
               ${hasGoal ? `<td class="tnum">${g?.energyKcal != null ? esc(D.formatNumber(g.energyKcal, 0)) : "–"}</td>` : ""}
+              ${hasBal ? `<td class="tnum">${b?.need != null ? esc(D.formatNumber(b.need, 0)) : "–"}</td><td class="tnum">${bal === null ? "–" : `<span class="energy-balance__cell ${bal > 0 ? "is-plus" : bal < 0 ? "is-minus" : ""}"><span class="energy-balance__bar" style="width:${Math.round((Math.abs(bal) / maxAbs) * 100)}%" aria-hidden="true"></span><span class="energy-balance__val">${esc(signedKcal(bal))} ${bal > 0 ? "▲" : bal < 0 ? "▼" : ""}</span></span>`}</td>` : ""}
               <td class="tnum">${esc(D.formatNumber(t.proteinG, 0))} g</td><td class="tnum">${esc(D.formatNumber(t.carbsG, 0))} g</td><td class="tnum">${esc(D.formatNumber(t.fatG, 0))} g</td></tr>`;
           })
           .join("")}</tbody></table></div>`

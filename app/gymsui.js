@@ -720,6 +720,18 @@ const pdfBests = () => {
     return false;
   }
 };
+// Auswahl der Angaben (1.300.0, wie PC 1.0.360): gleiche Schlüssel wie am PC
+const PDF_FIELDS_KEY = "lifespan.gymPdf.fields";
+const pdfFields = () => {
+  const P = D.gymMachinePdf;
+  try {
+    const raw = localStorage.getItem(PDF_FIELDS_KEY);
+    if (raw) return P.parseGymPdfFields(raw);
+    return { ...P.parseGymPdfFields(null), bests: pdfBests() };
+  } catch {
+    return P.parseGymPdfFields(null);
+  }
+};
 const pdfState = () => (X.S.gymPdf ??= { busy: null, message: null, pdf: null, gymId: null });
 
 function gymPdfHtml(g, count) {
@@ -727,8 +739,11 @@ function gymPdfHtml(g, count) {
   const st = pdfState();
   const mine = st.gymId === g.id;
   return `<div class="gym-pdf">
-      <div class="gym-pdf__row"><button class="btn sm" data-act="gym-pdf" data-arg="${esc(g.id)}" ${st.busy ? "disabled" : ""}>Maschinenliste als PDF</button>
-        <label class="toggle"><input type="checkbox" data-gym="pdfbests" ${pdfBests() ? "checked" : ""}> mit Bestwerten</label></div>
+      <div class="gym-pdf__row"><button class="btn sm" data-act="gym-pdf" data-arg="${esc(g.id)}" ${st.busy ? "disabled" : ""}>Maschinenliste als PDF</button></div>
+      <fieldset class="gym-pdf__fields"><legend>Im PDF anzeigen</legend>${(() => {
+        const f = pdfFields();
+        return D.gymMachinePdf.GYM_PDF_FIELDS.map(({ key, label }) => `<label class="toggle"><input type="checkbox" data-gym="pdffield" data-arg="${esc(key)}" ${f[key] ? "checked" : ""}> ${esc(label)}</label>`).join("");
+      })()}</fieldset>
       ${mine && st.busy ? `<p class="muted small">${esc(st.busy)}</p>` : ""}
       ${mine && st.message ? `<p class="${st.message.tone === "error" ? "warn" : "muted"} small">${esc(st.message.text)}</p>` : ""}
       ${mine && st.pdf ? `<a class="btn blue block" href="${st.pdf.url}" download="${esc(st.pdf.name)}">${esc(st.pdf.name)}</a>` : ""}
@@ -770,7 +785,9 @@ async function createGymPdf(gymId) {
     if (!g) throw new Error("Das Gym wurde nicht gefunden.");
     const { all } = gymRows(S, g);
     const groups = D.gymMachineOrder.orderGymMachines(all, ({ e, m }) => orderMachine(S, e, m), gymSort());
-    const withBests = pdfBests();
+    const fields = pdfFields();
+    const withBests = fields.bests;
+    if (!D.gymMachinePdf.GYM_PDF_FIELDS.some(({ key }) => fields[key])) throw new Error("Bitte mindestens eine Angabe für das PDF anhaken.");
     const ids = new Set(all.map((r) => r.m.id));
     const atMachine = new Map();
     for (const e of allExercises(S.catalog, S.localExercises ?? [])) {
@@ -781,7 +798,7 @@ async function createGymPdf(gymId) {
     if (withBests) for (const s of O.setLog(buildDb())) logBy.set(s.exerciseId, [...(logBy.get(s.exerciseId) ?? []), s]);
     const images = new Map();
     let n = 0;
-    for (const id of ids) {
+    for (const id of fields.image ? ids : []) {
       n += 1;
       st.busy = `Bilder werden vorbereitet (${n} von ${ids.size}) …`;
       if (n % 10 === 1) X.rerender();
@@ -797,6 +814,7 @@ async function createGymPdf(gymId) {
       address: String(g.address ?? "").trim() || null,
       createdAt: `${D.formatDate(appDay())}, ${now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}`,
       withBests,
+      fields,
       groups: groups.map((gr) => ({
         label: gr.label,
         entries: gr.items.map(({ e, m }) => {
@@ -1254,6 +1272,15 @@ export function gymsChange(el) {
     return true;
   }
   // Maschinenliste als PDF: Bestwerte mitnehmen (1.229.0)
+  if (kind === "pdffield") {
+    const next = { ...pdfFields(), [el.dataset.arg]: el.checked };
+    try {
+      localStorage.setItem(PDF_FIELDS_KEY, JSON.stringify(next));
+    } catch {
+      /* ohne Speicher gilt die Wahl nur bis zum Neuladen */
+    }
+    return true;
+  }
   if (kind === "pdfbests") {
     try {
       localStorage.setItem(PDF_BESTS_KEY, el.checked ? "1" : "0");

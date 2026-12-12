@@ -207,7 +207,9 @@ const DENSITY_INFO =
 const WARN_ICON = `<svg class="lw-warn" width="12" height="12" viewBox="0 0 24 24" role="img" aria-label="Hinweis"><path d="M12 3 2 21h20L12 3z" fill="#FEB11D" stroke="#B7791F" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 10v5M12 18h.01" stroke="#3B2A07" stroke-width="2" stroke-linecap="round"/></svg>`;
 
 /**
- * Zeitband (1.291.x, wie PC 1.0.351, Vorschlag B mit klarer Trennung): Puls oben, darunter je Übung
+ * Zeitstrahl als Gantt-Zeilen (1.299.0, wie PC 1.0.359): je Übung eine Zeile, Name darüber, Sätze und
+ * Pausen auf der gemeinsamen Zeitachse, der Wechsel als gestrichelte Einleitung mit Zeit rechts im Kopf.
+ * Vorher (1.291.x, wie PC 1.0.351, Vorschlag B mit klarer Trennung): Puls oben, darunter je Übung
  * ein Abschnitt (Name, Sätze, bewertete Pausen, „n Sätze · Dauer“), dazwischen der Übungswechsel
  * als gestrichelter Schnitt mit eigener Zeit; gelbes Dreieck, wenn der Wechsel mehr als 25 % über
  * dem Durchschnitt der Satzpausen-Vorgaben davor und danach liegt (nur Hinweis, keine Wertung).
@@ -226,29 +228,32 @@ function timelineSvg(a, withPulse = true) {
       : "";
   const blocks = a.blocks ?? [];
   const switches = a.switches ?? [];
-  const band = blocks
+  const total = Math.max(1, a.totalSeconds);
+  const pct = (sec) => `${((Math.min(total, Math.max(0, sec)) / total) * 100).toFixed(2)}%`;
+  const wid = (from, to) => `${((Math.max(0, to - from) / total) * 100).toFixed(2)}%`;
+  const rows = blocks
     .map((b, k) => {
       const color = EX_COLORS[b.exerciseIndex % EX_COLORS.length];
-      const row = b.setIdx
+      const sw = k > 0 ? switches[k - 1] : null;
+      const items = b.setIdx
         .map((si, n) => {
           const set = a.sets[si];
           if (!set) return "";
           const p = n > 0 ? a.pauses[si - 1] : null;
           const pause = p
-            ? `<span class="lw-tp lw-tp--${p.status}" style="flex-grow:${Math.max(1, p.seconds)}">${mmss(p.seconds)}</span>`
+            ? `<span class="lw-gp lw-tp--${p.status}" style="left:${pct(p.start)};width:${wid(p.start, p.end)}">${p.seconds / total >= 0.06 ? mmss(p.seconds) : ""}</span>`
             : "";
-          return `${pause}<span class="lw-ts${set.isWarmup ? " warm" : ""}" style="flex-grow:${Math.max(1, set.end - set.start)};background:${color}"></span>`;
+          return `${pause}<span class="lw-gs${set.isWarmup ? " warm" : ""}" style="left:${pct(set.start)};width:${wid(set.start, set.end)};background:${color}"></span>`;
         })
         .join("");
-      const sw = k > 0 ? switches[k - 1] : null;
-      const cut = sw
-        ? `<div class="lw-tsw${sw.warn ? " warn" : ""}" style="flex-grow:${Math.max(1, sw.seconds)}"><i></i><span>${sw.warn ? WARN_ICON : ""}${mmss(sw.seconds)}</span></div>`
-        : "";
-      return `${cut}<div class="lw-tb" style="flex-grow:${Math.max(1, b.end - b.start)}"><span class="lw-tb-name" style="border-left-color:${color}">${esc(b.name)}</span><span class="lw-tb-row">${row}</span><span class="lw-tb-meta">${b.workSets} ${b.workSets === 1 ? "Satz" : "Sätze"} · ${mmss(b.end - b.start)}</span></div>`;
+      const lead = sw ? `<span class="lw-gsw${sw.warn ? " lw-gsw--warn" : ""}" style="left:${pct(sw.start)};width:${wid(sw.start, sw.end)}"></span>` : "";
+      const swText = sw ? `<span class="lw-gr-sw${sw.warn ? " lw-gr-sw--warn" : ""}">${sw.warn ? WARN_ICON : ""}Wechsel ${mmss(sw.seconds)}</span>` : "";
+      return `<div class="lw-gr" role="listitem"><div class="lw-gr-head"><span class="lw-gr-name" style="border-left-color:${color}">${esc(b.name)} <small>${b.workSets} ${b.workSets === 1 ? "Satz" : "Sätze"} · ${mmss(b.end - b.start)}</small></span>${swText}</div><div class="lw-gr-track">${lead}${items}</div></div>`;
     })
     .join("");
-  return `${pulse}<div class="lw-band" role="list" aria-label="Ablauf je Übung">${band}</div>
-  <div class="lw-axis"><span>0′</span><span>${Math.round(a.totalSeconds / 60)}′</span></div>
+  const ticks = Array.from({ length: Math.floor(a.totalSeconds / 600) + 1 }, (_, n) => n * 600);
+  return `${pulse}<div class="lw-gantt" role="list" aria-label="Ablauf je Übung">${rows}</div>
+  <div class="lw-gaxis">${ticks.map((t) => `<span style="left:${pct(t)}">${Math.round(t / 60)}′</span>`).join("")}</div>
   <div class="lw-legend"><span><i class="lw-tp--ok"></i>passt</span><span><i class="lw-tp--long"></i>zu lang</span><span><i class="lw-tp--short"></i>zu kurz</span><span><i class="lw-key-sw"></i>Wechsel</span></div>`;
 }
 

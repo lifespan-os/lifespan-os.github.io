@@ -28,6 +28,14 @@ import * as PS from "./pcsettings.js";
 import * as O from "./pcoverview.js";
 import { autoAttrs, autoSaveHtml, autosaveNow } from "./autosave.js";
 
+// Aktivitäten-Spur (1.300.0): Antippen zeigt Name und Zeitraum (die Spur zeigt nur Symbol und Beginn)
+if (typeof document !== "undefined") {
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest?.("[data-mtl-info]");
+    if (el) X.toast(el.dataset.mtlInfo);
+  });
+}
+
 // ------------------------------------------------------------------ Anordnung (wie mealTimeline.ts)
 
 const TIME = /^([01]\d|2[0-3]):([0-5]\d)$/;
@@ -266,7 +274,12 @@ export function axisScale(dayStart, pxPerMin, folds = [], foldPx = 32) {
 const PX = 0.9;
 /** Achse (Mitte), linker Rand der Mahlzeiten, Symbolspalten (1.104.0) */
 const AXIS_X = 42;
-const MEALS_LEFT = 52;
+// Eigene Aktivitäten-Spur (1.300.0, wie PC 1.0.360, „zwei Spuren“): Training, Nap und Alltagsbewegung in
+// einer schmalen Spalte links (Symbol und Beginn), Mahlzeiten rechts daneben – keine Überlappung mehr.
+// Antippen der Spur zeigt Name und Zeitraum.
+const ACT_LEFT = AXIS_X + 4;
+const ACT_W = 40;
+const MEALS_LEFT = ACT_LEFT + ACT_W + 6;
 const ICON_W = 32;
 const CAF_W = 52;
 const LANE_GAP = 3;
@@ -668,7 +681,6 @@ export function timelineHtml(db, date, slots, glucoseOf = () => "") {
       })
       .join(""),
   ).join("");
-  const covered = (y) => stacked.some((c) => y + 18 > c.y && y < c.y + c.height);
   const barsHtml = shown
     .map((b) => {
       const top = scale.y(b.from);
@@ -676,29 +688,29 @@ export function timelineHtml(db, date, slots, glucoseOf = () => "") {
       const editing = te && te.key === b.key;
       const bh = hints.filter((x) => x.barKey === b.key);
       const state = b.kind === "planned" ? "geplant" : b.running ? "läuft" : "getrackt";
-      const ly = !covered(top + 2) ? top + 2 : hh >= 40 && !covered(top + hh - 20) ? top + hh - 20 : top + 2;
+      const ly = top + 2;
       const tip = `${b.title} · ${clockOf(b.from)}–${clockOf(b.to)} · ${state}${b.kind === "planned" ? " – zweimal tippen: verschieben, Dauer, löschen" : ""}`;
-      return `<div class="mtl-train mtl-train--${b.kind}${editing ? " is-editing" : ""}" style="top:${top.toFixed(1)}px;height:${hh.toFixed(1)}px;left:${AXIS_X + 3}px" ${b.kind === "planned" ? `data-train="${esc(b.key)}"` : ""} aria-label="${esc(tip)}">${
+      return `<div class="mtl-train mtl-train--${b.kind}${editing ? " is-editing" : ""}" style="top:${top.toFixed(1)}px;height:${hh.toFixed(1)}px;left:${ACT_LEFT}px;width:${ACT_W}px" ${b.kind === "planned" ? `data-train="${esc(b.key)}"` : ""} aria-label="${esc(tip)}">${
         editing ? `<span class="mtl-train-size" aria-label="Dauer ändern"></span>` : ""
-      }</div><span class="mtl-train-label${covered(ly) ? " is-over" : ""}" style="top:${ly.toFixed(1)}px;left:${MEALS_LEFT + 2}px" ${b.kind === "planned" ? `data-train="${esc(b.key)}"` : ""}>🏋️ ${esc(b.title)} · ${clockOf(b.from)}–${clockOf(b.to)}${b.kind === "planned" ? " · geplant" : b.running ? " · läuft" : ""}${bh.length ? ` <span class="mtl-train-warn" aria-label="${esc(bh.map((x) => x.text).join(" "))}">⚠</span>` : ""}</span>`;
+      }</div><span class="mtl-train-label" style="top:${ly.toFixed(1)}px;left:${ACT_LEFT + 2}px;width:${ACT_W - 4}px" ${b.kind === "planned" ? `data-train="${esc(b.key)}"` : ""} data-mtl-info="${esc(`${b.title} · ${clockOf(b.from)}–${clockOf(b.to)}${b.kind === "planned" ? " · geplant" : b.running ? " · läuft" : ""}${bh.length ? ` · ${bh.map((x) => x.text).join(" ")}` : ""}`)}" aria-label="${esc(tip)}">🏋️${bh.length ? `<span class="mtl-train-warn">⚠</span>` : ""}<small>${clockOf(b.from)}</small></span>`;
     })
     .join("");
   const napsHtml = naps
     .map((n) => {
       const top = scale.y(n.from);
       const hh = Math.max(20, scale.y(n.to) - top);
-      const ly = !covered(top + 2) ? top + 2 : hh >= 40 && !covered(top + hh - 20) ? top + hh - 20 : top + 2;
+      const ly = top + 2;
       const tip = `Nap · ${clockOf(n.from)}–${clockOf(n.to)} · ${WT().durationText(n.to - n.from)}${n.notes ? ` · ${n.notes}` : ""}`;
-      return `<div class="mtl-train mtl-train--nap" style="top:${top.toFixed(1)}px;height:${hh.toFixed(1)}px;left:${AXIS_X + 3}px" aria-label="${esc(tip)}"></div><span class="mtl-train-label mtl-train-label--nap${covered(ly) ? " is-over" : ""}" style="top:${ly.toFixed(1)}px;left:${MEALS_LEFT + 2}px">☾ Nap · ${clockOf(n.from)}–${clockOf(n.to)}</span>`;
+      return `<div class="mtl-train mtl-train--nap" style="top:${top.toFixed(1)}px;height:${hh.toFixed(1)}px;left:${ACT_LEFT}px;width:${ACT_W}px" aria-label="${esc(tip)}"></div><span class="mtl-train-label mtl-train-label--nap" style="top:${ly.toFixed(1)}px;left:${ACT_LEFT + 2}px;width:${ACT_W - 4}px" data-mtl-info="${esc(`Nap · ${clockOf(n.from)}–${clockOf(n.to)}`)}" aria-label="${esc(tip)}">☾<small>${clockOf(n.from)}</small></span>`;
     })
     .join("");
   const actsHtml = acts
     .map((a) => {
       const top = scale.y(a.from);
       const hh = Math.max(20, scale.y(a.to) - top);
-      const ly = !covered(top + 2) ? top + 2 : hh >= 40 && !covered(top + hh - 20) ? top + hh - 20 : top + 2;
+      const ly = top + 2;
       const tip = `${a.title} · ${clockOf(a.from)}–${clockOf(a.to)} · ${WT().durationText(a.minutes)} (Alltagsbewegung)`;
-      return `<div class="mtl-train mtl-train--activity" style="top:${top.toFixed(1)}px;height:${hh.toFixed(1)}px;left:${AXIS_X + 3}px" aria-label="${esc(tip)}"></div><span class="mtl-train-label mtl-train-label--activity${covered(ly) ? " is-over" : ""}" style="top:${ly.toFixed(1)}px;left:${MEALS_LEFT + 2}px">👣 ${esc(a.title)} · ${clockOf(a.from)}–${clockOf(a.to)}</span>`;
+      return `<div class="mtl-train mtl-train--activity" style="top:${top.toFixed(1)}px;height:${hh.toFixed(1)}px;left:${ACT_LEFT}px;width:${ACT_W}px" aria-label="${esc(tip)}"></div><span class="mtl-train-label mtl-train-label--activity" style="top:${ly.toFixed(1)}px;left:${ACT_LEFT + 2}px;width:${ACT_W - 4}px" data-mtl-info="${esc(`${a.title} · ${clockOf(a.from)}–${clockOf(a.to)}`)}" aria-label="${esc(tip)}">👣<small>${clockOf(a.from)}</small></span>`;
     })
     .join("");
   const hintsHtml =

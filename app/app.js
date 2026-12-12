@@ -97,12 +97,15 @@ import { applyDivisionWeights, findSet, findWe, pickerResults, startBackfill, st
 import { viewPending, viewSend, viewTransfer } from "./transferview.js";
 import { actions, confirmTwice } from "./appactions.js";
 import "./mapzoom.js";
+import { initChartFull } from "./chartfull.js";
 import { applyAutoTimes } from "./cardiofields.js";
 
 // Maschinenbilder (1.67.0): Platzhalter <img data-mimg> nach jedem Zeichnen füllen
 new MutationObserver(() => MI.hydrate(app)).observe(app, { childList: true, subtree: true });
 
 initInfoNotes(app);
+// 1.299.0: Grafiken im Querformat bildschirmfüllend, Kopf und Leiste ausgeblendet
+initChartFull();
 
 const VIEWS = {
   sleep: viewSleep,

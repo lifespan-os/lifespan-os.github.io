@@ -2,6 +2,7 @@
 import * as C from "./core.js";
 import { setHiddenSections } from "./nav.js";
 import * as P from "./pcdb.js";
+import * as SB from "./suppdb.js";
 import { buildDb, today as todayIso } from "./diary.js";
 import { weeklyReportNoticeHtml } from "./weeklyreports.js";
 import * as SD from "./superdata.js";
@@ -107,12 +108,34 @@ export function reminderStatusText(kind) {
   return null;
 }
 
+/**
+ * Stack-Erinnerungen (1.300.0, wie PC 1.0.360 domain/stackReminder.ts): Stacks mit „spätestens
+ * einnehmen bis“, die heute ab dieser Uhrzeit noch nicht im Tagebuch stehen – einmal am Tag.
+ */
+export function stackRemindersDue() {
+  if (!S.catalog) return [];
+  const t = todayIso();
+  const now = C.localTime(new Date());
+  const shown = new Set((S.prefs?.remShown ?? []).filter((k) => k.endsWith(t)));
+  const db = buildDb();
+  const taken = new Set((db.intakesByDate?.get(t) ?? []).map((i) => i.stack_id).filter(Boolean));
+  return SB.stackModels(db, S.supp)
+    .filter((st) => !st.archived && /^\d\d:\d\d$/.test(st.remindBy ?? "") && now >= st.remindBy && !taken.has(st.id))
+    .map((st) => ({ key: `stack:${st.id}:${t}`, title: `Stack „${st.name}“`, body: `Noch nicht eingenommen – geplant spätestens bis ${st.remindBy} Uhr.` }))
+    .filter((n) => !shown.has(n.key));
+}
+
 export async function checkReminders() {
   let fresh = [];
   try {
     fresh = reminderState().fresh;
   } catch {
     return;
+  }
+  try {
+    fresh = [...fresh, ...stackRemindersDue()];
+  } catch {
+    // ohne Stack-Erinnerung weiter
   }
   if (!fresh.length) return;
   DP.markShown(S.prefs, fresh.map((n) => n.key), todayIso());

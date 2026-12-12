@@ -3743,6 +3743,22 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
+## Version 1.299.0 (12.12.2026): Grafiken im Querformat bildschirmfüllend, Zeitstrahl als Gantt-Zeilen
+
+- Handy quer (Querformat bis 600 px Höhe): Kopf und untere Leiste verschwinden, der Inhalt nutzt die ganze
+  Breite (`app.css`).
+- `chartfull.js`: Die Grafik im Blick (mindestens zur Hälfte sichtbar, Mitte am nächsten zur Bildmitte) erscheint
+  beim Querdrehen bildschirmfüllend; quer angetippte Grafiken ebenso. Zoomen mit zwei Fingern, Doppeltippen
+  oder − / +, mit ‹ › zur vorigen/nächsten Grafik der Seite; zurück ins Hochformat schließt die Ansicht.
+- Gilt für alle Grafiken: jedes SVG ab 200 × 60 px und die HTML-Grafiken aus `chartrule.js` `HTML_CHARTS`
+  (Dichte-Band „Letztes Training“ samt Achse und Legende, Tages-, Stufen-, Recovery-, NEAT- und Wochenbalken).
+  HTML-Grafiken werden als Ganzes vergrößert (CSS `zoom`), SVGs breiter gezeichnet (`mapzoom.js` `openChartView`).
+- Tests `chartfull.test.mjs`.
+- „Letztes Training“: Zeitstrahl als Gantt-Zeilen (wie PC 1.0.359, Wunsch des Nutzers, Vorschlag 1): je Übung eine
+  Zeile mit vollem Namen und „n Sätze · Dauer“ darüber, Sätze und bewertete Pausen auf der gemeinsamen Zeitachse,
+  der Übungswechsel als gestrichelte Einleitung vor dem ersten Satz und „Wechsel m:ss“ rechts im Kopf (⚠ bei mehr
+  als 25 % über den Vorgaben). `lastworkout.js` `timelineSvg`, CSS `.lw-gantt`, `.lw-gr-*`, `.lw-gaxis`.
+
 ## Version 1.298.3 (12.12.2026): Mikrobiom liest die Zutaten trotz „Allergene laut Zutaten“
 
 - `ingredientsOf` (PC-Domäne, über `pcdomain.js` auch am Handy): Ein „Zutaten:“ direkt nach „laut“, „aus den/der“,
@@ -4082,3 +4098,16 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   öffnet die Zeile von selbst.
 - `mealtimeline.js`: Naps (`db.naps`, `D.workoutTimeline.napBars`) als Balken `.mtl-train--nap` im Tagesverlauf.
 - Dunkler Modus: Karte „Nächstes Training“ bleibt dunkel (`--ci-recovery` wird im dunklen Modus hell), Gym-Auswahl lesbar.
+
+## Version 1.300.0 (13.12.2026): Tagesverlauf mit zwei Spuren, Energiebilanz, Stack-Erinnerung, PDF-Auswahl
+
+- Nutrition → Tagesverlauf: Training, Nap und Alltagsbewegung haben eine eigene schmale Spur links
+  (Symbol und Beginn, Antippen zeigt Name und Zeitraum); die Mahlzeiten liegen rechts daneben und
+  werden nie mehr überdeckt (wie PC 1.0.360).
+- Nutrition → Verlauf: Energie je Tag mit Strich für den Verbrauch; rot = Überschuss, grün
+  gestrichelt = Defizit, Zahl darüber. Tabelle mit „Verbrauch“ und „Bilanz“, Summe und rechnerische
+  Gewichtsänderung im Hinweis.
+- Supplement-Stack: „Erinnern, falls nicht eingenommen bis“ (Uhrzeit). Steht der Stack bis dahin
+  nicht im Tagebuch, meldet sich Handy bzw. PC einmal am Tag (Feld `remind_by`, Schema 113 am PC).
+- Meine Gyms → Maschinenliste als PDF: Angaben per Häkchen wählbar (Gym-Nr., Bild, Name,
+  Hersteller, Notiz im Gym, Info, Einstellungen, Bestwerte).

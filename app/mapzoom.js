@@ -32,6 +32,7 @@ function setScale(next, cx, cy) {
   const py = (scroller.scrollTop + y) * ratio - y;
   scale = s;
   inner.style.width = `${s * 100}%`;
+  if (root.__onScale) root.__onScale(s);
   scroller.scrollLeft = px;
   scroller.scrollTop = py;
   level.textContent = `${Math.round(s * 100)} %`;
@@ -39,6 +40,7 @@ function setScale(next, cx, cy) {
 
 function close() {
   if (!root) return;
+  if (root.__onClose) root.__onClose();
   root.remove();
   root = null;
   document.body.classList.remove("mapzoom-open");
@@ -204,6 +206,55 @@ export function openChartZoom(el, title) {
   };
   apply();
   window.addEventListener("resize", apply);
+}
+
+/** Offene Vergrößerung schließen (1.299.0, für die Querformat-Grafiken in `chartfull.js`). */
+export function closeZoom() {
+  close();
+}
+
+/** Offene Vergrößerung (oder null). */
+export function openZoomRoot() {
+  return root;
+}
+
+/**
+ * Grafik bildschirmfüllend im Querformat (1.299.0, Wunsch des Nutzers: gilt für alle Grafiken am Handy).
+ * `html` ist eine Kopie der Grafik: ein SVG (`svg: true`) oder eine HTML-Grafik samt Achse/Legende.
+ * `w0`/`h0` = Größe auf der Seite. Bei 100 % passt die Grafik ganz ins Fenster: ein SVG wird breiter
+ * gezeichnet, eine HTML-Grafik wird als Ganzes vergrößert (CSS `zoom`), damit Schrift und Balken mitwachsen.
+ * Keine Drehung: diese Ansicht gibt es nur quer (`chartfull.js` schließt sie beim Zurückdrehen).
+ */
+export function openChartView({ html, title, w0, h0, svg = false, info = "Mit zwei Fingern oder Doppeltippen zoomen" }) {
+  const r = openOverlay({ title, inner: `<div class="chartfull chartfull--${svg ? "svg" : "html"}">${html}</div>`, info, kind: "chart" });
+  r.classList.add("mapzoom--full");
+  r.querySelectorAll(".mapzoom__inner [data-act], .mapzoom__inner [data-chart-zoom], .mapzoom__inner [data-map-zoom]").forEach((x) => {
+    x.removeAttribute("data-act");
+    x.removeAttribute("data-chart-zoom");
+    x.removeAttribute("data-map-zoom");
+  });
+  r.querySelectorAll(".mapzoom__inner [id]").forEach((x) => x.removeAttribute("id"));
+  const box = r.querySelector(".mapzoom__scroll");
+  const inner = r.querySelector(".mapzoom__inner");
+  const wrapEl = r.querySelector(".chartfull");
+  let base = 1;
+  const fitFactor = () => (w0 > 0 && h0 > 0 && box.clientWidth && box.clientHeight ? Math.min(box.clientWidth / w0, box.clientHeight / h0) : 1);
+  const fit = () => {
+    if (!box.clientWidth || !box.clientHeight) return;
+    const f = fitFactor();
+    if (svg) {
+      inner.style.setProperty("--fit", `${Math.max(30, Math.min(100, ((w0 * f) / box.clientWidth) * 100))}%`);
+    } else {
+      base = Math.max(1, f);
+      wrapEl.style.width = `${w0}px`;
+      wrapEl.style.zoom = String(base * scale);
+    }
+  };
+  if (!svg) r.__onScale = (s) => (wrapEl.style.zoom = String(base * s));
+  const onResize = () => (root === r ? fit() : window.removeEventListener("resize", onResize));
+  fit();
+  window.addEventListener("resize", onResize);
+  return r;
 }
 
 // Grafik antippen (`data-chart-zoom`): Querformat-Ansicht

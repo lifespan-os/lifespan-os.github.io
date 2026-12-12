@@ -279,7 +279,7 @@ export function viewSuppDb() {
               .map(
                 (s) => `<button class="item" data-act="stk-edit" data-arg="${esc(s.id)}"><span class="main"><b>${esc(s.name)}</b>
               <span class="muted small">${s.items.length ? s.items.map((i) => `${esc(i.name)} (${esc(SB.amountWithUnit(i.amount, i.unit))})`).join(", ") : "leer"}</span>
-              <span class="fdb-tags">${s.used ? `<span class="tag">${s.used}× eingetragen</span>` : ""}${s.archived ? `<span class="tag">Archiviert</span>` : ""}${s.onPhone ? `<span class="tag tag--phone">noch nicht am PC</span>` : ""}</span></span><span class="chev">›</span></button>`,
+              <span class="fdb-tags">${s.used ? `<span class="tag">${s.used}× eingetragen</span>` : ""}${s.archived ? `<span class="tag">Archiviert</span>` : ""}${s.remindBy ? `<span class="tag">bis ${esc(s.remindBy)}</span>` : ""}${s.onPhone ? `<span class="tag tag--phone">noch nicht am PC</span>` : ""}</span></span><span class="chev">›</span></button>`,
               )
               .join("")
           : `<p class="muted small">Noch keine Stacks.</p>`
@@ -395,6 +395,7 @@ export function viewStackEdit() {
     <section class="card" id="stk-editor">
       <h3>${d.id ? "Stack bearbeiten" : "Neuer Supplement-Stack"}</h3>
       <div class="field"><label for="stk-name">Name</label><input id="stk-name" type="text" maxlength="80" data-stkf="name" value="${esc(d.name)}" placeholder="z. B. Morgens" autocomplete="off" ${e.name ? 'aria-invalid="true"' : ""}>${err("name")}</div>
+      <div class="field"><label for="stk-remind">Erinnern, falls nicht eingenommen bis (optional)</label><input id="stk-remind" type="time" data-stkf="remindBy" value="${esc(d.remindBy ?? "")}" ${e.remindBy ? 'aria-invalid="true"' : ""}>${err("remindBy")}<p class="muted small">Steht der Stack bis zu dieser Uhrzeit nicht im Tagebuch, erinnern Handy und PC daran.</p></div>
     </section>
     <section class="card">
       <h3>Supplements</h3>
@@ -700,7 +701,7 @@ export function nutriDbInput(el) {
       if (box) box.innerHTML = stackSupHits(buildDb(), sk.query);
       return true;
     }
-    if (el.dataset?.stkf === "name" || el.dataset?.stkf === "notes") {
+    if (el.dataset?.stkf === "name" || el.dataset?.stkf === "notes" || el.dataset?.stkf === "remindBy") {
       sk.draft[el.dataset.stkf] = el.value;
       return true;
     }

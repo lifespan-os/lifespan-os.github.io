@@ -250,6 +250,8 @@ export function stackModels(db, local = null) {
       name: s.name,
       archived: Boolean(s.archived),
       notes: s.notes ?? null,
+      // Spätestens einnehmen bis (1.300.0, Schema 113 am PC)
+      remindBy: s.remind_by ?? null,
       position: s.position ?? 0,
       createdAt: s.created_at,
       used: used.get(s.id) ?? 0,
@@ -272,7 +274,7 @@ let keySeq = 0;
 const newKey = () => `s${Date.now().toString(36)}${(++keySeq).toString(36)}`;
 
 export function emptyStackDraft() {
-  return { id: null, name: "", notes: "", archived: false, items: [] };
+  return { id: null, name: "", notes: "", archived: false, items: [], remindBy: "" };
 }
 
 export function stackDraftFromModel(m) {
@@ -280,6 +282,7 @@ export function stackDraftFromModel(m) {
     id: m.id,
     name: m.name,
     notes: m.notes ?? "",
+    remindBy: m.remindBy ?? "",
     archived: m.archived,
     items: m.items.map((i) => ({ key: newKey(), id: i.id, supplementId: i.supplementId, amount: numText(i.amount, 3) })),
   };
@@ -298,6 +301,10 @@ export function checkStackDraft(draft, { supplements, names = [] }) {
   else if (names.some((s) => s.id !== draft.id && norm(s.name) === norm(name))) errors.name = `Es gibt bereits einen Stack mit dem Namen „${name}“.`;
   const notes = String(draft.notes ?? "").trim();
   if (notes.length > 1000) errors.notes = "Höchstens 1000 Zeichen.";
+  const remindRaw = String(draft.remindBy ?? "").trim();
+  const rm = /^(\d{1,2}):(\d{2})$/.exec(remindRaw);
+  const remindBy = rm && Number(rm[1]) < 24 && Number(rm[2]) < 60 ? `${rm[1].padStart(2, "0")}:${rm[2]}` : null;
+  if (remindRaw && !remindBy) errors.remindBy = "Bitte eine Uhrzeit wie 08:30 angeben.";
   if (!draft.items.length) errors.items = "Bitte mindestens ein Supplement hinzufügen.";
   else if (draft.items.length > MAX_STACK_ITEMS) errors.items = `Höchstens ${MAX_STACK_ITEMS} Supplements je Eintrag.`;
   const items = draft.items.map((it, i) => {
@@ -313,7 +320,7 @@ export function checkStackDraft(draft, { supplements, names = [] }) {
     return null;
   });
   if (Object.keys(errors).length) return { ok: false, errors };
-  return { ok: true, value: { id: draft.id ?? null, name, notes: notes || null, archived: Boolean(draft.archived), items } };
+  return { ok: true, value: { id: draft.id ?? null, name, notes: notes || null, archived: Boolean(draft.archived), items, remindBy } };
 }
 
 /**
@@ -332,6 +339,7 @@ export function saveStack(local, value, current, { uuid, now = new Date(), posit
     name: value.name,
     notes: value.notes,
     archived: value.archived ? 1 : 0,
+    remind_by: value.remindBy ?? null,
     position: current ? current.position : positions.length ? Math.max(...positions) + 1 : 0,
     created_at: current?.createdAt ?? prev?.row.created_at ?? iso,
     updated_at: iso,

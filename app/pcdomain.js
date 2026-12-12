@@ -38564,12 +38564,50 @@ function orderGymMachines(items, get, sort) {
 // src/domain/gymMachinePdf.ts
 var gymMachinePdf_exports = {};
 __export(gymMachinePdf_exports, {
+  DEFAULT_GYM_PDF_FIELDS: () => DEFAULT_GYM_PDF_FIELDS,
+  GYM_PDF_FIELDS: () => GYM_PDF_FIELDS,
   gymMachinesDoc: () => gymMachinesDoc,
   gymMachinesToPdf: () => gymMachinesToPdf,
   gymPdfFileName: () => gymPdfFileName,
   gymPdfTitle: () => gymPdfTitle,
-  machineDetails: () => machineDetails
+  machineDetails: () => machineDetails,
+  parseGymPdfFields: () => parseGymPdfFields
 });
+var GYM_PDF_FIELDS = [
+  { key: "number", label: "Gym-Nr." },
+  { key: "image", label: "Bild" },
+  { key: "name", label: "Name" },
+  { key: "maker", label: "Hersteller" },
+  { key: "gymNote", label: "Notiz im Gym" },
+  { key: "machineNote", label: "Info zur Maschine" },
+  { key: "settings", label: "Meine Einstellungen" },
+  { key: "bests", label: "Bestwerte" }
+];
+var DEFAULT_GYM_PDF_FIELDS = {
+  number: true,
+  image: true,
+  name: true,
+  maker: true,
+  gymNote: true,
+  machineNote: true,
+  settings: true,
+  bests: false
+};
+function parseGymPdfFields(raw) {
+  try {
+    const v = JSON.parse(raw ?? "null");
+    if (!v || typeof v !== "object") return { ...DEFAULT_GYM_PDF_FIELDS };
+    const out = { ...DEFAULT_GYM_PDF_FIELDS };
+    for (const { key } of GYM_PDF_FIELDS)
+      if (typeof v[key] === "boolean") out[key] = v[key];
+    return out;
+  } catch {
+    return { ...DEFAULT_GYM_PDF_FIELDS };
+  }
+}
+function fieldsOf(input) {
+  return input.fields ?? { ...DEFAULT_GYM_PDF_FIELDS, bests: input.withBests };
+}
 function machineDetails(exercises, lastOf, logOf) {
   const settings = [];
   const bests2 = [];
@@ -38600,22 +38638,27 @@ var LINE3 = hex("#DCE3EC");
 var SOFT2 = hex("#F5F7FA");
 var NAVY2 = hex("#0B1F3A");
 var ORANGE = hex("#F39A1F");
-function entryLines(e, withBests) {
+function entryLines(e, f, width = TEXT_W) {
   const out = [];
   const add = (text3, size, opts = {}) => {
-    wrapToWidth(text3, TEXT_W, size, opts.bold).forEach(
+    wrapToWidth(text3, width, size, opts.bold).forEach(
       (t, i) => out.push({ text: t, size, ...opts, gap: i === 0 ? opts.gap : 0 })
     );
   };
-  add(`${e.number ? `Nr. ${e.number} \xB7 ` : ""}${e.name}`, 11.5, { bold: true });
-  if (e.maker) add(e.maker, 9, { color: MUTED2 });
-  if (e.gymNote) add(`Notiz im Gym: ${e.gymNote}`, 9, { gap: 3 });
-  if (e.machineNote) add(`Notiz: ${e.machineNote}`, 9, { color: MUTED2, gap: e.gymNote ? 0 : 3 });
-  if (e.settings.length) {
+  const nr = f.number && e.number ? `Nr. ${e.number}` : "";
+  const head3 = [nr, f.name ? e.name : ""].filter(Boolean).join(" \xB7 ");
+  if (head3) add(head3, 11.5, { bold: true });
+  if (f.maker && e.maker)
+    add(e.maker, f.name ? 9 : 11, { color: f.name ? MUTED2 : INK2, bold: !f.name });
+  const gymNote = f.gymNote ? e.gymNote : null;
+  if (gymNote) add(`Notiz im Gym: ${gymNote}`, 9, { gap: 3 });
+  if (f.machineNote && e.machineNote)
+    add(`Notiz: ${e.machineNote}`, 9, { color: MUTED2, gap: gymNote ? 0 : 3 });
+  if (f.settings && e.settings.length) {
     add("Meine Einstellungen", 9, { bold: true, gap: 4 });
     for (const s of e.settings) add(`${s.exercise} (${formatDate(s.date)}): ${s.text}`, 9);
   }
-  if (withBests && e.bests.length) {
+  if (f.bests && e.bests.length) {
     add("Bestwerte", 9, { bold: true, gap: 4 });
     for (const b of e.bests) add(`${b.exercise}: ${b.text} (${formatDate(b.date)})`, 9);
   }
@@ -38685,14 +38728,18 @@ var Layout2 = class {
     return n3;
   }
   entry(e) {
-    const lines = entryLines(e, this.input.withBests);
+    const f = fieldsOf(this.input);
+    const textX = f.image ? TEXT_X : M3;
+    const lines = entryLines(e, f, A4_W - M3 - textX);
+    if (lines.length === 0 && !f.image) return;
     const textH = lines.reduce((h2, l) => h2 + lineHeight(l), 0);
-    const h = Math.max(IMG, textH) + 14;
+    const h = Math.max(f.image ? IMG : 0, textH) + 14;
     this.ensure(h);
     const p = this.page;
     const top = this.y;
-    p.rect(M3, top, IMG, IMG, { fill: SOFT2, stroke: LINE3, radius: 6 });
-    if (e.image && e.image.width > 0 && e.image.height > 0) {
+    if (f.image) p.rect(M3, top, IMG, IMG, { fill: SOFT2, stroke: LINE3, radius: 6 });
+    if (!f.image) {
+    } else if (e.image && e.image.width > 0 && e.image.height > 0) {
       const scale2 = Math.min((IMG - 6) / e.image.width, (IMG - 6) / e.image.height);
       const w = e.image.width * scale2;
       const ih = e.image.height * scale2;
@@ -38707,7 +38754,7 @@ var Layout2 = class {
     let y = top;
     for (const l of lines) {
       y += lineHeight(l);
-      p.text(TEXT_X, y - l.size * 0.3, l.text, {
+      p.text(textX, y - l.size * 0.3, l.text, {
         size: l.size,
         bold: l.bold,
         color: l.color ?? INK2
@@ -73489,11 +73536,25 @@ __export(workoutAnalysis_exports, {
   exerciseBlocks: () => exerciseBlocks,
   fazitOf: () => fazitOf,
   formatMinSec: () => mmss,
+  ganttRows: () => ganttRows,
   parseCoachText: () => parseCoachText,
   setTotalReps: () => setTotalReps,
   soreGroupsOf: () => soreGroupsOf,
   statusOf: () => statusOf
 });
+function ganttRows(a2) {
+  return a2.blocks.map((block, k) => {
+    const items = [];
+    block.setIdx.forEach((si, n3) => {
+      const s = a2.sets[si];
+      if (!s) return;
+      const p = n3 > 0 ? a2.pauses[si - 1] : void 0;
+      if (p) items.push({ kind: "pause", start: p.start, end: p.end, index: si - 1 });
+      items.push({ kind: "set", start: s.start, end: s.end, index: si });
+    });
+    return { block, switchBefore: k > 0 ? a2.switches[k - 1] ?? null : null, items };
+  });
+}
 var SWITCH_WARN_FACTOR = 1.25;
 function exerciseBlocks(sets2, pauses, restSeconds) {
   const blocks = [];

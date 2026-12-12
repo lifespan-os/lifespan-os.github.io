@@ -71737,10 +71737,20 @@ function matchPlants(text3) {
 }
 var INGREDIENTS_HELP = "So legst du die Zutaten an: eine eigene Zeile, die mit \u201EZutaten:\u201C beginnt. Die Zutaten durch Komma trennen und die Liste mit einem Punkt abschlie\xDFen. Prozente und Klammern sind erlaubt, z. B. \u201EZutaten: 93 % Wei\xDFkraut, 3 % Gurken, Gew\xFCrze (Senfsaat, Dill), Salz.\u201C Die ganze Liste steht in einer Zeile \u2013 ein Zeilenumbruch oder ein Punkt mit Leerzeichen beendet sie. Deshalb in der Liste keine Abk\xFCrzungen mit Punkt (\u201Eetwa\u201C statt \u201Eca.\u201C). Alles andere (z. B. \u201EAbtropfgewicht 345 g\u201C) in eine neue Zeile. Aus der Liste erkennt LIFESPAN die Pflanzen f\xFCrs Mikrobiom (Health \u2192 Mikrobiom); bei Gew\xFCrzen z\xE4hlt nur die Liste.";
 function ingredientsOf(notes) {
-  const m = /zutaten[^:\n]{0,80}:\s*([^\n]+)/i.exec(notes ?? "");
-  if (!m?.[1]) return null;
-  const text3 = m[1].split(/\.\s|\.$/)[0]?.trim() ?? "";
-  return text3 === "" ? null : text3;
+  const text3 = notes ?? "";
+  const re = /zutaten[^:\n]{0,80}:\s*([^\n]+)/gi;
+  let m;
+  while ((m = re.exec(text3)) !== null) {
+    if (/\b(laut|aus den|aus der|in den|nach)\s*$/i.test(
+      text3.slice(Math.max(0, m.index - 12), m.index)
+    )) {
+      re.lastIndex = m.index + 7;
+      continue;
+    }
+    const list3 = m[1]?.split(/\.\s|\.$/)[0]?.trim() ?? "";
+    return list3 === "" ? null : list3;
+  }
+  return null;
 }
 var hasAny2 = (text3, words2) => words2.some((w) => text3.includes(w));
 var TEA = new RegExp(`tee(?![${L}])|(^|[^${L}])(teas?|infusion|aufguss)(?![${L}])`);

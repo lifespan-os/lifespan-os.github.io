@@ -3743,6 +3743,13 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
+## Version 1.298.3 (12.12.2026): Mikrobiom liest die Zutaten trotz „Allergene laut Zutaten“
+
+- `ingredientsOf` (PC-Domäne, über `pcdomain.js` auch am Handy): Ein „Zutaten:“ direkt nach „laut“, „aus den/der“,
+  „in den“ oder „nach“ ist ein Verweis, keine Zutatenliste – gelesen wird die nächste echte Liste. Vorher zählte
+  bei den Gewürzpaketen (Gewürze der Welt, Babette's) nur „Allergene laut Zutaten: Sesam, Senf …“.
+- Pakete Gewürze der Welt und Babette's: Allergenzeile heißt jetzt „Allergene: …“.
+
 ## Version 1.298.2 (12.12.2026): Herstellerpakete Rabeko, Gewürze der Welt, Babette's
 
 - `pakete/Rabeko.json` (in `pakete/index.json`, Schlüssel `rabeko`): 35 Lebensmittel von rabekoshop.be – Zero-Saucen,

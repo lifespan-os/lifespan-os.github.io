@@ -26,7 +26,7 @@
    "saltG": 11.1,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/afrika/african-rub (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 100 g. Ursprungsland: Deutschland. Allergene laut Zutaten: Senf. Zutaten: Koriander, Kreuzkümmel, Chili, Pfeffer, Thymian, Petersilie, Muskatnuss, Kümmel, Kurkuma, Cassia-Zimt, Ingwer, Pimentkörner, Zwiebel, SENFKÖRNER, Knoblauch, Kardamom, Lorbeerblätter, Steinsalz (11%), Roh-Rohrzucker.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/afrika/african-rub (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 100 g. Ursprungsland: Deutschland. Allergene: Senf. Zutaten: Koriander, Kreuzkümmel, Chili, Pfeffer, Thymian, Petersilie, Muskatnuss, Kümmel, Kurkuma, Cassia-Zimt, Ingwer, Pimentkörner, Zwiebel, SENFKÖRNER, Knoblauch, Kardamom, Lorbeerblätter, Steinsalz (11%), Roh-Rohrzucker.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -102,7 +102,7 @@
    "saltG": 11.8,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/afrika/bio-chakalaka (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 130 g. Ursprungsland: Deutschland. Bio. Seite nennt 241 kcal und 1950 kJ – der kcal-Wert passt zu Fett, Kohlenhydraten und Eiweiß und wurde übernommen. Allergene laut Zutaten: Sellerie. Zutaten: Paprika*, Zwiebel*, Karotten*, Fleur de Sel fumée (12%), geräuchertes Paprikapulver edelsüß*, Paprikaflocken rot*, Rohrohrzucker* (4%), Ingwer*, SELLERIE*, Koriander*, Chili*, Tomaten*, Pfeffer*, Kardamom*, Chilis geschrotet*, Kurkuma*, Ceylon-Zimt*, Lauch*, Kreuzkümmel*, Bockshornkleesaat*, ….",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/afrika/bio-chakalaka (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 130 g. Ursprungsland: Deutschland. Bio. Seite nennt 241 kcal und 1950 kJ – der kcal-Wert passt zu Fett, Kohlenhydraten und Eiweiß und wurde übernommen. Allergene: Sellerie. Zutaten: Paprika*, Zwiebel*, Karotten*, Fleur de Sel fumée (12%), geräuchertes Paprikapulver edelsüß*, Paprikaflocken rot*, Rohrohrzucker* (4%), Ingwer*, SELLERIE*, Koriander*, Chili*, Tomaten*, Pfeffer*, Kardamom*, Chilis geschrotet*, Kurkuma*, Ceylon-Zimt*, Lauch*, Kreuzkümmel*, Bockshornkleesaat*, ….",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -235,7 +235,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/afrika/bio-ras-el-hanout (Stand 12.12.2026); Ohne Nährwertangabe auf der Produktseite – ohne Werte aufgenommen. Rubrik: Gewürzmischungen. Gebinde: 100 g. Ursprungsland: Deutschland. Bio. Allergene laut Zutaten: Sellerie. Zutaten: Kichererbsenmehl*, schwarzer Pfeffer*, Veilchenwurzeln*, Rosenblüten*, Kurkuma*, Galgant*, Kreuzkümmel*, Sternanis*, Paradieskörner, Bockshornklee*, Ceylon-Zimt*, Chili*, SELLERIESAAT, Koriandersaat*, Nelken*, Macis*, Fenchel*, Piment*, Schwarzkümmel*, Kardamom*.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/afrika/bio-ras-el-hanout (Stand 12.12.2026); Ohne Nährwertangabe auf der Produktseite – ohne Werte aufgenommen. Rubrik: Gewürzmischungen. Gebinde: 100 g. Ursprungsland: Deutschland. Bio. Allergene: Sellerie. Zutaten: Kichererbsenmehl*, schwarzer Pfeffer*, Veilchenwurzeln*, Rosenblüten*, Kurkuma*, Galgant*, Kreuzkümmel*, Sternanis*, Paradieskörner, Bockshornklee*, Ceylon-Zimt*, Chili*, SELLERIESAAT, Koriandersaat*, Nelken*, Macis*, Fenchel*, Piment*, Schwarzkümmel*, Kardamom*.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -330,7 +330,7 @@
    "saltG": 0.0,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/afrika/zaatar (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 100 g. Ursprungsland: Deutschland. Allergene laut Zutaten: Sesam. Zutaten: SESAMSAAT, Sumach, Thymian, Oregano, Kreuzkümmel, Schwarzkümmel.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/afrika/zaatar (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 100 g. Ursprungsland: Deutschland. Allergene: Sesam. Zutaten: SESAMSAAT, Sumach, Thymian, Oregano, Kreuzkümmel, Schwarzkümmel.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -444,7 +444,7 @@
    "saltG": 23.1,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/amerika/churrasco-barbeque (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 130 g. Ursprungsland: Mexiko. Allergene laut Zutaten: Senf. Zutaten: Ancho-Chili, geräucherter Paprika, Chilis, Petersilie, Koriander, Zwiebel, Kreuzkümmel, Senfkörner, Knoblauch, Pfeffer, Piment, Kümmel, Thymian, Majoran, Liebstöckel, Oregano, Basilikum, Kerbel, Estragon, Steinsalz, geräuchertes Meersalz, Rohrohrzucker.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/amerika/churrasco-barbeque (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 130 g. Ursprungsland: Mexiko. Allergene: Senf. Zutaten: Ancho-Chili, geräucherter Paprika, Chilis, Petersilie, Koriander, Zwiebel, Kreuzkümmel, Senfkörner, Knoblauch, Pfeffer, Piment, Kümmel, Thymian, Majoran, Liebstöckel, Oregano, Basilikum, Kerbel, Estragon, Steinsalz, geräuchertes Meersalz, Rohrohrzucker.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -463,7 +463,7 @@
    "saltG": 0.4,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/amerika/mole (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 100 g. Ursprungsland: Deutschland. Allergene laut Zutaten: Schalenfrüchte, Sesam. Zutaten: Kakaobohnen, geröstete MANDELN, geröstete Pinienkerne, gerösteter SESAM, Tomatenflocken, Chili (Ancho und Jalapeno), Roh-Rohrzucker, Kreuzkümmel, Koriandersaat, Tellicherry-Pfeffer, Cassia-Zimt, Knoblauch, Tonkabohne, Nelke, Anis.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/amerika/mole (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 100 g. Ursprungsland: Deutschland. Allergene: Schalenfrüchte, Sesam. Zutaten: Kakaobohnen, geröstete MANDELN, geröstete Pinienkerne, gerösteter SESAM, Tomatenflocken, Chili (Ancho und Jalapeno), Roh-Rohrzucker, Kreuzkümmel, Koriandersaat, Tellicherry-Pfeffer, Cassia-Zimt, Knoblauch, Tonkabohne, Nelke, Anis.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -672,7 +672,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/asien/bio-furikake (Stand 12.12.2026); Ohne Nährwertangabe auf der Produktseite – ohne Werte aufgenommen. Rubrik: Gewürzmischungen. Gebinde: 80 g. Ursprungsland: Deutschland. Bio. Allergene laut Zutaten: Sesam. Zutaten: SESAM* weiß, Nori Algenflocken*, geräuchertes Paprikapulver*, Rohrohrzucker*, Zitronenschale*.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/asien/bio-furikake (Stand 12.12.2026); Ohne Nährwertangabe auf der Produktseite – ohne Werte aufgenommen. Rubrik: Gewürzmischungen. Gebinde: 80 g. Ursprungsland: Deutschland. Bio. Allergene: Sesam. Zutaten: SESAM* weiß, Nori Algenflocken*, geräuchertes Paprikapulver*, Rohrohrzucker*, Zitronenschale*.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -843,7 +843,7 @@
    "saltG": 5.0,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/asien/bio-miso-bruehe (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 40 g. Ursprungsland: Deutschland - Schwarzwald. Bio. Allergene laut Zutaten: Gluten (Getreide), Sellerie, Soja. Zutaten: Miso* (GERSTE*, SOJA*, Salz), Karotten*, Lauch*, Zwiebel*, Salz, Schnittlauch*, Petersilie*, SELLERIE* Pastinake.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/asien/bio-miso-bruehe (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 40 g. Ursprungsland: Deutschland - Schwarzwald. Bio. Allergene: Gluten (Getreide), Sellerie, Soja. Zutaten: Miso* (GERSTE*, SOJA*, Salz), Karotten*, Lauch*, Zwiebel*, Salz, Schnittlauch*, Petersilie*, SELLERIE* Pastinake.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -862,7 +862,7 @@
    "saltG": 5.3,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/asien/bio-miso-gomasio (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 40 g. Ursprungsland: Deutschland - Schwarzwald. Bio. Allergene laut Zutaten: Gluten (Getreide), Sesam, Soja. Zutaten: Miso (GERSTE*, SOJA*, Salz), weißer &schwarzer SESAM*, Paprika*, Knoblauch*, Chili*.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/asien/bio-miso-gomasio (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 40 g. Ursprungsland: Deutschland - Schwarzwald. Bio. Allergene: Gluten (Getreide), Sesam, Soja. Zutaten: Miso (GERSTE*, SOJA*, Salz), weißer &schwarzer SESAM*, Paprika*, Knoblauch*, Chili*.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -900,7 +900,7 @@
    "saltG": 9.98,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/asien/bio-reis-miso-pulver-pur (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 40 g. Ursprungsland: Deutschland - Schwarzwald. Bio. Allergene laut Zutaten: Soja. Zutaten: gefriergetrocknetes Reis MISO [SOJA*, Reis* 30%, Meersalz, Fermentationskultur (A. oryzae)].",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/asien/bio-reis-miso-pulver-pur (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 40 g. Ursprungsland: Deutschland - Schwarzwald. Bio. Allergene: Soja. Zutaten: gefriergetrocknetes Reis MISO [SOJA*, Reis* 30%, Meersalz, Fermentationskultur (A. oryzae)].",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -919,7 +919,7 @@
    "saltG": 0.02,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/asien/bio-sesam-schwarz (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürze. Gebinde: 45 g. Ursprungsland: Bolivien. Bio. Allergene laut Zutaten: Sesam. Zutaten: schwarzer SESAM*.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/asien/bio-sesam-schwarz (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürze. Gebinde: 45 g. Ursprungsland: Bolivien. Bio. Allergene: Sesam. Zutaten: schwarzer SESAM*.",
    "category": "Gewürze",
    "archived": false
   },
@@ -938,7 +938,7 @@
    "saltG": 0.2,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/asien/bio-shichimi-togarashi (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 80 g. Ursprungsland: Deutschland. Bio. Allergene laut Zutaten: Sesam. Zutaten: Chiliflocken*, fermentierte Mandarine*, SESAM schwarz*, Nori Alge*, SESAM weiß*, Szechuanpfeffer*, Ingwer gemahlen*, Cayennepfeffer*.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/asien/bio-shichimi-togarashi (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 80 g. Ursprungsland: Deutschland. Bio. Allergene: Sesam. Zutaten: Chiliflocken*, fermentierte Mandarine*, SESAM schwarz*, Nori Alge*, SESAM weiß*, Szechuanpfeffer*, Ingwer gemahlen*, Cayennepfeffer*.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -1052,7 +1052,7 @@
    "saltG": 0.1,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/asien/drachenhoelle-curry (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Curry. Gebinde: 100 g. Ursprungsland: Deutschland. Allergene laut Zutaten: Senf. Zutaten: Cayennepfeffer, Koriander, Karotten, Zwiebel, Ingwer, Zitronengras, Kreuzkümmel, Kurkuma, Knoblauch, Pastinaken, Rosa Beeren, Bockshornkleesaat, SENFKÖRNER, Nelken, Fenchel, Pimentkörner, Muskatnuss, Pfeffer, Cassia-Zimt.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/asien/drachenhoelle-curry (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Curry. Gebinde: 100 g. Ursprungsland: Deutschland. Allergene: Senf. Zutaten: Cayennepfeffer, Koriander, Karotten, Zwiebel, Ingwer, Zitronengras, Kreuzkümmel, Kurkuma, Knoblauch, Pastinaken, Rosa Beeren, Bockshornkleesaat, SENFKÖRNER, Nelken, Fenchel, Pimentkörner, Muskatnuss, Pfeffer, Cassia-Zimt.",
    "category": "Curry",
    "archived": false
   },
@@ -1090,7 +1090,7 @@
    "saltG": 3.1,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/asien/gado-gado (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 100 g. Ursprungsland: Deutschland. Allergene laut Zutaten: Gluten (Getreide), Erdnüsse. Zutaten: ERDNÜSSE geröstet, Kokosflocken geröstet, Röstzwiebeln (Zwiebeln 75%, Pflanzenöl (Palmöl ungehärtet), WEIZENMEHL, Speisesalz), Koriandersaat, Kreuzkümmel, Knoblauchpulver, Cayennepfeffer, Orangenfruchtpulver, Korianderblätter, Zitronenschale, Salz.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/asien/gado-gado (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 100 g. Ursprungsland: Deutschland. Allergene: Gluten (Getreide), Erdnüsse. Zutaten: ERDNÜSSE geröstet, Kokosflocken geröstet, Röstzwiebeln (Zwiebeln 75%, Pflanzenöl (Palmöl ungehärtet), WEIZENMEHL, Speisesalz), Koriandersaat, Kreuzkümmel, Knoblauchpulver, Cayennepfeffer, Orangenfruchtpulver, Korianderblätter, Zitronenschale, Salz.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -1299,7 +1299,7 @@
    "saltG": 2.7,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/chilis/bio-gochujang (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Saucen & Pasten. Gebinde: 200 g. Ursprungsland: Korea. Bio. Allergene laut Zutaten: Soja. Zutaten: Miso (SOJABOHNEN*, Reis*, Meersalz, Wasser, A. oryzae), Amazake (Reis*, Wasser, A. oryzae), Chili*, Doburoku (Wasser, Reis*, A. oryzae).",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/chilis/bio-gochujang (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Saucen & Pasten. Gebinde: 200 g. Ursprungsland: Korea. Bio. Allergene: Soja. Zutaten: Miso (SOJABOHNEN*, Reis*, Meersalz, Wasser, A. oryzae), Amazake (Reis*, Wasser, A. oryzae), Chili*, Doburoku (Wasser, Reis*, A. oryzae).",
    "category": "Saucen & Pasten",
    "archived": false
   },
@@ -1394,7 +1394,7 @@
    "saltG": 3.5,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/chilis/black-bean-rayu (Stand 12.12.2026); Werte je 100 ml laut Produktseite. Rubrik: Saucen & Pasten. Gebinde: 240 g. Ursprungsland: Irland. Allergene laut Zutaten: Sesam, Soja. Zutaten: Sonnenblumenöl, fermentierte schwarze Sojabohnen* (13 %), schwarze Sesamkörner* (3,5 %), Chiliflocken (12,5 %) [rote Chiliflocken, koreanische Chiliflocken], Tamari-Sojasauce, gerösteter Knoblauch [Knoblauch, Sonnenblumenöl], Rohrohrzucker, Sichuan-Pfeffer, Meersalz, ….",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/chilis/black-bean-rayu (Stand 12.12.2026); Werte je 100 ml laut Produktseite. Rubrik: Saucen & Pasten. Gebinde: 240 g. Ursprungsland: Irland. Allergene: Sesam, Soja. Zutaten: Sonnenblumenöl, fermentierte schwarze Sojabohnen* (13 %), schwarze Sesamkörner* (3,5 %), Chiliflocken (12,5 %) [rote Chiliflocken, koreanische Chiliflocken], Tamari-Sojasauce, gerösteter Knoblauch [Knoblauch, Sonnenblumenöl], Rohrohrzucker, Sichuan-Pfeffer, Meersalz, ….",
    "category": "Saucen & Pasten",
    "archived": false
   },
@@ -1660,7 +1660,7 @@
    "saltG": 1.9,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/chilis/peanut-rayu (Stand 12.12.2026); Werte je 100 ml laut Produktseite. Rubrik: Saucen & Pasten. Gebinde: 240 g. Ursprungsland: Irland. Allergene laut Zutaten: Erdnüsse, Sesam, Soja. Zutaten: Sonnenblumenöl, ERDNÜSSE (24 %), SESAM (11 %), Chiliflocken (6 %) [rote Chiliflocken, koreanische rote Chiliflocken], frittierter Knoblauch [Knoblauch, Sonnenblumenöl], Agavendicksaft, Tamari-Sojasauce, Meersalz, ….",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/chilis/peanut-rayu (Stand 12.12.2026); Werte je 100 ml laut Produktseite. Rubrik: Saucen & Pasten. Gebinde: 240 g. Ursprungsland: Irland. Allergene: Erdnüsse, Sesam, Soja. Zutaten: Sonnenblumenöl, ERDNÜSSE (24 %), SESAM (11 %), Chiliflocken (6 %) [rote Chiliflocken, koreanische rote Chiliflocken], frittierter Knoblauch [Knoblauch, Sonnenblumenöl], Agavendicksaft, Tamari-Sojasauce, Meersalz, ….",
    "category": "Saucen & Pasten",
    "archived": false
   },
@@ -1679,7 +1679,7 @@
    "saltG": 1.93,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/chilis/peanut-rayu-extra-hot (Stand 12.12.2026); Werte je 100 ml laut Produktseite. Rubrik: Saucen & Pasten. Gebinde: 240 g. Ursprungsland: Irland. Allergene laut Zutaten: Erdnüsse, Sesam, Soja. Zutaten: Sonnenblumenöl, ERDNÜSSE (23 %), SESAMSAMEN (10 %), Chiliflocken (9 %) [rote Chiliflocken, koreanische Chiliflocken, Chilipulver, Chile-de-Arbol-Flocken], gebratener Knoblauch [Knoblauch, Sonnenblumenöl], Agavensirup, fermentierte schwarze SOJABOHNEN, Tamari-Sojasauce, Meersalz, ….",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/chilis/peanut-rayu-extra-hot (Stand 12.12.2026); Werte je 100 ml laut Produktseite. Rubrik: Saucen & Pasten. Gebinde: 240 g. Ursprungsland: Irland. Allergene: Erdnüsse, Sesam, Soja. Zutaten: Sonnenblumenöl, ERDNÜSSE (23 %), SESAMSAMEN (10 %), Chiliflocken (9 %) [rote Chiliflocken, koreanische Chiliflocken, Chilipulver, Chile-de-Arbol-Flocken], gebratener Knoblauch [Knoblauch, Sonnenblumenöl], Agavensirup, fermentierte schwarze SOJABOHNEN, Tamari-Sojasauce, Meersalz, ….",
    "category": "Saucen & Pasten",
    "archived": false
   },
@@ -1755,7 +1755,7 @@
    "saltG": 4.4,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/chilis/smoky-chili-oil (Stand 12.12.2026); Werte je 100 ml laut Produktseite. Rubrik: Saucen & Pasten. Gebinde: 240 g. Ursprungsland: Irland. Allergene laut Zutaten: Soja. Kann Spuren von Nüsse und Sesam enthalten. Zutaten: Sonnenblumenöl, Chiliflocken (12 %) [rote Chiliflocken, koreanische Chiliflocken, Chipotle-Morita-Flocken], Agavensirup, gebratener Knoblauch [Knoblauch, Sonnenblumenöl], Meersalz, Tamari-SOJA, Sternanis, ….",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/chilis/smoky-chili-oil (Stand 12.12.2026); Werte je 100 ml laut Produktseite. Rubrik: Saucen & Pasten. Gebinde: 240 g. Ursprungsland: Irland. Allergene: Soja. Kann Spuren von Nüsse und Sesam enthalten. Zutaten: Sonnenblumenöl, Chiliflocken (12 %) [rote Chiliflocken, koreanische Chiliflocken, Chipotle-Morita-Flocken], Agavensirup, gebratener Knoblauch [Knoblauch, Sonnenblumenöl], Meersalz, Tamari-SOJA, Sternanis, ….",
    "category": "Saucen & Pasten",
    "archived": false
   },
@@ -1850,7 +1850,7 @@
    "saltG": 0.0,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/currys/bananencurry (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Curry. Gebinde: 110 g. Ursprungsland: Deutschland. Allergene laut Zutaten: Senf. Zutaten: Bananenpulver (30%), Koriander, Kurkuma, Bockshornkleesaat, Kreuzkümmel, Paprika, Piment, SENFKÖRNER, Rohrzucker, Ingwer, Chilis, Nelken, Fenchel, Knoblauch, Muskatnuss, Pfeffer, Zwiebel, Cassia-Zimt, Kardamom.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/currys/bananencurry (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Curry. Gebinde: 110 g. Ursprungsland: Deutschland. Allergene: Senf. Zutaten: Bananenpulver (30%), Koriander, Kurkuma, Bockshornkleesaat, Kreuzkümmel, Paprika, Piment, SENFKÖRNER, Rohrzucker, Ingwer, Chilis, Nelken, Fenchel, Knoblauch, Muskatnuss, Pfeffer, Zwiebel, Cassia-Zimt, Kardamom.",
    "category": "Curry",
    "archived": false
   },
@@ -1926,7 +1926,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/currys/bio-madras-curry (Stand 12.12.2026); Ohne Nährwertangabe auf der Produktseite – ohne Werte aufgenommen. Rubrik: Curry. Gebinde: 100 g. Ursprungsland: Deutschland. Bio. Allergene laut Zutaten: Senf. Zutaten: Kurkuma*, Koriander*, Kreuzkümmel*, Pfeffer*, Fenchel*, SENFSAAT*, Bockshornkleesaat*, Ingwer*, Ceylon-Zimt*, Nelke* und Kardamom*.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/currys/bio-madras-curry (Stand 12.12.2026); Ohne Nährwertangabe auf der Produktseite – ohne Werte aufgenommen. Rubrik: Curry. Gebinde: 100 g. Ursprungsland: Deutschland. Bio. Allergene: Senf. Zutaten: Kurkuma*, Koriander*, Kreuzkümmel*, Pfeffer*, Fenchel*, SENFSAAT*, Bockshornkleesaat*, Ingwer*, Ceylon-Zimt*, Nelke* und Kardamom*.",
    "category": "Curry",
    "archived": false
   },
@@ -1964,7 +1964,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/currys/bio-rosenharissa (Stand 12.12.2026); Ohne Nährwertangabe auf der Produktseite – ohne Werte aufgenommen. Rubrik: Curry. Gebinde: 90 g. Ursprungsland: Deutschland. Bio. Allergene laut Zutaten: Senf. Zutaten: Rosenblüten*, Kubebenpfeffer*, Kreuzkümmel*, Paprika edelsüß*, Veilchenwurzel*, Nelke*, Holunderbeere*, Zwiebel*, Meersalz, Langer Pfeffer*, schwarzer Pfeffer*, SENF gelb*, Ceylon-Zimt*, Lorbeer*, Knoblauch*, Cayennepfeffer*.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/currys/bio-rosenharissa (Stand 12.12.2026); Ohne Nährwertangabe auf der Produktseite – ohne Werte aufgenommen. Rubrik: Curry. Gebinde: 90 g. Ursprungsland: Deutschland. Bio. Allergene: Senf. Zutaten: Rosenblüten*, Kubebenpfeffer*, Kreuzkümmel*, Paprika edelsüß*, Veilchenwurzel*, Nelke*, Holunderbeere*, Zwiebel*, Meersalz, Langer Pfeffer*, schwarzer Pfeffer*, SENF gelb*, Ceylon-Zimt*, Lorbeer*, Knoblauch*, Cayennepfeffer*.",
    "category": "Curry",
    "archived": false
   },
@@ -1983,7 +1983,7 @@
    "saltG": 0.4,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/currys/hausmischung-1 (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Curry. Gebinde: 100 g. Ursprungsland: Deutschland. Allergene laut Zutaten: Gluten (Getreide), Schalenfrüchte. Zutaten: Aprikosen ungeschwefelt, MANDELN geröstet, Zwiebeln geröstet (Zwiebeln 75%, Pflanzenöl (Palmöl ungehärtet), WEIZENMEHL, Speisesalz), Fenchel, Kurkuma, Koriander, Sternanis, Thymian, Zitronenschale, Knoblauch, Cayennepfeffer, Cassia-Zimt, Kreuzkümmel, ….",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/currys/hausmischung-1 (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Curry. Gebinde: 100 g. Ursprungsland: Deutschland. Allergene: Gluten (Getreide), Schalenfrüchte. Zutaten: Aprikosen ungeschwefelt, MANDELN geröstet, Zwiebeln geröstet (Zwiebeln 75%, Pflanzenöl (Palmöl ungehärtet), WEIZENMEHL, Speisesalz), Fenchel, Kurkuma, Koriander, Sternanis, Thymian, Zitronenschale, Knoblauch, Cayennepfeffer, Cassia-Zimt, Kreuzkümmel, ….",
    "category": "Curry",
    "archived": false
   },
@@ -2002,7 +2002,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/currys/purple-curry (Stand 12.12.2026); Ohne Nährwertangabe auf der Produktseite – ohne Werte aufgenommen. Rubrik: Curry. Gebinde: 110 g. Ursprungsland: Deutschland. Allergene laut Zutaten: Senf. Zutaten: Hibiskusblüten, Pfeffer, Koriander, Paprika, Bockshornklee, SENFSAAT, Ingwer, Knoblauch, Cassia-Zimt, Kardamom, Fenchelsamen, Kreuzkümmel, Muskat, Cayenne Pfeffer, Gewürznelken, Anis.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/currys/purple-curry (Stand 12.12.2026); Ohne Nährwertangabe auf der Produktseite – ohne Werte aufgenommen. Rubrik: Curry. Gebinde: 110 g. Ursprungsland: Deutschland. Allergene: Senf. Zutaten: Hibiskusblüten, Pfeffer, Koriander, Paprika, Bockshornklee, SENFSAAT, Ingwer, Knoblauch, Cassia-Zimt, Kardamom, Fenchelsamen, Kreuzkümmel, Muskat, Cayenne Pfeffer, Gewürznelken, Anis.",
    "category": "Curry",
    "archived": false
   },
@@ -2629,7 +2629,7 @@
    "saltG": 3.8,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/mischungen/bio-advieh (Stand 12.12.2026); Ohne Nährwertangabe; Salz 3,8 g je 100 g aus dem Anteil in den Zutaten. Rubrik: Gewürzmischungen. Gebinde: 90 g. Ursprungsland: Deutschland. Bio. Allergene laut Zutaten: Senf. Zutaten: Rosenblüten*, Kubebenpfeffer*, Paprika edelsüß*, Veilchenwurzel*, Nelke*, Holunderbeere*, Zwiebel*, Meersalz (3,8%), Kreuzkümmel, Langer Pfeffer*, schwarzer Pfeffer*, SENF gelb*, Ceylon-Zimt*, Lorbeer*, ätherisches Kreuzkümmelöl.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/mischungen/bio-advieh (Stand 12.12.2026); Ohne Nährwertangabe; Salz 3,8 g je 100 g aus dem Anteil in den Zutaten. Rubrik: Gewürzmischungen. Gebinde: 90 g. Ursprungsland: Deutschland. Bio. Allergene: Senf. Zutaten: Rosenblüten*, Kubebenpfeffer*, Paprika edelsüß*, Veilchenwurzel*, Nelke*, Holunderbeere*, Zwiebel*, Meersalz (3,8%), Kreuzkümmel, Langer Pfeffer*, schwarzer Pfeffer*, SENF gelb*, Ceylon-Zimt*, Lorbeer*, ätherisches Kreuzkümmelöl.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -2724,7 +2724,7 @@
    "saltG": 20.34,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/mischungen/bio-chesapeake-seasoning (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 135 g. Bio. Allergene laut Zutaten: Senf, Sellerie. Zutaten: Rosa Punjab Salz (20%), SELLERIEWURZEL*, Paprikaflocken*, Senfsaat* gelb, Ingwer*, Pfeffer* weiß, Lorbeerblätter*, Zwiebel*, Pfeffer* schwarz, geräuchertes Paprikapulver*, SELLERIESAAT, Muskatnuss*, Chiliflocken*, Kardamom*, Piment*, Ceylon-Zimt*, Macis*, Nelken*.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/mischungen/bio-chesapeake-seasoning (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 135 g. Bio. Allergene: Senf, Sellerie. Zutaten: Rosa Punjab Salz (20%), SELLERIEWURZEL*, Paprikaflocken*, Senfsaat* gelb, Ingwer*, Pfeffer* weiß, Lorbeerblätter*, Zwiebel*, Pfeffer* schwarz, geräuchertes Paprikapulver*, SELLERIESAAT, Muskatnuss*, Chiliflocken*, Kardamom*, Piment*, Ceylon-Zimt*, Macis*, Nelken*.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -2743,7 +2743,7 @@
    "saltG": 9.9,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/mischungen/bio-everything-bagel (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 100 g. Ursprungsland: Deutschland. Bio. Allergene laut Zutaten: Sesam. Zutaten: SESAM* weiß, SESAM* schwarz, Knoblauch*, Zwiebel*, Steinsalzflocken rosa, Mohnsamen*.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/mischungen/bio-everything-bagel (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 100 g. Ursprungsland: Deutschland. Bio. Allergene: Sesam. Zutaten: SESAM* weiß, SESAM* schwarz, Knoblauch*, Zwiebel*, Steinsalzflocken rosa, Mohnsamen*.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -2800,7 +2800,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/mischungen/bio-gemuesebruehe-ohne-salz (Stand 12.12.2026); Ohne Nährwertangabe auf der Produktseite – ohne Werte aufgenommen. Rubrik: Gewürzmischungen. Gebinde: 200 g. Bio. Allergene laut Zutaten: Sellerie. Zutaten: Karotten*, Tomaten* (Tomaten*, Maisstärke*), SELLERIEwurzel*, Zwiebel*, Lauch*, Kurkuma*, Knoblauch*, Petersilie*, Liebstöckel*, Lorbeer*.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/mischungen/bio-gemuesebruehe-ohne-salz (Stand 12.12.2026); Ohne Nährwertangabe auf der Produktseite – ohne Werte aufgenommen. Rubrik: Gewürzmischungen. Gebinde: 200 g. Bio. Allergene: Sellerie. Zutaten: Karotten*, Tomaten* (Tomaten*, Maisstärke*), SELLERIEwurzel*, Zwiebel*, Lauch*, Kurkuma*, Knoblauch*, Petersilie*, Liebstöckel*, Lorbeer*.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -2876,7 +2876,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/mischungen/bio-rasa-masala (Stand 12.12.2026); Ohne Nährwertangabe auf der Produktseite – ohne Werte aufgenommen. Rubrik: Gewürzmischungen. Gebinde: 100 g. Ursprungsland: Deutschland. Bio. Allergene laut Zutaten: Senf. Zutaten: Linsen rot*, Kurkuma*, Kreuzkümmel*, Koriander*, Nelke*, SENFKÖRNER* gelb, langer Pfeffer, Pfeffer*, Bockshornklee*.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/mischungen/bio-rasa-masala (Stand 12.12.2026); Ohne Nährwertangabe auf der Produktseite – ohne Werte aufgenommen. Rubrik: Gewürzmischungen. Gebinde: 100 g. Ursprungsland: Deutschland. Bio. Allergene: Senf. Zutaten: Linsen rot*, Kurkuma*, Kreuzkümmel*, Koriander*, Nelke*, SENFKÖRNER* gelb, langer Pfeffer, Pfeffer*, Bockshornklee*.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -2895,7 +2895,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/mischungen/bio-terre-et-mer (Stand 12.12.2026); Ohne Nährwertangabe auf der Produktseite – ohne Werte aufgenommen. Rubrik: Gewürzmischungen. Gebinde: 70 g. Ursprungsland: Deutschland. Bio. Allergene laut Zutaten: Senf. Zutaten: Pfeffer weiß*, Koriander*, Fenchel*, Orangenschale*, SENFSAAT*, Estragon*, Zitronenschale*, Petersilie*, Orangenblüte*.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/mischungen/bio-terre-et-mer (Stand 12.12.2026); Ohne Nährwertangabe auf der Produktseite – ohne Werte aufgenommen. Rubrik: Gewürzmischungen. Gebinde: 70 g. Ursprungsland: Deutschland. Bio. Allergene: Senf. Zutaten: Pfeffer weiß*, Koriander*, Fenchel*, Orangenschale*, SENFSAAT*, Estragon*, Zitronenschale*, Petersilie*, Orangenblüte*.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -2952,7 +2952,7 @@
    "saltG": 0.8,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/mischungen/bratkartoffelgewuerz (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 80 g. Ursprungsland: Deutschland. Allergene laut Zutaten: Gluten (Getreide). Zutaten: Röstzwiebeln (Zwiebeln, Pflanzenöl (Palmöl, ungehärtet), WEIZENMEHL, Speisesalz), Zwiebeln, Pfeffer, Kümmel, Majoran, ….",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/mischungen/bratkartoffelgewuerz (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 80 g. Ursprungsland: Deutschland. Allergene: Gluten (Getreide). Zutaten: Röstzwiebeln (Zwiebeln, Pflanzenöl (Palmöl, ungehärtet), WEIZENMEHL, Speisesalz), Zwiebeln, Pfeffer, Kümmel, Majoran, ….",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -3009,7 +3009,7 @@
    "saltG": 5.22,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/mischungen/grillgewuerz (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 90 g. Bio. Allergene laut Zutaten: Senf. Zutaten: Piment, Zwiebeln*, Cassia-Zimt, Petersilie, Knoblauch*, Senfkörner*, geräucherte Paprika*, Pfeffer*, Salz (5%), Chilis*, Thymian.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/mischungen/grillgewuerz (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 90 g. Bio. Allergene: Senf. Zutaten: Piment, Zwiebeln*, Cassia-Zimt, Petersilie, Knoblauch*, Senfkörner*, geräucherte Paprika*, Pfeffer*, Salz (5%), Chilis*, Thymian.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -3028,7 +3028,7 @@
    "saltG": 1.3,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/mischungen/hausmischung-2 (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 90 g. Ursprungsland: Deutschland. Allergene laut Zutaten: Senf, Sellerie. Zutaten: Knoblauch, Zwiebel, Kurkuma, Koriander, Paprikapulver geräuchert, SENFSAAT gelb, SELLERIE, Petersilie, Estragon, Liebstöckel, Orangenfruchtpulver (Orangen, Maltodextrin), Muskatnuss, Majoran, Thymian, Piment, Fleur de Sel fumée.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/mischungen/hausmischung-2 (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 90 g. Ursprungsland: Deutschland. Allergene: Senf, Sellerie. Zutaten: Knoblauch, Zwiebel, Kurkuma, Koriander, Paprikapulver geräuchert, SENFSAAT gelb, SELLERIE, Petersilie, Estragon, Liebstöckel, Orangenfruchtpulver (Orangen, Maltodextrin), Muskatnuss, Majoran, Thymian, Piment, Fleur de Sel fumée.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -3085,7 +3085,7 @@
    "saltG": 93.75,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/mischungen/not-just-bbq-salt (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 200 g. Ursprungsland: Deutschland. Allergene laut Zutaten: Sesam. Zutaten: Steinsalz, SESAM* weiß, Koriander*, Knoblauch*, Kreuzkümmel*, Bockshornklee*.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/mischungen/not-just-bbq-salt (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 200 g. Ursprungsland: Deutschland. Allergene: Sesam. Zutaten: Steinsalz, SESAM* weiß, Koriander*, Knoblauch*, Kreuzkümmel*, Bockshornklee*.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -3180,7 +3180,7 @@
    "saltG": 24.1,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/mischungen/schwenkbraten-grillgewuerz (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 120 g. Ursprungsland: Deutschland. Allergene laut Zutaten: Senf. Zutaten: Pfeffer, SENFKÖRNER, Zwiebel, Paprika, geräucherter Paprika, Petersilie, Liebstöckel, Koriander, Kümmel, Knoblauch, Thymian, Rosmarin, Piment, Meersalz, Danish Smoked Salz.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/mischungen/schwenkbraten-grillgewuerz (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 120 g. Ursprungsland: Deutschland. Allergene: Senf. Zutaten: Pfeffer, SENFKÖRNER, Zwiebel, Paprika, geräucherter Paprika, Petersilie, Liebstöckel, Koriander, Kümmel, Knoblauch, Thymian, Rosmarin, Piment, Meersalz, Danish Smoked Salz.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -3237,7 +3237,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/mischungen/wildgewuerz (Stand 12.12.2026); Ohne Nährwertangabe auf der Produktseite – ohne Werte aufgenommen. Rubrik: Gewürzmischungen. Gebinde: 80 g. Ursprungsland: Deutschland. Allergene laut Zutaten: Senf, Sellerie. Zutaten: Pfeffer, Piment, SENFKÖRNER GELB, Wacholderbeeren, Koriander, Paprika, Karotte, Ingwer, Dill, Rosa Beeren, Nelke, Lorbeerblätter, Zimt, Rosmarin, Thymian, Majoran, Salbei, Kardamom, Lauch, Pastinake, SELLERIE, Petersilie, Zwiebel, Tomate, Muskatnuss.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/mischungen/wildgewuerz (Stand 12.12.2026); Ohne Nährwertangabe auf der Produktseite – ohne Werte aufgenommen. Rubrik: Gewürzmischungen. Gebinde: 80 g. Ursprungsland: Deutschland. Allergene: Senf, Sellerie. Zutaten: Pfeffer, Piment, SENFKÖRNER GELB, Wacholderbeeren, Koriander, Paprika, Karotte, Ingwer, Dill, Rosa Beeren, Nelke, Lorbeerblätter, Zimt, Rosmarin, Thymian, Majoran, Salbei, Kardamom, Lauch, Pastinake, SELLERIE, Petersilie, Zwiebel, Tomate, Muskatnuss.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -3256,7 +3256,7 @@
    "saltG": 20.4,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/mischungen/winzer-dip (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 110 g. Ursprungsland: Deutschland. Allergene laut Zutaten: Senf. Zutaten: Zwiebel, Paprika, Pfeffer, Schnittlauch, SENFKÖRNER, Chillies, Zitronenschale, Schabziegerklee, Petersilie, Oregano, Koriander, Kurkuma, Bockshornkleesaat, Ingwer, Nelken, Fenchel, Knoblauch, Pimentkörner, Muskatnuss, Cassia-Zimt, Meersalz, Traubenzucker, Zitronensäure.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/mischungen/winzer-dip (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 110 g. Ursprungsland: Deutschland. Allergene: Senf. Zutaten: Zwiebel, Paprika, Pfeffer, Schnittlauch, SENFKÖRNER, Chillies, Zitronenschale, Schabziegerklee, Petersilie, Oregano, Koriander, Kurkuma, Bockshornkleesaat, Ingwer, Nelken, Fenchel, Knoblauch, Pimentkörner, Muskatnuss, Cassia-Zimt, Meersalz, Traubenzucker, Zitronensäure.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -4681,7 +4681,7 @@
    "saltG": 76.37,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/salze/selleriesalz (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Salz. Gebinde: 150 g. Allergene laut Zutaten: Sellerie. Zutaten: Steinsalz, SELLERIEWURZEL, SELLERIESAMEN, SELLERIEBLÄTTER.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/gewuerze/salze/selleriesalz (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Salz. Gebinde: 150 g. Allergene: Sellerie. Zutaten: Steinsalz, SELLERIEWURZEL, SELLERIESAMEN, SELLERIEBLÄTTER.",
    "category": "Salz",
    "archived": false
   },
@@ -4852,7 +4852,7 @@
    "saltG": 0.3,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/indien/bio-vadouvan (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 90 g. Ursprungsland: Deutschland. Bio. Allergene laut Zutaten: Gluten (Getreide), Senf. Zutaten: Röstzwiebeln* (Zwiebeln* (75%), Pflanzenöl (Palm)* WEIZENMEHL*, Speisesalz), Rapsöl*, Fenchelsaat*, schwarze Linsen*, Kreuzkümmel*, Kurkuma*, Bockshornkleesaat*, Knoblauch*, Lauch*, SENFSAAT braun*, Kardamom*, Curryblätter*.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/indien/bio-vadouvan (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 90 g. Ursprungsland: Deutschland. Bio. Allergene: Gluten (Getreide), Senf. Zutaten: Röstzwiebeln* (Zwiebeln* (75%), Pflanzenöl (Palm)* WEIZENMEHL*, Speisesalz), Rapsöl*, Fenchelsaat*, schwarze Linsen*, Kreuzkümmel*, Kurkuma*, Bockshornkleesaat*, Knoblauch*, Lauch*, SENFSAAT braun*, Kardamom*, Curryblätter*.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -4890,7 +4890,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/indien/panch-phoron (Stand 12.12.2026); Ohne Nährwertangabe auf der Produktseite – ohne Werte aufgenommen. Rubrik: Gewürzmischungen. Gebinde: 110 g. Ursprungsland: Deutschland. Allergene laut Zutaten: Senf. Zutaten: ganzen braunen SENFKÖRNERN, Fenchelsamen, Bockshornkleesaat, Kreuzkümmel und Schwarzkümmel.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/indien/panch-phoron (Stand 12.12.2026); Ohne Nährwertangabe auf der Produktseite – ohne Werte aufgenommen. Rubrik: Gewürzmischungen. Gebinde: 110 g. Ursprungsland: Deutschland. Allergene: Senf. Zutaten: ganzen braunen SENFKÖRNERN, Fenchelsamen, Bockshornkleesaat, Kreuzkümmel und Schwarzkümmel.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -4909,7 +4909,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/indien/selleriesamen-gemahlen (Stand 12.12.2026); Ohne Nährwertangabe auf der Produktseite – ohne Werte aufgenommen. Rubrik: Gewürze. Gebinde: 110 g. Ursprungsland: Indien. Allergene laut Zutaten: Sellerie. Zutaten: SELLERIESAMEN.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/indien/selleriesamen-gemahlen (Stand 12.12.2026); Ohne Nährwertangabe auf der Produktseite – ohne Werte aufgenommen. Rubrik: Gewürze. Gebinde: 110 g. Ursprungsland: Indien. Allergene: Sellerie. Zutaten: SELLERIESAMEN.",
    "category": "Gewürze",
    "archived": false
   },
@@ -5175,7 +5175,7 @@
    "saltG": 2.6,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/orient/dukkah (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 110 g. Ursprungsland: Deutschland. Allergene laut Zutaten: Schalenfrüchte, Sesam. Zutaten: HASELNÜSSE, CASHEWKERNE, Pinienkerne, SESAM weiß, Koriandersaat, Kreuzkümmel, SESAM schwarz, Paprikapulver, Fenchel, Oregano, Pfeffer, Salz.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/orient/dukkah (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 110 g. Ursprungsland: Deutschland. Allergene: Schalenfrüchte, Sesam. Zutaten: HASELNÜSSE, CASHEWKERNE, Pinienkerne, SESAM weiß, Koriandersaat, Kreuzkümmel, SESAM schwarz, Paprikapulver, Fenchel, Oregano, Pfeffer, Salz.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -5213,7 +5213,7 @@
    "saltG": 2.3,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/orient/muenchner-dukkah-gourmet (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 110 g. Ursprungsland: Deutschland. Allergene laut Zutaten: Schalenfrüchte, Sesam. Zutaten: CASHEWKERNE, MANDELN, MACADAMIA, PISTAZIEN, Pinienkerne, SESAM weiß, Koriandersaat, Kreuzkümmel, Schwarzkümmel, Zitronenschale, Ingwer, Fenchel, Anis, Korianderblätter, Pfeffer grün, Salz.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/orient/muenchner-dukkah-gourmet (Stand 12.12.2026); Werte je 100 g laut Produktseite. Rubrik: Gewürzmischungen. Gebinde: 110 g. Ursprungsland: Deutschland. Allergene: Schalenfrüchte, Sesam. Zutaten: CASHEWKERNE, MANDELN, MACADAMIA, PISTAZIEN, Pinienkerne, SESAM weiß, Koriandersaat, Kreuzkümmel, Schwarzkümmel, Zitronenschale, Ingwer, Fenchel, Anis, Korianderblätter, Pfeffer grün, Salz.",
    "category": "Gewürzmischungen",
    "archived": false
   },
@@ -5460,7 +5460,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/themen/feinkost/bio-senfkoerner-braun (Stand 12.12.2026); Ohne Nährwertangabe auf der Produktseite – ohne Werte aufgenommen. Rubrik: Gewürze. Gebinde: 140 g. Ursprungsland: Deutschland. Bio. Allergene laut Zutaten: Senf. Zutaten: SENFKÖRNER* braun.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/themen/feinkost/bio-senfkoerner-braun (Stand 12.12.2026); Ohne Nährwertangabe auf der Produktseite – ohne Werte aufgenommen. Rubrik: Gewürze. Gebinde: 140 g. Ursprungsland: Deutschland. Bio. Allergene: Senf. Zutaten: SENFKÖRNER* braun.",
    "category": "Gewürze",
    "archived": false
   },
@@ -5479,7 +5479,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/themen/feinkost/bio-senfkoerner-gelb (Stand 12.12.2026); Ohne Nährwertangabe auf der Produktseite – ohne Werte aufgenommen. Rubrik: Gewürze. Gebinde: 140 g. Ursprungsland: Ukraine. Bio. Allergene laut Zutaten: Senf. Zutaten: SENFKÖRNER* gelb.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/themen/feinkost/bio-senfkoerner-gelb (Stand 12.12.2026); Ohne Nährwertangabe auf der Produktseite – ohne Werte aufgenommen. Rubrik: Gewürze. Gebinde: 140 g. Ursprungsland: Ukraine. Bio. Allergene: Senf. Zutaten: SENFKÖRNER* gelb.",
    "category": "Gewürze",
    "archived": false
   },
@@ -5688,7 +5688,7 @@
    "saltG": null,
    "portionName": null,
    "portionAmount": null,
-   "notes": "Angaben laut https://www.gewuerze-der-welt.net/themen/gewuerze-von-a-z/selleriesaat-ganz (Stand 12.12.2026); Ohne Nährwertangabe auf der Produktseite – ohne Werte aufgenommen. Rubrik: Gewürze. Gebinde: 110 g. Ursprungsland: Italien. Allergene laut Zutaten: Sellerie. Zutaten: SELLERIESAAT.",
+   "notes": "Angaben laut https://www.gewuerze-der-welt.net/themen/gewuerze-von-a-z/selleriesaat-ganz (Stand 12.12.2026); Ohne Nährwertangabe auf der Produktseite – ohne Werte aufgenommen. Rubrik: Gewürze. Gebinde: 110 g. Ursprungsland: Italien. Allergene: Sellerie. Zutaten: SELLERIESAAT.",
    "category": "Gewürze",
    "archived": false
   },

@@ -3743,6 +3743,11 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
+## Version 1.298.1 (12.12.2026): Mikrobiom-Karte – Beschriftung im Ring
+
+- Overview → Mikrobiom: „Darm-Score“ im kleinen Ring ragte bei großer Schrift in die Grafik. Jetzt kleiner, mit
+  Umbruchstelle (`Darm-<wbr>Score`) und begrenzter Breite (`app.css` `.gut-ring__label span`).
+
 ## Version 1.298.0 (12.12.2026): Gedanke des Tages, Bücherliste hinter ⓘ (wie PC 1.0.357)
 
 - Body & Longevity → Gewohnheiten & Lebensstil: „Gedanke des Tages“ (`bodyparity.js` `dailyThoughtHtml`, Rechnung

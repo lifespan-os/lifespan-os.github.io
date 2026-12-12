@@ -4622,7 +4622,7 @@ html[data-theme="dark"] { --k-sleep: #a39be3; --k-meal: #e0a54a; --k-workout: #7
 .gut-ring__value.is-low { stroke: var(--c-danger); }
 .gut-ring__label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .gut-ring__label strong { font-family: var(--display); font-size: 2.8rem; line-height: 1; }
-.gut-ring__label span { color: var(--muted); font-size: .75rem; font-weight: 600; }
+.gut-ring__label span { color: var(--muted); font-size: .75rem; font-weight: 600; max-width: 70%; text-align: center; line-height: 1.15; }
 .gut-delta { display: inline-block; padding: 0 6px; border-radius: 99px; font-weight: 700; }
 .gut-delta.is-up { color: var(--c-success); background: color-mix(in srgb, var(--c-success) 14%, var(--surface)); }
 .gut-delta.is-down { color: var(--c-danger); background: color-mix(in srgb, var(--c-danger) 12%, var(--surface)); }
@@ -4637,6 +4637,8 @@ html[data-theme="dark"] { --k-sleep: #a39be3; --k-meal: #e0a54a; --k-workout: #7
 .ov-gut__top { display: flex; align-items: center; gap: 14px; }
 .ov-gut__top .gut-ring { flex: none; width: 112px; height: 112px; }
 .ov-gut__top .gut-ring__label strong { font-size: 2.1rem; }
+/* 1.298.1 – Beschriftung bleibt im Ring (bei großer Schrift zweizeilig) */
+.ov-gut__top .gut-ring__label span { font-size: .62rem; max-width: 62%; }
 .ov-gut__facts { display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: .86rem; }
 .ov-gut__facts p { margin: 0; }
 .ov-gut__link { align-self: flex-start; margin-top: 4px; font-weight: 600; white-space: nowrap; }

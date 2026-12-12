@@ -80,7 +80,7 @@ function ringHtml(score) {
   return `<div class="gut-ring"><svg viewBox="0 0 170 170" role="img" aria-label="Darm-Score ${score} von 100">
     <circle class="gut-ring__track" cx="85" cy="85" r="${r}"/>
     <circle class="gut-ring__value is-${M().scoreTone(score)}" cx="85" cy="85" r="${r}" stroke-dasharray="${((len * score) / 100).toFixed(1)} ${len.toFixed(1)}" transform="rotate(-90 85 85)"/>
-  </svg><div class="gut-ring__label"><strong>${score}</strong><span>Darm-Score</span></div></div>`;
+  </svg><div class="gut-ring__label"><strong>${score}</strong><span>Darm-<wbr>Score</span></div></div>`;
 }
 
 /** Die neun Teilwerte (Pflanzenvielfalt … Verdauung) mit Balken */

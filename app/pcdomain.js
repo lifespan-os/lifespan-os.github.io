@@ -25611,9 +25611,9 @@ function splitHeaderUnit(header3) {
   const h = clean(header3);
   const square = /^(.*?)\s*\[([^\]]+)\]$/.exec(h);
   if (square) return { name: clean(square[1] ?? ""), unit: clean(square[2] ?? "") };
-  const round17 = /^(.*?)\s*\(([^)]+)\)$/.exec(h);
-  if (round17 && /[/%µ]|^(mg|g|ng|pg|µg|u|iu|ie|mmol|nmol|pmol|mu)\b/i.test(round17[2] ?? "")) {
-    return { name: clean(round17[1] ?? ""), unit: clean(round17[2] ?? "") };
+  const round18 = /^(.*?)\s*\(([^)]+)\)$/.exec(h);
+  if (round18 && /[/%µ]|^(mg|g|ng|pg|µg|u|iu|ie|mmol|nmol|pmol|mu)\b/i.test(round18[2] ?? "")) {
+    return { name: clean(round18[1] ?? ""), unit: clean(round18[2] ?? "") };
   }
   return { name: h, unit: "" };
 }
@@ -27768,6 +27768,22 @@ var MAGAZINE_CATEGORY_ORDER = [
   "longevity"
 ];
 var MAGAZINES = [
+  {
+    id: "vier-tests",
+    title: "Vier Tests f\xFCr ein langes Leben",
+    series: "iCoach.Me Magazin \xB7 Longevity-Report \xB7 Ausgabe 12",
+    category: "longevity",
+    pages: 17,
+    issued: "Dezember 2026",
+    summary: "Warum LIFESPAN OS gerade VO2max, Sitting-Rising-Test, Einbeinstand und Sit-and-Reach als Longevity-Marker nutzt: wie die Tests funktionieren, was die Studien bis 2025 zeigen und welche Werte in welchem Alter einen Vorsprung bedeuten. Dazu die Griffkraft als f\xFCnfter Marker, ein Altersprofil auf einen Blick und das Messprotokoll in 15 Minuten.",
+    learn: [
+      "Lebensspanne gegen Gesundheitsspanne \u2013 und warum Funktionstests das biologische Alter oft ehrlicher zeigen als Labortests",
+      "So misst du VO2max, Sitting-Rising-Test, Einbeinstand, Sit-and-Reach und Griffkraft richtig",
+      "Richtwerte nach Alter und Geschlecht: besser als 50 % und beste 10 % \u2013 genau wie unter den Eingabefeldern in LIFESPAN OS",
+      "Was brauchst du mit 80? Reserve rechnen und gezielt trainieren: Zone 2, 4 \xD7 4, Boden-\xDCberg\xE4nge, Balance-Stufenleiter, Mobilit\xE4t"
+    ],
+    bytes: 315374
+  },
   {
     id: "darm-mikrobiom",
     title: "Darm & Mikrobiom",
@@ -37815,11 +37831,11 @@ function describeNorm(norm9) {
 var averageKg = (leftKg, rightKg) => Math.round((leftKg + rightKg) / 2 * 10) / 10;
 var markerPosition = (percentile) => Math.min(99, Math.max(1, percentile));
 function levelLimitsKg(norm9) {
-  const round17 = (n3) => Math.round(n3 * 10) / 10;
+  const round18 = (n3) => Math.round(n3 * 10) / 10;
   return {
     p10: norm9.p10_kg,
-    p25: round17(norm9.mean_kg - 0.6745 * norm9.sd_kg),
-    p75: round17(norm9.mean_kg + 0.6745 * norm9.sd_kg),
+    p25: round18(norm9.mean_kg - 0.6745 * norm9.sd_kg),
+    p75: round18(norm9.mean_kg + 0.6745 * norm9.sd_kg),
     p90: norm9.p90_kg
   };
 }
@@ -49006,6 +49022,14 @@ function openItems(input) {
   }
   for (const t of input.todos) {
     out.push({ key: `todo-${t.id}`, label: `To-do: ${t.text}`, section: "checklists" });
+  }
+  if ((input.functionTestsDue?.length ?? 0) > 0) {
+    out.push({
+      key: "function-tests",
+      label: `Funktionstests messen: ${input.functionTestsDue.join(", ")}`,
+      section: "body",
+      tab: "entry"
+    });
   }
   for (const name of input.hrtDue) {
     out.push({
@@ -62331,6 +62355,128 @@ var STANCE_SD = [
   { ageMin: 80, male: 12.6, female: 13.2 }
 ];
 
+// src/domain/longevityMarkers.ts
+var longevityMarkers_exports = {};
+__export(longevityMarkers_exports, {
+  DUE_SOON_DAYS: () => DUE_SOON_DAYS,
+  FUNCTION_TEST_INTERVAL_DAYS: () => FUNCTION_TEST_INTERVAL_DAYS,
+  MARKERS: () => MARKERS,
+  REMINDER_KEYS: () => REMINDER_KEYS,
+  VO2_DECLINE_PER_DECADE: () => VO2_DECLINE_PER_DECADE,
+  VO2_RESERVE_INFO: () => VO2_RESERVE_INFO,
+  VO2_TARGET_AT_80: () => VO2_TARGET_AT_80,
+  VO2_THRESHOLD_HIGH: () => VO2_THRESHOLD_HIGH,
+  VO2_THRESHOLD_LOW: () => VO2_THRESHOLD_LOW,
+  gripStatus: () => gripStatus,
+  markerStatus: () => markerStatus,
+  testsDue: () => testsDue,
+  vo2Reserve: () => vo2Reserve
+});
+var MARKERS = [
+  {
+    key: "vo2max",
+    name: "VO2max",
+    unit: "ml/kg/min",
+    decimals: 1,
+    metricId: LONGEVITY_METRICS.vo2max
+  },
+  { key: "grip", name: "Griffkraft", unit: "kg", decimals: 1, metricId: null },
+  {
+    key: "srt",
+    name: "Sitting-Rising",
+    unit: "Punkte",
+    decimals: 1,
+    metricId: FUNCTION_TEST_METRICS.srt
+  },
+  {
+    key: "stance",
+    name: "Einbeinstand",
+    unit: "s",
+    decimals: 0,
+    metricId: FUNCTION_TEST_METRICS.stance
+  },
+  {
+    key: "sitReach",
+    name: "Sit-and-Reach",
+    unit: "cm",
+    decimals: 1,
+    metricId: FUNCTION_TEST_METRICS.sitReach
+  }
+];
+function markerStatus(key, value3, age, sex) {
+  const def = MARKERS.find((m) => m.key === key);
+  if (!def?.metricId || !Number.isFinite(value3)) return null;
+  if (key === "stance" && value3 < 10) return { level: "low", label: "unter 10 s" };
+  const hint = functionNormHint(def.metricId, age, sex);
+  if (!hint) return null;
+  const v = key === "stance" ? Math.min(value3, 45) : value3;
+  if (hint.top10 !== null && v >= hint.top10) return { level: "top", label: "beste 10 %" };
+  if (hint.top25 !== null && v >= hint.top25) return { level: "top", label: "oberstes Viertel" };
+  if (v >= hint.median) return { level: "good", label: "besser als 50 %" };
+  return { level: "below", label: "unter 50 %" };
+}
+function gripStatus(percentile) {
+  if (percentile === null || !Number.isFinite(percentile)) return null;
+  if (percentile >= 90) return { level: "top", label: "beste 10 %" };
+  if (percentile >= 50) return { level: "good", label: "besser als 50 %" };
+  if (percentile >= 10) return { level: "below", label: "unter 50 %" };
+  return { level: "low", label: "unterste 10 %" };
+}
+var VO2_THRESHOLD_LOW = 15;
+var VO2_THRESHOLD_HIGH = 18;
+var VO2_DECLINE_PER_DECADE = 0.1;
+var DECLINE_FROM_AGE = 30;
+var VO2_TARGET_AT_80 = 25;
+var VO2_RESERVE_INFO = "Modellrechnung: Die VO2max sinkt ab etwa 30 um rund 10 % pro Jahrzehnt, im hohen Alter oft schneller. F\xFCr ein selbstst\xE4ndiges Leben \u2013 Treppen, Einkaufen, einen Koffer tragen \u2013 braucht man etwa 15 bis 18 ml/kg/min. Gezeigt wird, wann du bei gleichbleibendem Verlust die obere Schwelle (18) erreichst. Training halbiert den Verlust ungef\xE4hr; es ist keine Vorhersage f\xFCr dich pers\xF6nlich.";
+var round16 = (v) => Math.round(v * 10) / 10;
+function vo2Reserve(vo2, age) {
+  if (!Number.isFinite(vo2) || vo2 <= 0 || age === null || !Number.isFinite(age)) return null;
+  const from = Math.max(age, DECLINE_FROM_AGE);
+  const factor = 1 - VO2_DECLINE_PER_DECADE;
+  const raw = vo2 <= VO2_THRESHOLD_HIGH ? age : from + 10 * Math.log(VO2_THRESHOLD_HIGH / vo2) / Math.log(factor);
+  const thresholdAge = Math.min(120, Math.round(raw));
+  const level = thresholdAge >= 90 ? "good" : thresholdAge >= 80 ? "tight" : "small";
+  const fill = Math.max(0, Math.min(1, (thresholdAge - age) / Math.max(1, 95 - age)));
+  const needNow = age < 80 ? round16(VO2_TARGET_AT_80 / factor ** ((80 - from) / 10)) : null;
+  const levelText = { good: "Reserve gut", tight: "Reserve knapp", small: "Reserve zu klein" }[level];
+  const text3 = vo2 <= VO2_THRESHOLD_HIGH ? "Du liegst schon an der Schwelle von 15\u201318 ml/kg/min \u2013 jedes Training z\xE4hlt." : `Schwelle 15\u201318 etwa mit ${thresholdAge >= 120 ? "\xFCber 110" : thresholdAge} \xB7 ${levelText}`;
+  return { thresholdAge, level, fill, needNow, text: text3 };
+}
+var FUNCTION_TEST_INTERVAL_DAYS = 14;
+var DUE_SOON_DAYS = 3;
+var REMINDER_KEYS = ["grip", "srt", "stance", "sitReach"];
+var dayNumber6 = (iso3) => Math.round(Date.parse(`${iso3}T00:00:00Z`) / 864e5);
+function testsDue(lastDates, today, intervalDays = FUNCTION_TEST_INTERVAL_DAYS) {
+  const t = dayNumber6(today);
+  const due = [];
+  let next = null;
+  for (const key of REMINDER_KEYS) {
+    const name = MARKERS.find((m) => m.key === key)?.name ?? key;
+    const last = lastDates[key];
+    if (!last) continue;
+    const left = dayNumber6(last) + intervalDays - t;
+    if (left <= 0) due.push(name);
+    else next = next === null ? left : Math.min(next, left);
+  }
+  if (due.length > 0) {
+    return {
+      due,
+      nextInDays: null,
+      tone: "due",
+      text: `Funktionstests f\xE4llig: ${due.join(", ")}`
+    };
+  }
+  if (next !== null && next <= DUE_SOON_DAYS) {
+    return {
+      due,
+      nextInDays: next,
+      tone: "soon",
+      text: `Funktionstests ${next === 1 ? "morgen" : `in ${next} Tagen`} f\xE4llig`
+    };
+  }
+  return { due, nextInDays: next, tone: null, text: null };
+}
+
 // src/domain/stepEquivalent.ts
 var stepEquivalent_exports = {};
 __export(stepEquivalent_exports, {
@@ -68582,9 +68728,9 @@ var validSplitTime = (time2) => /^([01]\d|2[0-3]):[0-5]\d$/.test(time2.trim());
 function splitDish(dish, pct3) {
   if (!dish) return { part: null, rest: null };
   const p = clampPct(pct3) / 100;
-  const round17 = (v) => Math.round(v * 1e3) / 1e3;
-  const partPortions = round17(dish.portions * p);
-  const restPortions = round17(dish.portions - partPortions);
+  const round18 = (v) => Math.round(v * 1e3) / 1e3;
+  const partPortions = round18(dish.portions * p);
+  const restPortions = round18(dish.portions - partPortions);
   return {
     part: partPortions > 0 ? { key: `${dish.key}-s`, name: dish.name, portions: partPortions } : null,
     rest: restPortions > 0 ? { ...dish, portions: restPortions } : null
@@ -71278,7 +71424,7 @@ function gutWeek(days3, entries, date, spicePoint = DEFAULT_SPICE_POINT) {
   const seen = /* @__PURE__ */ new Set([...before, ...byPlant.keys()]);
   const byFew = [...groups].sort((a2, b) => a2.plants.length - b.plants.length);
   const suggestions = [];
-  for (let round17 = 0; round17 < 3 && suggestions.length < 6; round17++)
+  for (let round18 = 0; round18 < 3 && suggestions.length < 6; round18++)
     for (const g2 of byFew) {
       const next = SUGGESTIONS[g2.group].map((id6) => PLANT_BY_ID.get(id6)).filter((p) => !!p && !seen.has(p.id) && !suggestions.includes(p))[0];
       if (next && suggestions.length < 6) suggestions.push(next);
@@ -71578,12 +71724,7 @@ var CATEGORY_SHORT2 = {
   light: "Licht & Natur",
   body: "K\xF6rper"
 };
-var HEAT = [
-  "temperature",
-  "rounds",
-  "minutesPerRound",
-  "cooldown"
-];
+var HEAT = ["temperature", "rounds", "minutesPerRound", "cooldown"];
 var COLD = ["temperature", "duration"];
 var KINDS = [
   {
@@ -71701,14 +71842,7 @@ var COOLDOWNS = [
   { key: "fresh_air", label: "Frischluft" }
 ];
 var cooldownLabel = (key) => COOLDOWNS.find((c) => c.key === key)?.label ?? key;
-var FEELING_LABELS = [
-  "",
-  "schlecht",
-  "m\xE4\xDFig",
-  "okay",
-  "gut",
-  "sehr gut"
-];
+var FEELING_LABELS = ["", "schlecht", "m\xE4\xDFig", "okay", "gut", "sehr gut"];
 var feelingDots = (n3) => "\u25CF".repeat(n3) + "\u25CB".repeat(5 - n3);
 var SAUNA_WEEK_GOAL = 3;
 var NATURE_WEEK_GOAL = 120;
@@ -71831,8 +71965,7 @@ function minutesBetween2(start, end) {
   return d < 0 ? d + 1440 : d;
 }
 function durationOf(i) {
-  if (i.startTime && i.endTime)
-    return minutesBetween2(i.startTime, i.endTime) * 60;
+  if (i.startTime && i.endTime) return minutesBetween2(i.startTime, i.endTime) * 60;
   if (i.durationSeconds !== null) return i.durationSeconds;
   if (i.rounds !== null && i.minutesPerRound !== null)
     return Math.round(i.rounds * i.minutesPerRound * 60);
@@ -71841,17 +71974,13 @@ function durationOf(i) {
 function draftToInput3(d) {
   const errors = {};
   const def = KIND_BY_KEY.get(d.kind);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date))
-    errors.date = "Bitte ein Datum angeben.";
-  if (!def || def.category !== d.category)
-    errors.kind = "Bitte eine Art w\xE4hlen.";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date)) errors.date = "Bitte ein Datum angeben.";
+  if (!def || def.category !== d.category) errors.kind = "Bitte eine Art w\xE4hlen.";
   const fields = new Set(def?.fields ?? []);
   const start = d.start.trim() === "" ? null : normTime(d.start);
   const end = d.end.trim() === "" ? null : normTime(d.end);
-  if (d.start.trim() !== "" && !start)
-    errors.start = "Bitte eine Uhrzeit wie 17:10 angeben.";
-  if (d.end.trim() !== "" && !end)
-    errors.end = "Bitte eine Uhrzeit wie 18:05 angeben.";
+  if (d.start.trim() !== "" && !start) errors.start = "Bitte eine Uhrzeit wie 17:10 angeben.";
+  if (d.end.trim() !== "" && !end) errors.end = "Bitte eine Uhrzeit wie 18:05 angeben.";
   if (start === null !== (end === null) && !errors.start && !errors.end)
     errors[start ? "end" : "start"] = "Bitte \u201Evon\u201C und \u201Ebis\u201C angeben (oder beide leer lassen).";
   if (start && end && minutesBetween2(start, end) === 0)
@@ -71877,13 +72006,7 @@ function draftToInput3(d) {
   };
   const temperatureC = fields.has("temperature") ? real("temperature", d.temperature, "Die Temperatur", -150, 130) : null;
   const rounds = fields.has("rounds") ? int("rounds", d.rounds, "Die Zahl der G\xE4nge", 1, 20) : null;
-  const minutesPerRound = fields.has("minutesPerRound") ? real(
-    "minutesPerRound",
-    d.minutesPerRound,
-    "Die Minuten je Gang",
-    0.5,
-    120
-  ) : null;
+  const minutesPerRound = fields.has("minutesPerRound") ? real("minutesPerRound", d.minutesPerRound, "Die Minuten je Gang", 0.5, 120) : null;
   let cooldownKind = null;
   let cooldownSeconds = null;
   if (fields.has("cooldown") && d.cooldownKind !== "") {
@@ -71902,8 +72025,7 @@ function draftToInput3(d) {
   }
   const feeling = int("feeling", d.feeling, "Das Gef\xFChl", 1, 5);
   const notes = d.notes.trim() === "" ? null : d.notes.trim();
-  if (notes && [...notes].length > 1e3)
-    errors.notes = "H\xF6chstens 1000 Zeichen.";
+  if (notes && [...notes].length > 1e3) errors.notes = "H\xF6chstens 1000 Zeichen.";
   const input = {
     id: d.id,
     date: d.date,
@@ -71932,8 +72054,7 @@ function detailText(s, gymName) {
   const parts2 = [];
   if (s.rounds !== null && s.minutesPerRound !== null)
     parts2.push(`${s.rounds} \xD7 ${formatDec(s.minutesPerRound)} min`);
-  else if (s.rounds !== null)
-    parts2.push(`${s.rounds} ${s.rounds === 1 ? "Runde" : "Runden"}`);
+  else if (s.rounds !== null) parts2.push(`${s.rounds} ${s.rounds === 1 ? "Runde" : "Runden"}`);
   if (s.startTime && (s.category === "cold" || s.rounds === null && s.category === "heat"))
     parts2.push(`${formatMinSec(s.durationSeconds)} min`);
   if (s.temperatureC !== null) parts2.push(`${formatDec(s.temperatureC)} \xB0C`);
@@ -72055,20 +72176,11 @@ function favoriteOf(d) {
     duration: d.start ? "" : d.duration
   };
 }
-var favoriteKey = (f) => [
-  f.kind,
-  f.temperature,
-  f.rounds,
-  f.minutesPerRound,
-  f.cooldownKind,
-  f.cooldown,
-  f.duration
-].join("|");
+var favoriteKey = (f) => [f.kind, f.temperature, f.rounds, f.minutesPerRound, f.cooldownKind, f.cooldown, f.duration].join(
+  "|"
+);
 function addFavorite(list3, f) {
-  return [f, ...list3.filter((x) => favoriteKey(x) !== favoriteKey(f))].slice(
-    0,
-    12
-  );
+  return [f, ...list3.filter((x) => favoriteKey(x) !== favoriteKey(f))].slice(0, 12);
 }
 function removeFavorite(list3, key) {
   return list3.filter((x) => favoriteKey(x) !== key);
@@ -72076,8 +72188,7 @@ function removeFavorite(list3, key) {
 function favoriteLabel(f) {
   const bits = [kindLabel(f.kind)];
   if (f.temperature) bits.push(`${f.temperature} \xB0C`);
-  if (f.rounds && f.minutesPerRound)
-    bits.push(`${f.rounds} \xD7 ${f.minutesPerRound} min`);
+  if (f.rounds && f.minutesPerRound) bits.push(`${f.rounds} \xD7 ${f.minutesPerRound} min`);
   else if (f.duration) bits.push(f.duration);
   return bits.join(" \xB7 ");
 }
@@ -72118,9 +72229,7 @@ function heatWithAlcohol(sessions2, alcohol) {
   for (const s of sessions2) {
     if (!isHeat(s)) continue;
     const end = s.endTime ?? s.startTime;
-    const grams = alcohol.filter(
-      (a2) => a2.date === s.date && a2.grams > 0 && (!end || !a2.time || a2.time <= end)
-    ).reduce((sum, a2) => sum + a2.grams, 0);
+    const grams = alcohol.filter((a2) => a2.date === s.date && a2.grams > 0 && (!end || !a2.time || a2.time <= end)).reduce((sum, a2) => sum + a2.grams, 0);
     if (grams > 0) out.push({ sessionId: s.id, grams: Math.round(grams) });
   }
   return out;
@@ -72155,19 +72264,15 @@ function sweatOnDay(sessions2, date) {
 }
 var sweatText = (e) => `\u2248 ${(Math.round(e.ml / 50) * 50).toLocaleString("de-DE")} ml Schwei\xDF \xB7 ${e.saltG.toLocaleString("de-DE")} g Salz`;
 function sorenessText(days3, date) {
-  const regions = [
-    ...days3.find((d) => d.date === date)?.sorenessRegions ?? []
-  ];
+  const regions = [...days3.find((d) => d.date === date)?.sorenessRegions ?? []];
   if (!regions.length) return null;
   const best = /* @__PURE__ */ new Map();
-  for (const r2 of regions)
-    best.set(r2.region, Math.max(best.get(r2.region) ?? 0, r2.value));
+  for (const r2 of regions) best.set(r2.region, Math.max(best.get(r2.region) ?? 0, r2.value));
   return [...best.entries()].sort((a2, b) => b[1] - a2[1]).slice(0, 4).map(([id6, v]) => `${regionLabel(id6)} ${v}`).join(" \xB7 ");
 }
 function gymsUsed(sessions2) {
   const n3 = /* @__PURE__ */ new Map();
-  for (const s of sessions2)
-    if (s.gymId) n3.set(s.gymId, (n3.get(s.gymId) ?? 0) + 1);
+  for (const s of sessions2) if (s.gymId) n3.set(s.gymId, (n3.get(s.gymId) ?? 0) + 1);
   return [...n3.entries()].sort((a2, b) => b[1] - a2[1]).map(([id6]) => id6);
 }
 function matchesGym(s, filter) {
@@ -72213,30 +72318,27 @@ function nightComparison(sessions2, mornings, today, group) {
     rhr: { label: "Ruhepuls", unit: "/min", higherBetter: false },
     sleep: { label: "Schlaf", unit: "min", higherBetter: true }
   };
-  const rows3 = ["hrv", "rhr", "sleep"].map(
-    (k) => {
-      const w = mean15(acc[k].w);
-      const o = mean15(acc[k].o);
-      const enough = acc[k].w.length >= COMPARE_MIN_NIGHTS && acc[k].o.length >= COMPARE_MIN_NIGHTS;
-      const diff = enough && w !== null && o !== null ? Math.round(w - o) : null;
-      return {
-        key: k,
-        label: meta[k].label,
-        unit: meta[k].unit,
-        with: w === null ? null : Math.round(w),
-        without: o === null ? null : Math.round(o),
-        nWith: acc[k].w.length,
-        nWithout: acc[k].o.length,
-        diff,
-        better: diff === null || diff === 0 ? null : diff > 0 === meta[k].higherBetter
-      };
-    }
-  );
+  const rows3 = ["hrv", "rhr", "sleep"].map((k) => {
+    const w = mean15(acc[k].w);
+    const o = mean15(acc[k].o);
+    const enough = acc[k].w.length >= COMPARE_MIN_NIGHTS && acc[k].o.length >= COMPARE_MIN_NIGHTS;
+    const diff = enough && w !== null && o !== null ? Math.round(w - o) : null;
+    return {
+      key: k,
+      label: meta[k].label,
+      unit: meta[k].unit,
+      with: w === null ? null : Math.round(w),
+      without: o === null ? null : Math.round(o),
+      nWith: acc[k].w.length,
+      nWithout: acc[k].o.length,
+      diff,
+      better: diff === null || diff === 0 ? null : diff > 0 === meta[k].higherBetter
+    };
+  });
   return { group, label: COMPARE_LABELS[group], days: days3, rows: rows3 };
 }
 function compareDiffText(r2) {
-  if (r2.diff === null)
-    return `zu wenige N\xE4chte (${r2.nWith} mit / ${r2.nWithout} ohne)`;
+  if (r2.diff === null) return `zu wenige N\xE4chte (${r2.nWith} mit / ${r2.nWithout} ohne)`;
   const sign = r2.diff > 0 ? "+" : r2.diff < 0 ? "\u2212" : "\xB1";
   return `${sign}${Math.abs(r2.diff)} ${r2.unit}`;
 }
@@ -72818,7 +72920,7 @@ function exerciseBlocks(sets2, pauses, restSeconds) {
 }
 var WINDOW_MIN = 45;
 var RECOVERY_SECONDS = 60;
-var round16 = (v) => Math.round(v * 10) / 10;
+var round17 = (v) => Math.round(v * 10) / 10;
 var pct2 = (now, before) => before > 0 ? Math.round((now - before) / before * 1e3) / 10 : null;
 function localMs(date, hhmm4) {
   if (!hhmm4 || !/^\d{1,2}:\d{2}/.test(hhmm4)) return null;
@@ -73021,12 +73123,12 @@ function analyzeWorkout(input) {
   const muscles = MUSCLE_GROUPS.map((g2) => ({
     id: g2.id,
     label: g2.label,
-    sets: round16(g2.parts.reduce((a2, p) => a2 + map.sets[p], 0))
+    sets: round17(g2.parts.reduce((a2, p) => a2 + map.sets[p], 0))
   })).filter((g2) => g2.sets > 0);
   const week = MUSCLE_GROUPS.map((g2) => ({
     id: g2.id,
     label: g2.label,
-    sets: round16(g2.parts.reduce((a2, p) => a2 + weekMap.sets[p], 0)),
+    sets: round17(g2.parts.reduce((a2, p) => a2 + weekMap.sets[p], 0)),
     // Ziel der Gruppe: das größte Aufbau-Ziel ihrer Teile (Sätze wirken auf die ganze Gruppe)
     target: Math.max(0, ...g2.parts.map((p) => input.targets[p]?.build ?? 0))
   })).filter((g2) => g2.target > 0 && (g2.sets > 0 || muscles.some((m) => m.id === g2.id)));
@@ -73159,7 +73261,7 @@ function fazitOf(a2) {
   if (a2.context.sleepHours != null && a2.context.sleepHours < 6)
     out.push({
       tone: "warn",
-      text: `Nur ${String(round16(a2.context.sleepHours)).replace(".", ",")} h Schlaf in der Nacht davor.`
+      text: `Nur ${String(round17(a2.context.sleepHours)).replace(".", ",")} h Schlaf in der Nacht davor.`
     });
   if (a2.noTimes)
     out.push({
@@ -73449,6 +73551,7 @@ export {
   loadVsNextDay,
   longevity_exports as longevity,
   longevityAreas_exports as longevityAreas,
+  longevityMarkers_exports as longevityMarkers,
   lumaOf,
   machineMatch_exports as machineMatch,
   machinesByMuscle_exports as machinesByMuscle,

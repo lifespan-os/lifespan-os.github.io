@@ -5,7 +5,8 @@
 
 import * as B from "./bodydata.js";
 import * as D from "./pcdomain.js";
-import { X, today } from "./diary.js";
+import { X, today, buildDb } from "./diary.js";
+import { gripMeasurements, gripProfile } from "./gripview.js";
 
 const esc = (v) => X.esc(v);
 const fmtNum = (v, d = 1) =>
@@ -76,6 +77,61 @@ function tileHtml(m, section, core = false) {
   </button>`;
 }
 
+/** Letzte Werte der Longevity-Marker und Profil (1.295.0, wie PC 1.0.354) */
+export function markerData(day = today()) {
+  const db = buildDb();
+  const all = B.allValues(X.S.catalog, X.S.body?.local ?? B.emptyBodyLocal());
+  const latest = new Map();
+  for (const m of D.longevityMarkers.MARKERS) {
+    if (!m.metricId) continue;
+    for (const v of all.get(m.metricId) ?? []) {
+      const date = v.row.date;
+      const old = latest.get(m.metricId);
+      if (!old || date > old.date) latest.set(m.metricId, { value: Number(v.row.value), date });
+    }
+  }
+  const grips = gripMeasurements(db);
+  const profile = gripProfile(db);
+  return { latest, grip: grips.length ? grips[grips.length - 1] : null, profile, day };
+}
+
+/** Karte „Longevity-Marker“ oben im Dashboard (Vorschlag A vom 12.12.2026) */
+export function markersCardHtml() {
+  const LM = D.longevityMarkers;
+  const { latest, grip, profile, day } = markerData();
+  const age = D.grip.profileAgeOn(profile, day);
+  const sex = profile?.sex === "male" || profile?.sex === "female" ? profile.sex : null;
+  const tiles = LM.MARKERS.map((m) => {
+    if (m.key === "grip") {
+      if (!grip) return { m, value: null, date: null, status: null };
+      const ev = D.grip.evaluateMeasurement(grip, profile);
+      return { m, value: (grip.leftKg + grip.rightKg) / 2, date: grip.date, status: ev.ok ? LM.gripStatus(ev.result.percentile) : null };
+    }
+    const v = latest.get(m.metricId);
+    if (!v) return { m, value: null, date: null, status: null };
+    return { m, value: v.value, date: v.date, status: LM.markerStatus(m.key, v.value, age, sex) };
+  });
+  const vo2 = tiles.find((t) => t.m.key === "vo2max")?.value ?? null;
+  const reserve = vo2 !== null ? LM.vo2Reserve(vo2, age) : null;
+  const due = LM.testsDue(Object.fromEntries(tiles.map((t) => [t.m.key, t.date])), day);
+  const tileHtml2 = (t) => `<button type="button" class="lm-tile${t.status ? ` lm-tile--${t.status.level}` : ""}" data-act="body-tab" data-arg="entry" title="${t.date ? `Gemessen am ${fmtDay(t.date)}` : "Noch kein Wert – jetzt erfassen"}">
+      <span class="lm-tile__name">${esc(t.m.name)}</span>
+      <span class="lm-tile__value">${t.value !== null ? `${fmtNum(t.value, t.m.decimals)} <small>${esc(t.m.unit === "Punkte" ? "P." : t.m.unit)}</small>` : "–"}</span>
+      <span class="lm-tile__status">${esc(t.status?.label ?? (t.value === null ? "noch kein Wert" : "Profil ergänzen"))}</span></button>`;
+  return `<section class="lm-card" aria-label="Longevity-Marker"><h4 class="lm-card__title">Longevity-Marker</h4>
+    <div class="lm-grid">${tiles.map(tileHtml2).join("")}</div>
+    ${
+      reserve
+        ? `<div class="lm-reserve lm-reserve--${reserve.level}"><span class="lm-reserve__label">Was brauchst du mit 80?</span>
+      <div class="lm-reserve__bar" aria-hidden="true"><span style="width:${Math.round(reserve.fill * 100)}%"></span></div>
+      <span class="lm-reserve__text">${esc(reserve.text)}${reserve.needNow !== null ? ` · Für 25 ml/kg/min mit 80 brauchst du heute etwa ${fmtNum(reserve.needNow, 1)}` : ""}</span>
+      <p class="muted small card__note">${esc(LM.VO2_RESERVE_INFO)}</p></div>`
+        : ""
+    }
+    ${due.text ? `<button type="button" class="lm-due lm-due--${due.tone}" data-act="body-tab" data-arg="entry"><span aria-hidden="true">⚠</span> ${esc(due.text)}</button>` : ""}
+  </section>`;
+}
+
 /**
  * Reiter „Dashboard“; in Prime (1.219.0, wie PC 1.0.285) als Überblick mit `only` = Gewicht, Körperfett und
  * Taille und eigenem Titel.
@@ -107,7 +163,7 @@ export function dashboardTabHtml({ only = null, title = "Dashboard" } = {}) {
           ${isClosed ? "" : `<div class="dash-grid">${g.metrics.map((m) => tileHtml(m, null)).join("")}</div>`}</section>`;
       })
       .join("");
-    body = core || groups ? `${core}${groups}` : "";
+    body = `${markersCardHtml()}${core || groups ? `${core}${groups}` : ""}`;
   }
   return `<section class="card card--body"><div class="card__head"><h3>${esc(title)}</h3></div>
     <p class="card__note">Veränderung, Min/Max und Verlauf beziehen sich auf den gewählten Zeitraum. Gibt es darin keinen

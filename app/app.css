@@ -5165,3 +5165,24 @@ html[data-theme="dark"] { --rs-heat: #F57C1F; --rs-heat-soft: #4A2A12; --rs-cold
 .step-ring b { font-size: 13px; }
 .step-ring .small { overflow-wrap: anywhere; }
 .step-ring__pct { font-size: 16px; font-weight: 700; fill: var(--fg); }
+/* Body-Dashboard: Longevity-Marker (1.295.0, wie PC 1.0.354, Vorschlag A) */
+.lm-card { margin: 10px 0 14px; padding: 12px; border: 1px solid var(--line); border-top: 3px solid var(--orange); background: var(--surface-2); }
+.lm-card__title { margin: 0 0 8px; font-size: 1rem; }
+.lm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.lm-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--fg); text-align: left; font: inherit; }
+.lm-tile__name { font-size: 0.8rem; color: var(--muted); }
+.lm-tile__value { font-size: 1.2rem; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lm-tile__value small { font-size: 0.75rem; font-weight: 400; color: var(--muted); }
+.lm-tile__status { font-size: 0.78rem; color: var(--muted); }
+.lm-tile--top .lm-tile__status, .lm-tile--good .lm-tile__status { color: var(--ok-text); font-weight: 700; }
+.lm-tile--below .lm-tile__status { color: var(--orange-text); font-weight: 700; }
+.lm-tile--low .lm-tile__status { color: var(--danger); font-weight: 700; }
+.lm-reserve { margin-top: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.lm-reserve__label { display: block; font-size: 0.8rem; color: var(--muted); }
+.lm-reserve__bar { position: relative; height: 8px; margin: 6px 0 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.lm-reserve__bar span { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 4px; background: #0284CC; }
+.lm-reserve--tight .lm-reserve__bar span { background: var(--orange); }
+.lm-reserve--small .lm-reserve__bar span { background: var(--danger); }
+.lm-reserve__text { font-size: 0.85rem; }
+.lm-due { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 8px; padding: 8px 10px; border: 0; border-left: 4px solid #FEB11D; background: var(--surface); color: var(--orange-text); font: inherit; font-weight: 700; text-align: left; }
+.lm-due--soon { border-left-color: var(--line); color: var(--fg); }

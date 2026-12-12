@@ -13,6 +13,7 @@ import * as TR from "./trainingdata.js";
 import * as SD from "./superdata.js";
 import * as PS from "./pcsettings.js";
 import { missingAll } from "./extras.js";
+import { markerData } from "./bodydash.js";
 import { buildDb, today } from "./diary.js";
 import { S } from "./appbase.js";
 import * as store from "./store.js";
@@ -109,7 +110,19 @@ function compute() {
     console.error(e);
     hrtDue = [];
   }
-  return OI().openItems({ status, dueValues, dueFields, todos, planned, workoutsToday, hrtDue });
+  // Funktionstests alle 2 Wochen (1.295.0, wie PC 1.0.354)
+  let functionTestsDue = [];
+  try {
+    const { latest, day } = markerData(t);
+    const grips = (db.grip ?? []).map((g) => g.date).sort();
+    const dates = Object.fromEntries(
+      D.longevityMarkers.MARKERS.filter((m) => m.key !== "vo2max").map((m) => [m.key, m.key === "grip" ? (grips.at(-1) ?? null) : (latest.get(m.metricId)?.date ?? null)]),
+    );
+    functionTestsDue = D.longevityMarkers.testsDue(dates, day).due;
+  } catch {
+    functionTestsDue = [];
+  }
+  return OI().openItems({ status, dueValues, dueFields, todos, planned, workoutsToday, hrtDue, functionTestsDue });
 }
 
 /** Stand der Hormongaben (nach `openItemsNow`) */

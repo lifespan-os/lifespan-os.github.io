@@ -3743,6 +3743,19 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
+## Version 1.294.0 (12.12.2026): Magazin „Vier Tests für ein langes Leben“ und Longevity-Marker (wie PC 1.0.353)
+
+- Body & Longevity → Dashboard: Karte „Longevity-Marker“ oben (Vorschlag A vom 12.12.2026, `bodydash.js`
+  `markersCardHtml`, Rechnung `src/domain/longevityMarkers.ts`): VO2max, Griffkraft, Sitting-Rising, Einbeinstand und
+  Sit-and-Reach mit Einordnung nach Alter und Geschlecht; „Was brauchst du mit 80?“ (wann die VO2max 15–18 ml/kg/min
+  erreicht, Modell 10 % je Jahrzehnt ab 30); Band „Funktionstests fällig“ alle 2 Wochen. Fällige Tests (nur schon einmal
+  gemessene: Griffkraft, Sitting-Rising, Einbeinstand, Sit-and-Reach) zusätzlich als offener Punkt bei Body → Erfassen
+  (`openitems.js`).
+
+- iCoach.me → Magazin → Longevity: neues Heft (17 Seiten, dunkler LIFESPAN-Stil) zu VO2max, Sitting-Rising-Test,
+  Einbeinstand und Sit-and-Reach, Griffkraft als fünfter Marker, Altersprofil und Messprotokoll. Titelbild
+  `icoach/magazin/vier-tests.jpg`, PDF unter `media/icoach/magazin/vier-tests.pdf`.
+
 ## Version 1.293.0 (12.12.2026): Recovery → Anwendungen fertig (wie PC 1.0.352)
 
 - „Diese Woche“: Wochenziel Saunabesuche unter dem Ring wählbar (1–7, `ui.recovery_sauna_goal`, mit dem PC abgeglichen;

@@ -4744,6 +4744,21 @@ html[data-theme="dark"] { --rs-heat: #F57C1F; --rs-heat-soft: #4A2A12; --rs-cold
 .rs-row--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .rs-hint { margin: 0 0 10px; padding: 10px 12px; border-left: 4px solid var(--orange); border-radius: 8px; background: var(--surface-2); }
 .rs-warn { color: var(--orange-text); font-weight: 600; }
+/* Recovery fertig (1.293.0, wie PC 1.0.352) */
+.rs-ring-wrap { display: grid; justify-items: center; gap: 4px; }
+.rs-goal { display: flex; align-items: center; gap: 4px; color: var(--muted); }
+.rs-goal select, .rs-filter select { width: auto; min-width: 0; padding: 2px 6px; font-size: 0.85rem; }
+.rs-sweat { margin: 10px 0 0; padding: 8px 10px; border-left: 4px solid #4A9FD8; border-radius: 8px; background: rgba(74, 159, 216, 0.12); }
+.rs-hint__icon { color: #FEB11D; font-weight: 800; }
+.rs-filter { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 10px; }
+.rs-sore { color: var(--orange-text); }
+.rs-compare__h { margin: 10px 0 4px; font-size: 0.95rem; }
+.rs-compare__table { width: 100%; border-collapse: collapse; }
+.rs-compare__table th, .rs-compare__table td { padding: 3px 6px; text-align: right; border-bottom: 1px solid var(--line, rgba(0, 0, 0, 0.08)); }
+.rs-compare__table th:first-child, .rs-compare__table td:first-child { text-align: left; }
+.rs-diff { font-weight: 700; white-space: nowrap; }
+.rs-diff.is-better { color: var(--ok-text); }
+.rs-diff.is-worse { color: var(--danger); }
 .rs-items { margin: 0; padding: 0; list-style: none; }
 .rs-items li + li { border-top: 1px solid var(--line); }
 .rs-item { display: flex; flex-direction: column; gap: 2px; width: 100%; min-height: 48px; padding: 8px 2px; border: 0; background: transparent; color: var(--fg); font: inherit; text-align: left; }

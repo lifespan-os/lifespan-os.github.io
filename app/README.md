@@ -3743,6 +3743,16 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
+## Version 1.293.0 (12.12.2026): Recovery → Anwendungen fertig (wie PC 1.0.352)
+
+- „Diese Woche“: Wochenziel Saunabesuche unter dem Ring wählbar (1–7, `ui.recovery_sauna_goal`, mit dem PC abgeglichen;
+  die Favoriten `ui.recovery_favorites` jetzt ebenfalls). Heute geschätzter Schweiß und Salz („≈ 550 ml Schweiß · 1,1 g Salz“).
+- Einträge: Hinweis „Alkohol und Hitze am selben Tag“ (gelbes Dreieck), je Eintrag Gramm Alkohol, Schweiß/Salz und bei
+  Körperbehandlung/Kälte die Muskelkater-Regionen des Tages; Filter „Gym“ (Alle, je Gym, ohne Gym).
+- Neue Karte „Nächte danach“: HRV und Ruhepuls vom Morgen danach und Schlaf der Nacht nach Sauna bzw. Kälte gegen Nächte
+  ohne (8 Wochen, ab 3 Nächten je Seite).
+- Wasserhaushalt: der Schweiß aus Sauna/Wärme des Tages kommt zum Trinkziel dazu („Ziel 2,8 l (2,5 l + 300 ml Sauna)“).
+
 ## Version 1.292.0 (12.12.2026): Schritt-Äquivalent, Normwerte, Body-Dashboard, Zeitband (wie PC 1.0.351)
 
 - Schritt-Äquivalent aus Cardio (`stepequiv.js`, Rechnung `src/domain/stepEquivalent.ts`): Overview → NEAT zwei Ringe

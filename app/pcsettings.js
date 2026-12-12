@@ -74,6 +74,9 @@ export const SYNC_KEYS = [
   "ui.tdee_mode",
   // Settings → Tagesziele: Schrittziel zählt das Schritt-Äquivalent aus Cardio mit (1.292.0, wie PC 1.0.351)
   "ui.steps_goal_mode",
+  // Recovery → Anwendungen: Favoriten und Wochenziel Saunabesuche (1.293.0, wie PC 1.0.352)
+  "ui.recovery_favorites",
+  "ui.recovery_sauna_goal",
   "ui.carb_cycling",
   "ui.lab_schedule",
   // Superhuman → Zyklus: Verhütung, Lebensphase, Diagnosen (1.213.0, wie PC 1.0.280)
@@ -210,6 +213,8 @@ export function settingLabel(key) {
   if (key === "ui.heart_discipline") return "Herzfrequenz je Disziplin";
   if (key === "ui.alcohol_free") return "Alkoholfrei";
   if (key === "ui.steps_goal_mode") return "Schrittziel zählt Cardio mit";
+  if (key === "ui.recovery_favorites") return "Recovery: Favoriten";
+  if (key === "ui.recovery_sauna_goal") return "Recovery: Wochenziel Sauna";
   if (key === "ui.microbiome_spice") return "Mikrobiom: Punkte je Gewürz";
   if (key === "ui.training_checked") return "Geplante Trainings (abgehakt)";
   if (key === "ui.week_goals") return "Wochenziele";

@@ -378,7 +378,11 @@ export function glassLabel(g, filledCount) {
 
 export function waterCard(db, date, goal, food = null) {
   const day = P.waterDay(db, date);
-  const goalL = goal?.waterL ?? null;
+  // Schweiß aus Sauna/Wärme (Recovery → Anwendungen, 1.293.0 wie PC 1.0.352) kommt zum Trinkziel dazu
+  const RSx = D.recoverySessions;
+  const sweatMl = RSx.sweatOnDay((db.sessions ?? []).filter((r) => r.date === date).map((r) => RSx.sessionFromRow(r)), date).ml;
+  const baseGoalL = goal?.waterL ?? null;
+  const goalL = baseGoalL !== null ? baseGoalL + sweatMl / 1000 : null;
   const glasses = D.waterGlasses(day, goalL);
   // Wasser aus Lebensmitteln (1.164.0, wie PC 1.0.229): getrennt; zählt nur mit Schalter (je Gerät, Standard aus)
   const foodInGoal = X.S.prefs?.waterFoodInGoal === true;
@@ -402,7 +406,7 @@ export function waterCard(db, date, goal, food = null) {
     <p class="card__note card__note--keep">Tippen auf ein leeres Glas trägt es als getrunken ein, Tippen auf ein volles Glas nimmt es wieder heraus.</p>
 `;
   return `<section class="card card--nutrition water-card" id="water-card"><div class="card__head"><h3>Wasserhaushalt</h3>
-      <span class="card__meta">${goalL !== null ? `Ziel ${esc(D.formatLiters(goalL * 1000))}` : `<button class="linkbtn" data-act="goals-open">Trinkziel festlegen</button>`}</span></div>
+      <span class="card__meta">${goalL !== null ? `Ziel ${esc(D.formatLiters(goalL * 1000))}${sweatMl > 0 && baseGoalL !== null ? ` (${esc(D.formatLiters(baseGoalL * 1000))} + ${esc(D.formatLiters(sweatMl))} Sauna)` : ""}` : `<button class="linkbtn" data-act="goals-open">Trinkziel festlegen</button>`}</span></div>
     <div class="water-card__summary">
       <p class="water-card__amount"><strong>${esc(D.formatLiters(forGoalMl))}</strong>${goalL !== null ? `<span class="of">von ${esc(D.formatLiters(goalL * 1000))}</span>` : ""}
         <span class="muted small">${esc(D.waterSummary(day))}${target !== null ? ` · Ziel ≈ ${target} ${target === 1 ? "Glas" : "Gläser"} à ${esc(D.formatLiters(day.glassMl))}` : ""}</span></p>

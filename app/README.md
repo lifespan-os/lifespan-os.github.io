@@ -3743,6 +3743,18 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
+## Version 1.298.2 (12.12.2026): Herstellerpakete Rabeko, Gewürze der Welt, Babette's
+
+- `pakete/Rabeko.json` (in `pakete/index.json`, Schlüssel `rabeko`): 35 Lebensmittel von rabekoshop.be – Zero-Saucen,
+  Dressings, Light-Konfitüren (Polyole in den Notizen), Kochsprays (aus Zutaten berechnet), Proteinaufstrich.
+  Erzeuger `scripts/tools/hersteller-pakete/rabeko-erzeugen.py`, Rohdaten mit Prüfsumme.
+- `pakete/GewuerzeDerWelt.json` (Schlüssel `gewuerze-der-welt`): 302 Gewürze, Kräuter, Mischungen, Pfeffer, Salze,
+  Chilis und Currys von gewuerze-der-welt.net mit Zutaten, Ursprungsland und – wo die Seite sie unter
+  „Pflichtangaben“ nennt – Nährwerten je 100 g (73 Produkte).
+- `pakete/Babettes.json` (Schlüssel `babettes`): 274 Gewürze und Mischungen von babettes.at mit Zutaten, Spurenhinweis
+  und Nährwerten, wo angegeben (10 Produkte).
+  Erzeuger beider Pakete `scripts/tools/hersteller-pakete/gewuerzshops-erzeugen.py`, Rohdaten mit Prüfsumme.
+
 ## Version 1.298.1 (12.12.2026): Mikrobiom-Karte – Beschriftung im Ring
 
 - Overview → Mikrobiom: „Darm-Score“ im kleinen Ring ragte bei großer Schrift in die Grafik. Jetzt kleiner, mit

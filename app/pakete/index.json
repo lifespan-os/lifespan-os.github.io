@@ -22,6 +22,16 @@
    "bytes": 4441
   },
   {
+   "key": "babettes",
+   "manufacturer": "Babette's",
+   "title": "Babette's – Gewürze, Mischungen, Pfeffer, Chili, Salz (Wien)",
+   "version": "2026.12.12",
+   "file": "Babettes.json",
+   "foods": 274,
+   "supplements": 0,
+   "bytes": 179152
+  },
+  {
    "key": "beckabeck",
    "manufacturer": "Beck a Beck",
    "title": "Beck a Beck – Weihnachten, Brot & Weckle, Feines",
@@ -90,6 +100,16 @@
    "foods": 34,
    "supplements": 21,
    "bytes": 36129
+  },
+  {
+   "key": "gewuerze-der-welt",
+   "manufacturer": "Gewürze der Welt",
+   "title": "Gewürze der Welt – Gewürze, Kräuter, Mischungen, Pfeffer, Salz, Chili, Curry",
+   "version": "2026.12.12",
+   "file": "GewuerzeDerWelt.json",
+   "foods": 302,
+   "supplements": 0,
+   "bytes": 218593
   },
   {
    "key": "gymbeam-shop",
@@ -210,6 +230,16 @@
    "foods": 852,
    "supplements": 439,
    "bytes": 794445
+  },
+  {
+   "key": "rabeko",
+   "manufacturer": "Rabeko",
+   "title": "Rabeko – Zero-Saucen, Light-Konfitüren, Kochsprays",
+   "version": "2026.12.12",
+   "file": "Rabeko.json",
+   "foods": 35,
+   "supplements": 0,
+   "bytes": 36166
   },
   {
    "key": "ruehl24",

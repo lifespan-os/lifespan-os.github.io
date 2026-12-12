@@ -5186,3 +5186,9 @@ html[data-theme="dark"] { --rs-heat: #F57C1F; --rs-heat-soft: #4A2A12; --rs-cold
 .lm-reserve__text { font-size: 0.85rem; }
 .lm-due { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 8px; padding: 8px 10px; border: 0; border-left: 4px solid #FEB11D; background: var(--surface); color: var(--orange-text); font: inherit; font-weight: 700; text-align: left; }
 .lm-due--soon { border-left-color: var(--line); color: var(--fg); }
+
+/* „Training nachtragen“ (1.295.0, wie PC 1.0.354): PulseBlue #02A5DD, Größe wie „Training starten“.
+   Weiße Schrift hätte nur 2,8 : 1 Kontrast – dunkle Schrift: hell 6,1 : 1, dunkel 6,7 : 1. */
+.start-card .start-card__backfill { margin-top: 8px; border: 0; background: #02a5dd; color: #0b1b33; -webkit-text-fill-color: #0b1b33; font-weight: 700; }
+.start-card .start-card__backfill:active:not(:disabled) { background: #22b4e6; }
+html[data-theme="dark"] .start-card .start-card__backfill { background: #02a5dd; color: #04121c; -webkit-text-fill-color: #04121c; }

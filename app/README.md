@@ -3743,6 +3743,13 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
+## Version 1.295.0 (12.12.2026): „Training nachtragen“ in der Startkarte (wie PC 1.0.354)
+
+- Training → Einheiten, Karte „Nächstes Training“: unter Restday/Krankheit neuer Knopf „Training nachtragen“ in
+  PulseBlue #02A5DD, so groß wie „Training starten“ (`.start-card__backfill`). Öffnet das Nachtragen-Formular mit dem
+  geplanten Trainingstag vorgewählt (`openBackfill(date, dayId)`, Aktion `train-backfill-plan`). Dunkle Schrift
+  (#0B1B33 hell, #04121C dunkel), weil Weiß auf PulseBlue nur 2,8 : 1 Kontrast hätte.
+
 ## Version 1.294.0 (12.12.2026): Magazin „Vier Tests für ein langes Leben“ und Longevity-Marker (wie PC 1.0.353)
 
 - Body & Longevity → Dashboard: Karte „Longevity-Marker“ oben (Vorschlag A vom 12.12.2026, `bodydash.js`

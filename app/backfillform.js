@@ -20,14 +20,17 @@ export function backfillPlanDays() {
     .flatMap((p) => (p.days ?? []).map((d) => ({ id: d.row.id, label: `${p.row.name} – ${d.row.name}`, name: d.row.name })));
 }
 
-/** Formular öffnen (statt direkt ein freies Training anzulegen) */
-export function openBackfill(date) {
+/**
+ * Formular öffnen (statt direkt ein freies Training anzulegen). `dayId` wählt einen Trainingstag vor
+ * („Training nachtragen“ in der Startkarte, 1.295.0).
+ */
+export function openBackfill(date, dayId = "") {
   if (S.active) return go("workout");
   const days = backfillPlanDays();
   S.backfillForm = {
     date: DATE_RE.test(date ?? "") ? date : todayIso(),
     kind: days.length ? "plan" : "free",
-    dayId: "",
+    dayId: days.some((d) => d.id === dayId) ? dayId : "",
     startTime: "",
     durationMin: "",
     rpe: null,

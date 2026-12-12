@@ -417,6 +417,11 @@ export function workoutsTab() {
         ${activeGymSelectHtml(blocked)}
       </div>
       ${dayButtons}
+      ${
+        !a && start
+          ? `<button class="btn block start-hero__main start-card__backfill" data-act="train-backfill-plan" data-arg="${esc(start.dayId)}" ${blocked ? "disabled" : ""} title="${esc(`${start.planName} – ${start.dayName} als bereits gemachtes Training eintragen`)}">↺ Training nachtragen</button>`
+          : ""
+      }
     </div>`;
   const actions = `${hero}
     ${tiles}

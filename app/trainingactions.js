@@ -69,6 +69,8 @@ export const trainingActions = {
   "train-backfill": () => openBackfill(today()),
   // Kalender der Einheiten (1.103.0)
   "train-backfill-on": (el) => openBackfill(el.dataset.arg || today()),
+  // „Training nachtragen“ in der Startkarte (1.295.0): Formular mit dem geplanten Trainingstag vorbelegt
+  "train-backfill-plan": (el) => openBackfill(today(), el.dataset.arg),
   "bf-kind": (el) => {
     if (!X.S.backfillForm) return;
     X.S.backfillForm.kind = el.dataset.arg;

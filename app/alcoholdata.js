@@ -4,6 +4,7 @@
 // in `local.rows` (id → { row, sent }), Löschungen als Löschvermerk. Sie gehen mit „Körperwerte … senden“ an den
 // PC. Regeln wie im Rust-Kern (repo/alcohol.rs `save`): Uhrzeit HH:MM, Getränk und Bezeichnung, Menge 1–3000 ml,
 // Vol-% 0,1–80 (eine Stelle), Gramm = ml × Vol-% × 0,789 / 100 (eine Stelle).
+import { deletionYields, localYields } from "./syncrule.js";
 
 export const ALCOHOL_COLUMNS = ["id", "date", "time", "drink_id", "label", "ml", "abv", "grams", "with_food", "created_at", "updated_at"];
 const TABLE = "alcohol_intake";
@@ -124,8 +125,9 @@ export function pruneAlcohol(catalog, local) {
   const pc = new Map((catalog?.pc?.[TABLE] ?? []).map((r) => [r.id, r]));
   for (const [id, e] of Object.entries(l.rows)) {
     const r = pc.get(id);
-    if (e.sent && r && String(r.updated_at) >= String(e.row.updated_at)) delete l.rows[id];
+    // Grundsatz 12.12.2026: der neuere Stand gewinnt, auch gegen nicht übertragene Änderungen
+    if (localYields(e.sent, r, e.row.updated_at)) delete l.rows[id];
   }
-  for (const [id, d] of Object.entries(l.deleted)) if (d.sent && !pc.has(id)) delete l.deleted[id];
+  for (const [id, d] of Object.entries(l.deleted)) if (deletionYields(d, pc.get(id))) delete l.deleted[id];
   return l;
 }

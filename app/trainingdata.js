@@ -10,6 +10,7 @@
 // so sehen alle Ansichten (auch Overview, Plan starten, Übungssuche) die Änderungen. Alles geht mit
 // „Körperwerte … senden“ an den PC (Import „Abgleichen“: neuerer `updated_at` gewinnt).
 
+import { deletionYields, localYields, pcLookup } from "./syncrule.js";
 import { lastSessionsFromRows, usageFromRows } from "./core.js";
 
 export const TRAIN_TABLES = [
@@ -1262,21 +1263,20 @@ export function markTrainSent(local) {
 export function pruneTrain(raw, local) {
   const l = trainState(local);
   for (const [t, map] of Object.entries(l.rows)) {
-    const pc = new Map(rawRows(raw, t).map((r) => [r.id, r]));
-    // Termine (12.12.2026, 1.296.0): der PC übernimmt einen Handy-Termin an seiner Stelle (Trainingstag +
-    // Position) mit eigener Kennung. Ein übertragener Handy-Termin entfällt daher auch, wenn der PC an
-    // derselben Stelle einen mindestens so neuen Termin hat – sonst verdeckte er spätere Änderungen vom PC.
-    const atPlace =
-      t === "training_plan_slot" ? new Map(rawRows(raw, t).map((r) => [`${r.plan_day_id}|${r.position ?? 0}`, r])) : null;
+    // Termine (12.12.2026, 1.296.0) und alle Tabellen mit fachlichem Schlüssel (1.297.0): der PC übernimmt
+    // eine Handy-Zeile an derselben Stelle bzw. mit gleichem Schlüssel unter seiner Kennung. Ein übertragener
+    // Eintrag entfällt daher auch über diesen Schlüssel – sonst verdeckte er spätere Änderungen vom PC.
+    const find = pcLookup(t, rawRows(raw, t));
     for (const [id, e] of Object.entries(map)) {
-      const r = pc.get(id) ?? atPlace?.get(`${e.row.plan_day_id}|${e.row.position ?? 0}`);
-      if (e.sent && r && String(r.updated_at) >= String(e.row.updated_at)) delete map[id];
+      const r = find(e.row);
+      // Grundsatz 12.12.2026: auch nicht Übertragenes weicht einem echt neueren Stand vom PC
+      if (localYields(e.sent, r, e.row.updated_at)) delete map[id];
     }
     if (!Object.keys(map).length) delete l.rows[t];
   }
   for (const [key, d] of Object.entries(l.deleted)) {
     const [t, id] = key.split(":");
-    if (d.sent && !rawRows(raw, t).some((r) => r.id === id)) delete l.deleted[key];
+    if (deletionYields(d, rawRows(raw, t).find((r) => r.id === id))) delete l.deleted[key];
   }
   return l;
 }

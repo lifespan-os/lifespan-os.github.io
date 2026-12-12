@@ -4,6 +4,7 @@
 // `deleted_record`); am PC gewinnt beim Abgleich der neuere Stand (`updated_at`).
 //
 // Ablage (Speicher „parity“): { rows: { "tabelle:id": { table, row, sent } }, deleted: { "tabelle:id": { at, sent } } }
+import { deletionYields, localYields, pcLookup } from "./syncrule.js";
 
 /** Tabellen, die diese Ablage führen darf (alle stehen in `import.rs::DATA_TABLES` am PC). */
 // heart_rate_day / wearable_day (1.229.0): Puls je Minute und Schritte je 5 Minuten aus Apple Health und anderen Exporten;
@@ -116,13 +117,18 @@ export function pruneParity(catalog, local) {
     if (!cache.has(table)) cache.set(table, new Map(pcOf(table).map((r) => [r.id, r])));
     return cache.get(table);
   };
+  const finders = new Map();
+  const finder = (table) => {
+    if (!finders.has(table)) finders.set(table, pcLookup(table, pcOf(table)));
+    return finders.get(table);
+  };
   for (const [k, e] of Object.entries(l.rows)) {
-    const pc = has(e.table).get(e.row.id);
-    if (e.sent && pc && String(pc.updated_at) >= String(e.row.updated_at)) delete l.rows[k];
+    const pc = finder(e.table)(e.row);
+    if (localYields(e.sent, pc, e.row.updated_at)) delete l.rows[k];
   }
   for (const [k, d] of Object.entries(l.deleted)) {
     const i = k.indexOf(":");
-    if (d.sent && !has(k.slice(0, i)).has(k.slice(i + 1))) delete l.deleted[k];
+    if (deletionYields(d, has(k.slice(0, i)).get(k.slice(i + 1)))) delete l.deleted[k];
   }
   return l;
 }

@@ -4,6 +4,7 @@
 // Supplements (supplement.rs), Wasser (water.rs), Schritte (neat.rs), Energieverbrauch mit
 // Training, Cardio und Kalibrierung (energy.rs, cardio.rs). Reine Logik, mit Tests.
 
+import { deletionYields, localYields } from "./syncrule.js";
 import * as D from "./pcdomain.js";
 
 // ------------------------------------------------------------------ Hilfen
@@ -1193,11 +1194,15 @@ export function markWaterSent(local) {
 /** Nach neuen Daten vom PC: Übertragenes, das der PC jetzt selbst hat, entfernen. */
 export function pruneWater(catalog, local) {
   if (!local) return emptyWaterLocal();
-  const pcIds = new Set((catalog?.pc?.water_intake ?? []).map((r) => r.id));
-  for (const [id, r] of Object.entries(local.rows)) if (r.sent && pcIds.has(id)) delete local.rows[id];
-  for (const [id, d] of Object.entries(local.deleted)) if (d.sent && !pcIds.has(id)) delete local.deleted[id];
+  const pcRows = new Map((catalog?.pc?.water_intake ?? []).map((r) => [r.id, r]));
+  // Grundsatz 12.12.2026: übertragen und am PC → entfällt; nicht übertragen nur bei echt neuerem PC-Stand
+  for (const [id, r] of Object.entries(local.rows)) {
+    const pc = pcRows.get(id);
+    if (pc && (r.sent || localYields(false, pc, r.row?.updated_at ?? r.updated_at))) delete local.rows[id];
+  }
+  for (const [id, d] of Object.entries(local.deleted)) if (deletionYields(d, pcRows.get(id))) delete local.deleted[id];
   const pcGlass = (catalog?.pc?.settings ?? []).find((s) => s.key === "water_glass_ml");
-  if (local.glass?.sent && pcGlass && String(pcGlass.updated_at) >= local.glass.updatedAt) local.glass = null;
+  if (local.glass && localYields(local.glass.sent, pcGlass, local.glass.updatedAt)) local.glass = null;
   return local;
 }
 

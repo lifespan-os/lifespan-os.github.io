@@ -6,6 +6,7 @@
 // Trinkziel, Kalibrierung. Prüfregeln wie im Rust-Kern und in den CHECK-Regeln der Tabelle
 // `daily_goal`. Ablage am Handy (`S.goals`, Speicher „goals“): `rows` id → { row, sent },
 // `deleted` id → { at, sent }. Gesendet wird mit den Körperwerten.
+import { deletionYields, localYields, pcLookup } from "./syncrule.js";
 
 export const KCAL_PER_G = { protein: 4, carbs: 4, fat: 9 };
 
@@ -241,7 +242,9 @@ export function markGoalsSent(local) {
 export function pruneGoals(catalog, local) {
   const l = normGoals(local);
   const pc = new Map((catalog?.pc?.daily_goal ?? []).map((r) => [r.id, r]));
-  for (const [id, e] of Object.entries(l.rows)) if (e.sent && pc.has(id) && String(pc.get(id).updated_at) >= e.row.updated_at) delete l.rows[id];
-  for (const [id, d] of Object.entries(l.deleted)) if (d.sent && !pc.has(id)) delete l.deleted[id];
+  // Grundsatz 12.12.2026: der neuere Stand gewinnt, auch gegen nicht übertragene Änderungen
+  const find = pcLookup("daily_goal", catalog?.pc?.daily_goal);
+  for (const [id, e] of Object.entries(l.rows)) if (localYields(e.sent, find(e.row), e.row.updated_at)) delete l.rows[id];
+  for (const [id, d] of Object.entries(l.deleted)) if (deletionYields(d, pc.get(id))) delete l.deleted[id];
   return l;
 }

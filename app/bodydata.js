@@ -5,6 +5,7 @@
 // eigene Datei „LIFESPAN Körperwerte …“ an den PC. Am PC gilt je Messgröße und Tag ein Wert
 // (natürlicher Schlüssel metric_id + date); der neuere (updated_at) gewinnt.
 
+import { deletionYields, localYields, pcNewer } from "./syncrule.js";
 import { functionTests } from "./pcdomain.js";
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -154,7 +155,8 @@ export function allValues(catalog, local) {
   for (const e of Object.values(local.entries)) {
     if (isDeleted(local, e.row.id)) continue;
     const old = byKey.get(keyOf(e.row));
-    if (!old || !e.sent || String(e.row.updated_at) >= String(old.row.updated_at)) {
+    // Grundsatz 12.12.2026: der Handy-Wert gilt, solange der PC nicht echt neuer ist
+    if (!old || !pcNewer(old.row.updated_at, e.row.updated_at)) {
       byKey.set(keyOf(e.row), { row: e.row, local: true, sent: e.sent });
     }
   }
@@ -312,11 +314,12 @@ export function pruneBody(catalog, local) {
   const pc = new Map((catalog?.body?.measurements ?? []).map((r) => [keyOf(r), r]));
   for (const [id, e] of Object.entries(local.entries)) {
     const r = pc.get(keyOf(e.row));
-    if (e.sent && r && String(r.updated_at) >= String(e.row.updated_at)) delete local.entries[id];
+    // Grundsatz 12.12.2026: der neuere Stand gewinnt, auch gegen nicht übertragene Änderungen
+    if (localYields(e.sent, r, e.row.updated_at)) delete local.entries[id];
   }
-  // gesendete Löschungen, die der PC übernommen hat (Wert fehlt in den PC-Daten)
-  const ids = new Set((catalog?.body?.measurements ?? []).map((r) => r.id));
-  for (const [id, d] of Object.entries(local.deleted ?? {})) if (d.sent && !ids.has(id)) delete local.deleted[id];
+  // gesendete Löschungen, die der PC übernommen hat (Wert fehlt in den PC-Daten); später am PC geändert: Änderung gewinnt
+  const ids = new Map((catalog?.body?.measurements ?? []).map((r) => [r.id, r]));
+  for (const [id, d] of Object.entries(local.deleted ?? {})) if (deletionYields(d, ids.get(id))) delete local.deleted[id];
 }
 
 /** Zuletzt verwendete Messmethoden einer Messgröße (für die Auswahl). */

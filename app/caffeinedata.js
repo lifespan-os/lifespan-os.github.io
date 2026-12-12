@@ -6,6 +6,7 @@
 // HH:MM, Getränk und Bezeichnung, Menge 1–3000 ml (ganz), Koffein 1–1000 mg (eine Stelle).
 // Einträge der PC-Schnellerfassung mit Supplement-Eintrag (Nutrition) werden am PC gelöscht, damit
 // der verknüpfte Supplement-Eintrag mitgeht.
+import { deletionYields, localYields } from "./syncrule.js";
 
 export const CAFFEINE_COLUMNS = ["id", "date", "time", "drink_id", "label", "ml", "mg", "in_water", "supplement_intake_id", "created_at", "updated_at"];
 const TABLE = "caffeine_intake";
@@ -245,8 +246,9 @@ export function pruneCaffeine(catalog, local) {
   const pc = new Map((catalog?.pc?.[TABLE] ?? []).map((r) => [r.id, r]));
   for (const [id, e] of Object.entries(l.rows)) {
     const r = pc.get(id);
-    if (e.sent && r && String(r.updated_at) >= String(e.row.updated_at)) delete l.rows[id];
+    // Grundsatz 12.12.2026: der neuere Stand gewinnt, auch gegen nicht übertragene Änderungen
+    if (localYields(e.sent, r, e.row.updated_at)) delete l.rows[id];
   }
-  for (const [id, d] of Object.entries(l.deleted)) if (d.sent && !pc.has(id)) delete l.deleted[id];
+  for (const [id, d] of Object.entries(l.deleted)) if (deletionYields(d, pc.get(id))) delete l.deleted[id];
   return l;
 }

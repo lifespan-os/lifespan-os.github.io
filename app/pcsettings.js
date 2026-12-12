@@ -8,6 +8,7 @@
 //   settings: Schlüssel → { value (Text oder null = gelöscht), at, sent }
 //   profile:  { row, sent } oder null
 
+import { localYields, pcAtLeast, pcNewer } from "./syncrule.js";
 import { validateProfile as pcValidateProfile } from "./pcdomain.js";
 
 /** Schlüssel, die das Handy ändern darf (alles andere bleibt Sache des PCs). */
@@ -174,14 +175,18 @@ export function pruneSync(catalog, local) {
   const l = normSync(local);
   const pc = new Map((catalog?.pc?.settings ?? []).map((s) => [s.key, s]));
   for (const [key, e] of Object.entries(l.settings)) {
-    if (!e.sent) continue;
     const row = pc.get(key);
-    if (e.value === null ? !row || String(row.updated_at) > e.at : row && (row.value === e.value || String(row.updated_at) >= e.at)) {
+    // Grundsatz 12.12.2026: nicht Übertragenes weicht nur einem echt neueren Stand vom PC
+    if (!e.sent) {
+      if (row && pcNewer(row.updated_at, e.at)) delete l.settings[key];
+      continue;
+    }
+    if (e.value === null ? !row || pcNewer(row.updated_at, e.at) : row && (row.value === e.value || pcAtLeast(row.updated_at, e.at))) {
       delete l.settings[key];
     }
   }
   const p = catalog?.pc?.profile?.[0];
-  if (l.profile?.sent && p && String(p.updated_at) >= l.profile.row.updated_at) l.profile = null;
+  if (l.profile && localYields(l.profile.sent, p, l.profile.row.updated_at)) l.profile = null;
   return l;
 }
 

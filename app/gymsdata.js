@@ -5,6 +5,7 @@
 // `local` (id → { row, sent }), Löschungen als Löschvermerk; sie gehen mit der Rückgabedatei an den
 // PC. Prüfregeln wie im Rust-Kern (`repo/gym.rs`). Das gewählte Gym am Handy bleibt am Handy
 // (`local.active`). Referenz-Studio „dasGym Wien“ (Paket-ID `dasgym-wien`) lässt sich nicht löschen.
+import { deletionYields, localYields } from "./syncrule.js";
 
 export const GYM_COLUMNS = ["id", "name", "address", "contact", "member_number", "website", "photo", "package_id", "sort_order", "archived", "created_at", "updated_at", "phone", "email", "social", "access_code", "access_code_back", "amenities", "amenities_note"];
 export const ENTRY_COLUMNS = ["id", "gym_id", "machine_id", "number", "note", "created_at", "updated_at"];
@@ -528,14 +529,13 @@ export function pruneGyms(catalog, local) {
   for (const [part, table, key] of parts) {
     const pc = new Map((catalog?.pc?.[table] ?? []).map((r) => [key(r), r]));
     for (const [id, e] of Object.entries(l[part])) {
-      if (!e.sent) continue;
+      // Grundsatz 12.12.2026: der neuere Stand gewinnt, auch gegen nicht übertragene Änderungen
       const r = pc.get(key(e.row));
-      if (r && String(r.updated_at) >= String(e.row.updated_at)) delete l[part][id];
+      if (localYields(e.sent, r, e.row.updated_at)) delete l[part][id];
     }
   }
   for (const [k, d] of Object.entries(l.deleted)) {
-    if (!d.sent) continue;
-    if (!(catalog?.pc?.[d.table] ?? []).some((r) => r.id === d.id)) delete l.deleted[k];
+    if (deletionYields(d, (catalog?.pc?.[d.table] ?? []).find((r) => r.id === d.id))) delete l.deleted[k];
   }
   return l;
 }

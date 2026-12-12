@@ -7,6 +7,7 @@
 //   entfernte Zutaten/Supplemente, gehen als Löschvermerk an den PC)
 // - `recipesDeleted` id → { at, sent } – am Handy gelöschte Gerichte (Löschvermerk an den PC)
 // Gesendet wird mit „An den PC senden“ (nutritionTables in nutrition.js).
+import { deletionYields, localYields } from "./syncrule.js";
 
 export const KIND_MEAL = "meal";
 export const KIND_RECIPE = "recipe";
@@ -384,12 +385,16 @@ export function pruneRecipes(catalog, local) {
   const pc = new Map((pcRows ?? []).map((r) => [r.id, r]));
   const names = new Set([...(catalog?.nutrition?.recipeNames ?? []), ...(pcRows ?? []).map((r) => r.name)].map(norm));
   for (const [id, r] of Object.entries(local?.recipes ?? {})) {
-    if (!r.sent) continue;
     const p = pc.get(id);
-    if (p ? String(p.updated_at) >= String(r.row.updated_at) : names.has(norm(r.row.name))) delete local.recipes[id];
+    // Grundsatz 12.12.2026: nicht Übertragenes weicht nur einem echt neueren Stand vom PC
+    if (!r.sent) {
+      if (localYields(false, p, r.row.updated_at)) delete local.recipes[id];
+      continue;
+    }
+    if (p ? localYields(true, p, r.row.updated_at) : names.has(norm(r.row.name))) delete local.recipes[id];
   }
   for (const [id, d] of Object.entries(local?.recipesDeleted ?? {})) {
-    if (d.sent && pcRows && !pc.has(id)) delete local.recipesDeleted[id];
+    if (pcRows && deletionYields(d, pc.get(id))) delete local.recipesDeleted[id];
   }
   return local;
 }

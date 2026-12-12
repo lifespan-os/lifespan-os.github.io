@@ -52,6 +52,16 @@
    "bytes": 262984
   },
   {
+   "key": "dasgym-das-anabol",
+   "manufacturer": "dasGym das Anabol",
+   "title": "dasGym das Anabol – PROBOWL: Bowls, Daily Menu, Shakes, Kaffee",
+   "version": "2026.12.12",
+   "file": "dasGym-das-Anabol.json",
+   "foods": 35,
+   "supplements": 0,
+   "bytes": 32075
+  },
+  {
    "key": "esn",
    "manufacturer": "ESN",
    "title": "ESN – Lebensmittel und Supplements",

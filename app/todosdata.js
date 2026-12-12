@@ -5,6 +5,7 @@
 // Sie gehen mit „Körperwerte … senden“ an den PC (Abgleich: neuerer Stand gewinnt).
 // Regeln wie im Rust-Kern (checklist.rs): Text 1–300 Zeichen, neue To-dos ans Ende der Liste,
 // gleiche Texte am selben Tag werden beim Eintragen auf mehrere Tage übersprungen.
+import { deletionYields, localYields, pcLookup } from "./syncrule.js";
 
 export const TODO_COLUMNS = ["id", "date", "position", "text", "done", "checklist_id", "list_id", "created_at", "updated_at"];
 // Eigene To-do-Listen (1.156.0, PC Schema 79): höchstens 3, offene Punkte wandern automatisch auf heute.
@@ -295,16 +296,18 @@ export function pruneTodos(catalog, local) {
   const pc = new Map((catalog?.pc?.todo ?? []).map((r) => [r.id, r]));
   for (const [id, e] of Object.entries(l.rows)) {
     const r = pc.get(id);
-    if (e.sent && r && String(r.updated_at) >= String(e.row.updated_at)) delete l.rows[id];
+    if (localYields(e.sent, r, e.row.updated_at)) delete l.rows[id];
   }
   const pcLists = new Map((catalog?.pc?.todo_list ?? []).map((r) => [r.id, r]));
+  const findList = pcLookup("todo_list", catalog?.pc?.todo_list);
   for (const [id, e] of Object.entries(l.lists)) {
-    const r = pcLists.get(id);
-    if (e.sent && r && String(r.updated_at) >= String(e.row.updated_at)) delete l.lists[id];
+    const r = pcLists.get(id) ?? findList(e.row);
+    if (localYields(e.sent, r, e.row.updated_at)) delete l.lists[id];
   }
   for (const [key, d] of Object.entries(l.deleted)) {
-    const onPc = d.table === "todo_list" ? pcLists.has(d.id) : pc.has(d.id ?? key);
-    if (d.sent && !onPc) delete l.deleted[key];
+    // Grundsatz 12.12.2026: eine spätere Änderung am PC gewinnt gegen den Löschvermerk
+    const row = d.table === "todo_list" ? pcLists.get(d.id) : pc.get(d.id ?? key);
+    if (deletionYields(d, row)) delete l.deleted[key];
   }
   return l;
 }

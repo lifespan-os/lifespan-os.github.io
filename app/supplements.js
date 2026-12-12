@@ -10,6 +10,8 @@
 // Gesendet wird mit „Lebensmittel senden“. Beim Konto am Handy gehen die verwendeten Supplements
 // (mit Nährwerten) mit, damit der PC sie kennt.
 
+import { deletionYields, localYields } from "./syncrule.js";
+
 const pad = (n) => String(n).padStart(2, "0");
 const localTime = (d = new Date()) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
@@ -520,11 +522,15 @@ export function pruneSupp(catalog, local) {
   const has = (table) => new Set((pc[table] ?? []).map((r) => r.id));
   const intakes = has("supplement_intake");
   const items = has("supplement_intake_item");
-  for (const [id, e] of Object.entries(l.intakes)) if (e.sent && intakes.has(id)) delete l.intakes[id];
-  for (const [id, e] of Object.entries(l.items)) if (e.sent && items.has(id)) delete l.items[id];
+  // Grundsatz 12.12.2026: übertragen und am PC → entfällt; nicht übertragen nur bei echt neuerem PC-Stand
+  const rowsOf = (table) => new Map((pc[table] ?? []).map((r) => [r.id, r]));
+  const intakeRows = rowsOf("supplement_intake");
+  const itemRows = rowsOf("supplement_intake_item");
+  for (const [id, e] of Object.entries(l.intakes)) if ((e.sent && intakes.has(id)) || localYields(false, intakeRows.get(id), e.row?.updated_at)) delete l.intakes[id];
+  for (const [id, e] of Object.entries(l.items)) if ((e.sent && items.has(id)) || localYields(false, itemRows.get(id), e.row?.updated_at)) delete l.items[id];
   for (const [key, d] of Object.entries(l.deleted)) {
-    const set = d.table === "supplement_intake" ? intakes : d.table === "supplement_stack" || d.table === "supplement_stack_item" ? has(d.table) : items;
-    if (d.sent && !set.has(d.id)) delete l.deleted[key];
+    const table = d.table === "supplement_intake" || d.table === "supplement_stack" || d.table === "supplement_stack_item" ? d.table : "supplement_intake_item";
+    if (deletionYields(d, rowsOf(table).get(d.id))) delete l.deleted[key];
   }
   // Herstellerpakete: was der PC jetzt selbst mitbringt, entfällt am Handy
   const supps = has("supplement");
@@ -536,7 +542,7 @@ export function pruneSupp(catalog, local) {
   const pcStacks = new Map((pc.supplement_stack ?? []).map((r) => [r.id, r]));
   for (const [id, e] of Object.entries(l.stacks)) {
     const p = pcStacks.get(id);
-    if (e.sent && p && String(p.updated_at) >= String(e.row.updated_at)) delete l.stacks[id];
+    if (localYields(e.sent, p, e.row.updated_at)) delete l.stacks[id];
   }
   const packs = new Map((pc.vendor_package ?? []).map((p) => [p.package_key, p]));
   for (const [k, p] of Object.entries(l.packages)) if (p.sent && packs.get(k)?.version === p.row.version) delete l.packages[k];

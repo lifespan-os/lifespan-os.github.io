@@ -8,6 +8,7 @@
 // Prüfregeln wie im Rust-Kern (repo/hrt.rs, repo/protocol.rs); Formularlogik aus src/domain/hrt.ts
 // und src/domain/protocol.ts (pcdomain.js).
 
+import { deletionYields, localYields, pcLookup } from "./syncrule.js";
 import * as D from "./pcdomain.js";
 
 export const HRT_COLUMNS = [
@@ -546,14 +547,16 @@ export function markSuperSent(local) {
 export function pruneSuper(catalog, local) {
   const l = superState(local);
   for (const [key, table] of Object.entries(TABLES)) {
-    const pc = new Map(pcRows(catalog, table).map((r) => [r.id, r]));
+    // auch über den fachlichen Schlüssel (der PC übernimmt solche Zeilen unter seiner Kennung)
+    const find = pcLookup(table, pcRows(catalog, table));
     for (const [id, e] of Object.entries(l[key] ?? {})) {
-      const r = pc.get(id);
-      if (e.sent && r && String(r.updated_at) >= String(e.row.updated_at)) delete l[key][id];
+      const r = find(e.row);
+      // Grundsatz 12.12.2026: der neuere Stand gewinnt, auch gegen nicht übertragene Änderungen
+      if (localYields(e.sent, r, e.row.updated_at)) delete l[key][id];
     }
   }
   for (const [k, d] of Object.entries(l.deleted)) {
-    if (d.sent && !pcRows(catalog, d.table).some((r) => r.id === d.id)) delete l.deleted[k];
+    if (deletionYields(d, pcRows(catalog, d.table).find((r) => r.id === d.id))) delete l.deleted[k];
   }
   const pcc = pcChecklist(catalog);
   if (l.checklist?.sent && pcc && String(pcc.updated_at) >= String(l.checklist.at)) l.checklist = null;

@@ -9,6 +9,7 @@
 // Ablage am Handy (`S.fast`, Speicher „fast“): `entries` id → { row, sent },
 // `values` id → { table, row, sent }, `deleted` id → { table, at, sent }. Gesendet wird mit
 // „Lebensmittel senden“.
+import { deletionYields, localYields } from "./syncrule.js";
 
 export const MAX_VALUE = 10000000;
 const DAY_VALUE = "nutrition_day_value";
@@ -187,10 +188,11 @@ export function pruneFast(catalog, local) {
   const l = normFast(local);
   const pc = catalog?.pc ?? {};
   const rows = new Map([...(pc[ENTRY] ?? []), ...(pc[DAY_VALUE] ?? []), ...(pc[MEAL_VALUE] ?? [])].map((r) => [r.id, r]));
-  const done = (id, e) => e.sent && rows.has(id) && String(rows.get(id).updated_at) >= e.row.updated_at;
+  // Grundsatz 12.12.2026: der neuere Stand gewinnt, auch gegen nicht übertragene Änderungen
+  const done = (id, e) => localYields(e.sent, rows.get(id), e.row.updated_at);
   for (const [id, e] of Object.entries(l.entries)) if (done(id, e)) delete l.entries[id];
   for (const [id, e] of Object.entries(l.values)) if (done(id, e)) delete l.values[id];
-  for (const [id, d] of Object.entries(l.deleted)) if (d.sent && !rows.has(id)) delete l.deleted[id];
+  for (const [id, d] of Object.entries(l.deleted)) if (deletionYields(d, rows.get(id))) delete l.deleted[id];
   return l;
 }
 

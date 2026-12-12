@@ -2,6 +2,7 @@
 // Zeilen haben genau die Spalten der Desktop-Datenbank (Tabellen food, meal, meal_item, recipe,
 // recipe_item, settings), Prüfregeln wie die CHECK-Regeln der Migrationen.
 
+import { deletionYields, localYields } from "./syncrule.js";
 import { LABEL_KEYS, extrasNote, guessName, validBarcode } from "./label.js";
 import { appDay } from "./appday.js";
 import * as RC from "./recipes.js";
@@ -1061,7 +1062,8 @@ export function pruneLocal(catalog, local, today = localDate()) {
     }
     // verschobene Uhrzeit (1.130.0): sobald der PC sie (oder Neueres) mitbringt, gilt seine Zeile
     const pc = pcMeals.get(id);
-    if (m.rowChanged && m.sent && pc && String(pc.updated_at) >= String(m.row.updated_at)) {
+    // Grundsatz 12.12.2026: auch eine nicht übertragene Änderung weicht einem echt neueren PC-Stand
+    if (m.rowChanged && pc && localYields(m.sent, pc, m.row.updated_at)) {
       if (!m.items.length) delete local.meals[id];
       else {
         m.row = { ...pc };
@@ -1071,7 +1073,7 @@ export function pruneLocal(catalog, local, today = localDate()) {
   }
   for (const [id, f] of Object.entries(local.foods)) {
     const pc = pcFoods.get(id);
-    if (f.sent && pc && pc.updated_at >= f.row.updated_at) delete local.foods[id];
+    if (localYields(f.sent, pc, f.row.updated_at)) delete local.foods[id];
   }
   for (const [code, b] of Object.entries(local.barcodes)) {
     if (b.sent && pcCodes[code] === b.foodId) delete local.barcodes[code];
@@ -1082,12 +1084,13 @@ export function pruneLocal(catalog, local, today = localDate()) {
   const pcPlanned = new Map((catalog.pc?.planned_meal ?? []).map((r) => [r.id, r]));
   for (const [id, p] of Object.entries(local.planned ?? {})) {
     const pc = pcPlanned.get(id);
-    if (p.sent && (!pc || String(pc.updated_at) >= String(p.row.updated_at))) delete local.planned[id];
+    if ((p.sent && !pc) || localYields(p.sent, pc, p.row.updated_at)) delete local.planned[id];
   }
-  for (const [id, d] of Object.entries(local.plannedDeleted ?? {})) if (d.sent && !pcPlanned.has(id)) delete local.plannedDeleted[id];
+  for (const [id, d] of Object.entries(local.plannedDeleted ?? {})) if (deletionYields(d, pcPlanned.get(id))) delete local.plannedDeleted[id];
   // Löschvermerke (1.190.0): erledigt, sobald der PC den Eintrag nicht mehr mitbringt
-  const pcHas = { meal: new Set((catalog.pc?.meal ?? []).map((r) => r.id)), meal_item: new Set((catalog.pc?.meal_item ?? []).map((r) => r.id)) };
-  for (const [key, d] of Object.entries(local.mealDeletions ?? {})) if (d.sent && !pcHas[d.table]?.has(d.id)) delete local.mealDeletions[key];
+  const pcHas = { meal: new Map((catalog.pc?.meal ?? []).map((r) => [r.id, r])), meal_item: new Map((catalog.pc?.meal_item ?? []).map((r) => [r.id, r])) };
+  // Grundsatz 12.12.2026: am PC später geändert → die Änderung gewinnt gegen den Löschvermerk
+  for (const [key, d] of Object.entries(local.mealDeletions ?? {})) if (deletionYields(d, pcHas[d.table]?.get(d.id))) delete local.mealDeletions[key];
   return local;
 }
 

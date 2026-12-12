@@ -3743,6 +3743,20 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
+## Version 1.297.0 (12.12.2026): Abgleich – der neueste Zeitstempel gewinnt (wie PC 1.0.356)
+
+- Grundsatz des Nutzers (12.12.2026 12:14): „Egal von welchem Gerät, der letzte aktuellere Zeitstempel gewinnt.“
+  Neues Modul `syncrule.js` (+ Test): `localYields` (übertragen: weicht bei PC ≥; nicht übertragen: weicht bei
+  echt neuerem PC), `deletionYields` (Löschvermerk weicht einer späteren Änderung am PC), Vergleich als Zeitpunkt
+  (Stände ohne Millisekunden), `pcLookup` über Kennung oder fachlichen Schlüssel (wie `NATURAL_KEYS` am PC).
+- Angewendet in allen `prune…`: Training (`pruneTrain`, inkl. Löschvermerke), Gyms, Ernährung (Mahlzeiten-Zeile,
+  Lebensmittel, geplante Mahlzeiten, Löschvermerke), Wasser, Fasttracking, Supplements (Einnahmen, Stacks,
+  Löschvermerke), Gerichte, Körperwerte (auch Anzeige), Tagesziele, Lebensstil/Messgrößen, Einstellungen und Profil,
+  Logs, To-dos, Checklisten, Koffein, Alkohol, Glukose, Health, Superhuman.
+- Herstellerpaket „dasGym das Anabol“ (`pakete/dasGym-das-Anabol.json`, jetzt in `pakete/index.json`): 35 Gerichte
+  und Getränke der PROBOWL-Karte; Nährwerte je Portion laut Karte (Portion = Rechengröße), Kaffees aus Milch- und
+  Espressomenge berechnet; Zutaten, Allergene, Preis in den Notizen. Erzeuger `scripts/tools/hersteller-pakete/dasgym-erzeugen.py`.
+
 ## Version 1.296.0 (12.12.2026): Letztes Training – Cardio, Pulskurve, ⓘ Dichte (wie PC 1.0.355)
 
 - Training → Auswertung → „Letztes Training“ (`lastworkout.js`, Rechnung `src/domain/cardioAnalysis.ts`):

@@ -6,6 +6,7 @@
 // Löschvermerk. Sie gehen mit „Körperwerte … senden“ an den PC; dort gilt derselbe Messwert über
 // Quelle + Zeitpunkt + Art (NATURAL_KEYS in import.rs), es entstehen keine doppelten Werte.
 // Regeln wie im Rust-Kern (repo/glucose.rs `check`).
+import { deletionYields, localYields } from "./syncrule.js";
 
 export const GLUCOSE_COLUMNS = ["id", "measured_at", "date", "mg_dl", "source", "kind", "notes", "created_at", "updated_at"];
 const TABLE = "glucose_reading";
@@ -133,8 +134,9 @@ export function pruneGlucose(catalog, local) {
   const pcIds = new Set((catalog?.pc?.[TABLE] ?? []).map((r) => r.id));
   for (const [id, e] of Object.entries(l.rows)) {
     const r = pc.get(key(e.row));
-    if (e.sent && r && Math.abs(Number(r.mg_dl) - Number(e.row.mg_dl)) < 1e-9) delete l.rows[id];
+    if ((e.sent && r && Math.abs(Number(r.mg_dl) - Number(e.row.mg_dl)) < 1e-9) || localYields(e.sent, r, e.row.updated_at)) delete l.rows[id];
   }
-  for (const [id, d] of Object.entries(l.deleted)) if (d.sent && !pcIds.has(id)) delete l.deleted[id];
+  const pcById = new Map((catalog?.pc?.[TABLE] ?? []).map((r) => [r.id, r]));
+  for (const [id, d] of Object.entries(l.deleted)) if (pcIds.has(id) ? deletionYields(d, pcById.get(id)) : d.sent) delete l.deleted[id];
   return l;
 }

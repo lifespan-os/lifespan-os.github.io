@@ -12,6 +12,7 @@
 // Seit 1.221.0 Herkunft automatisch eingetragener Wachphasen (awakenings_origin, awakenings_long_origin wie PC
 // Schema 97): bleibt nur, solange der Wert unverändert ist; selbst geänderte Werte sind eigene Angaben (leer).
 
+import { deletionYields, localYields } from "./syncrule.js";
 import * as D from "./pcdomain.js";
 const SR = D.soreness;
 
@@ -450,15 +451,14 @@ export function pruneLogs(catalog, local) {
     const byId = new Map(pc.map((r) => [r.id, r]));
     const byDate = kind === "naps" || kind === "sessions" ? new Map() : new Map(pc.map((r) => [r.date, r]));
     for (const [id, e] of Object.entries(l[kind] ?? {})) {
-      if (!e.sent) continue;
+      // Grundsatz 12.12.2026: der neuere Stand gewinnt, auch gegen nicht übertragene Änderungen
       const r = byId.get(id) ?? byDate.get(e.row.date);
-      if (r && String(r.updated_at) >= String(e.row.updated_at)) delete l[kind][id];
+      if (localYields(e.sent, r, e.row.updated_at)) delete l[kind][id];
     }
   }
   for (const [key, d] of Object.entries(l.deleted)) {
-    if (!d.sent) continue;
-    const still = (catalog?.pc?.[d.table] ?? []).some((r) => r.id === d.id);
-    if (!still) delete l.deleted[key];
+    const still = (catalog?.pc?.[d.table] ?? []).find((r) => r.id === d.id);
+    if (deletionYields(d, still)) delete l.deleted[key];
   }
   return l;
 }

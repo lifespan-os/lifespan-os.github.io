@@ -31,10 +31,13 @@ test("Gesendetes bleibt, solange der PC einen älteren Stand liefert", () => {
   PS.markSyncSent(l);
   PS.pruneSync({ pc: { settings: [{ key: "ui.day_start", value: "02:00", updated_at: "2026-11-17T09:00:00.000Z" }] } }, l);
   assert.equal(l.settings["ui.day_start"].value, "03:00");
-  // Ungesendetes bleibt immer
+  // Ungesendetes bleibt, solange der PC nicht neuer ist …
   PS.setSetting(l, "secret_protocols", "1", "0", at(11));
-  PS.pruneSync({ pc: { settings: [{ key: "secret_protocols", value: "1", updated_at: "2026-11-17T12:00:00.000Z" }] } }, l);
+  PS.pruneSync({ pc: { settings: [{ key: "secret_protocols", value: "0", updated_at: "2026-11-17T09:00:00.000Z" }] } }, l);
   assert.equal(l.settings.secret_protocols.value, "1");
+  // … ein echt neuerer Stand vom PC gewinnt (Grundsatz 12.12.2026)
+  PS.pruneSync({ pc: { settings: [{ key: "secret_protocols", value: "0", updated_at: "2026-11-17T12:00:00.000Z" }] } }, l);
+  assert.equal(l.settings.secret_protocols, undefined);
 });
 
 test("Profil mit den Regeln des PCs", () => {

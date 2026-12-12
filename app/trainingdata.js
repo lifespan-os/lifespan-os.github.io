@@ -107,19 +107,45 @@ const ms = (s) => {
 export function stalePlanIds(raw, local) {
   const l = trainState(local);
   const pcPlans = new Map(rawRows(raw, "training_plan").map((p) => [p.id, p]));
-  const out = new Set();
-  const check = (id, localAt) => {
-    const pc = pcPlans.get(id);
-    if (!pc) return;
-    const a = ms(pc.updated_at);
-    const b = ms(localAt);
-    if (a !== null && b !== null && a > b) out.add(id);
+  // 12.12.2026 (1.296.0): auch Handy-Zeilen ohne eigene Plan-Zeile zählen (z. B. ein Termin, dessen
+  // Plan-Zeile nach dem Übertragen schon entfallen war). Maßgeblich ist der neueste Handy-Stand je Plan.
+  const planOf = planResolver(raw, l);
+  const newest = new Map();
+  const note = (planId, at) => {
+    const t = ms(at);
+    if (!planId || t === null) return;
+    newest.set(planId, Math.max(newest.get(planId) ?? -Infinity, t));
   };
-  for (const e of Object.values(l.rows.training_plan ?? {})) check(e.row.id, e.row.updated_at);
+  for (const table of PLAN_TABLES) for (const e of Object.values(l.rows[table] ?? {})) note(planOf(table, e.row.id), e.row.updated_at);
   for (const [key, d] of Object.entries(l.deleted)) {
-    if (key.startsWith("training_plan:")) check(key.slice("training_plan:".length), d.at);
+    const i = key.indexOf(":");
+    const table = key.slice(0, i);
+    if (PLAN_TABLES.includes(table)) note(planOf(table, key.slice(i + 1)) ?? d?.plan, d?.at);
+  }
+  const out = new Set();
+  for (const [id, localAt] of newest) {
+    const pc = pcPlans.get(id);
+    const a = pc ? ms(pc.updated_at) : null;
+    if (a !== null && a > localAt) out.add(id);
   }
   return out;
+}
+
+/** Zuordnung Zeile → Plan über den Stand vom PC und vom Handy */
+function planResolver(raw, l) {
+  const rowsBoth = (table) => [...rawRows(raw, table), ...Object.values(l.rows?.[table] ?? {}).map((e) => e.row)];
+  const dayPlan = new Map(rowsBoth("training_plan_day").map((d) => [d.id, d.plan_id]));
+  const pexDay = new Map(rowsBoth("training_plan_exercise").map((e) => [e.id, e.plan_day_id]));
+  const slotDay = new Map(rowsBoth("training_plan_slot").map((s) => [s.id, s.plan_day_id]));
+  const setPex = new Map(rowsBoth("training_plan_set").map((s) => [s.id, s.plan_exercise_id]));
+  return (table, id) => {
+    if (table === "training_plan") return id;
+    if (table === "training_plan_day") return dayPlan.get(id);
+    if (table === "training_plan_exercise") return dayPlan.get(pexDay.get(id));
+    if (table === "training_plan_slot") return dayPlan.get(slotDay.get(id));
+    if (table === "training_plan_set") return dayPlan.get(pexDay.get(setPex.get(id)));
+    return undefined;
+  };
 }
 
 /**
@@ -130,20 +156,7 @@ export function pruneStalePlans(raw, local) {
   const stale = stalePlanIds(raw, local);
   if (!stale.size) return 0;
   const l = local;
-  // Zuordnung Zeile → Plan über den Stand vom PC und vom Handy
-  const rowsBoth = (table) => [...rawRows(raw, table), ...Object.values(l.rows?.[table] ?? {}).map((e) => e.row)];
-  const dayPlan = new Map(rowsBoth("training_plan_day").map((d) => [d.id, d.plan_id]));
-  const pexDay = new Map(rowsBoth("training_plan_exercise").map((e) => [e.id, e.plan_day_id]));
-  const slotDay = new Map(rowsBoth("training_plan_slot").map((s) => [s.id, s.plan_day_id]));
-  const setPex = new Map(rowsBoth("training_plan_set").map((s) => [s.id, s.plan_exercise_id]));
-  const planOf = (table, id) => {
-    if (table === "training_plan") return id;
-    if (table === "training_plan_day") return dayPlan.get(id);
-    if (table === "training_plan_exercise") return dayPlan.get(pexDay.get(id));
-    if (table === "training_plan_slot") return dayPlan.get(slotDay.get(id));
-    if (table === "training_plan_set") return dayPlan.get(pexDay.get(setPex.get(id)));
-    return undefined;
-  };
+  const planOf = planResolver(raw, l);
   let n = 0;
   for (const table of PLAN_TABLES) {
     const rows = l.rows?.[table];
@@ -285,8 +298,6 @@ const settingsOf = (r) => ({
   pivotAxis2: r.pivot_axis_2 ?? null,
   bandCount: r.band_count ?? null,
   bandResistance: r.band_resistance ?? null,
-  // Timing der Übung als JSON (PC Schema 112, 1.289.0)
-  timing: r.timing ?? null,
 });
 
 const RP = [
@@ -489,7 +500,6 @@ export function savePlan(raw, local, input, { uuid, now = new Date(), exercises 
         pivot_axis_2: st.pivotAxis2 ?? null,
         band_count: st.bandCount ?? null,
         band_resistance: st.bandResistance ?? null,
-        timing: st.timing ?? oldEx?.timing ?? null,
         created_at: oldEx?.created_at ?? ts,
         updated_at: ts,
       }), oldEx);
@@ -1253,8 +1263,13 @@ export function pruneTrain(raw, local) {
   const l = trainState(local);
   for (const [t, map] of Object.entries(l.rows)) {
     const pc = new Map(rawRows(raw, t).map((r) => [r.id, r]));
+    // Termine (12.12.2026, 1.296.0): der PC übernimmt einen Handy-Termin an seiner Stelle (Trainingstag +
+    // Position) mit eigener Kennung. Ein übertragener Handy-Termin entfällt daher auch, wenn der PC an
+    // derselben Stelle einen mindestens so neuen Termin hat – sonst verdeckte er spätere Änderungen vom PC.
+    const atPlace =
+      t === "training_plan_slot" ? new Map(rawRows(raw, t).map((r) => [`${r.plan_day_id}|${r.position ?? 0}`, r])) : null;
     for (const [id, e] of Object.entries(map)) {
-      const r = pc.get(id);
+      const r = pc.get(id) ?? atPlace?.get(`${e.row.plan_day_id}|${e.row.position ?? 0}`);
       if (e.sent && r && String(r.updated_at) >= String(e.row.updated_at)) delete map[id];
     }
     if (!Object.keys(map).length) delete l.rows[t];

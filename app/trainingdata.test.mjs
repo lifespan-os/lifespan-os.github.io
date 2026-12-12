@@ -452,3 +452,35 @@ test("Plan speichern ohne Änderung schreibt nichts, ein geänderter Termin nur 
   assert.equal((t2.deleted_record ?? []).length, 0);
   assert.equal(t2.training_plan.length, 1, "der Plan selbst bekommt einen neuen Stand");
 });
+
+test("Termin: Änderung am PC kommt am Handy an, auch wenn dort ein übertragener Termin an derselben Stelle liegt (12.12.2026)", () => {
+  const slot = (id, time, at) => ({ id, plan_day_id: "d-1", position: 0, weekday: null, date: "2026-12-12", time, created_at: "2026-11-01T00:00:00.000Z", updated_at: at });
+  // Am Handy gesetzter Termin (eigene Kennung), schon an den PC übertragen; die Plan-Zeile am Handy ist entfallen
+  const l = TR.emptyTrainLocal();
+  l.rows.training_plan_slot = { "sl-handy": { row: slot("sl-handy", "11:00", "2026-11-14T10:00:00.000Z"), sent: true } };
+  // Der PC hat den Termin an seiner Stelle mit eigener Kennung übernommen und später auf 12:00 geändert
+  const r = planRaw("2026-11-14T11:00:00.000Z", [["pe-1", "ex-1"]]);
+  r.pc.training_plan_slot = [slot("sl-pc", "12:00", "2026-11-14T11:00:00.000Z")];
+  assert.equal(TR.rowsOf(r, l, "training_plan_slot")[0].time, "11:00", "vorher verdeckte der Handy-Termin den PC");
+  TR.pruneTrain(r, l);
+  const after = TR.rowsOf(r, l, "training_plan_slot");
+  assert.equal(after.length, 1);
+  assert.equal(after[0].time, "12:00");
+});
+
+test("Termin: nicht übertragene Handy-Zeile ohne Plan-Zeile weicht einem neueren Plan vom PC (12.12.2026)", () => {
+  const l = TR.emptyTrainLocal();
+  l.rows.training_plan_slot = {
+    "sl-handy": { row: { id: "sl-handy", plan_day_id: "d-1", position: 0, weekday: 2, date: null, time: "11:00", created_at: "2026-11-14T10:00:00.000Z", updated_at: "2026-11-14T10:00:00.000Z" }, sent: false },
+  };
+  const r = planRaw("2026-11-14T11:00:00.000Z", [["pe-1", "ex-1"]]);
+  assert.deepEqual([...TR.stalePlanIds(r, l)], ["p-1"]);
+  assert.ok(TR.pruneStalePlans(r, l) > 0);
+  assert.equal(Object.keys(l.rows.training_plan_slot ?? {}).length, 0);
+  // Ein neuerer Handy-Stand bleibt dagegen
+  const l2 = TR.emptyTrainLocal();
+  l2.rows.training_plan_slot = {
+    "sl-handy": { row: { id: "sl-handy", plan_day_id: "d-1", position: 0, weekday: 2, date: null, time: "11:00", created_at: "2026-11-14T12:00:00.000Z", updated_at: "2026-11-14T12:00:00.000Z" }, sent: false },
+  };
+  assert.equal(TR.stalePlanIds(r, l2).size, 0);
+});

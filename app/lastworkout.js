@@ -56,7 +56,11 @@ function contextOf(db, w) {
 }
 
 /** Karte „Letztes Training“ */
-export function lastWorkoutHtml(S, db, log, exercises, machines, focus, rerender = null) {
+/**
+ * `extra` (1.296.0, wie PC 1.0.355): `cardio` = alle Cardio-Einheiten (`cardioSessionsFull`),
+ * `heartOn(date)` = Zonen, Ruhepuls, HFmax und Geschlecht für die Cardio-Auswertung.
+ */
+export function lastWorkoutHtml(S, db, log, exercises, machines, focus, rerender = null, extra = {}) {
   const A = D.workoutAnalysis;
   if (!A) return "";
   const done = [...db.workouts]
@@ -95,24 +99,78 @@ export function lastWorkoutHtml(S, db, log, exercises, machines, focus, rerender
   });
   const stored = localCoach(S, rerender)[w.id] ?? A.parseCoachText(db.settings.get(A.COACH_TEXT_KEY(w.id)) ?? null);
   const stale = stored && stored.fingerprint !== a.fingerprint;
-  const kpi = (l, v, sub = "") => `<div class="lw-kpi"><span class="muted small">${l}</span><b>${v}</b>${sub ? `<span class="muted small">${sub}</span>` : ""}</div>`;
+  // Erklärungen (ⓘ) stehen unter den Kacheln über die ganze Breite – in der Kachel wäre der Text zu schmal
+  const infos = [];
+  const kpi = (l, v, sub = "", info = "") => {
+    if (info) infos.push(`<details class="lw-info"><summary aria-label="Erklärung ${esc(l)}">ⓘ ${esc(l)}</summary><span class="small">${esc(info)}</span></details>`);
+    return `<div class="lw-kpi"><span class="muted small">${l}${info ? " ⓘ" : ""}</span><b>${v}</b>${sub ? `<span class="muted small">${sub}</span>` : ""}</div>`;
+  };
+  // Cardio (1.296.0, wie PC 1.0.355: Vorschlag A + Pulskurve aus B)
+  let cardio = null;
+  let zones = [];
+  try {
+    const C = D.cardioAnalysis;
+    const h = extra.heartOn ? extra.heartOn(w.date) : null;
+    zones = h?.zones?.map((z) => z.effective ?? null) ?? [];
+    if (C && extra.cardio)
+      cardio = C.analyzeCardio({
+        workoutId: w.id,
+        date: w.date,
+        totalSeconds: a.totalSeconds,
+        sessions: extra.cardio,
+        curve: a.heart && !a.heart.coarse ? a.heart.points : null,
+        zones,
+        resting: h?.resting ?? null,
+        max: h?.maxEffective ?? null,
+        sex: h?.sex ?? null,
+      });
+  } catch {
+    cardio = null;
+  }
+  const cardioIds = new Set(cardio?.blocks.map((b) => b.exerciseId) ?? []);
+  const strength = a.exercises.filter((e) => !cardioIds.has(e.exerciseId));
+  const pureCardio = cardio !== null && strength.length === 0;
+  const lead = cardio?.lead ?? null;
+  const pulse = a.heart?.avg ? `${a.heart.avg}/${a.heart.max ?? "–"}` : lead?.hrAvg ? `${lead.hrAvg}/${lead.hrMax ?? "–"}` : "–";
+  const showCurve = (a.heart?.points?.length ?? 0) > 1 && !a.heart?.coarse;
+  const num = (v, d) => String(Number(v).toFixed(d)).replace(".", ",");
   return `<section class="card card--training last-workout" id="last-workout">
     <div class="lw-head"><h3>Letztes Training</h3>
       <select aria-label="Einheit wählen" data-schange="lwSel">${done.map((x) => `<option value="${esc(x.id)}"${x.id === row.id ? " selected" : ""}>${esc(D.formatDate(x.date))} · ${esc(x.title || "Einheit")}</option>`).join("")}</select></div>
     <div class="lw-kpis">
       ${kpi("Dauer", mmss(a.totalSeconds))}
-      ${kpi("Dichte", a.noTimes ? "–" : `${Math.round(a.density * 100)} %`)}
+      ${
+        pureCardio
+          ? `${cardio.distanceM > 0 ? kpi("Strecke", `${num(cardio.distanceM / 1000, 2)} km`, lead?.speedKmh ? `${num(lead.speedKmh, 1)} km/h` : "") : ""}${
+              cardio.powerAvg !== null ? kpi("Ø Leistung", `${cardio.powerAvg} W`) : ""
+            }${kpi(
+              lead?.unit === "m" ? "Meter je Schlag" : "Watt je Schlag",
+              lead?.efficiency !== null && lead?.efficiency !== undefined ? num(lead.efficiency, 2) : "–",
+              lead?.efficiencyDeltaPct !== null && lead?.efficiencyDeltaPct !== undefined ? pct(lead.efficiencyDeltaPct) : "",
+              D.cardioAnalysis.EFFICIENCY_INFO,
+            )}`
+          : `${kpi("Dichte", a.noTimes ? "–" : `${Math.round(a.density * 100)} %`, "", DENSITY_INFO)}
       ${kpi("Volumen", `${a.volumeKg.toLocaleString("de-DE")} kg`)}
       ${kpi("Satzzeit", mmss(a.workSeconds))}
       ${kpi("Pausen", mmss(a.pauseSeconds))}
-      ${kpi("Puls Ø/max", a.heart?.avg ? `${a.heart.avg}/${a.heart.max ?? "–"}` : "–", a.heart?.coarse ? "5-Min.-Werte" : "")}
+      ${cardio ? kpi("Cardio", mmss(cardio.cardioSeconds), cardio.share !== null ? `${Math.round(cardio.share * 100)} % der Einheit` : "") : ""}`
+      }
+      ${kpi("Puls Ø/max", pulse, a.heart?.coarse ? "5-Min.-Werte" : "")}
     </div>
-    ${a.noTimes ? "" : timelineSvg(a)}
+    ${infos.join("")}
+    ${cardio?.zoneSource ? zoneBarHtml(cardio) : ""}
+    ${showCurve ? heartCurveHtml(a, cardio, cardioIds, zones) : ""}
+    ${a.noTimes ? "" : timelineSvg(a, !showCurve)}
     ${a.pauses.some((p) => p.status !== "switch") ? pauseSvg(a) : ""}
-    <h4>Leistung gegenüber letztem Mal</h4>
+    ${cardio ? cardioTableHtml(cardio) : ""}
+    ${
+      strength.length
+        ? `<h4>Leistung gegenüber letztem Mal</h4>
     <table class="lw-perf"><thead><tr><th>Übung</th><th>Δ e1RM</th><th>Δ Vol.</th><th>Verlauf</th><th>Ø Pause</th></tr></thead><tbody>
-      ${a.exercises.map((e) => `<tr><td>${esc(e.name)}</td><td class="${tone(e.e1rmDeltaPct)}">${pct(e.e1rmDeltaPct)}</td><td class="${tone(e.volumeDeltaPct)}">${pct(e.volumeDeltaPct)}</td><td>${spark(e.trend.map((t) => t.value))}</td><td>${e.avgPause === null ? "–" : mmss(e.avgPause)}${e.targetPause ? `/${mmss(e.targetPause)}` : ""}</td></tr>`).join("")}
-    </tbody></table>
+      ${strength.map((e) => `<tr><td>${esc(e.name)}</td><td class="${tone(e.e1rmDeltaPct)}">${pct(e.e1rmDeltaPct)}</td><td class="${tone(e.volumeDeltaPct)}">${pct(e.volumeDeltaPct)}</td><td>${spark(e.trend.map((t) => t.value))}</td><td>${e.avgPause === null ? "–" : mmss(e.avgPause)}${e.targetPause ? `/${mmss(e.targetPause)}` : ""}</td></tr>`).join("")}
+    </tbody></table>`
+        : ""
+    }
     <h4>Muskeln und Wochenstand</h4>
     ${muscleBars(a)}
     <h4>Vor dem Training</h4>
@@ -127,6 +185,10 @@ export function lastWorkoutHtml(S, db, log, exercises, machines, focus, rerender
   </section>`;
 }
 
+/** Erklärung hinter dem ⓘ der Kachel „Dichte“ (1.296.0, wie PC) */
+const DENSITY_INFO =
+  "Dichte = Anteil der reinen Satzzeit an der Trainingszeit, gemessen vom ersten Satzbeginn bis zum letzten Abhaken (z. B. 12:39 ÷ 53:56 ≈ 23 %). Der Rest sind Pausen und Übungswechsel. Bei klassischem Krafttraining mit langen Satzpausen sind 20–30 % üblich; höher wird sie mit kürzeren Pausen oder Supersätzen.";
+
 const WARN_ICON = `<svg class="lw-warn" width="12" height="12" viewBox="0 0 24 24" role="img" aria-label="Hinweis"><path d="M12 3 2 21h20L12 3z" fill="#FEB11D" stroke="#B7791F" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 10v5M12 18h.01" stroke="#3B2A07" stroke-width="2" stroke-linecap="round"/></svg>`;
 
 /**
@@ -135,7 +197,7 @@ const WARN_ICON = `<svg class="lw-warn" width="12" height="12" viewBox="0 0 24 2
  * als gestrichelter Schnitt mit eigener Zeit; gelbes Dreieck, wenn der Wechsel mehr als 25 % über
  * dem Durchschnitt der Satzpausen-Vorgaben davor und danach liegt (nur Hinweis, keine Wertung).
  */
-function timelineSvg(a) {
+function timelineSvg(a, withPulse = true) {
   const W = 360;
   const H = 54;
   const x = (s) => (Math.max(0, s) / Math.max(1, a.totalSeconds)) * W;
@@ -144,7 +206,7 @@ function timelineSvg(a) {
   const hi = pts.length ? Math.max(...pts.map((p) => p[1])) + 5 : 1;
   const y = (b) => 4 + (1 - (b - lo) / Math.max(1, hi - lo)) * (H - 8);
   const pulse =
-    pts.length > 1
+    withPulse && pts.length > 1
       ? `<svg class="lw-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Puls ${lo + 5} bis ${hi - 5} pro Minute"><polyline fill="none" stroke="#D9480F" stroke-width="1.5" points="${pts.map(([s, b]) => `${x(s).toFixed(1)},${y(b).toFixed(1)}`).join(" ")}"/><text x="2" y="10">Puls ${lo + 5}–${hi - 5}</text></svg>`
       : "";
   const blocks = a.blocks ?? [];
@@ -170,10 +232,9 @@ function timelineSvg(a) {
       return `${cut}<div class="lw-tb" style="flex-grow:${Math.max(1, b.end - b.start)}"><span class="lw-tb-name" style="border-left-color:${color}">${esc(b.name)}</span><span class="lw-tb-row">${row}</span><span class="lw-tb-meta">${b.workSets} ${b.workSets === 1 ? "Satz" : "Sätze"} · ${mmss(b.end - b.start)}</span></div>`;
     })
     .join("");
-  const anyWarn = switches.some((s) => s.warn);
   return `${pulse}<div class="lw-band" role="list" aria-label="Ablauf je Übung">${band}</div>
   <div class="lw-axis"><span>0′</span><span>${Math.round(a.totalSeconds / 60)}′</span></div>
-  <div class="lw-legend"><span><i class="lw-tp--ok"></i>passt</span><span><i class="lw-tp--long"></i>zu lang</span><span><i class="lw-tp--short"></i>zu kurz</span><span><i class="lw-key-sw"></i>Wechsel</span>${anyWarn ? `<span>${WARN_ICON} Wechsel &gt; Ø Satzpause + 25 %</span>` : ""}</div>`;
+  <div class="lw-legend"><span><i class="lw-tp--ok"></i>passt</span><span><i class="lw-tp--long"></i>zu lang</span><span><i class="lw-tp--short"></i>zu kurz</span><span><i class="lw-key-sw"></i>Wechsel</span></div>`;
 }
 
 function pauseSvg(a) {
@@ -252,4 +313,83 @@ export function createCoach(S, db, log, exercises, machines, focus, workoutId) {
   all[workoutId] = { text: A.coachText(a), fingerprint: a.fingerprint, createdAt: new Date().toISOString() };
   store.set(LOCAL_KEY, all).catch(() => undefined);
   S.lwSel = prev ?? workoutId;
+}
+
+/** Zeit in Pulszonen (1.296.0, wie PC 1.0.355) */
+function zoneBarHtml(c) {
+  const total = c.zoneSeconds.reduce((x, y) => x + y, 0);
+  if (total <= 0) return "";
+  const colors = D.cardioAnalysis.ZONE_COLORS;
+  const src = c.zoneSource === "curve" ? "aus der Pulskurve" : "aus den Cardio-Blöcken (Ø Puls je Block)";
+  return `<h4>Zeit in Pulszonen</h4><div class="lw-zone-bar" role="img" aria-label="Zeit je Pulszone">${c.zoneSeconds
+    .map((sec, i) => (sec > 0 ? `<i style="flex-grow:${sec};background:${colors[i]}"></i>` : ""))
+    .join("")}</div><p class="muted small">${c.zoneSeconds
+    .map((sec, i) => (sec > 0 ? `Z${i + 1} ${Math.round(sec / 60)} min` : ""))
+    .filter(Boolean)
+    .join(" · ")} · ${src}</p>`;
+}
+
+/** Cardio-Blöcke gegenüber der letzten Einheit derselben Art */
+function cardioTableHtml(c) {
+  const C = D.cardioAnalysis;
+  return `<h4>Cardio gegenüber letztem Mal</h4>
+    <table class="lw-perf"><thead><tr><th>Block</th><th>Ø</th><th>Je Schlag</th><th>Δ</th></tr></thead><tbody>
+      ${c.blocks
+        .map(
+          (b) =>
+            `<tr><td>${esc(b.name)}<br><span class="muted small">${mmss(b.durationSeconds)}</span></td><td>${b.powerAvg !== null ? `${b.powerAvg} W` : b.speedKmh !== null ? `${String(b.speedKmh).replace(".", ",")} km/h` : "–"}</td><td>${b.efficiency !== null ? `${String(b.efficiency.toFixed(2)).replace(".", ",")} ${b.unit}` : "–"}</td><td class="${tone(b.efficiencyDeltaPct)}">${pct(b.efficiencyDeltaPct)}</td></tr>`,
+        )
+        .join("")}
+    </tbody></table>
+    <details class="lw-info"><summary aria-label="Erklärung Leistung je Herzschlag">ⓘ Je Schlag</summary><span class="small">${esc(C.EFFICIENCY_INFO)}</span></details>`;
+}
+
+/** Pulskurve über die ganze Einheit mit Zonenbändern und Blöcken (aus Vorschlag B) */
+function heartCurveHtml(a, cardio, cardioIds, zones) {
+  const pts = (a.heart?.points ?? []).filter(([s]) => s >= 0);
+  if (pts.length < 2) return "";
+  const colors = D.cardioAnalysis.ZONE_COLORS;
+  const W = 360;
+  const H = 80;
+  const end = Math.max(a.totalSeconds, pts[pts.length - 1][0]);
+  const x = (s) => (Math.max(0, s) / Math.max(1, end)) * W;
+  const full = zones.length >= 5 && zones.every((z) => z) ? zones : null;
+  const bpm = pts.map((p) => p[1]);
+  const lo = Math.min(...bpm, full ? full[0].from : Infinity) - 5;
+  const hi = Math.max(...bpm, full ? Math.min(full[4].to, Math.max(...bpm) + 10) : -Infinity) + 5;
+  const y = (b) => 4 + (1 - (b - lo) / Math.max(1, hi - lo)) * (H - 8);
+  const bands = full
+    ? full
+        .map((z, i) => {
+          const top = y(Math.min(hi, i === 4 ? hi : z.to));
+          const bottom = y(Math.max(lo, z.from));
+          return bottom > top ? `<rect x="0" y="${top.toFixed(1)}" width="${W}" height="${(bottom - top).toFixed(1)}" fill="${colors[i]}" opacity="0.14"/>` : "";
+        })
+        .join("")
+    : "";
+  const strips =
+    !a.noTimes && a.blocks?.length
+      ? `<div class="lw-hz-strips">${a.blocks
+          .map((b) => {
+            const isCardio = cardioIds.has(a.exercises[b.exerciseIndex]?.exerciseId ?? "");
+            return `<span class="lw-hz-strip${isCardio ? " lw-hz-strip--cardio" : ""}" style="left:${((x(b.start) / W) * 100).toFixed(1)}%;width:${((Math.max(3, x(b.end) - x(b.start)) / W) * 100).toFixed(1)}%"></span>`;
+          })
+          .join("")}</div>`
+      : "";
+  const drops = a.pauses.map((p) => p.hrDrop60).filter((v) => v !== null && v !== undefined);
+  const recovery = drops.length ? Math.round(drops.reduce((s, v) => s + v, 0) / drops.length) : null;
+  const facts = [
+    full ? "Bänder = Zonen 1–5" : "",
+    !a.noTimes ? `<span><i class="lw-hz-key lw-hz-key--cardio"></i>Cardio</span><span><i class="lw-hz-key"></i>Kraft</span>` : "",
+    cardio?.share !== null && cardio?.share !== undefined ? `Cardio-Anteil ${Math.round(cardio.share * 100)} %` : "",
+    cardio?.trimp !== null && cardio?.trimp !== undefined ? `Belastung ${cardio.trimp}` : "",
+    recovery !== null ? `Puls-Erholung Ø −${recovery} in 60 s` : "",
+  ].filter(Boolean);
+  return `<h4>Puls über die Einheit</h4><svg class="lw-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pulskurve mit Trainingszonen">${bands}<polyline fill="none" stroke="#D9480F" stroke-width="1.5" points="${pts
+    .map(([s, b]) => `${x(s).toFixed(1)},${y(b).toFixed(1)}`)
+    .join(" ")}"/></svg>${strips}<div class="lw-legend">${facts.map((f) => (f.startsWith("<span") ? f : `<span>${f}</span>`)).join("")}</div>${
+    cardio?.trimp !== null && cardio?.trimp !== undefined
+      ? `<details class="lw-info"><summary aria-label="Erklärung Belastung">ⓘ Belastung</summary><span class="small">${esc(D.cardioAnalysis.TRIMP_INFO)}</span></details>`
+      : ""
+  }`;
 }

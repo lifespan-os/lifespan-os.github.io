@@ -3743,6 +3743,21 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   Messwert (`parity.masterclassLinkHtml`), Suche (`searchview.js`), Ziel-Empfehlungen (`extras.js`, `goalsparity.js`),
   Trainingsregeln (`trainingadvice.js`), Infotext iCoach.me (`infonotes.js`), Fragen-Dateien über die Website.
 
+## Version 1.296.0 (12.12.2026): Letztes Training – Cardio, Pulskurve, ⓘ Dichte (wie PC 1.0.355)
+
+- Training → Auswertung → „Letztes Training“ (`lastworkout.js`, Rechnung `src/domain/cardioAnalysis.ts`):
+  Cardio-Einheiten bekommen eigene Kacheln (Strecke, Ø Leistung, Watt bzw. Meter je Herzschlag mit Δ zur letzten
+  Einheit derselben Art), gemischte Einheiten die Kachel „Cardio“ mit Anteil. Zeit in Pulszonen (aus der Pulskurve,
+  sonst je Block), Tabelle „Cardio gegenüber letztem Mal“, Kraft-Tabelle nur mit Kraftübungen.
+- Mit Pulsdaten: „Puls über die Einheit“ mit Zonenbändern, Cardio-/Kraft-Streifen, Cardio-Anteil, Belastung (TRIMP)
+  und Ø Puls-Erholung; das Zeitband zeigt dann keine eigene Pulslinie mehr. `heartOn` liefert dafür auch HFmax,
+  Ruhepuls und Geschlecht.
+- Kachel „Dichte“ mit ⓘ-Erklärung; das große Warndreieck in der Legende ist weg (die kleinen im Zeitband bleiben).
+- Abgleich Pläne (`trainingdata.js`, Meldung 12.12.2026 11:43: am PC auf 12:00 verlegter Termin kam nicht an):
+  `pruneTrain` verwirft einen übertragenen Handy-Termin auch, wenn der PC an derselben Stelle (Trainingstag +
+  Position) einen mindestens so neuen Termin mit eigener Kennung hat; `stalePlanIds` wertet alle Handy-Zeilen eines
+  Plans (nicht nur die Plan-Zeile) gegen den Stand vom PC.
+
 ## Version 1.295.0 (12.12.2026): „Training nachtragen“ in der Startkarte (wie PC 1.0.354)
 
 - Training → Einheiten, Karte „Nächstes Training“: unter Restday/Krankheit neuer Knopf „Training nachtragen“ in

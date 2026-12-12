@@ -25611,9 +25611,9 @@ function splitHeaderUnit(header3) {
   const h = clean(header3);
   const square = /^(.*?)\s*\[([^\]]+)\]$/.exec(h);
   if (square) return { name: clean(square[1] ?? ""), unit: clean(square[2] ?? "") };
-  const round18 = /^(.*?)\s*\(([^)]+)\)$/.exec(h);
-  if (round18 && /[/%µ]|^(mg|g|ng|pg|µg|u|iu|ie|mmol|nmol|pmol|mu)\b/i.test(round18[2] ?? "")) {
-    return { name: clean(round18[1] ?? ""), unit: clean(round18[2] ?? "") };
+  const round19 = /^(.*?)\s*\(([^)]+)\)$/.exec(h);
+  if (round19 && /[/%µ]|^(mg|g|ng|pg|µg|u|iu|ie|mmol|nmol|pmol|mu)\b/i.test(round19[2] ?? "")) {
+    return { name: clean(round19[1] ?? ""), unit: clean(round19[2] ?? "") };
   }
   return { name: h, unit: "" };
 }
@@ -28756,6 +28756,146 @@ function bests(list3) {
 function kindsIn(list3) {
   return [...new Set(list3.map((s) => s.kind))];
 }
+
+// src/domain/cardioAnalysis.ts
+var cardioAnalysis_exports = {};
+__export(cardioAnalysis_exports, {
+  EFFICIENCY_INFO: () => EFFICIENCY_INFO,
+  TRIMP_INFO: () => TRIMP_INFO,
+  ZONE_COLORS: () => ZONE_COLORS,
+  analyzeCardio: () => analyzeCardio,
+  efficiencyOf: () => efficiencyOf,
+  efficiencyText: () => efficiencyText,
+  trimpOf: () => trimpOf,
+  zonesFromCurve: () => zonesFromCurve
+});
+var round1 = (v) => Math.round(v * 10) / 10;
+function efficiencyOf(s) {
+  if (!s.hrAvg || s.hrAvg <= 0 || s.durationSeconds <= 0) return null;
+  if (s.powerAvg && s.powerAvg > 0) return { value: s.powerAvg / s.hrAvg, unit: "W" };
+  if (s.distanceM > 0) {
+    const beats = s.hrAvg * (s.durationSeconds / 60);
+    return { value: s.distanceM / beats, unit: "m" };
+  }
+  return null;
+}
+function zonesFromCurve(points2, zones) {
+  if (points2.length < 2 || zones.length < 5 || zones.some((z2) => !z2)) return null;
+  const z = zones;
+  const out = [0, 0, 0, 0, 0];
+  for (let i = 1; i < points2.length; i++) {
+    const [t0, bpm] = points2[i - 1];
+    const t1 = points2[i][0];
+    const dt = Math.min(300, Math.max(0, t1 - t0));
+    if (dt === 0 || bpm < z[0].from) continue;
+    let k = 4;
+    for (let j = 1; j < 5; j++) {
+      if (bpm < z[j].from) {
+        k = j - 1;
+        break;
+      }
+    }
+    out[k] = (out[k] ?? 0) + dt;
+  }
+  return out.some((v) => v > 0) ? out : null;
+}
+function trimpOf(points2, resting, max, sex) {
+  if (points2.length < 2 || !resting || !max || max <= resting) return null;
+  const [k, b] = sex === "female" ? [0.86, 1.67] : [0.64, 1.92];
+  let sum = 0;
+  for (let i = 1; i < points2.length; i++) {
+    const [t0, bpm] = points2[i - 1];
+    const t1 = points2[i][0];
+    const dt = Math.min(300, Math.max(0, t1 - t0)) / 60;
+    const hrr = Math.min(1, Math.max(0, (bpm - resting) / (max - resting)));
+    sum += dt * hrr * k * Math.exp(b * hrr);
+  }
+  return sum > 0 ? Math.round(sum) : null;
+}
+function analyzeCardio(input) {
+  const { sessions: sessions2 } = input;
+  const idx = sessions2.map((s, i) => s.workoutId === input.workoutId ? i : -1).filter((i) => i >= 0);
+  if (idx.length === 0) return null;
+  const blocks = idx.map((i) => {
+    const s = sessions2[i];
+    const eff = efficiencyOf(s);
+    let prev = null;
+    let prevEff = null;
+    for (let j = i - 1; j >= 0; j--) {
+      const p = sessions2[j];
+      if (p.workoutId === input.workoutId || p.kind !== s.kind || p.date > input.date) continue;
+      const pe = efficiencyOf(p);
+      if (eff && pe && pe.unit === eff.unit) {
+        prev = p;
+        prevEff = pe;
+        break;
+      }
+      if (!eff && !prev) prev = p;
+    }
+    const speedKmh = s.distanceM > 0 && s.durationSeconds > 0 ? round1(s.distanceM / 1e3 / (s.durationSeconds / 3600)) : null;
+    return {
+      exerciseId: s.exerciseId,
+      name: s.exerciseName,
+      kind: s.kind,
+      durationSeconds: s.durationSeconds,
+      distanceM: s.distanceM,
+      hrAvg: s.hrAvg === null ? null : Math.round(s.hrAvg),
+      hrMax: s.hrMax,
+      powerAvg: s.powerAvg === null ? null : Math.round(s.powerAvg),
+      speedKmh,
+      efficiency: eff ? Math.round(eff.value * 100) / 100 : null,
+      unit: eff?.unit ?? null,
+      prevDate: prev?.date ?? null,
+      prevEfficiency: prevEff ? Math.round(prevEff.value * 100) / 100 : null,
+      efficiencyDeltaPct: eff && prevEff && prevEff.value > 0 ? round1((eff.value / prevEff.value - 1) * 100) : null
+    };
+  });
+  const cardioSeconds = blocks.reduce((a2, b) => a2 + b.durationSeconds, 0);
+  const distanceM = blocks.reduce((a2, b) => a2 + b.distanceM, 0);
+  let pSum = 0;
+  let pTime = 0;
+  for (const b of blocks) {
+    if (b.powerAvg !== null && b.durationSeconds > 0) {
+      pSum += b.powerAvg * b.durationSeconds;
+      pTime += b.durationSeconds;
+    }
+  }
+  const lead = [...blocks].filter((b) => b.efficiency !== null).sort((a2, b) => b.durationSeconds - a2.durationSeconds)[0] ?? null;
+  const curve = input.curve ?? null;
+  const fromCurve = curve && input.zones ? zonesFromCurve(curve, input.zones) : null;
+  let zoneSeconds = [0, 0, 0, 0, 0];
+  let zoneSource = null;
+  if (fromCurve) {
+    zoneSeconds = fromCurve;
+    zoneSource = "curve";
+  } else {
+    for (const i of idx) {
+      sessions2[i].zoneSeconds.forEach((v, k) => {
+        if (k < 5) zoneSeconds[k] = (zoneSeconds[k] ?? 0) + v;
+      });
+    }
+    if (zoneSeconds.some((v) => v > 0)) zoneSource = "blocks";
+  }
+  const total = Math.max(input.totalSeconds, cardioSeconds);
+  return {
+    blocks,
+    cardioSeconds,
+    share: total > 0 ? Math.min(1, cardioSeconds / total) : null,
+    distanceM,
+    powerAvg: pTime > 0 ? Math.round(pSum / pTime) : null,
+    lead,
+    zoneSeconds,
+    zoneSource,
+    trimp: curve ? trimpOf(curve, input.resting ?? null, input.max ?? null, input.sex ?? null) : null
+  };
+}
+function efficiencyText(v, unit) {
+  if (v === null || unit === null) return "\u2013";
+  return `${v.toFixed(2).replace(".", ",")} ${unit}/Schlag`;
+}
+var ZONE_COLORS = ["#8FB8E8", "#2FB08A", "#F2B230", "#E8742C", "#D63B3B"];
+var EFFICIENCY_INFO = "Watt je Herzschlag = \xD8 Leistung \xF7 \xD8 Puls (ohne Leistung: Meter je Herzschlag = Strecke \xF7 Herzschl\xE4ge). Steigt der Wert bei derselben Cardio-Art, schaffst du mehr Arbeit pro Schlag \u2013 ein Zeichen besserer Ausdauer. Verglichen wird mit der letzten Einheit derselben Art.";
+var TRIMP_INFO = "Belastung (TRIMP nach Banister): Minuten \xD7 Pulsintensit\xE4t, st\xE4rker gewichtet, je h\xF6her der Puls im Verh\xE4ltnis zu Ruhepuls und maximaler Herzfrequenz liegt. Grob: unter 50 leicht, 50\u2013120 mittel, \xFCber 120 hart.";
 
 // src/domain/heart.ts
 var heart_exports = {};
@@ -33684,7 +33824,7 @@ var BODY_FAT_ID = "00000000-0000-7000-8000-000000000002";
 var MUSCLE_MASS_ID = "00000000-0000-7000-8000-000000000003";
 var VO2MAX_ID = "00000000-0000-7000-8000-000000000016";
 var HRV_ID = "00000000-0000-7000-8000-000000000019";
-var round1 = (v) => Math.round(v * 10) / 10;
+var round12 = (v) => Math.round(v * 10) / 10;
 function goalSuggestions(i) {
   const end = shiftDays(i.today, SUGGEST_WEEKS * 7);
   const has3 = (kind, id6) => i.existing.some(
@@ -33694,11 +33834,11 @@ function goalSuggestions(i) {
   const metric = (mainGoal, id6, title, delta, unit) => {
     const v = i.latest(id6);
     if (v === null || has3("body_metric", id6)) return;
-    const target = round1(delta(v));
+    const target = round12(delta(v));
     out.push({
       key: `${mainGoal}:${id6}`,
       mainGoal,
-      text: `${title}: von ${String(round1(v)).replace(".", ",")} auf ${String(target).replace(".", ",")} ${unit} in ${SUGGEST_WEEKS} Wochen`,
+      text: `${title}: von ${String(round12(v)).replace(".", ",")} auf ${String(target).replace(".", ",")} ${unit} in ${SUGGEST_WEEKS} Wochen`,
       input: {
         id: null,
         title,
@@ -33718,11 +33858,11 @@ function goalSuggestions(i) {
   const e1rm = (mainGoal, pct3) => {
     const t = i.topExercise;
     if (!t || has3("exercise_e1rm", t.id) || out.some((s) => s.key === `e1rm:${t.id}`)) return;
-    const target = round1(t.e1rm * (1 + pct3 / 100));
+    const target = round12(t.e1rm * (1 + pct3 / 100));
     out.push({
       key: `e1rm:${t.id}`,
       mainGoal,
-      text: `${t.name}: gesch\xE4tztes 1RM von ${String(round1(t.e1rm)).replace(".", ",")} auf ${String(target).replace(".", ",")} kg (+${String(pct3).replace(".", ",")} %) in ${SUGGEST_WEEKS} Wochen`,
+      text: `${t.name}: gesch\xE4tztes 1RM von ${String(round12(t.e1rm)).replace(".", ",")} auf ${String(target).replace(".", ",")} kg (+${String(pct3).replace(".", ",")} %) in ${SUGGEST_WEEKS} Wochen`,
       input: {
         id: null,
         title: `${t.name} 1RM`,
@@ -34401,7 +34541,7 @@ function emptyQuickForm() {
 function quickIsEmpty(f) {
   return QUICK_FIELDS.every((d) => f[d.field].trim() === "");
 }
-var round12 = (x) => Math.round(x * 10) / 10;
+var round13 = (x) => Math.round(x * 10) / 10;
 function checkQuick(f, strict = false) {
   const errors = {};
   const num13 = {};
@@ -34430,7 +34570,7 @@ function checkQuick(f, strict = false) {
   let kcal3 = num13.kcal ?? null;
   let kcalDerived = false;
   if (kcal3 === null && num13.kj !== void 0) {
-    kcal3 = round12(num13.kj / KJ_PER_KCAL);
+    kcal3 = round13(num13.kj / KJ_PER_KCAL);
     kcalDerived = true;
   }
   if (kcal3 === null && num13.fat !== void 0 && num13.carbs !== void 0 && num13.protein !== void 0) {
@@ -35221,7 +35361,7 @@ function normalCdf(z) {
   const y = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-(z * z) / 2);
   return z >= 0 ? (1 + y) / 2 : (1 - y) / 2;
 }
-var round13 = (n3) => Math.round(n3 * 10) / 10;
+var round14 = (n3) => Math.round(n3 * 10) / 10;
 function findNorm(norms, sex, ageYears, heightCm) {
   const group = norms.filter((n3) => n3.sex === sex && ageYears >= n3.age_min && ageYears <= n3.age_max).sort((a2, b) => a2.height_min_cm - b.height_min_cm);
   if (group.length === 0) return null;
@@ -35239,15 +35379,15 @@ function evaluateGrip(norms, input) {
   const found = findNorm(norms, input.sex, input.ageYears, input.heightCm);
   if (!found) return null;
   const { norm: norm9, heightClamped } = found;
-  const averageKg2 = round13((input.leftKg + input.rightKg) / 2);
+  const averageKg2 = round14((input.leftKg + input.rightKg) / 2);
   const zScore = (averageKg2 - norm9.mean_kg) / norm9.sd_kg;
-  const percentile = round13(normalCdf(zScore) * 100);
+  const percentile = round14(normalCdf(zScore) * 100);
   const category = CATEGORY_BOUNDS.find((b) => percentile >= b.minPercentile).category;
   const nextBound = [...CATEGORY_BOUNDS].reverse().find((b) => b.minPercentile > percentile);
   let kgToNextLevel = null;
   if (nextBound) {
     const target = nextBound.minPercentile === 10 ? norm9.p10_kg : nextBound.minPercentile === 90 ? norm9.p90_kg : norm9.mean_kg + (Z[nextBound.minPercentile] ?? 0) * norm9.sd_kg;
-    kgToNextLevel = round13(Math.max(0, target - averageKg2));
+    kgToNextLevel = round14(Math.max(0, target - averageKg2));
   }
   return {
     averageKg: averageKg2,
@@ -35255,7 +35395,7 @@ function evaluateGrip(norms, input) {
     percentile,
     zScore: Math.round(zScore * 100) / 100,
     category,
-    diffToMeanKg: round13(averageKg2 - norm9.mean_kg),
+    diffToMeanKg: round14(averageKg2 - norm9.mean_kg),
     percentOfMean: Math.round(averageKg2 / norm9.mean_kg * 100),
     kgToNextLevel,
     heightClamped,
@@ -35265,7 +35405,7 @@ function evaluateGrip(norms, input) {
 function evaluateAsymmetry(leftKg, rightKg, dominant) {
   const strong = Math.max(leftKg, rightKg);
   const weak = Math.min(leftKg, rightKg);
-  const percent = weak > 0 ? round13((strong - weak) / weak * 100) : 0;
+  const percent = weak > 0 ? round14((strong - weak) / weak * 100) : 0;
   const strongerHand = leftKg === rightKg ? "equal" : leftKg > rightKg ? "left" : "right";
   let message = null;
   const shown = String(percent).replace(".", ",");
@@ -37831,11 +37971,11 @@ function describeNorm(norm9) {
 var averageKg = (leftKg, rightKg) => Math.round((leftKg + rightKg) / 2 * 10) / 10;
 var markerPosition = (percentile) => Math.min(99, Math.max(1, percentile));
 function levelLimitsKg(norm9) {
-  const round18 = (n3) => Math.round(n3 * 10) / 10;
+  const round19 = (n3) => Math.round(n3 * 10) / 10;
   return {
     p10: norm9.p10_kg,
-    p25: round18(norm9.mean_kg - 0.6745 * norm9.sd_kg),
-    p75: round18(norm9.mean_kg + 0.6745 * norm9.sd_kg),
+    p25: round19(norm9.mean_kg - 0.6745 * norm9.sd_kg),
+    p75: round19(norm9.mean_kg + 0.6745 * norm9.sd_kg),
     p90: norm9.p90_kg
   };
 }
@@ -40823,7 +40963,7 @@ function steps5min(samples) {
   if (!buckets.size) return null;
   return JSON.stringify([...buckets.entries()].sort((a2, b) => a2[0] - b[0]));
 }
-var round14 = (x) => Math.round(x * 10) / 10;
+var round15 = (x) => Math.round(x * 10) / 10;
 function activity(v, out) {
   const date = datePart(obj(v).date);
   if (!date) {
@@ -40843,7 +40983,7 @@ function activity(v, out) {
     steps: intWithin(s.stepCount, 0, 2e5),
     calories: within(s.calories, 0, 5e4),
     active_s: activeS !== null && activeS >= 0 && activeS <= 86400 ? activeS : null,
-    distance_m: dist === null ? null : round14(dist),
+    distance_m: dist === null ? null : round15(dist),
     step_samples: steps5min(obj(obj(v).samples).steps)
   });
 }
@@ -40961,8 +41101,8 @@ function recovery(v, out) {
     const rri = f("meanNightlyRecoveryRri");
     const rr = rri !== null && rri >= 200 && rri <= 3e3 ? rri : null;
     const resp = f("meanNightlyRecoveryRespirationInterval");
-    const hr = rr === null ? null : round14(6e4 / rr);
-    const br = resp !== null && resp > 0 ? round14(6e4 / resp) : null;
+    const hr = rr === null ? null : round15(6e4 / rr);
+    const br = resp !== null && resp > 0 ? round15(6e4 / resp) : null;
     const rmssd = f("meanNightlyRecoveryRmssd");
     const o = obj(n3);
     const w = (k, lo, hi) => within(field(n3, k), lo, hi);
@@ -41138,7 +41278,7 @@ function parsePolarExportEntry(name, content) {
         const date = datePart(obj(w).date);
         const kg4 = obj(w).weight;
         if (date && typeof kg4 === "number" && Number.isFinite(kg4))
-          out.weights.push({ date, kg: round14(kg4) });
+          out.weights.push({ date, kg: round15(kg4) });
       }
       break;
   }
@@ -43675,7 +43815,7 @@ function dayNumber5(date) {
 function weekday(date) {
   return (dayNumber5(date) + 3) % 7;
 }
-var round15 = (v) => Math.round(v * 10) / 10;
+var round16 = (v) => Math.round(v * 10) / 10;
 function regularity(nights) {
   const pts = points(nights);
   if (pts.length < MIN_NIGHTS2) return null;
@@ -43692,11 +43832,11 @@ function regularity(nights) {
     meanBed: axisClock(mean9(pts.map((p) => p.bed))),
     meanWake: axisClock(mean9(pts.map((p) => p.wake))),
     meanMid: axisClock(mean9(pts.map((p) => p.mid))),
-    sdBedMin: round15(sampleSd(pts.map((p) => p.bed))),
-    sdWakeMin: round15(sampleSd(pts.map((p) => p.wake))),
-    sdMidMin: round15(sampleSd(pts.map((p) => p.mid))),
-    meanShiftMin: shifts.length ? round15(mean9(shifts)) : null,
-    socialJetlagMin: weekend.length && workdays.length ? round15(mean9(weekend) - mean9(workdays)) : null
+    sdBedMin: round16(sampleSd(pts.map((p) => p.bed))),
+    sdWakeMin: round16(sampleSd(pts.map((p) => p.wake))),
+    sdMidMin: round16(sampleSd(pts.map((p) => p.mid))),
+    meanShiftMin: shifts.length ? round16(mean9(shifts)) : null,
+    socialJetlagMin: weekend.length && workdays.length ? round16(mean9(weekend) - mean9(workdays)) : null
   };
 }
 
@@ -62428,7 +62568,7 @@ var VO2_DECLINE_PER_DECADE = 0.1;
 var DECLINE_FROM_AGE = 30;
 var VO2_TARGET_AT_80 = 25;
 var VO2_RESERVE_INFO = "Modellrechnung: Die VO2max sinkt ab etwa 30 um rund 10 % pro Jahrzehnt, im hohen Alter oft schneller. F\xFCr ein selbstst\xE4ndiges Leben \u2013 Treppen, Einkaufen, einen Koffer tragen \u2013 braucht man etwa 15 bis 18 ml/kg/min. Gezeigt wird, wann du bei gleichbleibendem Verlust die obere Schwelle (18) erreichst. Training halbiert den Verlust ungef\xE4hr; es ist keine Vorhersage f\xFCr dich pers\xF6nlich.";
-var round16 = (v) => Math.round(v * 10) / 10;
+var round17 = (v) => Math.round(v * 10) / 10;
 function vo2Reserve(vo2, age) {
   if (!Number.isFinite(vo2) || vo2 <= 0 || age === null || !Number.isFinite(age)) return null;
   const from = Math.max(age, DECLINE_FROM_AGE);
@@ -62437,7 +62577,7 @@ function vo2Reserve(vo2, age) {
   const thresholdAge = Math.min(120, Math.round(raw));
   const level = thresholdAge >= 90 ? "good" : thresholdAge >= 80 ? "tight" : "small";
   const fill = Math.max(0, Math.min(1, (thresholdAge - age) / Math.max(1, 95 - age)));
-  const needNow = age < 80 ? round16(VO2_TARGET_AT_80 / factor ** ((80 - from) / 10)) : null;
+  const needNow = age < 80 ? round17(VO2_TARGET_AT_80 / factor ** ((80 - from) / 10)) : null;
   const levelText = { good: "Reserve gut", tight: "Reserve knapp", small: "Reserve zu klein" }[level];
   const text3 = vo2 <= VO2_THRESHOLD_HIGH ? "Du liegst schon an der Schwelle von 15\u201318 ml/kg/min \u2013 jedes Training z\xE4hlt." : `Schwelle 15\u201318 etwa mit ${thresholdAge >= 120 ? "\xFCber 110" : thresholdAge} \xB7 ${levelText}`;
   return { thresholdAge, level, fill, needNow, text: text3 };
@@ -68728,9 +68868,9 @@ var validSplitTime = (time2) => /^([01]\d|2[0-3]):[0-5]\d$/.test(time2.trim());
 function splitDish(dish, pct3) {
   if (!dish) return { part: null, rest: null };
   const p = clampPct(pct3) / 100;
-  const round18 = (v) => Math.round(v * 1e3) / 1e3;
-  const partPortions = round18(dish.portions * p);
-  const restPortions = round18(dish.portions - partPortions);
+  const round19 = (v) => Math.round(v * 1e3) / 1e3;
+  const partPortions = round19(dish.portions * p);
+  const restPortions = round19(dish.portions - partPortions);
   return {
     part: partPortions > 0 ? { key: `${dish.key}-s`, name: dish.name, portions: partPortions } : null,
     rest: restPortions > 0 ? { ...dish, portions: restPortions } : null
@@ -71424,7 +71564,7 @@ function gutWeek(days3, entries, date, spicePoint = DEFAULT_SPICE_POINT) {
   const seen = /* @__PURE__ */ new Set([...before, ...byPlant.keys()]);
   const byFew = [...groups].sort((a2, b) => a2.plants.length - b.plants.length);
   const suggestions = [];
-  for (let round18 = 0; round18 < 3 && suggestions.length < 6; round18++)
+  for (let round19 = 0; round19 < 3 && suggestions.length < 6; round19++)
     for (const g2 of byFew) {
       const next = SUGGESTIONS[g2.group].map((id6) => PLANT_BY_ID.get(id6)).filter((p) => !!p && !seen.has(p.id) && !suggestions.includes(p))[0];
       if (next && suggestions.length < 6) suggestions.push(next);
@@ -72920,7 +73060,7 @@ function exerciseBlocks(sets2, pauses, restSeconds) {
 }
 var WINDOW_MIN = 45;
 var RECOVERY_SECONDS = 60;
-var round17 = (v) => Math.round(v * 10) / 10;
+var round18 = (v) => Math.round(v * 10) / 10;
 var pct2 = (now, before) => before > 0 ? Math.round((now - before) / before * 1e3) / 10 : null;
 function localMs(date, hhmm4) {
   if (!hhmm4 || !/^\d{1,2}:\d{2}/.test(hhmm4)) return null;
@@ -73123,12 +73263,12 @@ function analyzeWorkout(input) {
   const muscles = MUSCLE_GROUPS.map((g2) => ({
     id: g2.id,
     label: g2.label,
-    sets: round17(g2.parts.reduce((a2, p) => a2 + map.sets[p], 0))
+    sets: round18(g2.parts.reduce((a2, p) => a2 + map.sets[p], 0))
   })).filter((g2) => g2.sets > 0);
   const week = MUSCLE_GROUPS.map((g2) => ({
     id: g2.id,
     label: g2.label,
-    sets: round17(g2.parts.reduce((a2, p) => a2 + weekMap.sets[p], 0)),
+    sets: round18(g2.parts.reduce((a2, p) => a2 + weekMap.sets[p], 0)),
     // Ziel der Gruppe: das größte Aufbau-Ziel ihrer Teile (Sätze wirken auf die ganze Gruppe)
     target: Math.max(0, ...g2.parts.map((p) => input.targets[p]?.build ?? 0))
   })).filter((g2) => g2.target > 0 && (g2.sets > 0 || muscles.some((m) => m.id === g2.id)));
@@ -73261,7 +73401,7 @@ function fazitOf(a2) {
   if (a2.context.sleepHours != null && a2.context.sleepHours < 6)
     out.push({
       tone: "warn",
-      text: `Nur ${String(round17(a2.context.sleepHours)).replace(".", ",")} h Schlaf in der Nacht davor.`
+      text: `Nur ${String(round18(a2.context.sleepHours)).replace(".", ",")} h Schlaf in der Nacht davor.`
     });
   if (a2.noTimes)
     out.push({
@@ -73390,6 +73530,7 @@ export {
   cardArrange_exports as cardArrange,
   cardCollapse_exports as cardCollapse,
   cardio_exports as cardio,
+  cardioAnalysis_exports as cardioAnalysis,
   cardioLive_exports as cardioLive,
   cardioMachines_exports as cardioMachines,
   cardioMuscles_exports as cardioMuscles,

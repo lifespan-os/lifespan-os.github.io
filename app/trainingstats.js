@@ -215,7 +215,13 @@ export function viewReviewTab() {
   const focus = focusIndex(S.catalog);
   // Auswertung des letzten Trainings ganz oben (1.289.0, wie PC 1.0.349)
   try {
-    common.unshift({ id: "last", node: lastWorkoutHtml(S, db, log, exercises, machines, focus, X.rerender) });
+    let cardio = null;
+    try {
+      cardio = cardioSessionsFull(db);
+    } catch {
+      cardio = null;
+    }
+    common.unshift({ id: "last", node: lastWorkoutHtml(S, db, log, exercises, machines, focus, X.rerender, { cardio, heartOn: (d) => heartOn(db, d) }) });
   } catch (e) {
     console.warn("Letztes Training:", e);
   }
@@ -615,7 +621,13 @@ export function heartOn(db, date) {
   } catch {
     /* ohne eigene Zonen */
   }
-  return { zones: [0, 1, 2, 3, 4].map((i) => ({ zone: i + 1, calculated: computed?.[i] ?? null, custom: custom[i], effective: custom[i] ?? computed?.[i] ?? null })) };
+  return {
+    zones: [0, 1, 2, 3, 4].map((i) => ({ zone: i + 1, calculated: computed?.[i] ?? null, custom: custom[i], effective: custom[i] ?? computed?.[i] ?? null })),
+    // Für die Cardio-Auswertung „Letztes Training“ (1.296.0): Belastung (TRIMP)
+    maxEffective: maxEffective ?? null,
+    resting: resting ? Math.round(resting.value) : null,
+    sex,
+  };
 }
 
 function zoneOf(hr, zones) {

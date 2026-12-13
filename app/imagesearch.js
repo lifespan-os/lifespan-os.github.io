@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Bildersuche für Maschinen (1.206.0, wie PC 1.0.273).
+// Jumyō Stark Prinzip Mobil – Bildersuche für Maschinen (1.206.0, wie PC 1.0.273).
 // Foto wählen bzw. aufnehmen → verkleinern → nur auf Tippen an Google Cloud Vision „Web Detection“
 // (eigener Schlüssel des Nutzers, nur auf diesem Handy im Browser-Speicher, nie in einer Exportdatei)
 // → Begriffe und passende Maschinen aus der eigenen Datenbank. Auswertung in pcdomain `imageSearch`.

@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Griffkraft erfassen (1.145.0, Wunsch des Nutzers 25.11.2026: wie am PC
+// Jumyō Stark Prinzip Mobil – Griffkraft erfassen (1.145.0, Wunsch des Nutzers 25.11.2026: wie am PC
 // unter Body & Longevity → Erfassen → Fitness & Longevity, GripPanel.tsx). Eingabe beider Hände
 // (bester Versuch), dominante Hand, Messmethode, Uhrzeit (Pflicht), Notiz; sofortige Einordnung
 // nach Normwerten (D.grip aus src/domain/grip.ts), Verlauf mit Linien und Tabelle, Löschen.

@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Pausentimer, Trainingsuhr und Bildschirm anlassen (aus app.js, 1.74.0).
+// Jumyō Stark Prinzip Mobil – Pausentimer, Trainingsuhr und Bildschirm anlassen (aus app.js, 1.74.0).
 import { bodyLeave } from "./body.js";
 import { fmtSec, restEl, S, saveNow } from "./appbase.js";
 

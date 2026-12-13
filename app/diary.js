@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Nutrition wie am PC (1.5.0): Reiter „Tagebuch“ (Tagessumme gegen Ziele,
+// Jumyō Stark Prinzip Mobil – Nutrition wie am PC (1.5.0): Reiter „Tagebuch“ (Tagessumme gegen Ziele,
 // Wasserhaushalt, Mahlzeiten, Supplements, Fasttracking, Mikronährstoffe – Anordnung wie am PC)
 // und „Verlauf“ (Energie je Tag). Rechnung: pcdb.js (wie der Rust-Kern) und pcdomain.js (wie
 // src/domain). Wasser kann am Handy bearbeitet werden und geht mit der Ernährung an den PC.

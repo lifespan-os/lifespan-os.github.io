@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Ernährung: Lebensmittel scannen, tracken, Gerichte. Reine Logik.
+// Jumyō Stark Prinzip Mobil – Ernährung: Lebensmittel scannen, tracken, Gerichte. Reine Logik.
 // Zeilen haben genau die Spalten der Desktop-Datenbank (Tabellen food, meal, meal_item, recipe,
 // recipe_item, settings), Prüfregeln wie die CHECK-Regeln der Migrationen.
 

@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Prime | Charged (Handy 1.219.0, wie PC 1.0.285). Regeln in src/domain/appMode.ts
+// Jumyō Stark Prinzip Mobil – Prime | Charged (Handy 1.219.0, wie PC 1.0.285). Regeln in src/domain/appMode.ts
 // (über pcdomain.js). Die Wahl gilt nur für dieses Handy (`S.prefs.appMode`, geht nicht an den PC).
 import * as D from "./pcdomain.js";
 

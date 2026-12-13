@@ -971,7 +971,7 @@
    "thema": "Grundlagen des Schlafs",
    "kapitel": "133. Die Architektur der Nacht",
    "frage": "Wie misst du das bei „Die Architektur der Nacht“?",
-   "antwort": "Wearables schätzen die Schlafphasen aus Herzschlag, Herzfrequenzvariabilität, Bewegung und teils Atmung und Hauttemperatur, nicht aus Hirnströmen. Sie erkennen Schlaf und Wach recht gut, die einzelnen Phasen aber nur mäßig genau – Leicht- und Tiefschlaf werden oft verwechselt (Kapitel 155). Die Grundmuster dieses Kapitels – mehr Tiefschlaf früh, mehr REM spät – siehst du trotzdem auch im Hypnogramm deiner Uhr, in LIFESPAN OS unter Sleep → Schlafverlauf.",
+   "antwort": "Wearables schätzen die Schlafphasen aus Herzschlag, Herzfrequenzvariabilität, Bewegung und teils Atmung und Hauttemperatur, nicht aus Hirnströmen. Sie erkennen Schlaf und Wach recht gut, die einzelnen Phasen aber nur mäßig genau – Leicht- und Tiefschlaf werden oft verwechselt (Kapitel 155). Die Grundmuster dieses Kapitels – mehr Tiefschlaf früh, mehr REM spät – siehst du trotzdem auch im Hypnogramm deiner Uhr, in Jumyō Stark Prinzip unter Sleep → Schlafverlauf.",
    "seiten": [
     22
    ],
@@ -1820,14 +1820,14 @@
    "thema": "Grundlagen des Schlafs",
    "kapitel": "134. Innere Uhr und Schlafdruck",
    "frage": "Wie misst du das bei „Innere Uhr und Schlafdruck“?",
-   "antwort": "In LIFESPAN OS rechnet das Koffein-Widget unter iCoach.me → Widgets mit, wie viel Koffein zu deiner Einschlafzeit noch im Blut ist, und auf der Seite Sleep zeigt die Karte „Koffein und Schlafdauer“, ob deine Nächte nach spätem Koffein im Mittel kürzer waren.",
+   "antwort": "In Jumyō Stark Prinzip rechnet das Koffein-Widget unter iCoach.me → Widgets mit, wie viel Koffein zu deiner Einschlafzeit noch im Blut ist, und auf der Seite Sleep zeigt die Karte „Koffein und Schlafdauer“, ob deine Nächte nach spätem Koffein im Mittel kürzer waren.",
    "seiten": [
     31
    ],
    "stichworte": [
     "Innere",
     "Schlafdruck",
-    "LIFESPAN",
+    "JSP OS",
     "Koffein-Widget",
     "Coach",
     "Widgets",
@@ -2415,7 +2415,7 @@
    "thema": "Grundlagen des Schlafs",
    "kapitel": "136. Chronotypen: Lerchen, Eulen und Schlafpositionen",
    "frage": "Was solltest du zu „Was ein Chronotyp ist“ wissen?",
-   "antwort": "Die innere Uhr (Kapitel 134) läuft nicht bei allen Menschen gleich. Manche haben eine Uhr, die etwas kürzer als 24 Stunden läuft oder besonders empfindlich auf Morgenlicht reagiert; sie werden früh müde und wachen früh auf. Andere haben eine längere Uhr; sie werden spät müde und kommen morgens schwer aus dem Bett. Die Chronobiologie fasst das unter dem Begriff Chronotyp zusammen. Am einfachsten bestimmst du deinen Chronotyp an freien Tagen ohne Wecker: Der Mittelpunkt deines Schlafs zwischen Einschlafen und Aufwachen ist die Schlafmitte. Liegt sie vor 3 Uhr, bist du eher Lerche; liegt sie nach 5 Uhr, eher Eule. Die meisten Menschen in Mitteleuropa haben an freien Tagen eine Schlafmitte zwischen 3 und 5 Uhr. Die Schlafmitte siehst du in LIFESPAN OS unter Sleep → „Schlaffenster je Nacht“ als orangen Punkt. Vergleiche Arbeitstage und freie Tage: Liegt die Schlafmitte an freien Tagen mehr als eine Stunde später, hast du sozialen Jetlag. Fragebögen zum Chronotyp findest du in Kapitel 152.",
+   "antwort": "Die innere Uhr (Kapitel 134) läuft nicht bei allen Menschen gleich. Manche haben eine Uhr, die etwas kürzer als 24 Stunden läuft oder besonders empfindlich auf Morgenlicht reagiert; sie werden früh müde und wachen früh auf. Andere haben eine längere Uhr; sie werden spät müde und kommen morgens schwer aus dem Bett. Die Chronobiologie fasst das unter dem Begriff Chronotyp zusammen. Am einfachsten bestimmst du deinen Chronotyp an freien Tagen ohne Wecker: Der Mittelpunkt deines Schlafs zwischen Einschlafen und Aufwachen ist die Schlafmitte. Liegt sie vor 3 Uhr, bist du eher Lerche; liegt sie nach 5 Uhr, eher Eule. Die meisten Menschen in Mitteleuropa haben an freien Tagen eine Schlafmitte zwischen 3 und 5 Uhr. Die Schlafmitte siehst du in Jumyō Stark Prinzip unter Sleep → „Schlaffenster je Nacht“ als orangen Punkt. Vergleiche Arbeitstage und freie Tage: Liegt die Schlafmitte an freien Tagen mehr als eine Stunde später, hast du sozialen Jetlag. Fragebögen zum Chronotyp findest du in Kapitel 152.",
    "seiten": [
     39
    ],
@@ -4989,7 +4989,7 @@
    "thema": "Was Schlaf leistet",
    "kapitel": "143. Sport, Leistung und Regeneration",
    "frage": "Wie misst du das bei „Sport, Leistung und Regeneration“?",
-   "antwort": "Wer mit einer Uhr misst, sieht den Einfluss des Trainings auf die Nacht: nach harten Einheiten oft eine höhere Ruheherzfrequenz, eine niedrigere HRV und eine schlechtere Nightly-Recharge- oder Erholungsbewertung (Kapitel 154 und 155). In LIFESPAN OS zeigt Insights → Training, wie deine Nächte nach Trainingstagen im Vergleich zu Ruhetagen aussehen.",
+   "antwort": "Wer mit einer Uhr misst, sieht den Einfluss des Trainings auf die Nacht: nach harten Einheiten oft eine höhere Ruheherzfrequenz, eine niedrigere HRV und eine schlechtere Nightly-Recharge- oder Erholungsbewertung (Kapitel 154 und 155). In Jumyō Stark Prinzip zeigt Insights → Training, wie deine Nächte nach Trainingstagen im Vergleich zu Ruhetagen aussehen.",
    "seiten": [
     75
    ],
@@ -5626,7 +5626,7 @@
    "thema": "Schlafstörungen",
    "kapitel": "146. Wie viel Schlaf brauche ich – und wann ist er gestört?",
    "frage": "Wie misst du das bei „Wie viel Schlaf brauche ich – und wann ist er gestört?“?",
-   "antwort": "Den Schlafbedarf messen Fachleute am genauesten, indem sie Menschen über viele Tage so lange schlafen lassen, wie sie wollen. Nach einer anfänglichen Phase mit Nachholschlaf pendelt sich die Schlafdauer auf den persönlichen Bedarf ein. Im Alltag kommst du dem nahe, wenn du in einem Urlaub ohne Wecker die Schlafdauer der zweiten Woche betrachtest. Mit LIFESPAN OS siehst du das unter Sleep → „Schlafdauer je Nacht“ und in der Wochen- und Monatsübersicht.",
+   "antwort": "Den Schlafbedarf messen Fachleute am genauesten, indem sie Menschen über viele Tage so lange schlafen lassen, wie sie wollen. Nach einer anfänglichen Phase mit Nachholschlaf pendelt sich die Schlafdauer auf den persönlichen Bedarf ein. Im Alltag kommst du dem nahe, wenn du in einem Urlaub ohne Wecker die Schlafdauer der zweiten Woche betrachtest. Mit Jumyō Stark Prinzip siehst du das unter Sleep → „Schlafdauer je Nacht“ und in der Wochen- und Monatsübersicht.",
    "seiten": [
     87
    ],
@@ -7277,14 +7277,14 @@
    "thema": "Schlaf messen",
    "kapitel": "152. Schlaftagebuch und Fragebögen",
    "frage": "Wie misst du das bei „Schlaftagebuch und Fragebögen“?",
-   "antwort": "In LIFESPAN OS ist die Seite Sleep dein Schlaftagebuch: Unter „Nacht erfassen“ trägst du Zubettgehzeit, Aufstehzeit, Einschlafdauer, Wachzeit, Wachphasen, Qualität und Notizen ein; die App berechnet Zeit im Bett und Schlafdauer. Koffein trägst du unter Nutrition ein, Sport unter Training. Mit einer Polar-Uhr werden gemessene Nächte automatisch übernommen, eigene Einträge haben Vorrang.",
+   "antwort": "In Jumyō Stark Prinzip ist die Seite Sleep dein Schlaftagebuch: Unter „Nacht erfassen“ trägst du Zubettgehzeit, Aufstehzeit, Einschlafdauer, Wachzeit, Wachphasen, Qualität und Notizen ein; die App berechnet Zeit im Bett und Schlafdauer. Koffein trägst du unter Nutrition ein, Sport unter Training. Mit einer Polar-Uhr werden gemessene Nächte automatisch übernommen, eigene Einträge haben Vorrang.",
    "seiten": [
     115
    ],
    "stichworte": [
     "Schlaftagebuch",
     "Fragebögen",
-    "LIFESPAN",
+    "JSP OS",
     "Seite",
     "Sleep",
     "Nacht",
@@ -7709,14 +7709,14 @@
    "thema": "Schlaf messen",
    "kapitel": "154. Polar-Uhren: jeder Schlafwert erklärt",
    "frage": "Wie misst du das bei „Polar-Uhren: jeder Schlafwert erklärt“?",
-   "antwort": "LIFESPAN OS übernimmt die Polar-Nächte in die Seite Sleep: Hypnogramm (Schlafverlauf), Schlafphasen und Schlaffenster je Nacht, Anteile der Phasen, niedrigste Herzfrequenz und HRV, Schlafdauer gegen HRV sowie Nightly Recharge mit ANS-Ladung, HRV, Puls und Atemfrequenz. Die Karte „Koffein und Schlafdauer“ zeigt, ob Nächte nach spätem Koffein kürzer waren. Jede Karte hat einen Info-Knopf, der erklärt, was angezeigt wird. Bewertungen erfindet die App nicht – sie zeigt die gemessenen Werte und nachvollziehbare Vergleiche.",
+   "antwort": "Jumyō Stark Prinzip übernimmt die Polar-Nächte in die Seite Sleep: Hypnogramm (Schlafverlauf), Schlafphasen und Schlaffenster je Nacht, Anteile der Phasen, niedrigste Herzfrequenz und HRV, Schlafdauer gegen HRV sowie Nightly Recharge mit ANS-Ladung, HRV, Puls und Atemfrequenz. Die Karte „Koffein und Schlafdauer“ zeigt, ob Nächte nach spätem Koffein kürzer waren. Jede Karte hat einen Info-Knopf, der erklärt, was angezeigt wird. Bewertungen erfindet die App nicht – sie zeigt die gemessenen Werte und nachvollziehbare Vergleiche.",
    "seiten": [
     128
    ],
    "stichworte": [
     "Polar-Uhren",
     "Schlafwert",
-    "LIFESPAN",
+    "JSP OS",
     "Polar-Nächte",
     "Seite",
     "Sleep",
@@ -7778,7 +7778,7 @@
    "thema": "Schlaf messen",
    "kapitel": "154. Polar-Uhren: jeder Schlafwert erklärt",
    "frage": "Womit hängt „Polar-Uhren: jeder Schlafwert erklärt“ zusammen?",
-   "antwort": "- HRV und Ruhepuls als Erholungsanzeige im Training: Kapitel 29 und 57. LIFESPAN OS: Kapitel 215.",
+   "antwort": "- HRV und Ruhepuls als Erholungsanzeige im Training: Kapitel 29 und 57. Jumyō Stark Prinzip: Kapitel 215.",
    "seiten": [
     128
    ],
@@ -7790,7 +7790,7 @@
     "Erholungsanzeige",
     "Training",
     "Kapitel",
-    "LIFESPAN"
+    "JSP OS"
    ],
    "sicherheitshinweis": false,
    "auch_relevant_fuer": []
@@ -8818,7 +8818,7 @@
    "thema": "Was den Schlaf stört und fördert",
    "kapitel": "157. Koffein, Alkohol, Nikotin und Cannabis",
    "frage": "Wie misst du das bei „Koffein, Alkohol, Nikotin und Cannabis“?",
-   "antwort": "LIFESPAN OS zeigt in der Karte „Koffein und Schlafdauer“ auf der Seite Sleep, wie lang deine Nächte nach Tagen mit Koffein ab 14 Uhr im Vergleich zu den übrigen Nächten waren, mit den Mittelwerten beider Gruppen. Voraussetzung ist, dass du Koffein unter Nutrition mit Uhrzeit einträgst. Das ist eine Beobachtung in deinen Daten, kein Nachweis einer Ursache.",
+   "antwort": "Jumyō Stark Prinzip zeigt in der Karte „Koffein und Schlafdauer“ auf der Seite Sleep, wie lang deine Nächte nach Tagen mit Koffein ab 14 Uhr im Vergleich zu den übrigen Nächten waren, mit den Mittelwerten beider Gruppen. Voraussetzung ist, dass du Koffein unter Nutrition mit Uhrzeit einträgst. Das ist eine Beobachtung in deinen Daten, kein Nachweis einer Ursache.",
    "seiten": [
     144
    ],
@@ -8827,7 +8827,7 @@
     "Alkohol",
     "Nikotin",
     "Cannabis",
-    "LIFESPAN",
+    "JSP OS",
     "Karte",
     "Schlafdauer",
     "Seite"
@@ -9140,7 +9140,7 @@
    "thema": "Was den Schlaf stört und fördert",
    "kapitel": "158. Essen, Trinken und Sport am Abend",
    "frage": "Wie misst du das bei „Essen, Trinken und Sport am Abend“?",
-   "antwort": "In LIFESPAN OS siehst du beides zusammen: Trainingseinheiten im Tagesverlauf und auf der Seite Training, die Nächte auf der Seite Sleep. In den Karten zur Herzfrequenz und HRV im Schlaf erkennst du, ob Nächte nach späten, harten Einheiten anders aussehen.",
+   "antwort": "In Jumyō Stark Prinzip siehst du beides zusammen: Trainingseinheiten im Tagesverlauf und auf der Seite Training, die Nächte auf der Seite Sleep. In den Karten zur Herzfrequenz und HRV im Schlaf erkennst du, ob Nächte nach späten, harten Einheiten anders aussehen.",
    "seiten": [
     151
    ],
@@ -9149,7 +9149,7 @@
     "Trinken",
     "Sport",
     "Abend",
-    "LIFESPAN",
+    "JSP OS",
     "Trainingseinheiten",
     "Tagesverlauf",
     "Seite"

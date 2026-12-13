@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Tabellen mit höchstens N sichtbaren Zeilen (1.229.0, wie `ui/components/ScrollRows.tsx` am PC).
+// Jumyō Stark Prinzip Mobil – Tabellen mit höchstens N sichtbaren Zeilen (1.229.0, wie `ui/components/ScrollRows.tsx` am PC).
 //
 // `<div class="table-scroll" data-rows="10">` mit einer Tabelle: Ist sie länger als N Zeilen, bekommt der Rahmen die
 // Höhe von Kopfzeile + N Zeilen; der Rest ist per Bildlaufleiste erreichbar, die Kopfzeile bleibt stehen.

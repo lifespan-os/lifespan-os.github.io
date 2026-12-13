@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Fasttracking am Handy (1.55.0). Reine Logik ohne Oberfläche.
+// Jumyō Stark Prinzip Mobil – Fasttracking am Handy (1.55.0). Reine Logik ohne Oberfläche.
 //
 // Wie Fasttracking am PC (FasttrackEditor.tsx, `fasttrack::save` bzw. `meal::save` mit Werten):
 // Nährwerte direkt eintragen – für den ganzen Tag (Tabellen `nutrition_day_entry` und

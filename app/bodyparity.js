@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Body & Longevity: Verlauf, Zeiträume vergleichen, Lebensstil, Messgrößen
+// Jumyō Stark Prinzip Mobil – Body & Longevity: Verlauf, Zeiträume vergleichen, Lebensstil, Messgrößen
 // (1.90.0, wie am PC `BodyHistoryTab.tsx`, `CompareTab.tsx`, `LifestyleTab.tsx`, `MetricsTab.tsx`).
 // Rechnung aus pcdomain.js (historyRange, trends, stats, energy); Lebensstil-Notizen und eigene
 // Messgrößen werden in paritydata.js abgelegt und gehen mit „An den PC senden“ zurück.

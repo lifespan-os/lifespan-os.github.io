@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Polar-Datenexport direkt am Handy (1.229.0, Auftrag des Nutzers 04.12.2026 „Handy ganz ohne PC“).
+// Jumyō Stark Prinzip Mobil – Polar-Datenexport direkt am Handy (1.229.0, Auftrag des Nutzers 04.12.2026 „Handy ganz ohne PC“).
 //
 // Die ZIP aus account.polar.com („Daten herunterladen“) wird am Handy gelesen. Die Dateien liest der geteilte
 // Rechenkern (`polarExportRows` aus src/domain, dieselben Regeln wie `core/src/polar/export.rs`). Hier die Übernahme

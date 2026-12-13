@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Herstellerpakete installieren (1.27.0). Reine Logik ohne Oberfläche.
+// Jumyō Stark Prinzip Mobil – Herstellerpakete installieren (1.27.0). Reine Logik ohne Oberfläche.
 //
 // Gleiche Paketdatei wie am PC (`vendor_package.rs`): JSON mit `format = "lifespan-os-paket"`,
 // `version`, `package` (Schlüssel, Hersteller, Titel, Paketversion, Quelle), Nährstofffeldern,
@@ -44,7 +44,7 @@ const reqTxt = (v, what, max) => {
 /** Dateiinhalt (Text oder Objekt) lesen und prüfen wie `vendor_package::parse`. */
 export function parsePackage(content) {
   if (typeof content === "string" && content.length > MAX_BYTES) throw new Error("Die Datei ist zu groß.");
-  const notOurs = new Error("Die Datei ist kein Hersteller-Paket für LIFESPAN OS. Bitte eine Paketdatei (.json) wählen.");
+  const notOurs = new Error("Die Datei ist kein Hersteller-Paket für Jumyō Stark Prinzip. Bitte eine Paketdatei (.json) wählen.");
   let v = content;
   if (typeof content === "string") {
     try {
@@ -54,7 +54,7 @@ export function parsePackage(content) {
     }
   }
   if (!v || typeof v !== "object" || v.format !== FORMAT) throw notOurs;
-  if (Number(v.version ?? 0) > VERSION) throw new Error("Das Paket ist für eine neuere Version von LIFESPAN OS. Bitte zuerst die App aktualisieren.");
+  if (Number(v.version ?? 0) > VERSION) throw new Error("Das Paket ist für eine neuere Version von Jumyō Stark Prinzip. Bitte zuerst die App aktualisieren.");
   const p = v.package ?? {};
   const key = txt(p.key);
   if (!key || key.length > 80 || !/^[a-z0-9-]+$/.test(key)) throw new Error("Das Paket hat keinen gültigen Schlüssel.");

@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Grundsatz für jeden Abgleich (Wunsch des Nutzers 12.12.2026 12:14):
+// Jumyō Stark Prinzip Mobil – Grundsatz für jeden Abgleich (Wunsch des Nutzers 12.12.2026 12:14):
 // „Egal von welchem Gerät, der letzte aktuellere Zeitstempel gewinnt.“
 //
 // Am Handy liegen eigene Änderungen über dem Stand vom PC (`local.rows`, `local.deleted` …). Nach dem Laden

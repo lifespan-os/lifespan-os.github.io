@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Overview → „Tag im Überblick“ (1.269.0, wie PC 1.0.333): alle Einträge des
+// Jumyō Stark Prinzip Mobil – Overview → „Tag im Überblick“ (1.269.0, wie PC 1.0.333): alle Einträge des
 // Tages als Liste oder – per Schalter – als Zeitleiste wie der Tagesverlauf bei Nutrition. Reine
 // Darstellung: die Ereignisse kommen aus `dayTimeline` (src/domain), die Lage aus `layoutDay`.
 

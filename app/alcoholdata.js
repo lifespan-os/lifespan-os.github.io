@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Alkohol-Einnahmen (1.266.0, wie PC 1.0.329), reine Logik.
+// Jumyō Stark Prinzip Mobil – Alkohol-Einnahmen (1.266.0, wie PC 1.0.329), reine Logik.
 //
 // Daten vom PC: Tabelle `alcohol_intake` aus der Exportdatei (catalog.pc). Am Handy eingetragene Getränke liegen
 // in `local.rows` (id → { row, sent }), Löschungen als Löschvermerk. Sie gehen mit „Körperwerte … senden“ an den

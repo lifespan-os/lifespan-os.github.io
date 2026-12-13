@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Rechenkern wie am PC (1.5.0). Liest die Tabellen der Exportdatei und die
+// Jumyō Stark Prinzip Mobil – Rechenkern wie am PC (1.5.0). Liest die Tabellen der Exportdatei und die
 // Einträge vom Handy und rechnet wie der Rust-Kern der Desktop-App (src-tauri/core/src/repo):
 // Tagesziele (goals.rs), Mahlzeiten und Tagessummen (meal.rs), Fasttracking (fasttrack.rs),
 // Supplements (supplement.rs), Wasser (water.rs), Schritte (neat.rs), Energieverbrauch mit

@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Rechnungen für Heart, gemessene Nächte, Schritte über den Tag und Blutzucker (1.47.0).
+// Jumyō Stark Prinzip Mobil – Rechnungen für Heart, gemessene Nächte, Schritte über den Tag und Blutzucker (1.47.0).
 // Gebündelt aus src/domain/wearable.ts, src/domain/wearableMore.ts, src/domain/glucose.ts und – seit 1.226.0 –
 // src/domain/nightInfo.ts (Erklärungen je Kachel) des PCs (esbuild, ES2022) – dort ändern und testen, dann neu erzeugen.
 // src/domain/wearable.ts
@@ -1543,7 +1543,7 @@ var NIGHT_INFO = {
     influence: DISTURBANCES
   },
   hrAvg: {
-    what: "Mittlere Herzfrequenz in etwa den ersten vier Stunden des Schlafs, laut Polar. LIFESPAN OS tr\xE4gt sie als Ruhepuls ein.",
+    what: "Mittlere Herzfrequenz in etwa den ersten vier Stunden des Schlafs, laut Polar. Jumyō Stark Prinzip tr\xE4gt sie als Ruhepuls ein.",
     means: "Vergleiche mit deinem Normalbereich: niedriger als \xFCblich spricht f\xFCr gute Erholung, ein Anstieg um etwa 3\u20135 Schl\xE4ge je Minute f\xFCr Belastung \u2013 hartes Training, Alkohol, sp\xE4tes Essen, Infekt, W\xE4rme oder Stress.",
     influence: RECOVERY_HABITS
   },

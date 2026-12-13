@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Seiten anpassen (1.48.0): Karten einer Seite in der Anordnung wie am PC
+// Jumyō Stark Prinzip Mobil – Seiten anpassen (1.48.0): Karten einer Seite in der Anordnung wie am PC
 // (`ui.*_layout`, `arrange` aus pcdomain.js); im Bearbeiten-Modus eine Liste zum Umsortieren und
 // Ausblenden. Speichern übernimmt settingsview.js (`layout-move`, `layoutChange`).
 

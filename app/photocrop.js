@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Bildausschnitt wählen (1.62.0, Meine Gyms). Gleiche Rechnung wie am PC
+// Jumyō Stark Prinzip Mobil – Bildausschnitt wählen (1.62.0, Meine Gyms). Gleiche Rechnung wie am PC
 // (`src/domain/photoCrop.ts`): quadratischer Rahmen, Bild füllt ihn („cover“), mit dem Finger
 // verschieben, mit dem Regler vergrößern. Ergebnis: verkleinertes JPEG als data-URL.
 // Der Dialog liegt als eigenes Element über der App, damit ein Neuzeichnen der Seite ihn nicht stört.

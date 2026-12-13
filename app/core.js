@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – reine Logik (ohne Oberfläche, ohne Speicher).
+// Jumyō Stark Prinzip Mobil – reine Logik (ohne Oberfläche, ohne Speicher).
 // Läuft im Browser und unter Node (Tests). Format und Prüfregeln folgen
 // docs/EXPORTFORMAT.md und den Migrationen der Desktop-App.
 
@@ -11,7 +11,7 @@ import { appDay } from "./appday.js";
 
 export const FORMAT_NAME = "performance-os-export";
 export const FORMAT_VERSION = 2;
-export const MOBILE_VERSION = "1.302.0";
+export const MOBILE_VERSION = "1.303.0";
 
 // ------------------------------------------------------------------ IDs und Zeit
 
@@ -288,7 +288,7 @@ export function parseExport(text) {
   doc = expanded.doc;
   const knownColumns = { ...(doc.columns ?? {}), ...expanded.columns };
   if (!doc || doc.format !== FORMAT_NAME) {
-    throw new Error("Das ist keine Exportdatei von LIFESPAN OS. Am PC: Import/Export → „Für die Handy-App exportieren“ (Datei LIFESPAN-Handy-…json).");
+    throw new Error("Das ist keine Exportdatei von Jumyō Stark Prinzip. Am PC: Import/Export → „Für die Handy-App exportieren“ (Datei JSP-OS-Handy-…json).");
   }
   if (!Number.isInteger(doc.schemaVersion) || doc.schemaVersion < 38) {
     throw new Error(
@@ -459,6 +459,7 @@ export function lastSessionsFromRows(workouts, wexRows, wsetRows, nachGewicht = 
         rpe: s.rpe ?? null,
         isWarmup: !!s.is_warmup,
         isUnilateral: !!s.is_unilateral,
+        side: s.side ?? null,
         isFailure: !!s.is_failure,
         parts: s.parts ?? null,
         rp: profilesFromRow(s),
@@ -572,7 +573,8 @@ function buildMachineExercise(m, name, now) {
   return {
     id: uuidv7(now.getTime()),
     name,
-    category: "strength",
+    // Übungen an Mobility-Maschinen zählen als Mobility (1.303.0, wie PC 1.0.363 `machine.kind`)
+    category: m.kind === "mobility" ? "mobility" : "strength",
     muscle_group: muscles.length ? [...muscles.join(", ")].slice(0, 60).join("") : null,
     equipment: m.gym_number || m.own_number || null,
     notes: null,
@@ -744,6 +746,8 @@ export function newSet(from = null) {
     rpe: null,
     isWarmup: !!from?.isWarmup,
     isUnilateral: !!from?.isUnilateral,
+    // Mobility (1.303.0): nach links folgt rechts und umgekehrt
+    side: from?.side === "left" ? "right" : from?.side === "right" ? "left" : (from?.side ?? null),
     isDone: false,
     isFailure: false,
     doneAt: null,
@@ -968,6 +972,7 @@ export function workoutFromPc(w, wexRows, setsByWex) {
           rpe: s.rpe ?? null,
           isWarmup: !!s.is_warmup,
           isUnilateral: !!s.is_unilateral,
+          side: s.side ?? null,
           isDone: true,
           isFailure: !!s.is_failure,
           doneAt: s.done_at ?? null,
@@ -1157,6 +1162,8 @@ export function buildReturnFile(catalog, localExercises, workouts, now = new Dat
           created_at: w.createdAt,
           updated_at: w.updatedAt,
           is_unilateral: s.isUnilateral ? 1 : 0,
+          // Seite (PC Schema 115, Mobility)
+          side: s.side ?? null,
           is_done: s.isDone ? 1 : 0,
           is_failure: s.isFailure ? 1 : 0,
           // Zeitpunkt des Abhakens (PC Schema 82); ältere PC-Stände kennen die Spalte nicht (fit)
@@ -1224,18 +1231,18 @@ export function buildReturnFile(catalog, localExercises, workouts, now = new Dat
     schemaVersion: catalog.schemaVersion,
     appVersion: catalog.appVersion ?? "mobil",
     exportedAt: now.toISOString(),
-    source: `LIFESPAN OS Mobil ${MOBILE_VERSION}`,
+    source: `Jumyō Stark Prinzip Mobil ${MOBILE_VERSION}`,
     tables,
   };
 }
 
 /**
- * Dateiname der Rückgabedatei (1.2.4): Trainings „LIFESPAN Smartphone-Training 2026-11-12 1810.json“,
- * Ernährung „LIFESPAN Lebensmittel 2026-11-12 1810.json“.
+ * Dateiname der Rückgabedatei (1.2.4): Trainings „JSP OS Smartphone-Training 2026-11-12 1810.json“,
+ * Ernährung „JSP OS Lebensmittel 2026-11-12 1810.json“.
  */
 export function returnFileName(now = new Date(), kind = "training") {
   const label = kind === "food" ? "Lebensmittel" : kind === "body" ? "Körperwerte" : "Smartphone-Training";
-  return `LIFESPAN ${label} ${localDate(now)} ${localTime(now).replace(":", "")}.json`;
+  return `JSP OS ${label} ${localDate(now)} ${localTime(now).replace(":", "")}.json`;
 }
 
 /** Beim Laden neuer Daten: Handy-Übungen behalten, die noch von offenen Trainings gebraucht werden. */

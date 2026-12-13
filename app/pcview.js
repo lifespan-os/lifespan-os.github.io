@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Bausteine wie in der Desktop-App (1.5.0): Tagessumme gegen Ziele
+// Jumyō Stark Prinzip Mobil – Bausteine wie in der Desktop-App (1.5.0): Tagessumme gegen Ziele
 // (DayGoalSummary), Tagesgrafik (NutritionDayChart), Makroanteile (MacroBreakdown), Balken- und
 // Liniendiagramme (BarTrend, TrendChart). Rechnung aus pcdomain.js (= src/domain der Desktop-App).
 

@@ -38,7 +38,7 @@
     "212. Beispieltage und Rezepte",
     "213. Fallbeispiele",
     "214. Alle Checklisten",
-    "215. Die Ultima in LIFESPAN OS"
+    "215. Die Ultima in Jumyō Stark Prinzip"
    ]
   },
   {
@@ -154,14 +154,14 @@
    "thema": "Standort und Programme",
    "kapitel": "208. Standortbestimmung: alle Bereiche",
    "frage": "Wie misst du das bei „Standortbestimmung: alle Bereiche“?",
-   "antwort": "In LIFESPAN OS findest du die Werte für Schritt 1 auf der Seite Sleep: Unter „Nacht erfassen“ siehst du Zeit im Bett und Schlafdauer jeder Nacht, die Karte Schlaffenster je Nacht zeigt Einschlaf- und Aufwachzeiten mit der Schwankung der Schlafmitte. Wenn du eine Polar-Uhr nutzt, kommen Schlafphasen, Herzfrequenz, HRV und Nightly Recharge hinzu.",
+   "antwort": "In Jumyō Stark Prinzip findest du die Werte für Schritt 1 auf der Seite Sleep: Unter „Nacht erfassen“ siehst du Zeit im Bett und Schlafdauer jeder Nacht, die Karte Schlaffenster je Nacht zeigt Einschlaf- und Aufwachzeiten mit der Schwankung der Schlafmitte. Wenn du eine Polar-Uhr nutzt, kommen Schlafphasen, Herzfrequenz, HRV und Nightly Recharge hinzu.",
    "seiten": [
     10
    ],
    "stichworte": [
     "Standortbestimmung",
     "Bereiche",
-    "LIFESPAN",
+    "JSP OS",
     "Werte",
     "Schritt",
     "Seite",
@@ -715,7 +715,7 @@
    "thema": "Standort und Programme",
    "kapitel": "209. Das 12-Wochen-Gesamtprogramm",
    "frage": "Wie setzt du „Das 12-Wochen-Gesamtprogramm“ im Alltag um?",
-   "antwort": "- Ändere pro Woche höchstens ein bis zwei Dinge – die Gewohnheitsforschung zeigt, dass zu viel auf einmal meist scheitert (Kapitel 174). - Notiere jeden Abend in einer Zeile, was geklappt hat. LIFESPAN OS hilft dabei (Kapitel 215). - Wiederhole nach zwölf Wochen die Standortbestimmung (Kapitel 208) und plane den nächsten Zyklus mit dem dann schwächsten Knoten.",
+   "antwort": "- Ändere pro Woche höchstens ein bis zwei Dinge – die Gewohnheitsforschung zeigt, dass zu viel auf einmal meist scheitert (Kapitel 174). - Notiere jeden Abend in einer Zeile, was geklappt hat. Jumyō Stark Prinzip hilft dabei (Kapitel 215). - Wiederhole nach zwölf Wochen die Standortbestimmung (Kapitel 208) und plane den nächsten Zyklus mit dem dann schwächsten Knoten.",
    "seiten": [
     15
    ],
@@ -1155,14 +1155,14 @@
    "thema": "Standort und Programme",
    "kapitel": "210. Wochenpläne für jede Lebenslage",
    "frage": "Wie misst du das bei „Wochenpläne für jede Lebenslage“?",
-   "antwort": "In LIFESPAN OS kannst du jeden Plan verfolgen: Lege in der Todo-Liste die Aufgaben der Woche an und beobachte auf der Seite Sleep Schlafdauer, Schlaffenster und, mit einer Polar-Uhr, HRV und Nightly Recharge. Für Schritt 2 der KVT-I berechnest du die Schlafeffizienz aus Schlafdauer und Zeit im Bett, die die App für jede Nacht anzeigt.",
+   "antwort": "In Jumyō Stark Prinzip kannst du jeden Plan verfolgen: Lege in der Todo-Liste die Aufgaben der Woche an und beobachte auf der Seite Sleep Schlafdauer, Schlaffenster und, mit einer Polar-Uhr, HRV und Nightly Recharge. Für Schritt 2 der KVT-I berechnest du die Schlafeffizienz aus Schlafdauer und Zeit im Bett, die die App für jede Nacht anzeigt.",
    "seiten": [
     22
    ],
    "stichworte": [
     "Wochenpläne",
     "Lebenslage",
-    "LIFESPAN",
+    "JSP OS",
     "Plan",
     "Lege",
     "Todo-Liste",
@@ -1949,14 +1949,14 @@
    "thema": "Alltag und Beispiele",
    "kapitel": "212. Beispieltage und Rezepte",
    "frage": "Wie misst du das bei „Beispieltage und Rezepte“?",
-   "antwort": "In LIFESPAN OS kannst du die Rezepte unter Nutrition als eigene Mahlzeiten anlegen; die App zeigt Nährwerte und den Zeitpunkt im Tagesverlauf. Mit der Karte „Koffein und Schlafdauer“ und den Schlafkarten siehst du, ob späte oder schwere Mahlzeiten deine Nächte verändern.",
+   "antwort": "In Jumyō Stark Prinzip kannst du die Rezepte unter Nutrition als eigene Mahlzeiten anlegen; die App zeigt Nährwerte und den Zeitpunkt im Tagesverlauf. Mit der Karte „Koffein und Schlafdauer“ und den Schlafkarten siehst du, ob späte oder schwere Mahlzeiten deine Nächte verändern.",
    "seiten": [
     33
    ],
    "stichworte": [
     "Beispieltage",
     "Rezepte",
-    "LIFESPAN",
+    "JSP OS",
     "Nutrition",
     "Mahlzeiten",
     "Nährwerte",
@@ -3935,8 +3935,8 @@
    "id": "U7B-092",
    "teil": 2,
    "thema": "Alltag und Beispiele",
-   "kapitel": "215. Die Ultima in LIFESPAN OS",
-   "frage": "Welche Blickwinkel gibt es auf „Die Ultima in LIFESPAN OS“?",
+   "kapitel": "215. Die Ultima in Jumyō Stark Prinzip",
+   "frage": "Welche Blickwinkel gibt es auf „Die Ultima in Jumyō Stark Prinzip“?",
    "antwort": "Zu diesem Thema gibt es unterschiedliche Blickwinkel. Ich gehe deshalb auf beide ein und vertrete beide: den Blickwinkel der Schlafmedizin (Abschnitte 215.1–215.5) und den Blickwinkel der Biomechanik (Abschnitte 215.6–215.10). Wo sie sich ergänzen, verbinde ich sie; wo sie Dinge unterschiedlich gewichten, sage ich es dir.",
    "seiten": [
     51
@@ -3944,7 +3944,7 @@
    "stichworte": [
     "Blickwinkel",
     "Ultima",
-    "LIFESPAN",
+    "JSP OS",
     "Thema",
     "Schlafmedizin",
     "Abschnitte",
@@ -3958,15 +3958,15 @@
    "id": "U7B-093",
    "teil": 2,
    "thema": "Alltag und Beispiele",
-   "kapitel": "215. Die Ultima in LIFESPAN OS",
-   "frage": "Wie ist „Die Ultima in LIFESPAN OS“ einzuordnen?",
-   "antwort": "LIFESPAN OS ist ein Werkzeug zur Selbstbeobachtung, kein Medizinprodukt. Es zeigt Werte, Verläufe und einfache Rechnungen, stellt keine Diagnosen, gibt keine medizinischen Empfehlungen oder Dosierungen und vergibt keine eigenen Punktwerte oder Ampeln. Bei Beschwerden, die in diesem Buch als Warnzeichen genannt werden, gehört der Befund in ärztliche Hände.",
+   "kapitel": "215. Die Ultima in Jumyō Stark Prinzip",
+   "frage": "Wie ist „Die Ultima in Jumyō Stark Prinzip“ einzuordnen?",
+   "antwort": "Jumyō Stark Prinzip ist ein Werkzeug zur Selbstbeobachtung, kein Medizinprodukt. Es zeigt Werte, Verläufe und einfache Rechnungen, stellt keine Diagnosen, gibt keine medizinischen Empfehlungen oder Dosierungen und vergibt keine eigenen Punktwerte oder Ampeln. Bei Beschwerden, die in diesem Buch als Warnzeichen genannt werden, gehört der Befund in ärztliche Hände.",
    "seiten": [
     52
    ],
    "stichworte": [
     "Ultima",
-    "LIFESPAN",
+    "JSP OS",
     "Werkzeug",
     "Selbstbeobachtung",
     "Medizinprodukt",
@@ -3981,15 +3981,15 @@
    "id": "U7B-094",
    "teil": 2,
    "thema": "Alltag und Beispiele",
-   "kapitel": "215. Die Ultima in LIFESPAN OS",
-   "frage": "Wie setzt du „Die Ultima in LIFESPAN OS“ im Alltag um?",
+   "kapitel": "215. Die Ultima in Jumyō Stark Prinzip",
+   "frage": "Wie setzt du „Die Ultima in Jumyō Stark Prinzip“ im Alltag um?",
    "antwort": "- Trag zwei Wochen lang jede Nacht ein oder übernimm sie von deiner Polar-Uhr. - Öffne die Info-Knöpfe der Karten und lies, was sie bedeuten. - Erfasse Koffein mit Uhrzeit, damit die Karte „Koffein und Schlafdauer“ Ergebnisse zeigen kann. - Mach ein Experiment aus Kapitel 157 oder 29 und vergleiche die Karten vorher und nachher. - Nutze Ask iCoach.me, wenn du beim Lesen deiner Werte eine Frage hast.",
    "seiten": [
     52
    ],
    "stichworte": [
     "Ultima",
-    "LIFESPAN",
+    "JSP OS",
     "Alltag",
     "Trag",
     "Wochen",
@@ -4004,8 +4004,8 @@
    "id": "U7B-095",
    "teil": 2,
    "thema": "Alltag und Beispiele",
-   "kapitel": "215. Die Ultima in LIFESPAN OS",
-   "frage": "Worauf musst du bei „Die Ultima in LIFESPAN OS“ achten?",
+   "kapitel": "215. Die Ultima in Jumyō Stark Prinzip",
+   "frage": "Worauf musst du bei „Die Ultima in Jumyō Stark Prinzip“ achten?",
    "antwort": "Die App wertet Daten aus und erklärt Zusammenhänge, stellt aber keine Diagnosen. Auffällige Werte, neue Beschwerden und Entscheidungen über Medikamente gehören in ärztliche Hände.",
    "seiten": [
     53
@@ -4013,7 +4013,7 @@
    "stichworte": [
     "Worauf",
     "Ultima",
-    "LIFESPAN",
+    "JSP OS",
     "Daten",
     "Zusammenhänge",
     "Diagnosen",
@@ -4027,7 +4027,7 @@
    "id": "U7B-096",
    "teil": 2,
    "thema": "Alltag und Beispiele",
-   "kapitel": "215. Die Ultima in LIFESPAN OS",
+   "kapitel": "215. Die Ultima in Jumyō Stark Prinzip",
    "frage": "Was solltest du zu „Nächte erfassen“ wissen?",
    "antwort": "Unter Sleep → Nacht erfassen trägst du für jede Nacht ein: Zubettgehzeit und Aufstehzeit, Einschlafdauer, Wachzeit und Zahl der Wachphasen, Qualität und Notizen. Daraus berechnet die App Zeit im Bett und Schlafdauer. Die Schlafeffizienz für Kapitel 152 und 162 ergibt sich als Schlafdauer ÷ Zeit im Bett. Mit einer Polar-Uhr werden gemessene Nächte übernommen; eigene Einträge haben Vorrang, damit dein Erleben zählt.",
    "seiten": [
@@ -4050,7 +4050,7 @@
    "id": "U7B-097",
    "teil": 2,
    "thema": "Alltag und Beispiele",
-   "kapitel": "215. Die Ultima in LIFESPAN OS",
+   "kapitel": "215. Die Ultima in Jumyō Stark Prinzip",
    "frage": "Was solltest du zu „Die Karten auf der Seite Sleep“ wissen?",
    "antwort": "Jeder Info-Knopf erklärt drei Dinge: was die Karte zeigt, was die Werte aussagen und wie du Anpassungen vornehmen kannst.",
    "seiten": [
@@ -4073,7 +4073,7 @@
    "id": "U7B-098",
    "teil": 2,
    "thema": "Alltag und Beispiele",
-   "kapitel": "215. Die Ultima in LIFESPAN OS",
+   "kapitel": "215. Die Ultima in Jumyō Stark Prinzip",
    "frage": "Was solltest du zu „Zusammenhänge sehen“ wissen?",
    "antwort": "Die Stärke einer App ist, dass sie verschiedene Lebensbereiche verbindet: Nutrition: Koffein mit Uhrzeit, Alkohol, Zeitpunkt und Größe des Abendessens. Training: Zeitpunkt und Belastung der Einheiten. Recovery: HRV, Ruhepuls und Erholungswerte. Tagesverlauf: alles an einem Tag im Überblick, vom Aufstehen bis zur Nacht. Insights: Zusammenhänge über längere Zeiträume. So kannst du die Experimente aus diesem Buch selbst machen – etwa zwei Wochen ohne spätes Koffein oder ohne Alkohol am Abend – und die Wirkung an deinen eigenen Daten sehen.",
    "seiten": [
@@ -4096,7 +4096,7 @@
    "id": "U7B-099",
    "teil": 2,
    "thema": "Alltag und Beispiele",
-   "kapitel": "215. Die Ultima in LIFESPAN OS",
+   "kapitel": "215. Die Ultima in Jumyō Stark Prinzip",
    "frage": "Was solltest du zu „Ask iCoach.me“ wissen?",
    "antwort": "Unter Ask iCoach.me findest du die Fragen und Antworten dieser Edition. Du suchst nach einem Stichwort oder einer Frage, liest die Antwort und öffnest mit einem Klick die passende Seite im Buch. Die Ultima Edition ist in der App als Buch hinterlegt und funktioniert ohne Internet.",
    "seiten": [
@@ -4119,9 +4119,9 @@
    "id": "U7B-100",
    "teil": 2,
    "thema": "Alltag und Beispiele",
-   "kapitel": "215. Die Ultima in LIFESPAN OS",
+   "kapitel": "215. Die Ultima in Jumyō Stark Prinzip",
    "frage": "Was solltest du zu „Datenschutz“ wissen?",
-   "antwort": "Deine Schlafdaten bleiben auf deinem Gerät. LIFESPAN OS hat keine Cloud-Datenbank, kein Benutzerkonto und keine Telemetrie. Der Austausch zwischen PC und Handy erfolgt per Datei, die du selbst überträgst.",
+   "antwort": "Deine Schlafdaten bleiben auf deinem Gerät. Jumyō Stark Prinzip hat keine Cloud-Datenbank, kein Benutzerkonto und keine Telemetrie. Der Austausch zwischen PC und Handy erfolgt per Datei, die du selbst überträgst.",
    "seiten": [
     52
    ],
@@ -4129,7 +4129,7 @@
     "Datenschutz",
     "Schlafdaten",
     "Gerät",
-    "LIFESPAN",
+    "JSP OS",
     "Cloud-Datenbank",
     "Benutzerkonto",
     "Telemetrie",
@@ -4142,7 +4142,7 @@
    "id": "U7B-101",
    "teil": 2,
    "thema": "Alltag und Beispiele",
-   "kapitel": "215. Die Ultima in LIFESPAN OS",
+   "kapitel": "215. Die Ultima in Jumyō Stark Prinzip",
    "frage": "Was solltest du zu „Gerätemuster und Muskel-Körperkarte“ wissen?",
    "antwort": "Jede Kraftmaschine in der Gerätedatenbank hat ein Bewegungsmuster – Beinpresse, Hackenschmidt, Brustpresse flach, schräg oder negativ, Latzug, Rudern, Beinbeuger liegend oder sitzend und so weiter. Kombigeräte (etwa Beinstrecker und Beinbeuger in einem) wählen das Muster nach dem Namen der Übung. Daraus und aus Griffbreite und Griffstellung berechnet die App, wie sich jeder Satz auf die Muskeln verteilt, und zeigt das auf der Körperkarte – für eine laufende Einheit, eine Woche oder einen Zeitraum. Weil die Mechanik eines Geräts den Muskelanteil bestimmt, lohnt es sich, Übungen an der richtigen Maschine einzutragen.",
    "seiten": [
@@ -4165,9 +4165,9 @@
    "id": "U7B-102",
    "teil": 2,
    "thema": "Alltag und Beispiele",
-   "kapitel": "215. Die Ultima in LIFESPAN OS",
+   "kapitel": "215. Die Ultima in Jumyō Stark Prinzip",
    "frage": "Was solltest du zu „Widerstandsprofil“ wissen?",
-   "antwort": "Viele Geräte erlauben es, die Last auf mehrere Ladepins oder Phasen zu verteilen. LIFESPAN OS hat dafür ein Widerstandsprofil mit bis zu neun Feldern je Satz: Das Gewicht des Satzes ergibt sich dann als Summe der Profilfelder; bei Konzentrisch und Exzentrisch zählt nur der konzentrische Wert. Bestleistungen werden auch je Profil ausgewertet. So siehst du zum Beispiel, ob du am liegenden Beinbeuger mit 70 % oben und 30 % in der Mitte stärker geworden bist.",
+   "antwort": "Viele Geräte erlauben es, die Last auf mehrere Ladepins oder Phasen zu verteilen. Jumyō Stark Prinzip hat dafür ein Widerstandsprofil mit bis zu neun Feldern je Satz: Das Gewicht des Satzes ergibt sich dann als Summe der Profilfelder; bei Konzentrisch und Exzentrisch zählt nur der konzentrische Wert. Bestleistungen werden auch je Profil ausgewertet. So siehst du zum Beispiel, ob du am liegenden Beinbeuger mit 70 % oben und 30 % in der Mitte stärker geworden bist.",
    "seiten": [
     52
    ],
@@ -4177,7 +4177,7 @@
     "Last",
     "Ladepins",
     "Phasen",
-    "LIFESPAN",
+    "JSP OS",
     "Feldern",
     "Satz"
    ],
@@ -4188,7 +4188,7 @@
    "id": "U7B-103",
    "teil": 2,
    "thema": "Alltag und Beispiele",
-   "kapitel": "215. Die Ultima in LIFESPAN OS",
+   "kapitel": "215. Die Ultima in Jumyō Stark Prinzip",
    "frage": "Was solltest du zu „Geräteeinstellungen“ wissen?",
    "antwort": "Sitzhöhe, Lehnenwinkel, Polsterposition und Ähnliches lassen sich je Maschine und Übung speichern und erscheinen beim nächsten Training wieder. Das ist mehr als Komfort: Gleiche Einstellungen bedeuten gleiche Mechanik und damit vergleichbare Leistungen.",
    "seiten": [
@@ -4211,7 +4211,7 @@
    "id": "U7B-104",
    "teil": 2,
    "thema": "Alltag und Beispiele",
-   "kapitel": "215. Die Ultima in LIFESPAN OS",
+   "kapitel": "215. Die Ultima in Jumyō Stark Prinzip",
    "frage": "Was solltest du zu „Hebel-Labor“ wissen?",
    "antwort": "Für ausgewählte Maschinen zeigt das Hebel-Labor in der Maschinen-Detailansicht die Mechanik des Geräts – offline, direkt auf dem PC.",
    "seiten": [
@@ -4231,9 +4231,9 @@
    "id": "U7B-105",
    "teil": 2,
    "thema": "Alltag und Beispiele",
-   "kapitel": "215. Die Ultima in LIFESPAN OS",
+   "kapitel": "215. Die Ultima in Jumyō Stark Prinzip",
    "frage": "Was solltest du zu „Die Ultima-Edition in der App“ wissen?",
-   "antwort": "Die Ultima-Edition ist die Wissensbasis für den iCoach.me-Bereich von LIFESPAN OS.",
+   "antwort": "Die Ultima-Edition ist die Wissensbasis für den iCoach.me-Bereich von Jumyō Stark Prinzip.",
    "seiten": [
     53
    ],
@@ -4242,7 +4242,7 @@
     "Wissensbasis",
     "Coach",
     "Bereich",
-    "LIFESPAN"
+    "JSP OS"
    ],
    "sicherheitshinweis": false,
    "auch_relevant_fuer": []
@@ -4276,7 +4276,7 @@
    "thema": "Nachschlagen",
    "kapitel": "216. Gesamt-FAQ: 100 häufige Fragen",
    "frage": "Womit hängt „Gesamt-FAQ: 100 häufige Fragen“ zusammen?",
-   "antwort": "- Alle Antworten stehen ausführlich im jeweiligen Kapitel; in LIFESPAN OS durchsucht „Ask iCoach.me“ dieselben Fragen (Kapitel 215).",
+   "antwort": "- Alle Antworten stehen ausführlich im jeweiligen Kapitel; in Jumyō Stark Prinzip durchsucht „Ask iCoach.me“ dieselben Fragen (Kapitel 215).",
    "seiten": [
     57
    ],
@@ -4287,7 +4287,7 @@
     "Alle",
     "Antworten",
     "Kapitel",
-    "LIFESPAN",
+    "JSP OS",
     "Coach"
    ],
    "sicherheitshinweis": false,

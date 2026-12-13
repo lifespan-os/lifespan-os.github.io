@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Messung mit dem Brustgurt (1.185.0, wie PC 1.0.254): Ruhepuls und HRV (RMSSD)
+// Jumyō Stark Prinzip Mobil – Messung mit dem Brustgurt (1.185.0, wie PC 1.0.254): Ruhepuls und HRV (RMSSD)
 // aus den Herzschlag-Abständen eines Standard-Pulsgurts. Gelesen wird über Web Bluetooth
 // (Heart Rate Service, Merkmal „Heart Rate Measurement“), gerechnet mit denselben Regeln wie am PC
 // (pcdomain.js aus src/domain/chestStrap.ts). Web Bluetooth gibt es in Chrome (Android, Windows,

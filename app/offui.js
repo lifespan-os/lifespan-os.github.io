@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Open Food Facts herunterladen, mit durchsuchen und Produkte übernehmen (1.58.0).
+// Jumyō Stark Prinzip Mobil – Open Food Facts herunterladen, mit durchsuchen und Produkte übernehmen (1.58.0).
 // Die Liste liegt einmal je Gerät (für alle Konten) im Speicher „global:off“, wie der BLS.
 // Seit 1.209.0 (Wunsch 01.12.2026, wie am PC): Ein Treffer wird sofort als normales eigenes
 // Lebensmittel angelegt (mit Strichcode) und gleich eingetragen – kein Formular dazwischen. Die Werte

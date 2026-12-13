@@ -1,4 +1,4 @@
-/* LIFESPAN OS Mobil – heller Look wie Desktop-App und Website (seit 1.1.4), große
+/* Jumyō Stark Prinzip Mobil – heller Look wie Desktop-App und Website (seit 1.1.4), große
    Bedienflächen (für die Hand im Gym). */
 :root {
   --bg: #f3f5f9;
@@ -5295,3 +5295,11 @@ html[data-theme="dark"] .start-card .start-card__backfill { background: #02a5dd;
 /* 1.302.0 Recovery: Muskelkater, der die nächste Einheit nicht betrifft */
 .rc-sore__other { margin-top: 6px; font-size: .85rem; }
 .rc-sore__other summary { cursor: pointer; color: var(--muted); }
+
+/* Ansicht der Körperkarte als Drop-down (1.303.0): Kraft | Cardio | Mobility | Kraft + Cardio | Gesamt */
+.body-map-mode-select select {
+  min-height: 34px;
+  padding: 4px 28px 4px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}

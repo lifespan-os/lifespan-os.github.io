@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Meine Gyms (1.60.0), reine Logik ohne Oberfläche.
+// Jumyō Stark Prinzip Mobil – Meine Gyms (1.60.0), reine Logik ohne Oberfläche.
 //
 // Daten vom PC: Tabellen `gym` und `gym_machine` aus der Exportdatei (catalog.pc), aktives Gym aus
 // den Einstellungen (`training.active_gym`). Am Handy angelegte oder geänderte Einträge liegen in
@@ -592,7 +592,7 @@ export function parseGymFile(textValue) {
 }
 
 function checkPackage(pkg) {
-  if (!pkg || pkg.format !== PACKAGE_FORMAT) return { error: "Das ist kein Studio-Paket von LIFESPAN OS." };
+  if (!pkg || pkg.format !== PACKAGE_FORMAT) return { error: "Das ist kein Studio-Paket von Jumyō Stark Prinzip." };
   if (Number(pkg.version) > 1) return { error: "Das Studio-Paket ist neuer als diese Version – bitte die App neu laden." };
   const id = String(pkg.id ?? "");
   if (!id || id.length > 80 || !/^[a-z0-9-]+$/.test(id)) return { error: `Ungültige Paket-ID „${id}“ (nur Kleinbuchstaben, Ziffern, Bindestriche).` };

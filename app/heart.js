@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Health → Heart und Sleep → Gemessene Nächte (1.42.0, erweitert 1.43.0 und 1.44.0), gleiche
+// Jumyō Stark Prinzip Mobil – Health → Heart und Sleep → Gemessene Nächte (1.42.0, erweitert 1.43.0 und 1.44.0), gleiche
 // Inhalte und Rechnungen wie am PC (HeartTab.tsx, MeasuredSleepCard.tsx, RecoveryTodayCard.tsx,
 // BiosensingCard.tsx, WatchLoadCard.tsx, WatchAssociationsCard.tsx; Rechnungen in wearabledata.js aus
 // src/domain/wearable.ts und wearableMore.ts). Daten aus dem PC-Export: heart_rate_day, wearable_sleep,
@@ -136,7 +136,7 @@ export function recoveryTodayHtml(w, day) {
       })
       .join("")}</ul>
     ${labels.length ? `<p class="muted small">${labels.map((l) => `${esc(l.label)}: <strong>${esc(l.value)}</strong>`).join(" · ")}</p>` : ""}
-    ${note("Nur Messwerte deiner Uhr und der Vergleich mit deinem eigenen Durchschnitt – keine Bewertung durch LIFESPAN OS. Einstufungen in Worten stammen von Polar.")}
+    ${note("Nur Messwerte deiner Uhr und der Vergleich mit deinem eigenen Durchschnitt – keine Bewertung durch Jumyō Stark Prinzip. Einstufungen in Worten stammen von Polar.")}
   </section>`;
 }
 

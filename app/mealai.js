@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Mahlzeit-Foto mit KI (1.227.0, wie PC 1.0.295): Foto vom Teller geht nur nach
+// Jumyō Stark Prinzip Mobil – Mahlzeit-Foto mit KI (1.227.0, wie PC 1.0.295): Foto vom Teller geht nur nach
 // Tippen auf „Mit KI erkennen“ und nur mit dem eigenen Gemini-Schlüssel (Settings → Bildersuche) an
 // Google. Die Vorschläge landen in der Freitext-Liste (prüfen, Menge ändern, eintragen); fehlt ein
 // eigenes Lebensmittel, lässt es sich mit den Schätzwerten der KI anlegen. Regeln: domain/geminiMeal.ts.

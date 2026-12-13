@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Settings → Tagesziele (1.28.0), Aufbau wie GoalsPanel.tsx am PC.
+// Jumyō Stark Prinzip Mobil – Settings → Tagesziele (1.28.0), Aufbau wie GoalsPanel.tsx am PC.
 
 import * as GL from "./goals.js";
 import * as P from "./pcdb.js";

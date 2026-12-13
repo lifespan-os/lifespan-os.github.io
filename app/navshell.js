@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Menü, untere Leiste, Tastatur und Neuzeichnen mit Bildlauf (aus app.js, 1.74.0).
+// Jumyō Stark Prinzip Mobil – Menü, untere Leiste, Tastatur und Neuzeichnen mit Bildlauf (aus app.js, 1.74.0).
 import { resetTransientState } from "./tabreset.js";
 import { appMode, modeSwitchHtml } from "./primemode.js";
 import * as D from "./pcdomain.js";

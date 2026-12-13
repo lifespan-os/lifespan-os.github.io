@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Daten der Overview wie am PC (1.6.0). Rechnet wie der Rust-Kern der
+// Jumyō Stark Prinzip Mobil – Daten der Overview wie am PC (1.6.0). Rechnet wie der Rust-Kern der
 // Desktop-App: overview.rs (`for_date`), insights.rs (`data`), dashboard.rs (`data`),
 // cardio_report.rs (Dauer der Cardio-Einheiten), workout.rs (`set_log`, Übersicht der Einheiten).
 // Ergebnis in der Form der Desktop-App (src/domain/models.ts), damit die Rechenregeln aus

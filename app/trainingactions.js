@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Training: Aktionen, Eingaben und Auswahlfelder (aus training.js, 1.75.0).
+// Jumyō Stark Prinzip Mobil – Training: Aktionen, Eingaben und Auswahlfelder (aus training.js, 1.75.0).
 import { primeSubFor } from "./primemode.js";
 import * as D from "./pcdomain.js";
 import * as P from "./pcdb.js";
@@ -555,7 +555,7 @@ export const trainingActions = {
 };
 
 /**
- * Eingabe in einer Tätigkeitszeile der Alltagsbewegung. Bei der Art sucht LIFESPAN den MET-Wert und trägt
+ * Eingabe in einer Tätigkeitszeile der Alltagsbewegung. Bei der Art sucht JSP OS den MET-Wert und trägt
  * ihn beim Verlassen des Feldes nach; „von“, „bis“ und Minuten rechnen sich gegenseitig aus (1.273.0).
  * Alles ohne Neuaufbau, damit das nächste Feld den Fokus behält.
  */

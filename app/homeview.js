@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Start, Overview-Grundgerüst, Pläne und Hilfe (aus app.js, 1.74.0).
+// Jumyō Stark Prinzip Mobil – Start, Overview-Grundgerüst, Pläne und Hilfe (aus app.js, 1.74.0).
 import { setupCardHtml } from "./setupparity.js";
 import * as C from "./core.js";
 import { barChoices, barSlots, pcOnlyHtml, SECTIONS } from "./nav.js";
@@ -11,7 +11,7 @@ import { remindersCardHtml } from "./devsettings.js";
 export function viewSetup() {
   return `${brandHeader()}<main class="wrap">
     <h2>Willkommen</h2>
-    <p class="muted">LIFESPAN OS läuft vollständig auf diesem Handy: Training, Ernährung, Schlaf, Erholung, Body und Health. Alles bleibt auf dem Gerät, ohne Konto in der Cloud.</p>
+    <p class="muted">Jumyō Stark Prinzip läuft vollständig auf diesem Handy: Training, Ernährung, Schlaf, Erholung, Body und Health. Alles bleibt auf dem Gerät, ohne Konto in der Cloud.</p>
     <section class="card">
       <h3>Konto anlegen</h3>
       <p class="muted small">Maschinen (mit Muskelgruppen), Lebensmittel und die Übungsbibliothek sind dabei. Die Desktop-App ist optional – du kannst später jederzeit mit ihr abgleichen.</p>
@@ -19,7 +19,7 @@ export function viewSetup() {
     </section>
     <section class="card">
       <h3>Weitere Wege</h3>
-      <p class="muted small card-info">Sicherung: eine Datei „LIFESPAN-Sicherung-…“ aus iCloud Drive oder Dateien. Desktop-App: am PC unter Import/Export „Für die Handy-App exportieren“ und hier die Datei LIFESPAN-Handy-…json wählen.</p>
+      <p class="muted small card-info">Sicherung: eine Datei „JSP-OS-Sicherung-…“ aus iCloud Drive oder Dateien. Desktop-App: am PC unter Import/Export „Für die Handy-App exportieren“ und hier die Datei JSP-OS-Handy-…json wählen.</p>
       <label class="btn block" for="backup-in">Sicherung wiederherstellen …</label>
       <input id="backup-in" type="file" accept=".json,application/json" hidden>
       ${fileButton("Daten aus der Desktop-App laden").replace("btn primary block", "btn block")}
@@ -148,7 +148,7 @@ export function viewHelp() {
     <section class="card"><h3>Wo sind meine Daten?</h3>
       <p class="small">Nur auf diesem Gerät, im Speicher des Browsers. Es gibt kein Konto und keinen Server. Die App selbst wird einmal von lifespan-os.github.io geladen und läuft danach auch offline. Erstelle regelmäßig unter Import/Export eine <b>Datensicherung</b> und lege sie z. B. in iCloud Drive ab – die Overview erinnert dich daran.</p></section>
     <section class="card"><h3>iPhone: unbedingt zum Home-Bildschirm</h3>
-      <p class="small">In Safari auf „Teilen“ → „Zum Home-Bildschirm“ tippen und LIFESPAN danach immer über das Symbol öffnen. Sonst darf Safari die gespeicherten Daten nach längerer Pause löschen.</p></section>
+      <p class="small">In Safari auf „Teilen“ → „Zum Home-Bildschirm“ tippen und JSP OS danach immer über das Symbol öffnen. Sonst darf Safari die gespeicherten Daten nach längerer Pause löschen.</p></section>
     <section class="card"><h3>Ablauf</h3>
       <ol class="steps small">
         <li>Im Studio: Plan starten oder freies Training, Sätze eintragen und abhaken. Der Pausentimer startet beim Abhaken.</li>
@@ -162,6 +162,6 @@ export function viewHelp() {
       </ol></section>
     <section class="card"><h3>Gut zu wissen</h3>
       <p class="small">Mit der Desktop-App: Neue Pläne oder Maschinen vom PC kommen erst mit einer neuen Exportdatei aufs Handy. Was du am Handy erfasst hast, bleibt beim Laden neuer Daten erhalten.</p>
-      <p class="small">LIFESPAN OS Mobil ${C.MOBILE_VERSION} · ein Non-Profit-Projekt</p></section>
+      <p class="small">Jumyō Stark Prinzip Mobil ${C.MOBILE_VERSION} · ein Non-Profit-Projekt</p></section>
   </main>`;
 }

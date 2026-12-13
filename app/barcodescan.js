@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Live-Strichcode (1.226.1, wie PC 1.0.294 „wie bei Yazio“): Kamera läuft in
+// Jumyō Stark Prinzip Mobil – Live-Strichcode (1.226.1, wie PC 1.0.294 „wie bei Yazio“): Kamera läuft in
 // einer eigenen Ebene über der App (übersteht das Neuzeichnen), jedes Bild wird nach einem
 // EAN-/UPC-Code durchsucht – mit dem eingebauten BarcodeDetector des Browsers, wo es ihn gibt
 // (Android/Chrome), sonst mit derselben Rechnung wie am PC (`domain/barcode.ts` über pcdomain.js).

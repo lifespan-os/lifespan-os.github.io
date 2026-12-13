@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – BLS 4.0 herunterladen, durchsuchen und Lebensmittel übernehmen (1.30.0).
+// Jumyō Stark Prinzip Mobil – BLS 4.0 herunterladen, durchsuchen und Lebensmittel übernehmen (1.30.0).
 // Die Daten liegen einmal je Gerät (für alle Konten) im Speicher „global:bls“.
 
 import * as B from "./bls.js";

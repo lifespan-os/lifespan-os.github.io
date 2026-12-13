@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Etikett-Scanner: Nährwerte aus erkanntem Text lesen.
+// Jumyō Stark Prinzip Mobil – Etikett-Scanner: Nährwerte aus erkanntem Text lesen.
 // Gleiche Regeln wie die Desktop-App (src/domain/labelScan.ts). Läuft im Browser und unter Node.
 //
 // Eingabe sind Textzeilen (Texterkennung in der App oder „Text scannen“ des iPhones). Bezeichnung

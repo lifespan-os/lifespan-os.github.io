@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Oberfläche „Ernährung“: Etikett scannen, Lebensmittel speichern und
+// Jumyō Stark Prinzip Mobil – Oberfläche „Ernährung“: Etikett scannen, Lebensmittel speichern und
 // tracken, Gerichte zusammenstellen. Logik in nutrition.js und label.js, Texterkennung in ocr.js.
 import { applyBlsLink, blsLinkHtml, blsResultsHtml } from "./blsui.js";
 import { offReady, offResultsHtml, openOffForm, takeOff } from "./offui.js";

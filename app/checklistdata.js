@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Checklisten-Bibliothek und Tageshinweise (Restday/Krank) am Handy (1.15.0),
+// Jumyō Stark Prinzip Mobil – Checklisten-Bibliothek und Tageshinweise (Restday/Krank) am Handy (1.15.0),
 // reine Logik ohne Oberfläche.
 //
 // Daten vom PC: `checklist`, `checklist_item` und `training_day_status` aus der Exportdatei

@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Open Food Facts als optionaler Download (1.58.0). Reine Logik ohne Oberfläche.
+// Jumyō Stark Prinzip Mobil – Open Food Facts als optionaler Download (1.58.0). Reine Logik ohne Oberfläche.
 //
 // Daten: Open Food Facts (world.openfoodfacts.org), Open Database License (ODbL), Inhalte
 // Database Contents License (DbCL). Gleiche Liste wie am PC (Skript 56, `core/src/off.rs`):

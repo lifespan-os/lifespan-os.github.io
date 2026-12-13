@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Ziele, Wochenziele und Hauptziele am Handy bearbeiten (1.91.0, Angleichung
+// Jumyō Stark Prinzip Mobil – Ziele, Wochenziele und Hauptziele am Handy bearbeiten (1.91.0, Angleichung
 // an den PC, Paket D): Insights → Ziele wie `GoalsCard.tsx` (Ziel anlegen, bearbeiten, archivieren,
 // löschen; Meilensteine, Verlauf), Settings → Wochenziele wie `WeekGoalsPanel.tsx`, Settings →
 // Hauptziele mit Einwilligung wie `MainGoalsPanel.tsx`, Settings → Trainingsprofil wie

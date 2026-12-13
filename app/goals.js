@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Tagesziele am Handy (1.28.0). Reine Logik ohne Oberfläche.
+// Jumyō Stark Prinzip Mobil – Tagesziele am Handy (1.28.0). Reine Logik ohne Oberfläche.
 //
 // Wie Settings → Tagesziele am PC (GoalsPanel.tsx, `goals::save`): Zielstände mit „Gültig ab“,
 // Kalorienziel fest oder dynamisch aus dem Gesamtverbrauch (Defizit/Überschuss in kcal oder %),

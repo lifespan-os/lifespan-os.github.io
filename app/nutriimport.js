@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Nährwerte aus Bild oder Video (1.255.0, wie PC 1.0.317).
+// Jumyō Stark Prinzip Mobil – Nährwerte aus Bild oder Video (1.255.0, wie PC 1.0.317).
 // Screenshots oder eine Bildschirmaufnahme einer anderen App lesen (Texterkennung offline mit Tesseract),
 // prüfen und als direkt eingetragene Nährwerte in die Mahlzeit übernehmen – oder als ganzen Tag
 // (Mahlzeit „Tagesimport“ ohne Uhrzeit; „Ausgleich“ = nur die Differenz, „Ersetzen“ = Mahlzeiten des

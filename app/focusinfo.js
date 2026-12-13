@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Muskelverteilung einer Übung (1.4.1, Stand 1.5.2), gleiche Regeln wie am PC
+// Jumyō Stark Prinzip Mobil – Muskelverteilung einer Übung (1.4.1, Stand 1.5.2), gleiche Regeln wie am PC
 // (src/domain/focusInfo.ts): 1. eigener Muskelfokus der Übung, 2. Muskelfokus der Maschine,
 // 3. Standardverteilung des Bewegungsmusters der Maschine, 4. Muskelgruppe als Text (erste
 // Angabe 100 %, weitere 50 %), 5. nichts hinterlegt.

@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Mahlzeiten schneller eintragen (1.55.0): Daten für die Regeln aus
+// Jumyō Stark Prinzip Mobil – Mahlzeiten schneller eintragen (1.55.0): Daten für die Regeln aus
 // `pcdomain.js` (src/domain/mealQuick.ts) und Eintragen mit „Rückgängig“. Ohne Oberfläche.
 
 import * as N from "./nutrition.js";

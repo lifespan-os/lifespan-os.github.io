@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Training → Pläne als Kalender (1.108.0, wie PC 1.0.182, Wunsch 23.11.2026).
+// Jumyō Stark Prinzip Mobil – Training → Pläne als Kalender (1.108.0, wie PC 1.0.182, Wunsch 23.11.2026).
 // Alle Termine der Pläne im Monat (dazu getrackte Einheiten). Tag antippen zeigt seine Termine;
 // ein Termin lässt sich auf einen anderen Tag, eine andere Uhrzeit oder Dauer legen, löschen bzw.
 // heute starten – bei Wochenterminen nur dieser Termin oder jede Woche. „+ Training planen“ legt

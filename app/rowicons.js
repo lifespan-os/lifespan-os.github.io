@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Symbole für die Zeilen der Settings (1.269.0, Vorschlag A wie PC 1.0.333).
+// Jumyō Stark Prinzip Mobil – Symbole für die Zeilen der Settings (1.269.0, Vorschlag A wie PC 1.0.333).
 // Pfade wie die Lucide-Symbole der Desktop-App.
 
 const ic = (paths) => `<svg class="srow-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;

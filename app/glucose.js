@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Health → Blutzucker (1.44.0, Import am Handy seit 1.45.0), wie am PC
+// Jumyō Stark Prinzip Mobil – Health → Blutzucker (1.44.0, Import am Handy seit 1.45.0), wie am PC
 // (GlucoseTab.tsx; Rechnungen in wearabledata.js aus src/domain/glucose.ts). Daten aus dem PC-Export:
 // glucose_reading (am PC aus LibreView, Dexcom Clarity, eigener CSV, Apple Health oder selbst
 // eingetragen); Mahlzeiten des Tages aus meal. Nur Messwerte und Rechnungen, keine Bewertung.

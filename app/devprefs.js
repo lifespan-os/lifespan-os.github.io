@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Einstellungen nur für dieses Handy (1.48.0). Reine Logik ohne Oberfläche.
+// Jumyō Stark Prinzip Mobil – Einstellungen nur für dieses Handy (1.48.0). Reine Logik ohne Oberfläche.
 //
 // Entscheidung des Nutzers vom 17.11.2026: Darstellung, Erinnerungen, Schnellerfassung und die
 // Einstellungen unter Import/Export gelten je Gerät (wie am PC „nur auf diesem PC“). Sie liegen in

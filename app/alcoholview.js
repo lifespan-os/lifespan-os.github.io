@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Alkohol (1.266.0, wie PC 1.0.329, Wunsch des Nutzers 09.12.2026).
+// Jumyō Stark Prinzip Mobil – Alkohol (1.266.0, wie PC 1.0.329, Wunsch des Nutzers 09.12.2026).
 //
 // Karte „Alkohol“ in Overview und Tagebuch: Getränke des Tages eintragen, ändern und löschen, dazu der Verlauf des
 // Blutalkohols als Modellrechnung (D.alcohol). Sleep: „Alkohol vor dem Schlafen“. iCoach.me → Widgets: reine

@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Checklisten wie am PC (1.9.0, ab 1.15.0 vollständig): Tageswahl mit
+// Jumyō Stark Prinzip Mobil – Checklisten wie am PC (1.9.0, ab 1.15.0 vollständig): Tageswahl mit
 // Wochenstreifen, Wochen-/Monatsübersicht (Training geplant/erfasst, To-dos, Alarme, Hinweise
 // Restday/Krank wie ScheduleOverview.tsx), „Heute noch einzutragen“ (DayStatusCard.tsx), die To-dos
 // des Tages (TodosCard.tsx) und die Checklisten-Bibliothek (ChecklistLibrary.tsx: anlegen,

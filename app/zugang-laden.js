@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Freischaltung (1.284.0, Wunsch 11.12.2026). Nur in der hochgeladenen App (app/index.html,
+// Jumyō Stark Prinzip Mobil – Freischaltung (1.284.0, Wunsch 11.12.2026). Nur in der hochgeladenen App (app/index.html,
 // erzeugt von scripts/tools/zugang/app-verschluesseln.mjs): Das Programm liegt dort verschlüsselt als
 // app.bundle.enc. Beim ersten Öffnen auf einem Gerät gibt der Nutzer E-Mail und persönlichen Code ein (oder den
 // gemeinsamen Website-Code); danach merkt sich das Gerät den App-Schlüssel dauerhaft (einmalige Freischaltung).
@@ -45,7 +45,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 function form(message = "", email = "") {
   root.innerHTML = `<section class="gate">
     <img class="gate__figur" src="icons/figur.png" alt="" width="84" height="133">
-    <p class="gate__kicker">LIFESPAN OS · Freischaltung</p>
+    <p class="gate__kicker">Jumyō Stark Prinzip · Freischaltung</p>
     <h1 class="gate__title">Willkommen.</h1>
     <p class="gate__lead">Gib einmalig deine E-Mail und deinen persönlichen Code ein. Danach öffnet sich die App auf diesem Gerät direkt.</p>
     <form class="gate__form" novalidate>

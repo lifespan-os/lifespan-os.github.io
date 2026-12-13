@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Einträge wischen (1.271.0): nach rechts = bearbeiten, nach links = löschen (mit Rückfrage),
+// Jumyō Stark Prinzip Mobil – Einträge wischen (1.271.0): nach rechts = bearbeiten, nach links = löschen (mit Rückfrage),
 // genau wie die Mahlzeiten im Tagesverlauf (mealtimeline.js). Eine Zeile trägt `data-swipe-edit="aktion|arg"`
 // und/oder `data-swipe-del="aktion|arg"`; die Aktionen kommen aus der allgemeinen Aktionsliste.
 // Genutzt für geplante Trainings im Kalender (Tagesansicht) und für die Trainings der Uhr (Health → Heart).

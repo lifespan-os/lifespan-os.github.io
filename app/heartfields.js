@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Maximale Herzfrequenz & Trainingszonen (1.145.0, wie HeartFields in
+// Jumyō Stark Prinzip Mobil – Maximale Herzfrequenz & Trainingszonen (1.145.0, wie HeartFields in
 // BodyEntryTab.tsx am PC): unter „Werte erfassen“ → Vitalwerte. Berechnet nach Tanaka bzw. Gulati
 // und Karvonen (D.heart aus src/domain/heart.ts); eigene Werte ersetzen die berechneten, ein
 // geleertes Feld nutzt wieder den berechneten. Gespeichert in den Einstellungen `heart.max` und

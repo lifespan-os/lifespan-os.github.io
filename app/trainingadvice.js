@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Trainingsregeln in Insights → Training (1.186.0, wie `TrainingAdviceSection.tsx`
+// Jumyō Stark Prinzip Mobil – Trainingsregeln in Insights → Training (1.186.0, wie `TrainingAdviceSection.tsx`
 // am PC 1.0.255): Treffer aus dem freigegebenen Regelkatalog (`trainingAdvisor` in pcdomain.js).
 // Beobachtung und eigene Werte stehen immer da; Empfehlung, Begründung und Alternative nur mit
 // Einwilligung (Settings → Hauptziele). Die App ändert den Plan nicht selbst.

@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Aktionen der Knöpfe (`data-act`) der Handy-App (aus app.js, 1.74.0).
+// Jumyō Stark Prinzip Mobil – Aktionen der Knöpfe (`data-act`) der Handy-App (aus app.js, 1.74.0).
 import * as C from "./core.js";
 import * as D from "./pcdomain.js";
 import { bodyParityActions } from "./bodyparity.js";
@@ -224,6 +224,15 @@ export const actions = {
     const s = findSet(el.dataset.we, el.dataset.set);
     if (!s) return;
     s[el.dataset.flag] = !s[el.dataset.flag];
+    saveSoon();
+    rerenderKeepScroll();
+  },
+  // Seite eines Mobility-Satzes (1.303.0): links, rechts, beidseitig; erneut tippen = keine Angabe
+  "set-side": (el) => {
+    const s = findSet(el.dataset.we, el.dataset.set);
+    if (!s) return;
+    s.side = s.side === el.dataset.arg ? null : el.dataset.arg;
+    s.isUnilateral = s.side === "left" || s.side === "right";
     saveSoon();
     rerenderKeepScroll();
   },

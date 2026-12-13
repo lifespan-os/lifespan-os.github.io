@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil 1.54.0 – Funktionen vom PC (1.0.149–1.0.152):
+// Jumyō Stark Prinzip Mobil 1.54.0 – Funktionen vom PC (1.0.149–1.0.152):
 // - Quick Fill: fehlende Werte (ohne Import), Schlaf und seit 1.56.0 die Griffkraft gesammelt
 //   nachtragen (Ansicht „quickfill“),
 // - Insights: Empfehlungen zu den Hauptzielen, Ziele mit Meilensteinen, Datenqualität mit „Erledigt“,

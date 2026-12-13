@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Felder eines Cardio-Blocks wie am PC (1.253.0, Wunsch des Nutzers vom 07.12.2026:
+// Jumyō Stark Prinzip Mobil – Felder eines Cardio-Blocks wie am PC (1.253.0, Wunsch des Nutzers vom 07.12.2026:
 // „Die Eingabemaske ist auf dem Handy stark reduziert. Hier sollen die gleichen Felder einzutragen
 // sein“). Reihenfolge und Beschriftung wie `CardioSets.tsx`: Felder der Cardio-Art (ohne Strecke, die
 // steht neben den Minuten), dann Ø Puls, Max. Puls, kcal brutto und kcal netto.

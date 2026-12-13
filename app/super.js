@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Superhuman wie am PC (1.11.0, ab 1.13.0 mit Protokoll, Auswertung und
+// Jumyō Stark Prinzip Mobil – Superhuman wie am PC (1.11.0, ab 1.13.0 mit Protokoll, Auswertung und
 // Substanzen wie SuperhumanPage.tsx): HRT (Hormongaben mit Präparat, Charge,
 // Injektionsort und Kanüle erfassen, bearbeiten, löschen; Übersicht je Art), Wirkstoffspiegel
 // (Modellrechnung mit Abgleich an Blutwerten aus Health), Wirkstoffrechner und Checkliste

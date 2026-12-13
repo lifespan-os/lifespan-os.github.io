@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Mahlzeit erfassen wie am PC (Handy 1.125.0, Entwurf A+ / PC 1.0.200):
+// Jumyō Stark Prinzip Mobil – Mahlzeit erfassen wie am PC (Handy 1.125.0, Entwurf A+ / PC 1.0.200):
 // „Wie immer?“, Suche über alle Datenbanken (Lebensmittel, BLS, Open Food Facts, Gerichte,
 // Supplemente, Stacks, Koffein) oder Schnelleintrag (Nährwerte), dazu „Wird eingetragen“ mit
 // Etikett je Spalte im Tagesverlauf, Summen und „Aus den Zutaten ein Gericht anlegen“.

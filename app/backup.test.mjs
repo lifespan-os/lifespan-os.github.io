@@ -30,5 +30,5 @@ test("Datensicherung: fremde, kaputte und zu neue Dateien werden abgelehnt", () 
   assert.match(BK.parseBackup(JSON.stringify({ format: "performance-os-export" })).error, /keine Datensicherung/);
   assert.match(BK.parseBackup(JSON.stringify({ format: BK.BACKUP_FORMAT, version: 99, values: {} })).error, /neuer/);
   assert.match(BK.parseBackup(JSON.stringify({ format: BK.BACKUP_FORMAT, version: 1 })).error, /keine Daten/);
-  assert.equal(BK.backupFileName("Philipp / Test", new Date(2026, 10, 22, 17, 5)), "LIFESPAN Sicherung Philipp Test 2026-11-22 1705.json");
+  assert.equal(BK.backupFileName("Philipp / Test", new Date(2026, 10, 22, 17, 5)), "JSP OS Sicherung Philipp Test 2026-11-22 1705.json");
 });

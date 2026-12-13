@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Fächer von unten (Reiter, Auswahlgruppen, Module) in `#sheet-root` (aus app.js, 1.74.0).
+// Jumyō Stark Prinzip Mobil – Fächer von unten (Reiter, Auswahlgruppen, Module) in `#sheet-root` (aus app.js, 1.74.0).
 import { app, esc, S } from "./appbase.js";
 
 /**

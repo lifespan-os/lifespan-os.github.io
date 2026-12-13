@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Nutrition → Gerichte & Planen → Vorlagen & Rezepte wie am PC (1.147.0,
+// Jumyō Stark Prinzip Mobil – Nutrition → Gerichte & Planen → Vorlagen & Rezepte wie am PC (1.147.0,
 // `RecipesTab.tsx`, Regeln wie `repo/recipe.rs`). Reine Logik ohne Oberfläche.
 //
 // Ablage am Handy (`S.food.local`, Speicher „nutrition“):

@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Nutrition → Datenbanken → Supplementdatenbank wie am PC (1.147.0,
+// Jumyō Stark Prinzip Mobil – Nutrition → Datenbanken → Supplementdatenbank wie am PC (1.147.0,
 // `SupplementsTab.tsx`/`SupplementEditor`, Regeln wie `repo/supplement.rs`). Reine Logik.
 //
 // Ablage am Handy (`S.supp`, Speicher „supp“): `supplements` id → { row, values, valueIds, sent }

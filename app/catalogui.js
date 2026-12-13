@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Import/Export → Lebensmittel- und Supplementdatenbank (1.46.0): als Datei
+// Jumyō Stark Prinzip Mobil – Import/Export → Lebensmittel- und Supplementdatenbank (1.46.0): als Datei
 // exportieren (gleiches Format wie am PC) und eine Datei vom PC oder einem anderen Handy importieren
 // (Vorschau; seit 1.127.0 wie am PC wahlweise vorhandene Einträge mit den Werten der Datei überschreiben).
 

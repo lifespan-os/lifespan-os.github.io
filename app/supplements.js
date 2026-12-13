@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Supplements erfassen (1.26.0). Reine Logik ohne Oberfläche.
+// Jumyō Stark Prinzip Mobil – Supplements erfassen (1.26.0). Reine Logik ohne Oberfläche.
 //
 // Einnahmen eines Tages wie am PC (Nutrition → Tagebuch → Supplements, `supplement::save_intake`):
 // Tabelle `supplement_intake` (Datum, Uhrzeit, Einnahme: zu einer Mahlzeit / nüchtern / unabhängig,

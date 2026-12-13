@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Body & Longevity → Dashboard (1.191.0, wie am PC 1.0.258, Wunsch des Nutzers 29.11.2026):
+// Jumyō Stark Prinzip Mobil – Body & Longevity → Dashboard (1.191.0, wie am PC 1.0.258, Wunsch des Nutzers 29.11.2026):
 // alle eingetragenen Körperwerte als Kacheln mit letztem Wert, Veränderung im Zeitraum und kleinem Verlauf.
 // Tippen öffnet den Verlauf der Messgröße (bestehende Ansicht mit großem Diagramm und allen Werten).
 // Rechenregeln aus src/domain/bodyDashboard.ts (über pcdomain.js), am PC dieselben.

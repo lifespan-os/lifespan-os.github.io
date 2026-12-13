@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – iCoach.me wie am PC (1.16.0, ICoachPage.tsx): Evolve (Module mit Lerngrafiken seit
+// Jumyō Stark Prinzip Mobil – iCoach.me wie am PC (1.16.0, ICoachPage.tsx): Evolve (Module mit Lerngrafiken seit
 // 1.228.0 – Pakete, Katalog und Text-Quiz unter `evolve/`, Rechnung `D.evolve`; Videos aus dem Video-Ordner gibt es nur am PC), Ask iCoach.me (Fragen & Antworten zu den fünf Büchern mit Suche,
 // AskTab.tsx), Downloads (die Bücher als PDF – mit Passwort geschützt), Magazin (Magazine und
 // Reports als PDF, MagazineTab.tsx) und Widgets (Koffein-Zeitstrahl, CaffeineWidget.tsx).
@@ -870,7 +870,7 @@ function magazineTab() {
   const list = M().magazinesIn(filter);
   const chips = [["alle", "Alle"], ...M().MAGAZINE_CATEGORY_ORDER.map((c) => [c, M().MAGAZINE_CATEGORY_LABELS[c]])];
   return `<section class="card"><h3>Magazin</h3>
-      <p class="muted small card__note">Magazine und Reports von iCoach.Me und LIFESPAN OS als PDF – zu jedem Heft, worum es geht und was du daraus lernst.</p>
+      <p class="muted small card__note">Magazine und Reports von iCoach.Me und Jumyō Stark Prinzip als PDF – zu jedem Heft, worum es geht und was du daraus lernst.</p>
       <div class="chip-row" data-sheet="Kategorie">${chips.map(([v, l]) => `<button class="chip ${v === filter ? "on" : ""}" data-act="ic-mag-filter" data-arg="${v}">${esc(l)}</button>`).join("")}</div>
     </section>
     ${list

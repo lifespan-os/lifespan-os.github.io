@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Datensicherung und Wiederherstellung (1.99.0, Wunsch 22.11.2026).
+// Jumyō Stark Prinzip Mobil – Datensicherung und Wiederherstellung (1.99.0, Wunsch 22.11.2026).
 // Unter Import/Export ganz unten: alles, was im aktuellen Konto auf dem Handy gespeichert ist, als
 // eine Datei sichern und daraus wiederherstellen. Vor dem Wiederherstellen wird der bisherige Stand
 // auf dem Gerät gemerkt („Wiederherstellung rückgängig machen“). Maschinenbilder gehören nicht dazu
@@ -78,11 +78,11 @@ export async function buildBackup(values, { accountId = "", accountName = "", ap
   };
 }
 
-/** Dateiname: „LIFESPAN Sicherung Name 2026-11-22 1710.json“ */
+/** Dateiname: „JSP OS Sicherung Name 2026-11-22 1710.json“ */
 export function backupFileName(name, now = new Date()) {
   const p = (n) => String(n).padStart(2, "0");
   const safe = String(name || "").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
-  return `LIFESPAN Sicherung ${safe ? `${safe} ` : ""}${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())} ${p(now.getHours())}${p(now.getMinutes())}.json`;
+  return `JSP OS Sicherung ${safe ? `${safe} ` : ""}${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())} ${p(now.getHours())}${p(now.getMinutes())}.json`;
 }
 
 /** Sicherungsdatei prüfen; Ergebnis { backup, values, summary } oder { error }. */
@@ -93,7 +93,7 @@ export function parseBackup(text) {
   } catch {
     return { error: "Die Datei ist keine gültige Sicherung (kein JSON)." };
   }
-  if (!d || d.format !== BACKUP_FORMAT) return { error: "Das ist keine Datensicherung der Handy-App von LIFESPAN OS." };
+  if (!d || d.format !== BACKUP_FORMAT) return { error: "Das ist keine Datensicherung der Handy-App von Jumyō Stark Prinzip." };
   if (!(d.version >= 1)) return { error: "Unbekannte Version der Sicherung." };
   if (d.version > BACKUP_VERSION) return { error: "Die Sicherung ist neuer als diese App – bitte die App aktualisieren." };
   if (!d.values || typeof d.values !== "object" || Array.isArray(d.values)) return { error: "Die Sicherung enthält keine Daten." };

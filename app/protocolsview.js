@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Body & Longevity → Protocols (1.79.0, wie am PC 1.0.165 `ProtocolsTab.tsx`).
+// Jumyō Stark Prinzip Mobil – Body & Longevity → Protocols (1.79.0, wie am PC 1.0.165 `ProtocolsTab.tsx`).
 // Longevity-Protokolle (Huberman, Attia, Strunz, Sinclair, Greger, Darm-Diät; seit 1.81.0 auch Trübel,
 // Longevity-Kompass, Augen-Yoga) mit Kernidee, Tagesablauf,
 // Leitwerten, Fundament / Ergänzung / Optional, 7-Wochen-Start zum Abhaken, Einordnung und Laborwerten;
@@ -116,7 +116,7 @@ export function protocolsTabHtml() {
   const active = L.PROTOCOLS.find((p) => p.id === state.active) ?? L.PROTOCOLS[0];
   return `<section class="card">
       <div class="wo-head"><h3>Longevity-Protokolle</h3></div>
-      <p class="muted small card-info">Bekannte Protokolle für ein langes, gesundes Leben – in eigenen Worten zusammengefasst, mit Quelle und ehrlicher Einordnung nach Studienlage am Menschen. Wähle eins, hake deinen Start ab und miss mit LIFESPAN OS, was es bei dir bewirkt.</p>
+      <p class="muted small card-info">Bekannte Protokolle für ein langes, gesundes Leben – in eigenen Worten zusammengefasst, mit Quelle und ehrlicher Einordnung nach Studienlage am Menschen. Wähle eins, hake deinen Start ab und miss mit Jumyō Stark Prinzip, was es bei dir bewirkt.</p>
       <div class="prot-pick" role="tablist" aria-label="Protokoll wählen">${L.PROTOCOLS.map((p) => {
         const pr = L.startProgress(p, state);
         return `<button role="tab" aria-selected="${p.id === active.id}" class="prot-pick__btn ${p.id === active.id ? "is-active" : ""}" data-act="prot-pick" data-arg="${esc(p.id)}"><b>${esc(p.name)}</b><span class="small">${esc(p.book)}</span>${pr.done ? `<span class="muted small">✓ ${pr.done}/${pr.total}</span>` : ""}</button>`;

@@ -3058,7 +3058,13 @@ function personalRecords(log, category) {
   const order = category === "cardio" ? [
     ["longestDistance", longestDistance],
     ["longestDuration", longestDuration]
-  ] : [
+  ] : category === "mobility" ? (
+    // Mobility (1.0.363): keine Gewichts- oder Volumenrekorde
+    [
+      ["mostReps", mostReps],
+      ["longestDuration", longestDuration]
+    ]
+  ) : [
     ["heaviest", heaviest],
     ["mostReps", mostReps],
     ["bestSetVolume", bestSet],
@@ -3067,7 +3073,7 @@ function personalRecords(log, category) {
     ["longestDuration", longestDuration]
   ];
   const base = order.filter((entry2) => entry2[1] !== null).map(([kind, c]) => ({ id: kind, kind, label: LABELS2[kind], ...c }));
-  return category === "cardio" ? base : [...base, ...profileRecords(log)];
+  return category === "cardio" || category === "mobility" ? base : [...base, ...profileRecords(log)];
 }
 function profileRecords(log) {
   const result = [];
@@ -3593,6 +3599,8 @@ function copySet(previous) {
     isDone: false,
     isFailure: false,
     doneAt: null,
+    // Mobility (1.0.363): nach links folgt rechts und umgekehrt
+    side: previous.side === "left" ? "right" : previous.side === "right" ? "left" : previous.side,
     rp: { ...previous.rp },
     // Messwerte des Geräts bzw. der Uhr gehören zum Block, nicht zum nächsten
     cardio: {
@@ -3757,12 +3765,13 @@ function workoutToDraft(w) {
         key: newKey(),
         id: s.id,
         ...partsDraft(s.parts, s.reps, s.weightKg),
-        // Cardio: Dauer als m:ss bzw. h:mm:ss, sonst Minuten
-        duration: e.cardioKind ? formatDuration2(s.durationSeconds) : secondsToMinutesInput(s.durationSeconds),
+        // Cardio und Mobility (Haltezeit): Dauer als m:ss bzw. h:mm:ss, sonst Minuten
+        duration: e.cardioKind || e.exerciseCategory === "mobility" ? formatDuration2(s.durationSeconds) : secondsToMinutesInput(s.durationSeconds),
         distance: metersToKmInput(s.distanceM),
         rpe: numberToInput(s.rpe, 1),
         isWarmup: s.isWarmup,
         isUnilateral: s.isUnilateral === true,
+        side: s.side ?? null,
         notes: s.notes ?? "",
         isDone: s.isDone === true,
         isFailure: s.isFailure === true,
@@ -3859,6 +3868,7 @@ function draftToInput(d, defaults = noDefaults) {
           ),
           isWarmup: s.isWarmup,
           isUnilateral: s.isUnilateral,
+          side: s.side ?? null,
           notes: textOrNull(s.notes),
           isDone: s.isDone,
           isFailure: s.isFailure,
@@ -3920,7 +3930,9 @@ function setColumns(category) {
   switch (category) {
     case "cardio":
       return { reps: false, weight: false, duration: true, distance: true, rpe: true };
+    // Mobility (1.0.363): Wiederholungen oder Haltezeit, dazu das Dehngefühl 1–10 (im Feld RPE)
     case "mobility":
+      return { reps: true, weight: false, duration: true, distance: false, rpe: true };
     case "other":
       return { reps: true, weight: false, duration: true, distance: false, rpe: false };
     default:
@@ -14620,7 +14632,7 @@ function buildFocusIndex(rows3) {
   }
   return { machines, exercises };
 }
-function muscleMapData(log, exercises, machines, include, focus = NO_FOCUS) {
+function muscleMapData(log, exercises, machines, include, focus = NO_FOCUS, category = "strength") {
   const machineGroups = new Map(machines.map((m) => [m.id, m.muscleGroups]));
   const machineNames = new Map(machines.map((m) => [m.id, machineNamesOf(m)]));
   const exerciseById = new Map(exercises.map((e) => [e.id, e]));
@@ -14646,7 +14658,7 @@ function muscleMapData(log, exercises, machines, include, focus = NO_FOCUS) {
   let totalSets = 0;
   let setsWithoutMuscle = 0;
   for (const s of log) {
-    if (s.isWarmup || s.exerciseCategory !== "strength" || !include(s)) continue;
+    if (s.isWarmup || s.exerciseCategory !== category || !include(s)) continue;
     totalSets += 1;
     const ex = exerciseById.get(s.exerciseId);
     const grip = gripFocusFor(
@@ -14678,17 +14690,26 @@ function muscleMapData(log, exercises, machines, include, focus = NO_FOCUS) {
     unmapped: [...unmapped.entries()].map(([term, n3]) => ({ term, sets: n3 })).sort((a2, b) => b.sets - a2.sets || a2.term.localeCompare(b.term, "de"))
   };
 }
-function muscleMapForRange(log, exercises, machines, from, to, focus = NO_FOCUS) {
-  return muscleMapData(log, exercises, machines, (s) => s.date >= from && s.date <= to, focus);
+function muscleMapForRange(log, exercises, machines, from, to, focus = NO_FOCUS, category = "strength") {
+  return muscleMapData(
+    log,
+    exercises,
+    machines,
+    (s) => s.date >= from && s.date <= to,
+    focus,
+    category
+  );
 }
-function muscleMapForWorkouts(log, exercises, machines, workoutIds, focus = NO_FOCUS) {
+function muscleMapForWorkouts(log, exercises, machines, workoutIds, focus = NO_FOCUS, category = "strength") {
   const ids = new Set(workoutIds);
-  return muscleMapData(log, exercises, machines, (s) => ids.has(s.workoutId), focus);
+  return muscleMapData(log, exercises, machines, (s) => ids.has(s.workoutId), focus, category);
 }
-function muscleMapForOpenWorkout(sets2, running, exercises, machines, focus = NO_FOCUS) {
+function muscleMapForOpenWorkout(sets2, running, exercises, machines, focus = NO_FOCUS, only = "strength") {
   const category = new Map(exercises.map((e) => [e.id, e.category]));
-  const counted = sets2.filter((s) => running ? s.isDone : s.isDone || (s.reps ?? 0) > 0 || (s.weightKg ?? 0) > 0).map((s) => ({ ...s, exerciseCategory: category.get(s.exerciseId) ?? "strength" }));
-  return muscleMapData(counted, exercises, machines, () => true, focus);
+  const counted = sets2.filter(
+    (s) => running ? s.isDone : s.isDone || (s.reps ?? 0) > 0 || (s.weightKg ?? 0) > 0 || (s.durationSeconds ?? 0) > 0
+  ).map((s) => ({ ...s, exerciseCategory: category.get(s.exerciseId) ?? "strength" }));
+  return muscleMapData(counted, exercises, machines, () => true, focus, only);
 }
 var SCALE_MODE_LABELS = {
   standard: "Standard",
@@ -25105,7 +25126,7 @@ var PdfDoc = class {
     objects[2] = `<< /Type /Pages /Kids [${kids}] /Count ${this.pages.length} >>`;
     objects[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
     objects[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
-    objects[5] = `<< /Title (${pdfText(title)}) /Producer (LIFESPAN OS) >>`;
+    objects[5] = `<< /Title (${pdfText(title)}) /Producer (Jumy\u014D Stark Prinzip) >>`;
     const imageBase = 6 + this.pages.length * 2;
     let maskId = imageBase + this.images.length;
     this.images.forEach((img, i) => {
@@ -25214,7 +25235,7 @@ var Layout = class {
     if (first) this.y = M;
     else {
       this.page.rect(0, 0, A4_W, 28, { fill: NAVY });
-      this.page.text(M, 18, "LIFESPAN OS", { size: 8, bold: true, color: WHITE });
+      this.page.text(M, 18, "Jumy\u014D Stark Prinzip", { size: 8, bold: true, color: WHITE });
       this.page.text(A4_W - M, 18, this.title, { size: 8, color: tint(NAVY, 0.7), align: "right" });
       this.y = 48;
     }
@@ -25302,7 +25323,7 @@ var sexLabel = (s) => s === "male" ? "m\xE4nnlich" : s === "female" ? "weiblich"
 function header(l, r2, createdAt) {
   const p = l.page;
   p.rect(0, 0, A4_W, 120, { fill: NAVY });
-  p.text(M, 36, "LIFESPAN OS", { size: 9, bold: true, color: tint(NAVY, 0.6) });
+  p.text(M, 36, "Jumy\u014D Stark Prinzip", { size: 9, bold: true, color: tint(NAVY, 0.6) });
   p.text(M, 64, TITLE, { size: 24, bold: true, color: WHITE });
   p.text(M, 86, `Zeitraum ${formatDate(r2.from)} \u2013 ${formatDate(r2.to)} (${r2.dayCount} Tage)`, {
     size: 11,
@@ -25591,7 +25612,7 @@ function footers(doc) {
     p.text(
       M,
       A4_H - 24,
-      `LIFESPAN OS \xB7 ${TITLE} \xB7 selbst erfasste Daten, keine Diagnose und keine Bewertung`,
+      `Jumy\u014D Stark Prinzip \xB7 ${TITLE} \xB7 selbst erfasste Daten, keine Diagnose und keine Bewertung`,
       {
         size: 7,
         color: SUBTLE
@@ -25616,7 +25637,9 @@ function doctorReportToPdf(r2, createdAt) {
   hrtSection(l, r2);
   trainingSleep(l, r2);
   footers(l.doc);
-  return l.doc.toBytes(`LIFESPAN OS \u2013 ${TITLE} ${formatDate(r2.from)} \u2013 ${formatDate(r2.to)}`);
+  return l.doc.toBytes(
+    `Jumy\u014D Stark Prinzip \u2013 ${TITLE} ${formatDate(r2.from)} \u2013 ${formatDate(r2.to)}`
+  );
 }
 var doctorReportFileName = (r2) => `Arztbericht ${r2.from} bis ${r2.to}`;
 
@@ -27086,7 +27109,7 @@ function checklistToXlsx(title, items) {
   });
 }
 function checklistToPdf(title, items, subtitle) {
-  return checklistPdf({ title, subtitle, items, footer: "LIFESPAN OS" });
+  return checklistPdf({ title, subtitle, items, footer: "Jumy\u014D Stark Prinzip" });
 }
 
 // src/domain/icoach.ts
@@ -27124,7 +27147,7 @@ var COACH_MODULES = [
   {
     id: "muskelkatalog",
     title: "Muskelkatalog",
-    description: "Jeder Muskel nach den Regionen in LIFESPAN OS \u2013 Anatomie und Training.",
+    description: "Jeder Muskel nach den Regionen in Jumy\u014D Stark Prinzip \u2013 Anatomie und Training.",
     ask: null,
     videos: false
   },
@@ -27868,11 +27891,11 @@ var MAGAZINES = [
     category: "longevity",
     pages: 17,
     issued: "Dezember 2026",
-    summary: "Warum LIFESPAN OS gerade VO2max, Sitting-Rising-Test, Einbeinstand und Sit-and-Reach als Longevity-Marker nutzt: wie die Tests funktionieren, was die Studien bis 2025 zeigen und welche Werte in welchem Alter einen Vorsprung bedeuten. Dazu die Griffkraft als f\xFCnfter Marker, ein Altersprofil auf einen Blick und das Messprotokoll in 15 Minuten.",
+    summary: "Warum Jumy\u014D Stark Prinzip gerade VO2max, Sitting-Rising-Test, Einbeinstand und Sit-and-Reach als Longevity-Marker nutzt: wie die Tests funktionieren, was die Studien bis 2025 zeigen und welche Werte in welchem Alter einen Vorsprung bedeuten. Dazu die Griffkraft als f\xFCnfter Marker, ein Altersprofil auf einen Blick und das Messprotokoll in 15 Minuten.",
     learn: [
       "Lebensspanne gegen Gesundheitsspanne \u2013 und warum Funktionstests das biologische Alter oft ehrlicher zeigen als Labortests",
       "So misst du VO2max, Sitting-Rising-Test, Einbeinstand, Sit-and-Reach und Griffkraft richtig",
-      "Richtwerte nach Alter und Geschlecht: besser als 50 % und beste 10 % \u2013 genau wie unter den Eingabefeldern in LIFESPAN OS",
+      "Richtwerte nach Alter und Geschlecht: besser als 50 % und beste 10 % \u2013 genau wie unter den Eingabefeldern in Jumy\u014D Stark Prinzip",
       "Was brauchst du mit 80? Reserve rechnen und gezielt trainieren: Zone 2, 4 \xD7 4, Boden-\xDCberg\xE4nge, Balance-Stufenleiter, Mobilit\xE4t"
     ],
     bytes: 315374
@@ -27884,12 +27907,12 @@ var MAGAZINES = [
     category: "gesundheit",
     pages: 27,
     issued: "Dezember 2026",
-    summary: "Was im Darm passiert, wer dort wohnt und was die Studien 2024\u20132026 wirklich zeigen \u2013 mit Evidenz-Stempel bei jeder Aussage. Von Ballaststoffen, 30 Pflanzen pro Woche, Fermentiertem und Probiotika \xFCber Darm-Hirn-Achse, Unvertr\xE4glichkeiten und Mythen bis zum 7-Tage-Plan; dazu, wie sich der Darm-Score in LIFESPAN OS zusammensetzt.",
+    summary: "Was im Darm passiert, wer dort wohnt und was die Studien 2024\u20132026 wirklich zeigen \u2013 mit Evidenz-Stempel bei jeder Aussage. Von Ballaststoffen, 30 Pflanzen pro Woche, Fermentiertem und Probiotika \xFCber Darm-Hirn-Achse, Unvertr\xE4glichkeiten und Mythen bis zum 7-Tage-Plan; dazu, wie sich der Darm-Score in Jumy\u014D Stark Prinzip zusammensetzt.",
     learn: [
       "Pflanzenvielfalt, 30 g Ballaststoffe und Fermentiertes: die Hebel mit der besten Studienlage",
       "Was Emulgatoren, S\xFC\xDFstoffe, Antibiotika und Medikamente im Darm bewirken \u2013 und was nicht belegt ist",
       "Laktose, Fruktose, Gluten, FODMAP und Bristol-Skala: Beschwerden richtig einordnen, nutzlose Tests erkennen",
-      "Wie der Darm-Score in LIFESPAN OS aus neun Bausteinen entsteht \u2013 mit 7-Tage-Plan und Wochen-Checkliste"
+      "Wie der Darm-Score in Jumy\u014D Stark Prinzip aus neun Bausteinen entsteht \u2013 mit 7-Tage-Plan und Wochen-Checkliste"
     ],
     bytes: 2084650
   },
@@ -30366,10 +30389,13 @@ var machines_exports = {};
 __export(machines_exports, {
   DEFAULT_MACHINE_SORT: () => DEFAULT_MACHINE_SORT,
   EMPTY_FILTER: () => EMPTY_FILTER,
+  MACHINE_KINDS: () => MACHINE_KINDS,
+  MACHINE_KIND_LABELS: () => MACHINE_KIND_LABELS,
   MACHINE_SORT_LABELS: () => MACHINE_SORT_LABELS,
   MANUFACTURER_ALIASES: () => MANUFACTURER_ALIASES,
   NO_MUSCLE: () => NO_MUSCLE,
   canonicalManufacturer: () => canonicalManufacturer,
+  deriveMachineKind: () => deriveMachineKind,
   describeEdit: () => describeEdit,
   describeExerciseMerge: () => describeExerciseMerge,
   describeImport: () => describeImport,
@@ -30380,6 +30406,7 @@ __export(machines_exports, {
   machineForm: () => machineForm,
   machineFormErrors: () => machineFormErrors,
   machineKeywords: () => machineKeywords,
+  machineKindOf: () => machineKindOf,
   machinePickerOptions: () => machinePickerOptions,
   mergeTargets: () => mergeTargets,
   numberLabel: () => numberLabel,
@@ -30767,6 +30794,28 @@ function nextSort(current2, clicked) {
 }
 
 // src/domain/machines.ts
+var MACHINE_KINDS = [
+  { id: "strength", label: "Kraft" },
+  { id: "cardio", label: "Cardio" },
+  { id: "mobility", label: "Mobility" },
+  { id: "functional", label: "Functional" }
+];
+var MACHINE_KIND_LABELS = {
+  strength: "Kraft",
+  cardio: "Cardio",
+  mobility: "Mobility",
+  functional: "Functional"
+};
+function deriveMachineKind(category, machineType) {
+  const t = `${category} ${machineType}`.toLowerCase();
+  if (t.includes("cardio")) return "cardio";
+  if (t.includes("mobil") || t.includes("stretch")) return "mobility";
+  if (t.includes("functional")) return "functional";
+  return "strength";
+}
+function machineKindOf(m) {
+  return m.kind ?? deriveMachineKind(m.category, m.machineType);
+}
 function machineForm(m) {
   return {
     manufacturer: m.manufacturer,
@@ -30933,6 +30982,7 @@ function filterMachines(list3, f) {
   return list3.filter((m) => {
     if (f.manufacturer && m.manufacturer !== f.manufacturer) return false;
     if (f.category && m.category !== f.category) return false;
+    if (f.kind && machineKindOf(m) !== f.kind) return false;
     if (f.muscle === NO_MUSCLE && m.muscleGroups.length > 0) return false;
     if (f.muscle && f.muscle !== NO_MUSCLE && !m.muscleGroups.includes(f.muscle)) return false;
     if (words2.length === 0) return true;
@@ -31049,6 +31099,90 @@ function usageText(u) {
   return u.count > 0 && u.last ? `${u.count}\xD7 benutzt \xB7 zuletzt ${formatDate(u.last)}` : "noch nicht benutzt";
 }
 
+// src/domain/bodyMapMode.ts
+var bodyMapMode_exports = {};
+__export(bodyMapMode_exports, {
+  BODY_MAP_MODES: () => BODY_MAP_MODES,
+  BODY_MAP_MODE_KEY: () => BODY_MAP_MODE_KEY,
+  DEFAULT_BODY_MAP_MODE: () => DEFAULT_BODY_MAP_MODE,
+  combineBodyMap: () => combineBodyMap,
+  emptyText: () => emptyText,
+  modeNote: () => modeNote,
+  modeParts: () => modeParts,
+  parseBodyMapMode: () => parseBodyMapMode,
+  partsDetail: () => partsDetail
+});
+var BODY_MAP_MODES = [
+  { id: "strength", label: "Kraft" },
+  { id: "cardio", label: "Cardio" },
+  { id: "mobility", label: "Mobility" },
+  { id: "strengthCardio", label: "Kraft + Cardio" },
+  { id: "all", label: "Gesamt" }
+];
+var DEFAULT_BODY_MAP_MODE = "strengthCardio";
+var BODY_MAP_MODE_KEY = "lifespan.bodyMap.mode";
+var IDS = new Set(BODY_MAP_MODES.map((m) => m.id));
+function parseBodyMapMode(raw, legacyCardio = null) {
+  if (raw && IDS.has(raw)) return raw;
+  if (legacyCardio === false) return "strength";
+  return DEFAULT_BODY_MAP_MODE;
+}
+function modeParts(mode) {
+  return {
+    strength: mode === "strength" || mode === "strengthCardio" || mode === "all",
+    cardio: mode === "cardio" || mode === "strengthCardio" || mode === "all",
+    mobility: mode === "mobility" || mode === "all"
+  };
+}
+function combineBodyMap(mode, input) {
+  const p = modeParts(mode);
+  const zero2 = emptyMuscleValues();
+  const strength = p.strength ? input.strength : zero2;
+  const cardio = p.cardio && input.cardio ? input.cardio : zero2;
+  const mobility = p.mobility && input.mobility ? input.mobility : zero2;
+  const values = emptyMuscleValues();
+  for (const m of MUSCLE_IDS) values[m] = strength[m] + cardio[m] + mobility[m];
+  const hasData = MUSCLE_IDS.some((m) => values[m] > 0);
+  const mixed = p.cardio && (p.strength || p.mobility);
+  const cardioShare = mixed && MUSCLE_IDS.some((m) => cardio[m] > 0) ? Object.fromEntries(MUSCLE_IDS.map((m) => [m, values[m] > 0 ? cardio[m] / values[m] : 0])) : void 0;
+  return { values, cardioShare, strength, cardio, mobility, hasData };
+}
+function partsDetail(mode, r2, m, fmt7) {
+  const p = modeParts(mode);
+  const several = [p.strength, p.cardio, p.mobility].filter(Boolean).length > 1;
+  if (!several) return "";
+  const parts2 = [];
+  if (p.cardio && r2.cardio[m] >= 0.05) parts2.push(`Cardio ${fmt7(r2.cardio[m])}`);
+  if (p.mobility && r2.mobility[m] >= 0.05) parts2.push(`Mobility ${fmt7(r2.mobility[m])}`);
+  return parts2.length > 0 ? ` (davon ${parts2.join(" \xB7 ")})` : "";
+}
+function modeNote(mode) {
+  switch (mode) {
+    case "strength":
+      return "Arbeitss\xE4tze der Kraft\xFCbungen.";
+    case "cardio":
+      return "Cardio als Satz-\xC4quivalente (Minuten \xD7 Intensit\xE4t).";
+    case "mobility":
+      return "S\xE4tze der Mobility-\xDCbungen (Dehnen, Five, Mobility-Tools) \u2013 Haltezeit bzw. Wiederholungen je Satz.";
+    case "strengthCardio":
+      return "Arbeitss\xE4tze der Kraft\xFCbungen, dazu Cardio als Satz-\xC4quivalente (schraffiert).";
+    case "all":
+      return "Kraft, Cardio (schraffiert) und Mobility zusammen.";
+  }
+}
+function emptyText(mode) {
+  switch (mode) {
+    case "strength":
+      return "Keine Arbeitss\xE4tze von Kraft\xFCbungen.";
+    case "cardio":
+      return "Keine Cardio-Einheiten.";
+    case "mobility":
+      return "Keine Mobility-S\xE4tze.";
+    default:
+      return "Keine S\xE4tze in dieser Ansicht.";
+  }
+}
+
 // src/domain/weeklyReport.ts
 var WEEKLY_REPORT_VERSION = 1;
 var LATE_START = 20 * 60;
@@ -31121,7 +31255,7 @@ function parseWeeklyReport(json2) {
     return null;
   }
 }
-var weeklyReportFileName = (r2) => `LIFESPAN-OS_Wochenbericht_${r2.year}-KW${String(r2.week).padStart(2, "0")}.pdf`;
+var weeklyReportFileName = (r2) => `JSP-OS_Wochenbericht_${r2.year}-KW${String(r2.week).padStart(2, "0")}.pdf`;
 var weeklyReportTitle = (r2) => `Wochenbericht KW ${r2.week} \xB7 ${rangeText2(r2.weekStart, r2.weekEnd)}`;
 
 // src/domain/weeklyNutritionDetail.ts
@@ -31663,11 +31797,11 @@ function weeklyReportHtml(r2, opts) {
   const person = r2.person ? `Erstellt f\xFCr <strong>${esc(r2.person.name)}</strong>${r2.person.age !== null ? ` \xB7 ${r2.person.age} Jahre` : ""}${r2.person.heightCm ? ` \xB7 ${formatNumber(r2.person.heightCm, 0)} cm` : ""}` : "";
   const stat2 = (label, value3, unit) => `<div class="wr-stat"><span>${esc(label)}</span><strong>${esc(value3)}</strong> <small>${esc(unit)}</small></div>`;
   out.push(`<header class="wr-cover">
-<div class="wr-cover__logo"><img src="${esc(opts.logoUrl)}" alt="LIFESPAN OS"></div>
+<div class="wr-cover__logo"><img src="${esc(opts.logoUrl)}" alt="Jumy\u014D Stark Prinzip"></div>
 <div class="wr-cover__band">
 <p class="wr-kicker">Wochenbericht \xB7 ${kw}</p>
 <h2>Fitness \xB7 Ern\xE4hrung \xB7 Schlaf &amp; Erholung</h2>
-<p class="wr-lead">Auswertung deiner LIFESPAN-OS-Daten vom ${esc(dayMonth(r2.weekStart))} bis ${esc(formatDate(r2.weekEnd))} \u2013 mit Vergleich zur Vorwoche und Hinweisen f\xFCr KW ${next}.</p>
+<p class="wr-lead">Auswertung deiner JSP-OS-Daten vom ${esc(dayMonth(r2.weekStart))} bis ${esc(formatDate(r2.weekEnd))} \u2013 mit Vergleich zur Vorwoche und Hinweisen f\xFCr KW ${next}.</p>
 <div class="wr-stats">${stat2("Zeitraum", "7", "Tage")}${stat2("Einheiten", String(r2.stats.trainings), `/ ${formatNumber(r2.stats.trainingMin / 60, 1)} h`)}${stat2("Ern\xE4hrung erfasst", String(r2.stats.nutritionDays), "/ 7 Tage")}${stat2("Schlaf erfasst", String(r2.stats.sleepNights), "/ 7 N\xE4chte")}</div>
 <div class="wr-cover__foot"><span>${person}</span><span>Datenbasis <strong>${esc(rangeText2(r2.weekStart, r2.weekEnd))}</strong> \xB7 Vergleich ${esc(rangeText2(r2.prevStart, r2.prevEnd))}</span></div>
 </div>
@@ -31850,7 +31984,7 @@ var Writer = class {
     const bandY = 330;
     if (this.logoName) this.logo((A4_W - 250) / 2, 50, 250);
     else
-      p.text(A4_W / 2, 180, "LIFESPAN OS", {
+      p.text(A4_W / 2, 180, "Jumy\u014D Stark Prinzip", {
         size: 34,
         bold: true,
         color: C.navy,
@@ -31872,7 +32006,7 @@ var Writer = class {
     const next = isoWeek(shiftDays(r2.weekStart, 7)).week;
     for (const line of wrapToWidth(
       safe(
-        `Auswertung deiner LIFESPAN-OS-Daten vom ${dayMonth(r2.weekStart)} bis ${formatDate(r2.weekEnd)} \u2013 mit Vergleich zur Vorwoche und Hinweisen f\xFCr KW ${next}.`
+        `Auswertung deiner JSP-OS-Daten vom ${dayMonth(r2.weekStart)} bis ${formatDate(r2.weekEnd)} \u2013 mit Vergleich zur Vorwoche und Hinweisen f\xFCr KW ${next}.`
       ),
       CW - 120,
       10.5
@@ -31914,7 +32048,11 @@ var Writer = class {
     this.page = this.doc.addPage();
     const p = this.page;
     this.logo(M2, 16, 30);
-    p.text(M2 + (this.logoName ? 36 : 0), 36, "LIFESPAN OS", { size: 9, bold: true, color: C.navy });
+    p.text(M2 + (this.logoName ? 36 : 0), 36, "Jumy\u014D Stark Prinzip", {
+      size: 9,
+      bold: true,
+      color: C.navy
+    });
     p.text(A4_W - M2, 36, safe(weeklyReportTitle(this.r)), {
       size: 7.5,
       color: C.muted,
@@ -31941,7 +32079,10 @@ var Writer = class {
       const save = this.page;
       this.page = p;
       this.gradient(0, A4_H - 38, A4_W, 2);
-      p.text(M2, A4_H - 22, "LIFESPAN OS \xB7 Power to the People", { size: 7.5, color: C.muted });
+      p.text(M2, A4_H - 22, "Jumy\u014D Stark Prinzip \xB7 Power to the People", {
+        size: 7.5,
+        color: C.muted
+      });
       p.text(A4_W - M2, A4_H - 22, `${i + 1}`, {
         size: 8,
         bold: true,
@@ -32911,7 +33052,7 @@ function serializeMainGoals(goals) {
 var AI_CONSENT_KEY = "ui.ai_consent";
 var CONSENT_VERSION = "1";
 var CONSENT_TEXT = [
-  "LIFESPAN OS wertet deine erfassten Werte aus und gibt dir dazu Empfehlungen und Bewertungen. Sie stammen aus festen Regeln, deren Grenzwerte aus \u201EiCoach.Me \u2013 Ultima Edition\u201C \xFCbernommen sind; jede Empfehlung nennt die verwendeten Werte und die Fundstelle im Buch.",
+  "Jumy\u014D Stark Prinzip wertet deine erfassten Werte aus und gibt dir dazu Empfehlungen und Bewertungen. Sie stammen aus festen Regeln, deren Grenzwerte aus \u201EiCoach.Me \u2013 Ultima Edition\u201C \xFCbernommen sind; jede Empfehlung nennt die verwendeten Werte und die Fundstelle im Buch.",
   "Die Auswertung l\xE4uft nur auf diesem PC. Es werden keine Daten verschickt.",
   "Die Empfehlungen sind allgemein und ersetzen keine \xE4rztliche Diagnose, Therapie oder individuelle Beratung. Sprich bei Beschwerden, Vorerkrankungen oder Fragen zu Medikamenten mit deiner \xC4rztin oder deinem Arzt.",
   "Ohne Einwilligung zeigt die App weiterhin nur Werte, Rechnungen und die passenden Buchstellen. Du kannst die Einwilligung jederzeit widerrufen."
@@ -34828,7 +34969,7 @@ function gripTimingHint(w, now) {
   if (!w || s === null || t === null)
     return {
       tone: "info",
-      text: "F\xFCr gut vergleichbare Werte: immer zur selben Tageszeit messen (innerhalb von 90 Minuten), m\xF6glichst ausgeruht und nicht direkt nach dem Training. Ab drei Messungen mit Uhrzeit nennt LIFESPAN dir hier dein bestes Messfenster."
+      text: "F\xFCr gut vergleichbare Werte: immer zur selben Tageszeit messen (innerhalb von 90 Minuten), m\xF6glichst ausgeruht und nicht direkt nach dem Training. Ab drei Messungen mit Uhrzeit nennt JSP OS dir hier dein bestes Messfenster."
     };
   const range = `${w.start}\u2013${w.end} Uhr`;
   if (inGripWindow(now, w))
@@ -38866,7 +39007,10 @@ var Layout2 = class {
       })
     );
     this.doc.pages.forEach(
-      (p) => p.text(M3, A4_H - 24, "LIFESPAN OS \xB7 nur deine eigenen Eintr\xE4ge", { size: 8, color: MUTED2 })
+      (p) => p.text(M3, A4_H - 24, "Jumy\u014D Stark Prinzip \xB7 nur deine eigenen Eintr\xE4ge", {
+        size: 8,
+        color: MUTED2
+      })
     );
   }
 };
@@ -41873,7 +42017,7 @@ var PROTOCOLS = [
       }
     ],
     labs: ["Blutfette (LDL, HDL, Triglyceride)", "HbA1c", "25-OH-Vitamin D", "Omega-3-Index"],
-    tracking: "Ruhepuls, HRV, Schritte, Schlaf und Kraftwerte zeigt LIFESPAN OS; einmal im Jahr ins Labor."
+    tracking: "Ruhepuls, HRV, Schritte, Schlaf und Kraftwerte zeigt Jumy\u014D Stark Prinzip; einmal im Jahr ins Labor."
   },
   {
     id: "attia",
@@ -42189,7 +42333,7 @@ var PROTOCOLS = [
       }
     ],
     labs: ["Homocystein", "Vitamin B12", "25-OH-Vitamin D", "Omega-3-Index", "Blutfette", "HbA1c"],
-    tracking: "Schritte, Ruhepuls, Schlaf und Gewicht in LIFESPAN OS; das Essfenster unter Nutrition \u2192 Fasttracking."
+    tracking: "Schritte, Ruhepuls, Schlaf und Gewicht in Jumy\u014D Stark Prinzip; das Essfenster unter Nutrition \u2192 Fasttracking."
   },
   {
     id: "sinclair",
@@ -42329,7 +42473,7 @@ var PROTOCOLS = [
       }
     ],
     labs: ["HbA1c", "Blutfette", "25-OH-Vitamin D", "hs-CRP", "IGF-1 (optional)"],
-    tracking: "Essfenster, Schritte, Training, Schlaf und Gewicht in LIFESPAN OS."
+    tracking: "Essfenster, Schritte, Training, Schlaf und Gewicht in Jumy\u014D Stark Prinzip."
   },
   {
     id: "greger",
@@ -42478,7 +42622,7 @@ var PROTOCOLS = [
       "Vitamin B12",
       "Jod bzw. TSH bei pflanzlicher Ern\xE4hrung"
     ],
-    tracking: "Gewicht, Schritte und Schlaf in LIFESPAN OS; das T\xE4gliche Dutzend unten zum Abhaken."
+    tracking: "Gewicht, Schritte und Schlaf in Jumy\u014D Stark Prinzip; das T\xE4gliche Dutzend unten zum Abhaken."
   },
   {
     id: "darm",
@@ -42823,7 +42967,7 @@ var PROTOCOLS = [
       "Vitamin B12 (bei veganer Kost)",
       "25-OH-Vitamin D (bei Mangelrisiko)"
     ],
-    tracking: "Bewegungsminuten, Schritte, Schlaf und Gewicht zeigt LIFESPAN OS; Vorsorgetermine im Kalender, Erfolgskette im To-do."
+    tracking: "Bewegungsminuten, Schritte, Schlaf und Gewicht zeigt Jumy\u014D Stark Prinzip; Vorsorgetermine im Kalender, Erfolgskette im To-do."
   },
   {
     id: "kompass",
@@ -43021,7 +43165,7 @@ var PROTOCOLS = [
       "Vitamin B12",
       "hs-CRP"
     ],
-    tracking: "Schritte, Training, Ruhepuls, HRV, Schlaf und Gewicht erfasst LIFESPAN OS; ein- bis zweimal im Jahr Blutwerte, w\xF6chentlich wiegen."
+    tracking: "Schritte, Training, Ruhepuls, HRV, Schlaf und Gewicht erfasst Jumy\u014D Stark Prinzip; ein- bis zweimal im Jahr Blutwerte, w\xF6chentlich wiegen."
   },
   {
     id: "augen",
@@ -44203,7 +44347,7 @@ var Writer2 = class {
     if (this.y + h <= BOTTOM4) return;
     this.page = this.doc.addPage();
     this.page.rect(0, 0, A4_W, 28, { fill: NAVY3 });
-    this.page.text(M4, 18, "LIFESPAN OS", { size: 8, bold: true, color: WHITE2 });
+    this.page.text(M4, 18, "Jumy\u014D Stark Prinzip", { size: 8, bold: true, color: WHITE2 });
     this.page.text(A4_W - M4, 18, this.title, { size: 8, color: LIGHT, align: "right" });
     this.y = 48;
   }
@@ -44220,7 +44364,7 @@ function periodReviewToPdf(r2, opts) {
   const p = w.page;
   p.rect(0, 0, A4_W, 120, { fill: NAVY3 });
   p.rect(0, 116, A4_W, 4, { fill: ORANGE2 });
-  p.text(M4, 36, "LIFESPAN OS", { size: 9, bold: true, color: LIGHT });
+  p.text(M4, 36, "Jumy\u014D Stark Prinzip", { size: 9, bold: true, color: LIGHT });
   p.text(M4, 68, r2.range.title, { size: 26, bold: true, color: WHITE2 });
   p.text(
     M4,
@@ -44340,7 +44484,7 @@ function periodReviewToPdf(r2, opts) {
   return w.doc.toBytes(r2.range.title);
 }
 function periodReviewFileName(r2) {
-  return r2.range.kind === "year" ? `LIFESPAN OS Jahresr\xFCckblick ${r2.range.from.slice(0, 4)}` : `LIFESPAN OS Monatsr\xFCckblick ${r2.range.from.slice(0, 7)}`;
+  return r2.range.kind === "year" ? `Jumy\u014D Stark Prinzip Jahresr\xFCckblick ${r2.range.from.slice(0, 4)}` : `Jumy\u014D Stark Prinzip Monatsr\xFCckblick ${r2.range.from.slice(0, 7)}`;
 }
 
 // src/domain/duplicates.ts
@@ -44981,7 +45125,7 @@ __export(imageSearch_exports, {
 });
 var IMAGE_MAX_SIDE = 1024;
 var IMAGE_QUALITY = 0.85;
-var VISION_PRIVACY = "Das Foto wird an Google (Cloud Vision) gesendet und dort ausgewertet. Es geht nur dieses Foto hinaus \u2013 keine weiteren Daten aus LIFESPAN OS.";
+var VISION_PRIVACY = "Das Foto wird an Google (Cloud Vision) gesendet und dort ausgewertet. Es geht nur dieses Foto hinaus \u2013 keine weiteren Daten aus Jumy\u014D Stark Prinzip.";
 var VISION_COST = "Die ersten 1.000 Suchen im Monat sind bei Google kostenlos, danach kosten 1.000 Suchen 3,50 USD (Stand Preisseite 01.12.2026).";
 var VISION_URL = "https://vision.googleapis.com/v1/images:annotate";
 var str3 = (v) => typeof v === "string" ? v.trim() : "";
@@ -45218,7 +45362,7 @@ __export(geminiSearch_exports, {
 var GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
 var GEMINI_MODEL = "gemini-3.8-flash";
 var LENS_URL = "https://lens.google.com/";
-var GEMINI_PRIVACY = "Das Foto und eine feste Frage (\u201EWelche Trainingsmaschine ist das?\u201C) gehen an Google Gemini; Gemini sucht dazu selbst bei Google. Keine weiteren Daten aus LIFESPAN OS.";
+var GEMINI_PRIVACY = "Das Foto und eine feste Frage (\u201EWelche Trainingsmaschine ist das?\u201C) gehen an Google Gemini; Gemini sucht dazu selbst bei Google. Keine weiteren Daten aus Jumy\u014D Stark Prinzip.";
 var GEMINI_COST = "Gemini mit Google-Suche: laut Google-Preisseite 5.000 Suchanfragen im Monat kostenlos, danach 14 USD je 1.000; dazu geringe Kosten f\xFCr das Bild (Stand 01.12.2026).";
 var GEMINI_PROMPT = [
   "Identify the gym or fitness machine in this photo as precisely as possible (manufacturer, product line/series, exact model name, article number if visible or known).",
@@ -45406,14 +45550,14 @@ var SETUP_STEPS = [
   }
 ];
 var DEFAULT_SETUP_STATE = { dismissed: false, manual: [] };
-var IDS = new Set(SETUP_STEPS.map((s) => s.id));
+var IDS2 = new Set(SETUP_STEPS.map((s) => s.id));
 function parseSetupState(raw) {
   if (!raw) return { ...DEFAULT_SETUP_STATE, manual: [] };
   try {
     const d = JSON.parse(raw);
     if (typeof d !== "object" || d === null) return { ...DEFAULT_SETUP_STATE, manual: [] };
     const r2 = d;
-    const manual = Array.isArray(r2.manual) ? [...new Set(r2.manual.filter((m) => typeof m === "string" && IDS.has(m)))] : [];
+    const manual = Array.isArray(r2.manual) ? [...new Set(r2.manual.filter((m) => typeof m === "string" && IDS2.has(m)))] : [];
     return { dismissed: r2.dismissed === true, manual };
   } catch {
     return { ...DEFAULT_SETUP_STATE, manual: [] };
@@ -46110,7 +46254,7 @@ var Layout3 = class {
       this.y = M5;
     } else {
       this.page.rect(0, 0, A4_W, 28, { fill: NAVY4 });
-      this.page.text(M5, 18, "LIFESPAN OS", { size: 8, bold: true, color: WHITE3 });
+      this.page.text(M5, 18, "Jumy\u014D Stark Prinzip", { size: 8, bold: true, color: WHITE3 });
       this.page.text(A4_W - M5, 18, this.title, { size: 8, color: tint2(NAVY4, 0.7), align: "right" });
       this.y = 48;
     }
@@ -46142,7 +46286,7 @@ function header2(l, report, opts) {
   p.rect(0, 0, A4_W, 132, { fill: NAVY4 });
   const w = A4_W / Math.max(1, report.areas.length);
   report.areas.forEach((a2, i) => p.rect(i * w, 128, w, 4, { fill: areaColor(a2) }));
-  p.text(M5, 38, "LIFESPAN OS", { size: 9, bold: true, color: tint2(NAVY4, 0.6) });
+  p.text(M5, 38, "Jumy\u014D Stark Prinzip", { size: 9, bold: true, color: tint2(NAVY4, 0.6) });
   p.text(M5, 70, "Datenauszug", { size: 28, bold: true, color: WHITE3 });
   p.text(
     M5,
@@ -46383,7 +46527,7 @@ function footers2(doc, title) {
   const n3 = doc.pages.length;
   doc.pages.forEach((p, i) => {
     p.line(M5, A4_H - 36, A4_W - M5, A4_H - 36, LINE5, 0.5);
-    p.text(M5, A4_H - 24, `LIFESPAN OS \xB7 ${title} \xB7 nur eigene Eintr\xE4ge, keine Diagnose`, {
+    p.text(M5, A4_H - 24, `Jumy\u014D Stark Prinzip \xB7 ${title} \xB7 nur eigene Eintr\xE4ge, keine Diagnose`, {
       size: 7,
       color: SUBTLE2
     });
@@ -46401,7 +46545,7 @@ function reportToPdf(report, opts) {
   dailySection(l, report);
   changesSection(l, report);
   footers2(l.doc, title);
-  return l.doc.toBytes(`LIFESPAN OS \u2013 ${title}`);
+  return l.doc.toBytes(`Jumy\u014D Stark Prinzip \u2013 ${title}`);
 }
 var reportFileName = (r2) => `Datenauszug ${r2.from} bis ${r2.to}`;
 
@@ -46741,7 +46885,7 @@ var Layout4 = class {
   newPage() {
     this.page = this.doc.addPage();
     this.page.rect(0, 0, A4_W, 26, { fill: NAVY5 });
-    this.page.text(M6, 17, "LIFESPAN OS \xB7 Ern\xE4hrungstagebuch", {
+    this.page.text(M6, 17, "Jumy\u014D Stark Prinzip \xB7 Ern\xE4hrungstagebuch", {
       size: 8,
       bold: true,
       color: WHITE4
@@ -46778,7 +46922,7 @@ function cover(l, days3, opts) {
   const p = l.page;
   p.rect(0, 0, A4_W, 124, { fill: NAVY5 });
   p.rect(0, 120, A4_W, 4, { fill: ACCENT2 });
-  p.text(M6, 36, "LIFESPAN OS", { size: 9, bold: true, color: tint3(NAVY5, 0.6) });
+  p.text(M6, 36, "Jumy\u014D Stark Prinzip", { size: 9, bold: true, color: tint3(NAVY5, 0.6) });
   p.text(M6, 68, "Ern\xE4hrungstagebuch", { size: 26, bold: true, color: WHITE4 });
   const used = days3.filter((d) => d.hasEntries).length;
   const range = opts.from === opts.to ? formatDate(opts.from) : `${formatDate(opts.from)} \u2013 ${formatDate(opts.to)}`;
@@ -47315,7 +47459,7 @@ function nutritionExportDoc(days3, opts) {
     p.text(
       M6,
       A4_H - 22,
-      "LIFESPAN OS \xB7 Ern\xE4hrungstagebuch \xB7 Werte wie eingetragen, keine Bewertung",
+      "Jumy\u014D Stark Prinzip \xB7 Ern\xE4hrungstagebuch \xB7 Werte wie eingetragen, keine Bewertung",
       {
         size: 7.5,
         color: MUTED5
@@ -47358,8 +47502,8 @@ var APP_FAQ = [
     id: "was-ist-lifespan-os",
     area: "Erste Schritte",
     device: "beide",
-    question: "Was ist LIFESPAN OS?",
-    answer: "LIFESPAN OS sammelt Training, Ern\xE4hrung, Schlaf, Erholung, K\xF6rperwerte, Laborwerte und Gewohnheiten an einem Ort. Die Desktop-App am PC ist die Hauptdatenbank; die Handy-App erfasst unterwegs und schickt ihre Eintr\xE4ge mit \u201EAn den PC senden\u201C zur\xFCck. Alle Daten bleiben lokal bei dir.",
+    question: "Was ist Jumy\u014D Stark Prinzip?",
+    answer: "Jumy\u014D Stark Prinzip sammelt Training, Ern\xE4hrung, Schlaf, Erholung, K\xF6rperwerte, Laborwerte und Gewohnheiten an einem Ort. Die Desktop-App am PC ist die Hauptdatenbank; die Handy-App erfasst unterwegs und schickt ihre Eintr\xE4ge mit \u201EAn den PC senden\u201C zur\xFCck. Alle Daten bleiben lokal bei dir.",
     keywords: ["\xFCberblick", "funktion", "wozu", "was kann"]
   },
   {
@@ -47538,7 +47682,7 @@ var APP_FAQ = [
     area: "Handy & PC",
     device: "pc",
     question: "Wie aktualisiere ich die Desktop-App?",
-    answer: "Unter Settings \u2192 Updates siehst du die installierte Version; \u201EJetzt pr\xFCfen\u201C sucht nach einer neuen. Ist eine neuere bekannt, erscheint \u201EJetzt aktualisieren\u201C (auch im Hinweis oben in der App): Die App legt erst eine Sicherung an, l\xE4dt den Installer, pr\xFCft seine Signatur, installiert ihn und startet neu \u2013 deine Daten bleiben erhalten. W\xE4hrend einer laufenden Trainingseinheit installiert sie nicht. Alternativ das Installationspaket LIFESPAN-OS-Setup.exe von der Download-Seite ausf\xFChren.",
+    answer: "Unter Settings \u2192 Updates siehst du die installierte Version; \u201EJetzt pr\xFCfen\u201C sucht nach einer neuen. Ist eine neuere bekannt, erscheint \u201EJetzt aktualisieren\u201C (auch im Hinweis oben in der App): Die App legt erst eine Sicherung an, l\xE4dt den Installer, pr\xFCft seine Signatur, installiert ihn und startet neu \u2013 deine Daten bleiben erhalten. W\xE4hrend einer laufenden Trainingseinheit installiert sie nicht. Alternativ das Installationspaket JSP-OS-Setup.exe von der Download-Seite ausf\xFChren.",
     keywords: [
       "update",
       "aktualisieren",
@@ -47729,7 +47873,7 @@ var APP_FAQ = [
     area: "Training",
     device: "beide",
     question: "Was passiert mit geplanten Einheiten, wenn ich einen Restday oder Krankheit eintrage?",
-    answer: "Seit 1.0.340: Ziehst du die Kachel \u201ERestday\u201C im Pl\xE4ne-Kalender auf einen Tag mit geplanten Einheiten oder tippst du unter Training \u2192 Einheiten auf \u201ERestday\u201C bzw. \u201EKrankheit\u201C, fragt LIFESPAN OS \u201EGeplante Einheiten um einen Tag verschieben?\u201C. Mit \u201EVerschieben\u201C r\xFCcken die offenen Einheiten dieses Tages und alle folgenden geplanten Termine um einen Tag \u2013 auch geplante Restdays (ab dem Folgetag) und die Morgenroutine; die Uhrzeit bleibt, schon erfasste Einheiten bleiben stehen. W\xF6chentlich wiederkehrende Termine r\xFCcken nur an diesem Tag. Danach macht \u201ER\xFCckg\xE4ngig\u201C das Verschieben wieder r\xFCckg\xE4ngig. Am Handy gleich.",
+    answer: "Seit 1.0.340: Ziehst du die Kachel \u201ERestday\u201C im Pl\xE4ne-Kalender auf einen Tag mit geplanten Einheiten oder tippst du unter Training \u2192 Einheiten auf \u201ERestday\u201C bzw. \u201EKrankheit\u201C, fragt Jumy\u014D Stark Prinzip \u201EGeplante Einheiten um einen Tag verschieben?\u201C. Mit \u201EVerschieben\u201C r\xFCcken die offenen Einheiten dieses Tages und alle folgenden geplanten Termine um einen Tag \u2013 auch geplante Restdays (ab dem Folgetag) und die Morgenroutine; die Uhrzeit bleibt, schon erfasste Einheiten bleiben stehen. W\xF6chentlich wiederkehrende Termine r\xFCcken nur an diesem Tag. Danach macht \u201ER\xFCckg\xE4ngig\u201C das Verschieben wieder r\xFCckg\xE4ngig. Am Handy gleich.",
     keywords: [
       "restday",
       "krankheit",
@@ -47745,7 +47889,7 @@ var APP_FAQ = [
     area: "Health",
     device: "beide",
     question: "Welche Pflanzen erkennt das Mikrobiom \u2013 und was z\xE4hlt nicht?",
-    answer: "Seit 1.0.337 kennt LIFESPAN OS 426 Pflanzen in sechs Gruppen: 104 Gem\xFCse, 101 Obst, 23 H\xFClsenfr\xFCchte, 23 Vollkorn und Getreide, 27 N\xFCsse und Samen sowie 148 Kr\xE4uter, Gew\xFCrze, Kaffee und Tee \u2013 mit gut 2.000 Suchbegriffen auf Deutsch (auch \xF6sterreichisch: Paradeiser, Marille, Fisolen, Karfiol) und Englisch (tomato, chickpea, kale). Erkannt wird \xFCber den Namen und die Zeile \u201EZutaten:\u201C in den Notizen eines Lebensmittels. Feste Mischungen und Gerichte z\xE4hlen ihre Bestandteile (Suppengr\xFCn, Ratatouille, Hummus, Curry, Garam Masala, Kr\xE4uter der Provence); Sammelbegriffe wie Pilze, Beeren, N\xFCsse oder Bohnen z\xE4hlen nur, wenn im selben Lebensmittel nichts Genaueres steht. Bei Gew\xFCrzen mit Zutatenzeile (Gew\xFCrze, Gew\xFCrzmischungen, Salz, Pfeffer, Curry, BBQ-Rubs, Back- und Getr\xE4nkegew\xFCrze, Tee \u2013 seit 1.0.338) z\xE4hlt die Zeile, aus dem Namen nur Gew\xFCrze und Kr\xE4uter \u2013 der Name nennt oft das Gericht (\u201EKartoffel\u201C, \u201EPommes Frites\u201C, \u201EAvocado Classic\u201C); \u201EPaprika\u201C in einem Gew\xFCrz z\xE4hlt als Paprikapulver. Nicht als Pflanze z\xE4hlen: Saft, Nektar, Sirup, \xD6l, Essig, Wein, Zucker, St\xE4rke, Extrakt und Aroma, Angaben wie \u201EErdbeergeschmack\u201C oder \u201Eohne N\xFCsse\u201C sowie die Sorte von Sportnahrung (Whey \u201EErdbeere\u201C, Riegel \u201ECookie Dough\u201C); bei Schokolade der bekannten Marken z\xE4hlen nur Kakao und N\xFCsse, nicht die Sorte. S\xE4fte liefern trotzdem Polyphenole. Au\xDFerdem gilt \u201ESchwein \u2026\u201C nicht mehr als Alkohol und Rucola, Wiener Schnitzel oder \u201Echocolate\u201C nicht mehr als hochverarbeitet.",
+    answer: "Seit 1.0.337 kennt Jumy\u014D Stark Prinzip 426 Pflanzen in sechs Gruppen: 104 Gem\xFCse, 101 Obst, 23 H\xFClsenfr\xFCchte, 23 Vollkorn und Getreide, 27 N\xFCsse und Samen sowie 148 Kr\xE4uter, Gew\xFCrze, Kaffee und Tee \u2013 mit gut 2.000 Suchbegriffen auf Deutsch (auch \xF6sterreichisch: Paradeiser, Marille, Fisolen, Karfiol) und Englisch (tomato, chickpea, kale). Erkannt wird \xFCber den Namen und die Zeile \u201EZutaten:\u201C in den Notizen eines Lebensmittels. Feste Mischungen und Gerichte z\xE4hlen ihre Bestandteile (Suppengr\xFCn, Ratatouille, Hummus, Curry, Garam Masala, Kr\xE4uter der Provence); Sammelbegriffe wie Pilze, Beeren, N\xFCsse oder Bohnen z\xE4hlen nur, wenn im selben Lebensmittel nichts Genaueres steht. Bei Gew\xFCrzen mit Zutatenzeile (Gew\xFCrze, Gew\xFCrzmischungen, Salz, Pfeffer, Curry, BBQ-Rubs, Back- und Getr\xE4nkegew\xFCrze, Tee \u2013 seit 1.0.338) z\xE4hlt die Zeile, aus dem Namen nur Gew\xFCrze und Kr\xE4uter \u2013 der Name nennt oft das Gericht (\u201EKartoffel\u201C, \u201EPommes Frites\u201C, \u201EAvocado Classic\u201C); \u201EPaprika\u201C in einem Gew\xFCrz z\xE4hlt als Paprikapulver. Nicht als Pflanze z\xE4hlen: Saft, Nektar, Sirup, \xD6l, Essig, Wein, Zucker, St\xE4rke, Extrakt und Aroma, Angaben wie \u201EErdbeergeschmack\u201C oder \u201Eohne N\xFCsse\u201C sowie die Sorte von Sportnahrung (Whey \u201EErdbeere\u201C, Riegel \u201ECookie Dough\u201C); bei Schokolade der bekannten Marken z\xE4hlen nur Kakao und N\xFCsse, nicht die Sorte. S\xE4fte liefern trotzdem Polyphenole. Au\xDFerdem gilt \u201ESchwein \u2026\u201C nicht mehr als Alkohol und Rucola, Wiener Schnitzel oder \u201Echocolate\u201C nicht mehr als hochverarbeitet.",
     keywords: [
       "pflanzenliste",
       "pflanzen",
@@ -48668,7 +48812,7 @@ var APP_FAQ = [
     area: "Training",
     device: "beide",
     question: "Wie trage ich T\xE4tigkeiten wie Staubsaugen oder Wandern ein?",
-    answer: "Unter Training \u2192 Cardio & NEAT \u2192 NEAT oben in \u201ET\xE4tigkeit\u201C eintippen \u2013 77 Vorschl\xE4ge mit MET-Wert, auch \xFCber Synonyme und Englisch (z. B. \u201Evacuuming\u201C \u2192 Staubsaugen); ohne Treffer gilt MET 3,0 als Sch\xE4tzung. Minuten eintragen und \u201ET\xE4tigkeit hinzuf\xFCgen\u201C. Ist die Bewegung schon in deinen Schritten enthalten (z. B. Wandern), lass das H\xE4kchen \u201Eschon in den Schritten enthalten\u201C gesetzt: Dann z\xE4hlt beim Verbrauch nur, was \xFCber Gehen hinausgeht. Angelegte T\xE4tigkeiten stehen zugeklappt darunter und lassen sich aufklappen und \xE4ndern. Seit 1.0.337 legst du mit \u201Evon\u201C und \u201Ebis\u201C auch den Zeitraum fest: Die Minuten rechnet LIFESPAN aus (oder aus \u201Evon\u201C und Minuten das \u201Ebis\u201C, auch \xFCber Mitternacht). T\xE4tigkeiten mit Zeitraum stehen in Overview \u2192 Tag im \xDCberblick und als Balken in Nutrition \u2192 Tagebuch \u2192 Mahlzeiten; ohne Zeitraum bleibt alles wie bisher. Am Handy braucht der Zeitraum Daten von einem PC ab 1.0.337 \u2013 bis dahin sind die beiden Felder ausgegraut.",
+    answer: "Unter Training \u2192 Cardio & NEAT \u2192 NEAT oben in \u201ET\xE4tigkeit\u201C eintippen \u2013 77 Vorschl\xE4ge mit MET-Wert, auch \xFCber Synonyme und Englisch (z. B. \u201Evacuuming\u201C \u2192 Staubsaugen); ohne Treffer gilt MET 3,0 als Sch\xE4tzung. Minuten eintragen und \u201ET\xE4tigkeit hinzuf\xFCgen\u201C. Ist die Bewegung schon in deinen Schritten enthalten (z. B. Wandern), lass das H\xE4kchen \u201Eschon in den Schritten enthalten\u201C gesetzt: Dann z\xE4hlt beim Verbrauch nur, was \xFCber Gehen hinausgeht. Angelegte T\xE4tigkeiten stehen zugeklappt darunter und lassen sich aufklappen und \xE4ndern. Seit 1.0.337 legst du mit \u201Evon\u201C und \u201Ebis\u201C auch den Zeitraum fest: Die Minuten rechnet JSP OS aus (oder aus \u201Evon\u201C und Minuten das \u201Ebis\u201C, auch \xFCber Mitternacht). T\xE4tigkeiten mit Zeitraum stehen in Overview \u2192 Tag im \xDCberblick und als Balken in Nutrition \u2192 Tagebuch \u2192 Mahlzeiten; ohne Zeitraum bleibt alles wie bisher. Am Handy braucht der Zeitraum Daten von einem PC ab 1.0.337 \u2013 bis dahin sind die beiden Felder ausgegraut.",
     keywords: [
       "t\xE4tigkeit",
       "staubsaugen",
@@ -49101,7 +49245,7 @@ var APP_FAQ = [
     area: "Probleme l\xF6sen",
     device: "pc",
     question: "Die App startet nicht oder bleibt wei\xDF \u2013 was tun?",
-    answer: "PC neu starten und die App erneut \xF6ffnen. Hilft das nicht, die aktuelle Version von LIFESPAN-OS-Setup.exe erneut installieren \u2013 deine Daten bleiben erhalten. Unter Settings \u2192 Systemstatus siehst du, ob die Datenbank in Ordnung ist.",
+    answer: "PC neu starten und die App erneut \xF6ffnen. Hilft das nicht, die aktuelle Version von JSP-OS-Setup.exe erneut installieren \u2013 deine Daten bleiben erhalten. Unter Settings \u2192 Systemstatus siehst du, ob die Datenbank in Ordnung ist.",
     keywords: ["startet nicht", "wei\xDF", "h\xE4ngt", "absturz", "l\xE4dt nicht"]
   },
   {
@@ -65391,7 +65535,7 @@ async function parseWhoop(files) {
       }
     }
   }
-  const notes = ["HRV von WHOOP ist RMSSD in ms (wie in LIFESPAN OS)."];
+  const notes = ["HRV von WHOOP ist RMSSD in ms (wie in Jumy\u014D Stark Prinzip)."];
   if (naps > 0) notes.push(`${naps} Nickerchen nicht als Nacht \xFCbernommen.`);
   return { vendor: "whoop", days: c.days(), files: used, notes };
 }
@@ -67476,7 +67620,7 @@ __export(geminiMeal_exports, {
   matchGuess: () => matchGuess,
   parseGeminiMeal: () => parseGeminiMeal
 });
-var MEAL_PRIVACY = "Das Foto deiner Mahlzeit und eine feste Frage (\u201EWas liegt auf dem Teller, wie viel?\u201C) gehen an Google Gemini. Keine weiteren Daten aus LIFESPAN OS.";
+var MEAL_PRIVACY = "Das Foto deiner Mahlzeit und eine feste Frage (\u201EWas liegt auf dem Teller, wie viel?\u201C) gehen an Google Gemini. Keine weiteren Daten aus Jumy\u014D Stark Prinzip.";
 var MEAL_PROMPT = [
   "You are a nutrition assistant. Identify every food and drink visible in this photo of a meal and estimate the eaten amount.",
   "Answer ONLY with one JSON object, no other text:",
@@ -71948,7 +72092,7 @@ function matchPlants(text3) {
   dropGenerics(found);
   return [...found.values()];
 }
-var INGREDIENTS_HELP = "So legst du die Zutaten an: eine eigene Zeile, die mit \u201EZutaten:\u201C beginnt. Die Zutaten durch Komma trennen und die Liste mit einem Punkt abschlie\xDFen. Prozente und Klammern sind erlaubt, z. B. \u201EZutaten: 93 % Wei\xDFkraut, 3 % Gurken, Gew\xFCrze (Senfsaat, Dill), Salz.\u201C Die ganze Liste steht in einer Zeile \u2013 ein Zeilenumbruch oder ein Punkt mit Leerzeichen beendet sie. G\xE4ngige Abk\xFCrzungen (\u201Eu.\u201C, \u201Eca.\u201C, \u201Ebzw.\u201C, \u201Ez. B.\u201C) beenden sie nicht; andere Abk\xFCrzungen mit Punkt besser ausschreiben. Alles andere (z. B. \u201EAbtropfgewicht 345 g\u201C) in eine neue Zeile. Aus der Liste erkennt LIFESPAN die Pflanzen f\xFCrs Mikrobiom (Health \u2192 Mikrobiom); bei Gew\xFCrzen z\xE4hlt nur die Liste.";
+var INGREDIENTS_HELP = "So legst du die Zutaten an: eine eigene Zeile, die mit \u201EZutaten:\u201C beginnt. Die Zutaten durch Komma trennen und die Liste mit einem Punkt abschlie\xDFen. Prozente und Klammern sind erlaubt, z. B. \u201EZutaten: 93 % Wei\xDFkraut, 3 % Gurken, Gew\xFCrze (Senfsaat, Dill), Salz.\u201C Die ganze Liste steht in einer Zeile \u2013 ein Zeilenumbruch oder ein Punkt mit Leerzeichen beendet sie. G\xE4ngige Abk\xFCrzungen (\u201Eu.\u201C, \u201Eca.\u201C, \u201Ebzw.\u201C, \u201Ez. B.\u201C) beenden sie nicht; andere Abk\xFCrzungen mit Punkt besser ausschreiben. Alles andere (z. B. \u201EAbtropfgewicht 345 g\u201C) in eine neue Zeile. Aus der Liste erkennt JSP OS die Pflanzen f\xFCrs Mikrobiom (Health \u2192 Mikrobiom); bei Gew\xFCrzen z\xE4hlt nur die Liste.";
 function ingredientsOf(notes) {
   const text3 = notes ?? "";
   const re = /zutaten[^:\n]{0,80}:\s*([^\n]+)/gi;
@@ -74331,6 +74475,7 @@ export {
   biomechanicsUrl,
   blsMatch_exports as blsMatch,
   blsMicro_exports as blsMicro,
+  bodyMapMode_exports as bodyMapMode,
   bookOf,
   browserInflateRaw,
   buildBiomechanicsIndex,

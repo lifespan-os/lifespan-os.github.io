@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Health am Handy (1.10.0; ab 1.14.0 mit Parametern und Import), reine Logik.
+// Jumyō Stark Prinzip Mobil – Health am Handy (1.10.0; ab 1.14.0 mit Parametern und Import), reine Logik.
 //
 // Daten vom PC: `lab_analyte`, `lab_draw`, `lab_result` und `lifetime_record` aus der Exportdatei
 // (catalog.pc). Am Handy angelegte oder geänderte Einträge liegen in `local` (id → { row, sent }),

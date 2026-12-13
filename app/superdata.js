@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Superhuman am Handy (1.11.0, Protokoll/Substanzen ab 1.13.0), reine Logik.
+// Jumyō Stark Prinzip Mobil – Superhuman am Handy (1.11.0, Protokoll/Substanzen ab 1.13.0), reine Logik.
 //
 // Daten vom PC: `hrt_entry`, `hrt_product`, `protocol_substance`, `protocol_entry` und die
 // Einstellung `ui.hrt_checklist` aus der

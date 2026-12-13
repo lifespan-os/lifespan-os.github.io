@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Zeilen wischen (1.94.0, zuerst in „Offene Daten“):
+// Jumyō Stark Prinzip Mobil – Zeilen wischen (1.94.0, zuerst in „Offene Daten“):
 // Nach links wischen führt die Aktion der Zeile aus (`data-swipe-left` + `data-swipe-arg`, z. B.
 // Verwerfen); dabei erscheint rot die Beschriftung (`data-swipe-label`). Nach rechts wischen meldet
 // die Rubrik (`data-swipe-area` am umgebenden Element) – dort folgt eine Rückfrage. Die Zeile folgt

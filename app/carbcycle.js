@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Carb-Cycling (1.119.0, wie PC 1.0.195 / Verbesserung 27): an Trainingstagen
+// Jumyō Stark Prinzip Mobil – Carb-Cycling (1.119.0, wie PC 1.0.195 / Verbesserung 27): an Trainingstagen
 // mehr, an Ruhetagen weniger Kohlenhydrate, Fett gleicht die Energie aus. Einstellung
 // `ui.carb_cycling` kommt vom PC (Settings → Ziele, Standard aus); Rechnung in pcdomain.js.
 import * as D from "./pcdomain.js";

@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Tagebuch → Mahlzeiten: unterste Zeile „Koffein“ (1.100.0, wie PC 1.0.175).
+// Jumyō Stark Prinzip Mobil – Tagebuch → Mahlzeiten: unterste Zeile „Koffein“ (1.100.0, wie PC 1.0.175).
 // Zeigt die Koffein-Portionen des Tages (am Handy, Koffein-Widget, PC-Schnellerfassung) und lässt
 // sie hinzufügen, ändern und entfernen. Koffein aus Supplementen, Mahlzeiten oder Fasttracking
 // steht nur zur Info da (wird dort bearbeitet). Logik: caffeinedata.js; Rechnung: pcdomain.js.

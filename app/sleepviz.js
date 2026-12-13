@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Sleep: grafische Karten der gemessenen Nächte (1.180.0, wie
+// Jumyō Stark Prinzip Mobil – Sleep: grafische Karten der gemessenen Nächte (1.180.0, wie
 // SleepVisualCards.tsx am PC 1.0.245): Schlafverlauf, Nightly Recharge, Anteile der Phasen,
 // Schlafphasen je Nacht, Schlaffenster, Schlafdauer und HRV, Koffein und Schlafdauer, niedrigste
 // Herzfrequenz und HRV. Rechnungen aus pcdomain.js (= src/domain/sleepVisual.ts). Jede Karte hat
@@ -142,7 +142,7 @@ function rechargeCard(range) {
     ${chart}
     ${info(
       "Oben die Werte der letzten Nacht aus Nightly Recharge der Polar-Uhr: ANS Charge, mittlere HRV, mittlerer Puls und Atemfrequenz in den ersten Stunden des Schlafs. Darunter die ANS Charge je Nacht als Balken um die Nulllinie.",
-      "ANS Charge ist ein Wert von Polar (−10 bis +10), der Puls, HRV und Atmung der Nacht mit deinem eigenen üblichen Bereich vergleicht: über 0 = über deinem Üblichen, unter 0 = darunter. Die Einstufung „Nightly Recharge“ stammt ebenfalls von Polar, LIFESPAN OS bewertet nicht selbst.",
+      "ANS Charge ist ein Wert von Polar (−10 bis +10), der Puls, HRV und Atmung der Nacht mit deinem eigenen üblichen Bereich vergleicht: über 0 = über deinem Üblichen, unter 0 = darunter. Die Einstufung „Nightly Recharge“ stammt ebenfalls von Polar, Jumyō Stark Prinzip bewertet nicht selbst.",
       "Die Werte kommen per Polar-Abgleich am PC (Import/Export → Polar) und mit der Exportdatei aufs Handy.",
     )}`,
   );

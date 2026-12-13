@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Settings wie am PC (1.48.0). Bearbeitbar am Handy (Entscheidung des Nutzers vom
+// Jumyō Stark Prinzip Mobil – Settings wie am PC (1.48.0). Bearbeitbar am Handy (Entscheidung des Nutzers vom
 // 17.11.2026):
 // - mit dem PC abgeglichen (pcsettings.js, geht mit „An den PC senden“ zurück): Profil, Mahlzeiten,
 //   Messmethoden, Tageswechsel, Seiten anpassen, Secret Protocols
@@ -987,7 +987,7 @@ export const settingsActions = {
     X.rerender();
   },
   "notify-test": async () => {
-    await X.notify("LIFESPAN OS", "So sehen die Erinnerungen aus.");
+    await X.notify("Jumyō Stark Prinzip", "So sehen die Erinnerungen aus.");
   },
   "quick-move": async (el) => {
     const [id, by] = el.dataset.arg.split("|");

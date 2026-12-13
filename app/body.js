@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Body & Longevity (1.3.0): letzte Werte je Bereich wie am PC
+// Jumyō Stark Prinzip Mobil – Body & Longevity (1.3.0): letzte Werte je Bereich wie am PC
 // (Verlauf → „… – letzte Werte“), Verlauf je Messgröße, Werte erfassen und an den PC senden.
 
 import { viewTrainingSection } from "./training.js";

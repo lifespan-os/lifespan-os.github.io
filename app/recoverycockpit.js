@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Recovery-Cockpit wie am PC (1.229.0, PC 1.0.251 `ui/pages/logs/RecoveryCockpit.tsx`).
+// Jumyō Stark Prinzip Mobil – Recovery-Cockpit wie am PC (1.229.0, PC 1.0.251 `ui/pages/logs/RecoveryCockpit.tsx`).
 //
 // Lücke aus dem Abgleich PC ↔ Handy vom 04.12.2026 („Handy ganz ohne PC“): Erholung heute, HRV, Ruhepuls, Schlaf
 // der letzten Nacht, Selbsteinschätzung, 14 Tage, diese Woche, Muskelerholung, nächste Einheit, Griffkraft,

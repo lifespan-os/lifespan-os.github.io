@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Nutrition → Planen wie am PC (`MealPlanTab.tsx`, 1.92.0, Paket E):
+// Jumyō Stark Prinzip Mobil – Nutrition → Planen wie am PC (`MealPlanTab.tsx`, 1.92.0, Paket E):
 // Wochenplan mit Blättern, Gerichte einplanen und entfernen, geplante Nährwerte je Tag, Woche auf
 // die nächste kopieren, Einkaufsliste (Zwischenablage, als To-dos). Rechnung aus pcdomain.js
 // (`mealPlan`); Planeinträge liegen in paritydata.js (Tabelle `meal_plan_entry`) und gehen mit

@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Angleichung an den PC (1.89.0, Paket A): Bausteine, die es am PC schon gibt.
+// Jumyō Stark Prinzip Mobil – Angleichung an den PC (1.89.0, Paket A): Bausteine, die es am PC schon gibt.
 // - Ultima-Edition-Verweis am Messwert (PC `MasterclassLink.tsx`, `domain/masterclassLinks.ts`)
 // - Superhuman → Wirkstoffspiegel: „Blutwerte und Hormongabe“ (PC `LabDoseContextCard.tsx`, `domain/labDoseContext.ts`)
 // - Superhuman → Zeitachse (PC `TimelineTab.tsx`, `domain/superhumanTimeline.ts`)

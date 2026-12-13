@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Training → Pläne (PlansTab.tsx): Liste, Plan- und Tageseditor (aus training.js, 1.75.0).
+// Jumyō Stark Prinzip Mobil – Training → Pläne (PlansTab.tsx): Liste, Plan- und Tageseditor (aus training.js, 1.75.0).
 import * as D from "./pcdomain.js";
 import * as TR from "./trainingdata.js";
 import { planGymSelectHtml } from "./gymsui.js";

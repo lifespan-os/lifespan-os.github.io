@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Training am Handy wie am PC (1.17.0), reine Logik.
+// Jumyō Stark Prinzip Mobil – Training am Handy wie am PC (1.17.0), reine Logik.
 //
 // Am Handy bearbeitbar wie im Bereich Training der Desktop-App: Alltagsbewegung (NEAT, wie
 // repo/neat.rs), Trainingspläne mit Tagen, Übungen, Sätzen und Terminen (repo/plan.rs), Übungen

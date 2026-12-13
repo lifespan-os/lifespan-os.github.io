@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – offene Punkte des Tages als orange Punkte (1.109.0, wie PC 1.0.183,
+// Jumyō Stark Prinzip Mobil – offene Punkte des Tages als orange Punkte (1.109.0, wie PC 1.0.183,
 // Wunsch 23.11.2026). Ein Bereich im Menü bzw. in der unteren Leiste bekommt einen Punkt, solange
 // heute dort noch etwas einzutragen oder zu erledigen ist; der Punkt führt direkt dorthin, der
 // passende Reiter (z. B. „Erfassen“) trägt ebenfalls einen Punkt. Regeln aus `pcdomain.js`

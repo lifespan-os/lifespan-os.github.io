@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – „Ganzes Konto an den PC“ (1.29.0). Reine Logik ohne Oberfläche.
+// Jumyō Stark Prinzip Mobil – „Ganzes Konto an den PC“ (1.29.0). Reine Logik ohne Oberfläche.
 //
 // Für ein Konto am Handy (Startpaket) entsteht eine vollständige Exportdatei im Format der Desktop-App
 // (performance-os-export): die Grunddaten des Startpakets, das Profil und alles, was am Handy erfasst
@@ -68,7 +68,7 @@ export function fullAccountDoc(startDoc, profile, parts, { now = new Date(), app
     schemaVersion: doc.schemaVersion,
     appVersion,
     exportedAt: now.toISOString(),
-    source: "LIFESPAN OS Mobil – ganzes Konto",
+    source: "Jumyō Stark Prinzip Mobil – ganzes Konto",
     tables: out,
   };
 }
@@ -113,9 +113,9 @@ function dropOrphans(tables) {
   }
 }
 
-/** Dateiname wie am PC, z. B. „LIFESPAN Konto Anna 2026-11-14 2310.json“. */
+/** Dateiname wie am PC, z. B. „JSP OS Konto Anna 2026-11-14 2310.json“. */
 export function accountFileName(name, now = new Date()) {
   const pad = (n) => String(n).padStart(2, "0");
   const safe = String(name ?? "Konto").replace(/[^\p{L}\p{N} ._-]/gu, "").trim().slice(0, 40) || "Konto";
-  return `LIFESPAN Konto ${safe} ${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}${pad(now.getMinutes())}.json`;
+  return `JSP OS Konto ${safe} ${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}${pad(now.getMinutes())}.json`;
 }

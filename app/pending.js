@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Offene Daten (1.18.0): alles, was am Handy erfasst oder geändert und noch
+// Jumyō Stark Prinzip Mobil – Offene Daten (1.18.0): alles, was am Handy erfasst oder geändert und noch
 // nicht an den PC gesendet ist, ansehen, im passenden Bereich bearbeiten oder verwerfen.
 //
 // Reine Logik ohne Oberfläche. Grundlage sind die Ablagen der einzelnen Bereiche, so wie sie auch in

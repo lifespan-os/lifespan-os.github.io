@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Menü wie in der Desktop-App (1.4.0): gleiche Bereiche in gleicher
+// Jumyō Stark Prinzip Mobil – Menü wie in der Desktop-App (1.4.0): gleiche Bereiche in gleicher
 // Reihenfolge, am Handy als Menü, das von links hereinkommt. Bereiche ohne Handy-Funktion zeigen
 // einen Hinweis („nur am PC“).
 
@@ -98,7 +98,7 @@ export function drawerHtml({ view, arg, open, esc, back = null, marks = null, mo
   const mk = (id) => marks?.get(id) ?? null;
   return `<div class="drawer-backdrop ${open ? "open" : ""}" data-act="menu-close"></div>
   <nav class="drawer ${open ? "open" : ""}" aria-label="Hauptmenü" ${open ? "" : 'aria-hidden="true" inert'}>
-    <div class="drawer__brand"><img src="icons/icon-192.png" alt=""><div><b>LIFESPAN OS</b><small>Alle Bereiche</small></div>
+    <div class="drawer__brand"><img src="icons/icon-192.png" alt=""><div><b>Jumyō Stark Prinzip</b><small>Alle Bereiche</small></div>
       <button class="drawer__transfer ${current === "transfer" ? "active" : ""}" data-act="menu-go" data-arg="transfer" ${current === "transfer" ? 'aria-current="page"' : ""}>${icon("transfer")}<span>Import/Export</span></button>
       <button class="drawer__close" data-act="menu-close" aria-label="Menü schließen">${svg('<path d="M6 6l12 12"/><path d="M18 6L6 18"/>')}</button></div>
     <button class="drawer__search" data-act="gs-open">${icon("search")}<span>Suchen …</span></button>

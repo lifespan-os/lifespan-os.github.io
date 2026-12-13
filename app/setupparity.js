@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Einrichtung für Konten am Handy (1.93.0, wie der Einrichtungs-Assistent am PC,
+// Jumyō Stark Prinzip Mobil – Einrichtung für Konten am Handy (1.93.0, wie der Einrichtungs-Assistent am PC,
 // `SetupCard.tsx` / `domain/onboarding.ts`): erste Schritte mit Fortschritt in der Overview, nur für
 // Konten ohne PC (Startpaket). Erledigt ist ein Schritt, wenn die App ihn erkennt oder er von Hand
 // abgehakt wurde. Stand je Konto in den Geräte-Einstellungen (`S.prefs.setup`).
@@ -12,7 +12,7 @@ export const PHONE_SETUP_STEPS = [
   { id: "goals", title: "Tagesziele festlegen", text: "Kalorien, Makros, Schlaf und Schritte als eigene Ziele (optional).", go: ["goals"], label: "Zu den Tageszielen", auto: true },
   { id: "workout", title: "Erste Trainingseinheit erfassen", text: "Unter Training eine Einheit starten, Maschinen oder Übungen wählen, Sätze eintragen.", go: ["training"], label: "Zum Training", auto: true },
   { id: "meal", title: "Erste Mahlzeit eintragen", text: "Unter Nutrition Lebensmittel suchen oder scannen und Mengen eintragen.", go: ["food"], label: "Zur Ernährung", auto: true },
-  { id: "home", title: "Zum Home-Bildschirm hinzufügen", text: "Im Browser „Teilen“ bzw. Menü → „Zum Home-Bildschirm“: Dann startet LIFESPAN OS wie eine App und funktioniert auch ohne Netz.", go: ["help"], label: "Hilfe öffnen", auto: true },
+  { id: "home", title: "Zum Home-Bildschirm hinzufügen", text: "Im Browser „Teilen“ bzw. Menü → „Zum Home-Bildschirm“: Dann startet Jumyō Stark Prinzip wie eine App und funktioniert auch ohne Netz.", go: ["help"], label: "Hilfe öffnen", auto: true },
   { id: "backup", title: "Konto sichern", text: "Unter Import/Export „Ganzes Konto an den PC“ eine Kontodatei erstellen und sicher ablegen – deine Daten liegen nur auf diesem Handy.", go: ["transfer"], label: "Zu Import/Export", auto: false },
 ];
 

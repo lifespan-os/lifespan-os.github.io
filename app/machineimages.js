@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Maschinenbilder (1.67.0; seit 1.68.0 ein Gesamtpaket „Maschinenbilder“ in Teilen mit allen
+// Jumyō Stark Prinzip Mobil – Maschinenbilder (1.67.0; seit 1.68.0 ein Gesamtpaket „Maschinenbilder“ in Teilen mit allen
 // Bildern jeder Maschine): von der Website (app/bilder/, erzeugt am PC mit scripts/tools/handy/bilderpakete-erzeugen.cmd)
 // oder als Datei. Je Maschine alle Bilder in der Reihenfolge des PCs (eigenes Foto zuerst), lange Seite 800 px, JPEG.
 // Die Bilder liegen in einer eigenen IndexedDB („lifespan-bilder“) – getrennt von den Daten der Konten, gelten für
@@ -31,7 +31,7 @@ export function parsePackage(text) {
   } catch {
     throw new Error("Die Datei ist kein Bilderpaket (kein gültiges JSON).");
   }
-  if (!d || d.format !== PACKAGE_FORMAT) throw new Error("Die Datei ist kein Bilderpaket von LIFESPAN OS.");
+  if (!d || d.format !== PACKAGE_FORMAT) throw new Error("Die Datei ist kein Bilderpaket von Jumyō Stark Prinzip.");
   const p = d.package ?? {};
   if (!p.key || !p.version) throw new Error("Im Bilderpaket fehlen Name oder Stand.");
   const images = (Array.isArray(d.images) ? d.images : [])

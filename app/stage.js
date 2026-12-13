@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Training → Stage (1.230.0, wie PC 1.0.299; Wunsch des Nutzers 04.12.2026):
+// Jumyō Stark Prinzip Mobil – Training → Stage (1.230.0, wie PC 1.0.299; Wunsch des Nutzers 04.12.2026):
 // Posing-Leitfaden unter der Posen-Bibliothek (PosingGuide.tsx) und Reiter „Peak Week“ (PeakWeekTab.tsx).
 // Inhalte und Rechenregeln aus pcdomain.js (`D.stageGuide` = src/domain/stageGuide.ts,
 // `D.peakWeek` = src/domain/peakWeek.ts) – PC und Handy rechnen gleich.

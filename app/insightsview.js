@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Insights wie am PC (1.8.0): Wochenrückblick mit Wochenwahl, Beobachtungen,
+// Jumyō Stark Prinzip Mobil – Insights wie am PC (1.8.0): Wochenrückblick mit Wochenwahl, Beobachtungen,
 // Wochenanalyse und Datenprüfung, Bereiche der Woche, Lebensstil-Notizen, mögliche
 // Zusammenhänge (12 Wochen) und „Welche Daten die Auswertung verbessern“ – wie InsightsPage.tsx,
 // in der Anordnung vom PC (Settings `ui.insights_layout`). Nur Ansicht; gerechnet mit den

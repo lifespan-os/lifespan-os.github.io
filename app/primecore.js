@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Kernwerte-Raster in Prime (1.260.0, wie PrimeCoreGrid.tsx am PC 1.0.323, Entwurf C):
+// Jumyō Stark Prinzip Mobil – Kernwerte-Raster in Prime (1.260.0, wie PrimeCoreGrid.tsx am PC 1.0.323, Entwurf C):
 // zehn Kacheln oben auf Prime „Heute“, grün = vorhanden, orange = fehlt heute. Gewicht, Blutdruck und Erholung
 // direkt in der Kachel eintragen (Antippen klappt die Eingabe darunter auf), die übrigen öffnen ihre Seite.
 // Regeln in `src/domain/coreValues.ts` (über pcdomain.js).

@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Training → Datenbank (Übungsdatenbank ExercisesTab.tsx, Maschinendatenbank
+// Jumyō Stark Prinzip Mobil – Training → Datenbank (Übungsdatenbank ExercisesTab.tsx, Maschinendatenbank
 // MachinesCard.tsx, Sportarten-Datenbank SportsCard.tsx) und Check-Ins (CheckinsTab.tsx) wie am
 // PC (1.17.0). Übungen, Sportarten und Check-In-Fotos lassen sich am Handy anlegen, ändern und
 // löschen (trainingdata.js); Maschinen-Import und Master-Editor gibt es nur am PC (Dateien dort).

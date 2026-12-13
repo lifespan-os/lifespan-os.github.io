@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Overview wie am PC (1.6.0): dieselben Karten mit denselben Werten und
+// Jumyō Stark Prinzip Mobil – Overview wie am PC (1.6.0): dieselben Karten mit denselben Werten und
 // Grafiken (LiveOverview.tsx, DashboardWidgets.tsx, Widgets.tsx) in der Anordnung, die am PC
 // unter „Übersicht anpassen“ gewählt ist (Settings `ui.overview_layout`). Daten: pcoverview.js
 // (wie der Rust-Kern), Rechnung: pcdomain.js (= src/domain der Desktop-App).
@@ -229,8 +229,8 @@ const FLAME =
 function logoProgress(share, label) {
   const pct = Math.round(Math.max(0, Math.min(1, share)) * 100);
   return `<span class="logo-progress" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${esc(label)}" title="${esc(label)}">
-    <span class="logo-progress__base" aria-hidden="true">LIFESPAN OS</span>
-    <span class="logo-progress__fill" aria-hidden="true" style="clip-path:inset(0 ${100 - pct}% 0 0)">LIFESPAN OS</span></span>`;
+    <span class="logo-progress__base" aria-hidden="true">Jumyō Stark Prinzip</span>
+    <span class="logo-progress__fill" aria-hidden="true" style="clip-path:inset(0 ${100 - pct}% 0 0)">Jumyō Stark Prinzip</span></span>`;
 }
 
 const LEVEL = (l) => D.dashboard.LEVEL_LABELS[l] ?? "";
@@ -700,8 +700,9 @@ function bodyMapCard(w, today) {
   const mode = storedMode(w.mapSettings.mode);
   const targets = w.mapSettings.targets;
   const data = D.muscleMapForRange(w.log, w.exercises, w.machines, from, to, w.focus);
-  // Cardio als Satz-Äquivalente (1.85.0, wie PC 1.0.172)
-  const cardio = CM.withCardio(w.db, w.log, data.sets, (s) => s.date >= from && s.date <= to, today);
+  const mobilityData = D.muscleMapForRange(w.log, w.exercises, w.machines, from, to, w.focus, "mobility");
+  // Ansicht (1.303.0, wie PC 1.0.363): Kraft | Cardio | Mobility | Kraft + Cardio | Gesamt; Cardio schraffiert
+  const cardio = CM.withCardio(w.db, w.log, data.sets, (s) => s.date >= from && s.date <= to, today, mobilityData.sets);
   const values = cardio.values;
   const levels = D.muscleLevels(values, mode, targets);
   const describe = (m) => {
@@ -734,18 +735,16 @@ function bodyMapCard(w, today) {
       Object.entries(D.SCALE_MODE_LABELS),
       mode,
       "ov-body-mode",
-    )}${cardio.settings ? CM.cardioSwitchHtml(cardio.settings.show, "ov-body-cardio") : ""}${
+    )}${CM.bodyMapModeSelectHtml(cardio.mode)}${
       mode === "individual" ? `<button class="linkbtn small" data-act="ov-targets-toggle">${S.ovTargetsEdit ? "Zielwerte schließen" : "Zielwerte bearbeiten"}</button>` : ""
     }</div>
-    ${data.totalSets === 0 && !cardio.on ? `<p class="muted small">Im Zeitraum keine Arbeitssätze von Kraftübungen.</p>` : ""}
+    ${!cardio.map.hasData ? `<p class="muted small">Im Zeitraum: ${esc(D.bodyMapMode.emptyText(cardio.mode))}</p>` : ""}
     ${heatmapHtml({ levels, describe, sex, active, act: "ov-muscle", legend, cardioShare: cardio.share })}
-    ${cardio.settings?.show ? CM.cardioSummaryHtml(cardio.load, cardio.settings) : ""}
+    ${cardio.on ? CM.cardioSummaryHtml(cardio.load, cardio.settings) : ""}
     ${mode === "individual" && S.ovTargetsEdit ? targetsEditorHtml(targets, values) : ""}
     ${note(
       esc(
-        `Arbeitssätze von Kraftübungen (Montag–Sonntag)${
-          cardio.settings?.show ? ", dazu Cardio als Satz-Äquivalente (Minuten × Intensität, schraffiert; Einstellungen am PC unter Settings → Cardio in der Körperkarte)" : ""
-        }. Mit Muskelfokus (bei Maschine bzw. Übung in Prozent eingetragen) zählt jeder Muskelteil mit seinem Anteil; sonst Hauptmuskel = erste Muskelgruppe der Übung (bzw. der Maschine), weitere Muskelgruppen zählen als halber Satz.${
+        `${D.bodyMapMode.modeNote(cardio.mode)} Zeitraum Montag–Sonntag; Cardio-Einstellungen am PC unter Settings → Cardio in der Körperkarte. Mit Muskelfokus (bei Maschine bzw. Übung in Prozent eingetragen) zählt jeder Muskelteil mit seinem Anteil; sonst Hauptmuskel = erste Muskelgruppe der Übung (bzw. der Maschine), weitere Muskelgruppen zählen als halber Satz.${
           mode === "standard" ? " Standard: eine Skala für alle Muskeln." : mode === "individual" ? " Individuell: Stufen nach deinen Zielwerten je Muskel („Zielwerte bearbeiten“, gilt auch am PC)." : " Relativ: Anteil am meisttrainierten Muskel."
         }${data.setsWithoutMuscle > 0 ? ` ${data.setsWithoutMuscle} ${data.setsWithoutMuscle === 1 ? "Satz" : "Sätze"} ohne zuordenbare Muskelgruppe.` : ""}${
           data.unmapped.length > 0 ? ` Nicht zugeordnet: ${data.unmapped.map((u) => u.term).join(", ")}.` : ""

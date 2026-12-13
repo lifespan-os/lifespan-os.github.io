@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – allgemeine Ablage für Tabellen, die am Handy neu bearbeitet werden können
+// Jumyō Stark Prinzip Mobil – allgemeine Ablage für Tabellen, die am Handy neu bearbeitet werden können
 // (1.90.0, Angleichung an den PC): Lebensstil-Notizen, eigene Messgrößen, Ziele, Wochenplan.
 // Reine Logik ohne Oberfläche. Geht mit „An den PC senden“ zurück (Zeilen + Löschvermerke
 // `deleted_record`); am PC gewinnt beim Abgleich der neuere Stand (`updated_at`).

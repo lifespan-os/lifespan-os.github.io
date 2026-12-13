@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Gemeinsamer Zustand und Grundfunktionen der Handy-App (aus app.js, 1.74.0): Zustand `S`, Formatierung, Meldungen, Speichern, Seitenwechsel `go`, Kopfzeilen.
+// Jumyō Stark Prinzip Mobil – Gemeinsamer Zustand und Grundfunktionen der Handy-App (aus app.js, 1.74.0): Zustand `S`, Formatierung, Meldungen, Speichern, Seitenwechsel `go`, Kopfzeilen.
 import * as C from "./core.js";
 import * as PR from "./paritydata.js";
 import * as store from "./store.js";
@@ -179,7 +179,7 @@ export function header(title, { back = null, sub = "", intro = "" } = {}) {
 export function brandHeader(hero = "") {
   return `<header class="top${hero ? " top--hero" : ""}"><div class="wrap">
     ${menuButton()}
-    <div class="brand"><img src="icons/icon-192.png" alt=""><div><b>LIFESPAN OS</b><small class="brand__date">${esc(new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }))}</small></div></div>
+    <div class="brand"><img src="icons/icon-192.png" alt=""><div><b>Jumyō Stark Prinzip</b><small class="brand__date">${esc(new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }))}</small></div></div>
     ${S.catalog ? `<button class="top__search" data-act="gs-open" aria-label="Suchen">${icon("search")}</button>` : `<button class="back" data-go="help">Hilfe</button>`}
   </div>${hero ? `<div class="wrap top__hero">${hero}</div>${proButton("Overview", { hero: true })}${introPanel("Overview")}` : ""}</header>`;
 }

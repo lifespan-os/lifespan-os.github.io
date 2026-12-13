@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Health wie am PC (1.10.0, ab 1.14.0 vollständig): Blutabnahmen (Liste, Werte
+// Jumyō Stark Prinzip Mobil – Health wie am PC (1.10.0, ab 1.14.0 vollständig): Blutabnahmen (Liste, Werte
 // mit Referenzbereich und ↑/↓, erfassen, bearbeiten, löschen), Verlauf je Parameter (Diagramm mit
 // Referenzband), Arztbericht (Vorschau, PDF), „Once in a Lifetime“ (Blutgruppe, Lp(a), Gentests
 // usw.), Import aus CSV/Excel und Parameter wie HealthPage.tsx mit seinen Reitern.

@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Spiroergometrie (1.262.0, wie PC 1.0.325 SpiroCard.tsx): Tests eingeben oder einlesen (PDF,
+// Jumyō Stark Prinzip Mobil – Spiroergometrie (1.262.0, wie PC 1.0.325 SpiroCard.tsx): Tests eingeben oder einlesen (PDF,
 // CSV, Excel, eingefügter Text – immer mit Vorschau und Bestätigung), Ergebnisse mit Fettstoffwechsel,
 // Zonen-Vorschlag zum Übernehmen und Befund (PDF) im Speicher dieses Handys. Rechnungen aus
 // src/domain/spiro.ts über pcdomain.js; Daten in healthdata.js (Tabelle spiro_test, geht mit „Körperwerte …

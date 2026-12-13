@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Superhuman: Aktionen, Eingaben und Auswahlfelder (aus super.js, 1.75.0).
+// Jumyō Stark Prinzip Mobil – Superhuman: Aktionen, Eingaben und Auswahlfelder (aus super.js, 1.75.0).
 import * as SD from "./superdata.js";
 import * as D from "./pcdomain.js";
 import { today } from "./diary.js";

@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – „Eingabe für alles“ in der Schnellerfassung (1.141.0, wie PC 1.0.196
+// Jumyō Stark Prinzip Mobil – „Eingabe für alles“ in der Schnellerfassung (1.141.0, wie PC 1.0.196
 // `QuickEntry.tsx`): eine Zeile Text statt einzelner Formulare, z. B. „82,4 kg“, „2 Glas Wasser“,
 // „Espresso“, „Kaffee 250 ml“, „Protein 30“ oder der Name eines Supplement-Stacks. Erkannt wird mit
 // derselben Regel wie am PC (`oneInput.parseOneInput` aus pcdomain.js); die Vorschau zeigt vor dem

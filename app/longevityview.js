@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Body & Longevity → Überblick (1.77.0, wie am PC 1.0.163 `LongevityTab.tsx`).
+// Jumyō Stark Prinzip Mobil – Body & Longevity → Überblick (1.77.0, wie am PC 1.0.163 `LongevityTab.tsx`).
 // Wenige Leitwerte (VO2max, Griffkraft, Ruhepuls, HRV, Körperfett, Muskelmasse) mit Verlauf und Einordnung
 // gegen Altersnormen, dazu die wichtigsten Laborwerte gegen ihren Referenzbereich. Rechnung und Quellen:
 // `src/domain/longevity.ts` über pcdomain.js (D.longevity), Griffkraft wie am PC über `evaluateGrip`.

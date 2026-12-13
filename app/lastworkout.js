@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Training → Auswertung, ganz oben: „Letztes Training“ (1.289.0, wie PC
+// Jumyō Stark Prinzip Mobil – Training → Auswertung, ganz oben: „Letztes Training“ (1.289.0, wie PC
 // 1.0.349 `LastWorkoutCard.tsx`, Entwurf A „Zeitstrahl“; seit 1.0.351 Zeitband je Übung). Rechnung in pcdomain.js
 // (`workoutAnalysis`): Pausen aus dem Abhaken und der geschätzten Satzdauer, Puls, Leistung gegenüber
 // letztem Mal, Dichte, Muskeln und Wochenstand, Kontext, Fazit. Wird bei jedem Anzeigen neu

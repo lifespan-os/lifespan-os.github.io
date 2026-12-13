@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Insights → Weekly Reports (1.49.0). Die Berichte erstellt der PC jeden
+// Jumyō Stark Prinzip Mobil – Insights → Weekly Reports (1.49.0). Die Berichte erstellt der PC jeden
 // Montag (Tabelle `weekly_report` der Exportdatei); hier werden sie gelesen und als PDF
 // ausgegeben – mit denselben Bausteinen wie am PC (pcdomain.js = src/domain).
 

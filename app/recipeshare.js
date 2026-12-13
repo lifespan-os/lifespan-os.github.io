@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Gerichte und Rezepte teilen (1.244.0, wie PC `domain/recipeShare.ts`).
+// Jumyō Stark Prinzip Mobil – Gerichte und Rezepte teilen (1.244.0, wie PC `domain/recipeShare.ts`).
 //
 // Eine Datei (`.lsrezept`, inhaltlich JSON, Format „lifespan-rezepte“ Version 1) enthält die
 // Rezepte und alle Lebensmittel darin mit ihren Nährwerten – ohne Kennungen aus der Datenbank,
@@ -107,11 +107,11 @@ export function parseShare(text) {
   try {
     p = JSON.parse(text);
   } catch {
-    throw new Error("Die Datei ist keine LIFESPAN-Rezeptdatei (kein lesbares JSON).");
+    throw new Error("Die Datei ist keine JSP-OS-Rezeptdatei (kein lesbares JSON).");
   }
-  if (!p || typeof p !== "object" || p.format !== SHARE_FORMAT) throw new Error("Die Datei enthält keine LIFESPAN-Rezepte.");
+  if (!p || typeof p !== "object" || p.format !== SHARE_FORMAT) throw new Error("Die Datei enthält keine JSP-OS-Rezepte.");
   if (typeof p.version !== "number" || p.version > SHARE_VERSION) {
-    throw new Error("Die Datei stammt aus einer neueren LIFESPAN-Version. Bitte zuerst das Update einspielen.");
+    throw new Error("Die Datei stammt aus einer neueren JSP-OS-Version. Bitte zuerst das Update einspielen.");
   }
   if (!Array.isArray(p.foods) || !Array.isArray(p.recipes) || p.recipes.length === 0) throw new Error("Die Datei enthält kein Rezept.");
   for (const r of p.recipes) {

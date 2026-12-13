@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – PDFs am Handy (1.93.0, Angleichung an den PC, Paket F):
+// Jumyō Stark Prinzip Mobil – PDFs am Handy (1.93.0, Angleichung an den PC, Paket F):
 // - Insights → Datenauszug wie `ReportCard.tsx` (Zeitraum, Bereiche, Tageswerte, Veränderungen, PDF),
 // - Nutrition → Tagebuch → „Tagebuch exportieren“ wie `DiaryExportPanel.tsx` (PDF je Tag),
 // - Insights → Monats- und Jahresrückblick als PDF wie `PeriodReviewCard.tsx`.

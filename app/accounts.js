@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Konten am Handy (aus app.js, 1.74.0).
+// Jumyō Stark Prinzip Mobil – Konten am Handy (aus app.js, 1.74.0).
 import { srowHtml } from "./rowicons.js";
 import * as C from "./core.js";
 import * as store from "./store.js";

@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Koffein-Einnahmen (iCoach.me → Widgets) am Handy (1.16.0), reine Logik.
+// Jumyō Stark Prinzip Mobil – Koffein-Einnahmen (iCoach.me → Widgets) am Handy (1.16.0), reine Logik.
 //
 // Daten vom PC: Tabelle `caffeine_intake` aus der Exportdatei (catalog.pc). Am Handy eingetragene
 // Portionen liegen in `local.rows` (id → { row, sent }), Löschungen als Löschvermerk. Sie gehen mit

@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Schlaf und Regeneration am Handy (1.7.0), reine Logik ohne Oberfläche.
+// Jumyō Stark Prinzip Mobil – Schlaf und Regeneration am Handy (1.7.0), reine Logik ohne Oberfläche.
 //
 // Daten vom PC: Tabellen sleep_log, sleep_nap und recovery_log aus der Exportdatei (catalog.pc).
 // Am Handy erfasste oder geänderte Einträge liegen in `local` (id → { row, sent }), Löschungen

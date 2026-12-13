@@ -72,23 +72,66 @@ export function cardioContext(db, date) {
   };
 }
 
+const BM = () => D.bodyMapMode;
+
 /**
- * Kraft + Cardio zusammen: Werte je Muskel, Anteil aus Cardio und Text-Ergänzung.
- * `include` wählt die Blöcke (Zeitraum bzw. Einheiten).
+ * Ansicht der Körperkarte (1.303.0, wie PC 1.0.363): Kraft | Cardio | Mobility | Kraft + Cardio |
+ * Gesamt; Standard Kraft + Cardio, die zuletzt gewählte gilt für alle Karten (je Gerät gespeichert).
+ * Ohne gespeicherte Wahl gilt der alte Schalter „Kraft | Kraft + Cardio“.
  */
-export function withCardio(db, log, strengthSets, include, date) {
-  if (!cardioAvailable()) return { on: false, values: strengthSets, share: null, load: null, settings: null };
-  const ctx = cardioContext(db, date);
-  const load = CM().cardioMuscleLoad(log, ctx, include);
-  const on = ctx.settings.show && load.blocks > 0;
-  const values = on ? CM().addMuscleValues(strengthSets, load.sets) : strengthSets;
-  const share = on ? Object.fromEntries(Object.keys(values).map((m) => [m, values[m] > 0 ? load.sets[m] / values[m] : 0])) : null;
-  return { on, values, share, load, settings: ctx.settings };
+export function bodyMapMode(db) {
+  let raw = null;
+  let legacy = null;
+  try {
+    raw = localStorage.getItem(BM().BODY_MAP_MODE_KEY);
+    const v = localStorage.getItem(SHOW_KEY);
+    if (v === "1" || v === "0") legacy = v === "1";
+  } catch {
+    raw = null;
+  }
+  if (legacy === null && db && cardioAvailable()) {
+    try {
+      legacy = CM().parseCardioMuscleSettings(db.settings.get(CM().CARDIO_MUSCLE_SETTINGS_KEY) ?? null).show;
+    } catch {
+      legacy = null;
+    }
+  }
+  return BM().parseBodyMapMode(raw, legacy);
 }
 
-/** „(davon Cardio 1,2)“ für die Beschreibung eines Muskels */
+export function setBodyMapMode(mode) {
+  try {
+    localStorage.setItem(BM().BODY_MAP_MODE_KEY, mode);
+  } catch {
+    // ohne Speicher gilt die Wahl bis zum Schließen
+  }
+}
+
+/** Auswahl der Ansicht als Drop-down (spart Platz am Handy) */
+export function bodyMapModeSelectHtml(mode) {
+  return `<label class="body-map-mode-select"><span class="visually-hidden">Ansicht der Körperkarte</span><select data-body-map-mode aria-label="Ansicht der Körperkarte">${BM()
+    .BODY_MAP_MODES.map((m) => `<option value="${m.id}"${m.id === mode ? " selected" : ""}>${esc(m.label)}</option>`)
+    .join("")}</select></label>`;
+}
+
+/**
+ * Werte der gewählten Ansicht: Kraft, Cardio (Satz-Äquivalente) und Mobility zusammengesetzt.
+ * `include` wählt die Cardio-Blöcke (Zeitraum bzw. Einheiten); `mobilitySets` = Sätze der
+ * Mobility-Übungen (gleiche Verteilung wie Kraft).
+ */
+export function withCardio(db, log, strengthSets, include, date, mobilitySets = null) {
+  const mode = bodyMapMode(db);
+  const ctx = db && cardioAvailable() ? cardioContext(db, date) : null;
+  const load = ctx ? CM().cardioMuscleLoad(log, ctx, include) : null;
+  const map = BM().combineBodyMap(mode, { strength: strengthSets, cardio: load?.sets ?? null, mobility: mobilitySets });
+  const on = BM().modeParts(mode).cardio && Boolean(load) && load.blocks > 0;
+  return { on, values: map.values, share: map.cardioShare ?? null, load, settings: ctx?.settings ?? null, mode, map };
+}
+
+/** „(davon Cardio 1,2 · Mobility 0,5)“ für die Beschreibung eines Muskels */
 export function cardioPart(c, m) {
-  return c.on && c.load.sets[m] >= 0.05 ? ` (davon Cardio ${F(c.load.sets[m], 1)})` : "";
+  if (!c.map) return "";
+  return BM().partsDetail(c.mode, c.map, m, (n) => F(n, 1));
 }
 
 /** Schalter „Kraft | Kraft + Cardio“ (`act` mit `data-arg` "0"/"1") */

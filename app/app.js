@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Einstieg: Ansichten-Tabelle, Eingaben, Start. Logik in core.js, Speicher in store.js;
+// Jumyō Stark Prinzip Mobil – Einstieg: Ansichten-Tabelle, Eingaben, Start. Logik in core.js, Speicher in store.js;
 // Oberfläche seit 1.74.0 auf Module verteilt (appbase, sheets, navshell, workoutview, transferview, appactions …).
 import { limitRows } from "./scrollrows.js";
 import { isActiveTab, resetTransientState } from "./tabreset.js";
@@ -99,6 +99,7 @@ import { actions, confirmTwice } from "./appactions.js";
 import "./mapzoom.js";
 import { initChartFull } from "./chartfull.js";
 import { applyAutoTimes } from "./cardiofields.js";
+import { setBodyMapMode } from "./cardiomap.js";
 
 // Maschinenbilder (1.67.0): Platzhalter <img data-mimg> nach jedem Zeichnen füllen
 new MutationObserver(() => MI.hydrate(app)).observe(app, { childList: true, subtree: true });
@@ -284,6 +285,16 @@ app.addEventListener("input", (ev) => {
     el.setAttribute("aria-invalid", ok ? "false" : "true");
     el.style.borderColor = ok ? "" : "var(--danger)";
     const f = el.dataset.f;
+    if (f === "holdTime") {
+      // Haltezeit bei Mobility (1.303.0): „0:45“ (m:ss) oder Minuten
+      const sec = D.cardio.parseDuration(el.value);
+      const good = sec === null || !Number.isNaN(sec);
+      el.setAttribute("aria-invalid", good ? "false" : "true");
+      el.style.borderColor = good ? "" : "var(--danger)";
+      s.durationSeconds = sec;
+      saveSoon();
+      return;
+    }
     if (f.startsWith("c:")) {
       // Cardio-Felder wie am PC (1.253.0): Spalte von workout_set im Satz unter `extra`
       s.extra = { ...(s.extra ?? {}), [f.slice(2)]: v === null || Number.isNaN(v) ? null : v };
@@ -384,6 +395,11 @@ app.addEventListener("input", (ev) => {
 
 app.addEventListener("change", async (ev) => {
   const el = ev.target;
+  // Ansicht der Körperkarte (1.303.0): gilt für alle Karten, zuletzt gewählte bleibt
+  if (el.dataset?.bodyMapMode !== undefined) {
+    setBodyMapMode(el.value);
+    return void renderApp();
+  }
   // Nachtragen (1.287.0): Auswahl des Trainingstags neu zeichnen
   if (backfillInput(el)) return void (el.dataset.bf === "dayId" && renderApp());
   if (el.dataset?.qfUpload !== undefined) return void quickFillUpload(el);
@@ -852,7 +868,7 @@ async function boot() {
     delete S.prefs.topOffset; // Einstellung aus 1.1.7 entfällt
     refreshCatalog();
   } catch (e) {
-    app.innerHTML = `<p class="boot">Der Gerätespeicher ist nicht verfügbar (${esc(e.message)}). Im privaten Modus funktioniert LIFESPAN OS Mobil nicht.</p>`;
+    app.innerHTML = `<p class="boot">Der Gerätespeicher ist nicht verfügbar (${esc(e.message)}). Im privaten Modus funktioniert Jumyō Stark Prinzip Mobil nicht.</p>`;
     return;
   }
   store.persist().then(async () => {

@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Import/Export → Herstellerpakete (1.27.0, seit 1.45.6 unter Import/Export): Pakete aus der Liste der App oder als
+// Jumyō Stark Prinzip Mobil – Import/Export → Herstellerpakete (1.27.0, seit 1.45.6 unter Import/Export): Pakete aus der Liste der App oder als
 // Datei installieren (Vorschau wie am PC), installierte Pakete ansehen, noch nicht gesendete zurücknehmen.
 
 import * as V from "./vendor.js";

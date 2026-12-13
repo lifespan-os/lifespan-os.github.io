@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Angleichung an den PC, Paket E (1.92.0):
+// Jumyō Stark Prinzip Mobil – Angleichung an den PC, Paket E (1.92.0):
 // - Insights → Monats- und Jahresrückblick wie `PeriodReviewCard.tsx` (Kennzahlen mit Vergleich zum
 //   Vorzeitraum, Aufteilung nach Wochen bzw. Monaten, neue Rekorde, erfasste Tage),
 // - Training → Datenbank → Maschinen: „Vermutlich doppelt“ wie `MachinesCard.tsx`.

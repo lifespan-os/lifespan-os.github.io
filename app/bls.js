@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Bundeslebensmittelschlüssel (BLS) 4.0 als optionaler Download (1.30.0).
+// Jumyō Stark Prinzip Mobil – Bundeslebensmittelschlüssel (BLS) 4.0 als optionaler Download (1.30.0).
 //
 // Quelle: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS), Version 4.0, Karlsruhe,
 // DOI: 10.25826/Data20251217-134202-0 – Lizenz CC BY 4.0.

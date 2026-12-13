@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Schritt-Äquivalent aus Cardio (1.292.0, wie PC 1.0.351 `StepEquivalent.tsx`).
+// Jumyō Stark Prinzip Mobil – Schritt-Äquivalent aus Cardio (1.292.0, wie PC 1.0.351 `StepEquivalent.tsx`).
 // Overview: zwei Ringe „Schritte“ und „Bewegung gesamt“ (Vorschlag B); Training → NEAT → „Alltagsbewegung
 // am …“: geteilter Balken (Vorschlag A) und darunter die Aufstellung zum Nachrechnen (Vorschlag C).
 // Rechnung in src/domain/stepEquivalent.ts (über pcdomain.js).

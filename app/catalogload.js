@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Exportdatei vom PC laden und übernehmen (aus app.js, 1.74.0).
+// Jumyō Stark Prinzip Mobil – Exportdatei vom PC laden und übernehmen (aus app.js, 1.74.0).
 import * as C from "./core.js";
 import * as PR from "./paritydata.js";
 import * as store from "./store.js";
@@ -29,10 +29,10 @@ export async function loadFile(file) {
     // 1.56.0: ältere Datei als der geladene Stand nicht übernehmen, gleicher Stand nur Hinweis
     const check = C.importCheck(S.catalog, catalog);
     if (check.action === "older") {
-      return toast(`Diese Datei ist älter (Stand ${fmtDateTime(catalog.exportedAt)}) als die geladenen Daten (${fmtDateTime(S.catalog.exportedAt)}) – bitte die neueste „LIFESPAN-Handy-…“-Datei wählen.`, true);
+      return toast(`Diese Datei ist älter (Stand ${fmtDateTime(catalog.exportedAt)}) als die geladenen Daten (${fmtDateTime(S.catalog.exportedAt)}) – bitte die neueste „JSP-OS-Handy-…“-Datei wählen.`, true);
     }
     if (check.action === "same") {
-      toast(`Diese Datei ist schon geladen (Stand ${fmtDateTime(catalog.exportedAt)}). Eine neuere legt der PC ab, solange LIFESPAN OS läuft.`);
+      toast(`Diese Datei ist schon geladen (Stand ${fmtDateTime(catalog.exportedAt)}). Eine neuere legt der PC ab, solange Jumyō Stark Prinzip läuft.`);
       return go("home");
     }
     await applyCatalog(catalog);

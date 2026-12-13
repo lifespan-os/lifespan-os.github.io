@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Schmerz in einer Notiz einordnen (1.186.0, wie `ui/painPrompt.ts` am PC 1.0.255):
+// Jumyō Stark Prinzip Mobil – Schmerz in einer Notiz einordnen (1.186.0, wie `ui/painPrompt.ts` am PC 1.0.255):
 // Steht in einem Notizfeld ein Schmerz ohne Stufe („Schulter tut weh“), erscheint unter dem Feld die
 // Frage nach der Stufe 1–10. Die gewählte Stufe wird als Text an die Notiz gehängt („… – Schmerz 6/10“)
 // und geht mit dem normalen Speichern in die Daten. Gilt für alle Notizfelder (alle mehrzeiligen Felder

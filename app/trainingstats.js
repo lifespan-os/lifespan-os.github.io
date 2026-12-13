@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Training → Auswertung (ReviewTab.tsx mit Körperkarte, „unter dem
+// Jumyō Stark Prinzip Mobil – Training → Auswertung (ReviewTab.tsx mit Körperkarte, „unter dem
 // Zielvolumen“, Muskelgruppen, Hinweisen), Verlauf (ProgressTab.tsx) und Cardio (CardioTab.tsx)
 // wie am PC (1.17.0). Rechnung: pcdomain.js (= src/domain der Desktop-App); Cardio-Einheiten wie
 // `cardio_report::sessions`, Herzfrequenzzonen wie `heart::get`.
@@ -127,6 +127,7 @@ export function workoutBodyMapHtml(w, exerciseRows, { finished = false } = {}) {
       exerciseId: we.exerciseId,
       reps: s.reps ?? null,
       weightKg: s.weightKg ?? null,
+      durationSeconds: Number.isFinite(s.durationSeconds) ? s.durationSeconds : null,
       isWarmup: Boolean(s.isWarmup),
       isFailure: Boolean(s.isFailure),
       isDone: Boolean(s.isDone),
@@ -137,6 +138,8 @@ export function workoutBodyMapHtml(w, exerciseRows, { finished = false } = {}) {
   // abgeschlossene Einheit (1.73.0, Detailansicht) wie Bearbeiten: alle Sätze mit Werten
   const running = !finished && !w.backfill && !w.editOf;
   const map = D.muscleMapAll.muscleMapForOpenWorkout(sets, running, exercises, machinesOf(S.catalog), focusIndex(S.catalog));
+  // Mobility (1.303.0): gleiche Verteilung, eigene Ansicht der Karte
+  const mobilityMap = D.muscleMapAll.muscleMapForOpenWorkout(sets, running, exercises, machinesOf(S.catalog), focusIndex(S.catalog), "mobility");
   // Cardio dieser Einheit als Satz-Äquivalente (1.86.0, wie PC `draftCardioSets`): laufend = abgehakte Blöcke
   const rowById = new Map(exerciseRows.map((e) => [e.id, e]));
   // Datenbank nur bauen, wenn die Einheit Cardio enthält (Rendern während des Trainings bleibt schnell)
@@ -161,7 +164,7 @@ export function workoutBodyMapHtml(w, exerciseRows, { finished = false } = {}) {
         machineId: we.machineId ?? null,
       }));
   });
-  const cardio = db ? CM.withCardio(db, cardioSets, map.sets, () => true, today()) : { on: false, values: map.sets, share: null, load: null, settings: null };
+  const cardio = CM.withCardio(db, cardioSets, map.sets, () => true, today(), mobilityMap.sets);
   const values = cardio.values;
   const mode = woMode();
   const MM = D.muscleMapAll;
@@ -186,11 +189,11 @@ export function workoutBodyMapHtml(w, exerciseRows, { finished = false } = {}) {
   const sex = sexRaw === "female" || sexRaw === "male" ? sexRaw : "male";
   const n = map.totalSets;
   return `<section class="card card--training wo-bodymap"><div class="wo-head"><h3>Muskel-Körperkarte dieser Einheit</h3><span class="tag">${n} ${n === 1 ? "Arbeitssatz" : "Arbeitssätze"}${running ? " abgehakt" : ""}</span></div>
-    <div class="muscle-map__tools">${modeSwitch}${cardio.settings && cardioSets.length > 0 ? CM.cardioSwitchHtml(cardio.settings.show, "wo-cardio") : ""}</div>
-    ${n === 0 && !cardio.on ? `<p class="muted small">${cardioSets.length > 0 && cardio.settings && !cardio.settings.show ? "Cardio ist ausgeblendet – „Kraft + Cardio“ wählen, dann zeigt die Karte die Belastung der Cardio-Blöcke." : running ? "Noch kein Arbeitssatz abgehakt – die Karte füllt sich mit jedem erledigten Satz." : "Noch keine Arbeitssätze von Kraftübungen eingetragen."}</p>` : ""}
+    <div class="muscle-map__tools">${modeSwitch}${CM.bodyMapModeSelectHtml(cardio.mode)}</div>
+    ${!cardio.map.hasData ? `<p class="muted small">${esc(D.bodyMapMode.emptyText(cardio.mode))}${running ? " Die Karte füllt sich mit jedem abgehakten Satz." : ""}</p>` : ""}
     ${heatmapHtml({ levels, describe, sex, active: S.woMuscle ?? null, act: "wo-muscle", legend, cardioShare: cardio.share })}
-    ${cardio.settings?.show && cardioSets.length > 0 ? CM.cardioSummaryHtml(cardio.load, cardio.settings) : ""}
-    <p class="muted small card-info">${modeText} Gezählt werden Arbeitssätze (Hauptmuskel = 1 Satz, die übrigen anteilig nach Muskelfokus${cardio.settings?.show ? "; Cardio als Satz-Äquivalente, schraffiert" : ""}). ${running ? "Während des Trainings zählen die abgehakten Sätze." : "Gezählt werden alle Sätze mit Werten."}${
+    ${cardio.on ? CM.cardioSummaryHtml(cardio.load, cardio.settings) : ""}
+    <p class="muted small card-info">${modeText} ${esc(D.bodyMapMode.modeNote(cardio.mode))} Hauptmuskel = 1 Satz, die übrigen anteilig nach Muskelfokus. ${running ? "Während des Trainings zählen die abgehakten Sätze." : "Gezählt werden alle Sätze mit Werten."}${
       map.setsWithoutMuscle > 0 ? ` ${map.setsWithoutMuscle} ${map.setsWithoutMuscle === 1 ? "Satz" : "Sätze"} ohne zuordenbare Muskelgruppe.` : ""
     }</p></section>`;
 }
@@ -259,7 +262,9 @@ export function viewReviewTab() {
   const map = D.muscleMapAll.muscleMapForWorkouts(log, exercises, machines, ids, focus);
   // Cardio nur bei „Arbeitssätze“ (Satz-Äquivalente der gleichen Einheiten, 1.85.0 wie PC 1.0.172)
   const idSet = new Set(ids);
-  const cardio = metric === "sets" ? CM.withCardio(db, log, map.sets, (s) => idSet.has(s.workoutId), today()) : { on: false, values: map.sets, share: null, load: null, settings: null };
+  const mobilityMap = D.muscleMapAll.muscleMapForWorkouts(log, exercises, machines, ids, focus, "mobility");
+  // Ansicht der Karte (1.303.0): Kraft | Cardio | Mobility | Kraft + Cardio | Gesamt – bei „Arbeitssätze“
+  const cardio = metric === "sets" ? CM.withCardio(db, log, map.sets, (s) => idSet.has(s.workoutId), today(), mobilityMap.sets) : { on: false, values: map.sets, share: null, load: null, settings: null, map: null };
   const values = metric === "volume" ? map.volumeKg : cardio.values;
   const levels = D.muscleLevels(values, "relative");
   const describe = (m) => {
@@ -308,10 +313,11 @@ export function viewReviewTab() {
     </section>` },
     { id: "bodymap", node: `<section class="card card--training"><div class="wo-head"><h3>Muskel-Körperkarte</h3><span class="tag">letzte ${n} ${n === 1 ? "Einheit" : "Einheiten"}</span></div>
       <div class="muscle-map__tools">${seg([["volume", "Volumen"], ["sets", "Arbeitssätze"]], metric, "train-review-metric")}${
-        metric === "sets" && cardio.settings ? CM.cardioSwitchHtml(cardio.settings.show, "train-review-cardio") : ""
+        metric === "sets" ? CM.bodyMapModeSelectHtml(cardio.mode) : ""
       }</div>
+      ${metric === "sets" && cardio.map && !cardio.map.hasData ? `<p class="muted small">${esc(D.bodyMapMode.emptyText(cardio.mode))}</p>` : ""}
       ${heatmapHtml({ levels, describe, sex: sex ?? "male", active: S.trainMuscle ?? null, act: "train-muscle", legend: D.legendLabels("relative"), cardioShare: cardio.share })}
-      ${metric === "sets" && cardio.settings?.show ? CM.cardioSummaryHtml(cardio.load, cardio.settings) : ""}
+      ${cardio.on ? CM.cardioSummaryHtml(cardio.load, cardio.settings) : ""}
       <p class="muted small card-info">Farbe = Anteil am meisttrainierten Muskel (${metric === "volume" ? "Volumen" : "Arbeitssätze"}). Hauptmuskel = erste Muskelgruppe der Übung bzw. der Maschine, weitere zählen zur Hälfte. Maschinen mit Bewegungsprofil werden nach diesem Profil verteilt, Griffbreite/Fußstellung und Griffstellung verfeinern es.${
         map.setsWithoutMuscle > 0 ? ` ${map.setsWithoutMuscle} ${map.setsWithoutMuscle === 1 ? "Satz" : "Sätze"} ohne zuordenbare Muskelgruppe.` : ""
       }${map.unmapped.length > 0 ? ` Nicht zugeordnet: ${esc(map.unmapped.map((u) => u.term).join(", "))}.` : ""}${sex === null ? " Ohne Geschlecht im Profil wird das männliche Modell gezeigt – Profil am PC in Settings ergänzen." : ""}</p>

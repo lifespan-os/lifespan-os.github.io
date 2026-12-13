@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Maschinendatenbank ohne PC (1.99.0, Wunsch 22.11.2026)
+// Jumyō Stark Prinzip Mobil – Maschinendatenbank ohne PC (1.99.0, Wunsch 22.11.2026)
 //  1. „Maschinen aktualisieren“: die aktuelle Liste aus dem Startpaket der Website übernehmen
 //     (bei jedem Release neu erzeugt), für Konten am Handy ohne PC.
 //  2. „maschinen_master.json importieren“: dieselbe Datei wie am PC (Regeln wie `machine::import_master`).

@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Zusatzinfos hinter dem Info-Symbol und Einleitung über „Pro“ (1.64.0).
+// Jumyō Stark Prinzip Mobil – Zusatzinfos hinter dem Info-Symbol und Einleitung über „Pro“ (1.64.0).
 // Gleiche Regeln wie am PC (`src/ui/cardInfo.ts`): Kleingedrucktes einer Karte (`.card__note`, Blöcke mit
 // `.card-info`) wird ausgeblendet; neben der Überschrift steht ein kleines ⓘ. Antippen klappt die Texte
 // an ihrer Stelle auf (Knöpfe und Links darin funktionieren wie bisher), erneutes Antippen schließt sie.

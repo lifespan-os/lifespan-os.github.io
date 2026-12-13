@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Nutrition → Gerichte & Planen → Vorlagen & Rezepte wie am PC (1.147.0,
+// Jumyō Stark Prinzip Mobil – Nutrition → Gerichte & Planen → Vorlagen & Rezepte wie am PC (1.147.0,
 // `RecipesTab.tsx`): Liste (archivierte auf Wunsch), anlegen und bearbeiten mit Zutaten und
 // Supplementen, eintragen (Tag, Mahlzeit, Portionen – Supplemente anteilig als Einnahme zur
 // Mahlzeit), löschen. Logik in recipes.js; geht mit „An den PC senden“ zurück.

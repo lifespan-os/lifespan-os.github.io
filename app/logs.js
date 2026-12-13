@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Sleep und Recovery wie am PC (1.7.0): Ansichten wie SleepPage.tsx und
+// Jumyō Stark Prinzip Mobil – Sleep und Recovery wie am PC (1.7.0): Ansichten wie SleepPage.tsx und
 // RecoveryPage.tsx – Schlafdauer je Nacht, Schlafphasen, Wochen- und Monatstrend, Einträge,
 // Nacht und Nickerchen erfassen/bearbeiten/löschen; Selbsteinschätzung, Vergleich mit Schlaf und
 // Training, ANS-Werte (Ruhepuls, HRV, Atemfrequenz, Schlag-zu-Schlag-Intervall, ANS-Status).

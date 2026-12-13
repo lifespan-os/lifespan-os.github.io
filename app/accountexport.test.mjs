@@ -41,7 +41,7 @@ test("Ganzes Konto (1.29.0): Startpaket + Profil + Handy-Daten, Löschvermerke a
   assert.equal(doc.tables.supplement_value.length, 2);
   assert.equal(doc.tables.supplement_value[0].id, valueId("s1", "zinc"));
   assert.equal(doc.tables.supplement_value[0].created_at, T);
-  assert.match(AX.accountFileName("Anna/Test", new Date(2026, 10, 14, 23, 5)), /^LIFESPAN Konto AnnaTest 2026-11-14 2305\.json$/);
+  assert.match(AX.accountFileName("Anna/Test", new Date(2026, 10, 14, 23, 5)), /^JSP OS Konto AnnaTest 2026-11-14 2305\.json$/);
 });
 
 test("Kontodatei kennt alle Tabellen des PC-Imports (1.229.0: u. a. Blutzucker, Ziele, Uhr-Daten)", async () => {

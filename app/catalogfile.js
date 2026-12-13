@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Lebensmittel- und Supplementdatenbank als Datei (1.46.0). Reine Logik.
+// Jumyō Stark Prinzip Mobil – Lebensmittel- und Supplementdatenbank als Datei (1.46.0). Reine Logik.
 //
 // Gleiches Dateiformat wie am PC (`repo/catalog_transfer.rs`): JSON mit
 // `format = "lifespan-os-katalog"`, `version`, `kind` („foods“ oder „supplements“), `exportedAt`,
@@ -102,7 +102,7 @@ export function fileName(kind, now = new Date()) {
 /** Dateiinhalt lesen und prüfen wie `catalog_transfer::parse`. */
 export function parseCatalogFile(content, kind) {
   if (typeof content === "string" && content.length > MAX_BYTES) throw new Error("Die Datei ist zu groß.");
-  const notOurs = new Error(`Die Datei ist keine ${LABEL[kind]} aus LIFESPAN OS. Bitte eine Datei wählen, die mit „Exportieren“ erstellt wurde.`);
+  const notOurs = new Error(`Die Datei ist keine ${LABEL[kind]} aus Jumyō Stark Prinzip. Bitte eine Datei wählen, die mit „Exportieren“ erstellt wurde.`);
   let v = content;
   if (typeof content === "string") {
     try {
@@ -112,7 +112,7 @@ export function parseCatalogFile(content, kind) {
     }
   }
   if (!v || typeof v !== "object" || v.format !== FORMAT) throw notOurs;
-  if (Number(v.version ?? 0) > VERSION) throw new Error("Die Datei stammt aus einer neueren Version von LIFESPAN OS. Bitte zuerst die App aktualisieren.");
+  if (Number(v.version ?? 0) > VERSION) throw new Error("Die Datei stammt aus einer neueren Version von Jumyō Stark Prinzip. Bitte zuerst die App aktualisieren.");
   if (v.kind !== "foods" && v.kind !== "supplements") throw new Error("Die Datei ist unvollständig oder beschädigt.");
   if (v.kind !== kind) throw new Error(`Die Datei enthält die ${LABEL[v.kind]}. Bitte dort importieren.`);
   const list = kind === "foods" ? v.foods : v.supplements;

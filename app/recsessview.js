@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Recovery → Anwendungen (1.276.0, wie PC 1.0.340, Vorschlag A vom 10.12.2026).
+// Jumyō Stark Prinzip Mobil – Recovery → Anwendungen (1.276.0, wie PC 1.0.340, Vorschlag A vom 10.12.2026).
 // „Diese Woche“ oben kompakt (Ring Saunabesuche, Sauna/Kälte/Natur), darunter „Anwendung erfassen“ (Kategorien,
 // Art, Datum, von/bis, Felder je Art, Gefühl, Gym, Notiz, Favoriten), der Hinweis „Kälte direkt nach dem
 // Krafttraining“ und die Einträge (antippen = bearbeiten). Logik in pcdomain.js (`recoverySessions`), gespeichert

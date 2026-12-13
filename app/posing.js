@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Training → Stage → Posing (seit 1.230.0, vorher Body & Longevity) (1.229.0, wie PC 1.0.298 `PosingTab.tsx`; Wahl des
+// Jumyō Stark Prinzip Mobil – Training → Stage → Posing (seit 1.230.0, vorher Body & Longevity) (1.229.0, wie PC 1.0.298 `PosingTab.tsx`; Wahl des
 // Nutzers 04.12.2026: A + B + C). Klassen-Bibliothek für Herren und Damen, Lernkarte mit Ausführung,
 // typischen Fehlern, Muskelkarte und „Gelernt“, Üben neben dem eigenen Check-In-Foto mit Checkliste
 // und Halte-Timer. Inhalte, Figuren und Regeln aus pcdomain.js (`D.posing` = src/domain/posing.ts).

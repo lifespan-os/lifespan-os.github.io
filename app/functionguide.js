@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Erklärgrafiken der Funktionstests (1.263.0, wie am PC 1.0.326 `functionTestGuides.ts`).
+// Jumyō Stark Prinzip Mobil – Erklärgrafiken der Funktionstests (1.263.0, wie am PC 1.0.326 `functionTestGuides.ts`).
 // Je Test eine Grafik (Ausführung, Messung, Wertung) – vom Nutzer, auf 1600 px WebP verkleinert (je ~80 KB).
 // Zu sehen an der Kachel im Longevity-Überblick („So wird getestet“) und oben im Verlauf der Messgröße;
 // Antippen öffnet die Grafik groß mit Zoom.

@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Cardio erfassen (1.257.0, wie PC 1.0.321): in der Einheit die Cardio-Übung wählen,
+// Jumyō Stark Prinzip Mobil – Cardio erfassen (1.257.0, wie PC 1.0.321): in der Einheit die Cardio-Übung wählen,
 // dann live aufzeichnen oder nachtragen. Live liest den Puls über Web Bluetooth (Pulsdienst wie
 // cheststrap.js) von einem Brustgurt, einer Uhr im Puls-Übertragungsmodus oder einem Armband; gerechnet wird
 // mit `cardioLive` (pcdomain.js, dieselben Regeln wie am PC). Beim Beenden kommen Dauer, Ø und max. Puls in den

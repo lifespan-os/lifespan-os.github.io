@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – „Heute“ mit Tageswechsel wie am PC (1.48.0, `lib/appDay.ts`, Einstellung
+// Jumyō Stark Prinzip Mobil – „Heute“ mit Tageswechsel wie am PC (1.48.0, `lib/appDay.ts`, Einstellung
 // `ui.day_start`): bis zu dieser Uhrzeit (00:00 bis 12:00) zählt alles noch zum Vortag.
 // Seit 1.102.0 mit Verlauf wie am PC (`ui.day_start_history`): Eine Änderung gilt ab dem
 // aktuellen Tag, vergangene Tage behalten ihren Tageswechsel.

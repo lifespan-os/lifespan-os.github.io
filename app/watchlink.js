@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Trainings der Uhr in der Einheit (1.257.0, wie PC 1.0.321 `repo/wearable_link.rs`).
+// Jumyō Stark Prinzip Mobil – Trainings der Uhr in der Einheit (1.257.0, wie PC 1.0.321 `repo/wearable_link.rs`).
 //
 // - In einer Einheit (laufend, nachgetragen oder bearbeitet) lässt sich ein Training der Uhr desselben Tages
 //   zuordnen; es steht dann unter „Übungen“. Leere Felder (Beginn, Dauer) kommen aus der Uhr. Eine Einheit, die

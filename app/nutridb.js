@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Nutrition → Datenbanken wie am PC (1.147.0, `NutritionPage.tsx`):
+// Jumyō Stark Prinzip Mobil – Nutrition → Datenbanken wie am PC (1.147.0, `NutritionPage.tsx`):
 // Lebensmitteldatenbank (Suche, Sortierung, archivieren, bearbeiten), BLS-Datenbank, Open Food
 // Facts und Supplementdatenbank (anlegen, bearbeiten, archivieren; Stacks zur Ansicht).
 // Logik in nutrition.js (Lebensmittel) und suppdb.js (Supplemente).

@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Werte von Uhr, Ring oder Waage aus Exportdateien übernehmen (1.194.0, APP eigenständig).
+// Jumyō Stark Prinzip Mobil – Werte von Uhr, Ring oder Waage aus Exportdateien übernehmen (1.194.0, APP eigenständig).
 //
 // Wunsch des Nutzers 30.11.2026: Uhr-Daten ohne PC. Die Leser der Herstellerdateien sind dieselben wie am PC
 // (`src/domain/wearables`, im geteilten Rechenkern pcdomain.js). Die Übernahme folgt `repo/wearable.rs::run` und

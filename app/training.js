@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Training wie am PC (1.17.0): dieselben Reiter wie TrainingPage.tsx –
+// Jumyō Stark Prinzip Mobil – Training wie am PC (1.17.0): dieselben Reiter wie TrainingPage.tsx –
 // Einheiten, Auswertung, Cardio, NEAT, Pläne, Datenbank, Check-Ins, Verlauf. Die Erfassung im
 // Studio (Plan starten, freies Training, Sätze abhaken, Pausentimer) bleibt in app.js.
 // Hier: Rahmen, „Einheiten“ (WorkoutsTab.tsx), „Pläne“ (PlansTab.tsx) und „NEAT“ (NeatTab.tsx).
@@ -721,7 +721,7 @@ export function neatTab() {
         <p class="sum-line" id="neat-sum">${minutesNow > 0 ? `Zusammen: ${esc(D.formatDuration(minutesNow))}` : ""}</p>
       </fieldset>
       <fieldset class="fast-group"><legend>Tätigkeiten</legend>
-        <p class="muted small card__note">Alles, was oben nicht vorkommt – so viele Einträge am Tag wie nötig. Aus der Liste wählen oder frei eintippen; LIFESPAN sucht den MET-Wert dazu. ${TR.neatPeriodKnown(X.S.catalogRaw) ? PERIOD_HINT : TR.NEAT_PERIOD_STALE}</p>
+        <p class="muted small card__note">Alles, was oben nicht vorkommt – so viele Einträge am Tag wie nötig. Aus der Liste wählen oder frei eintippen; JSP OS sucht den MET-Wert dazu. ${TR.neatPeriodKnown(X.S.catalogRaw) ? PERIOD_HINT : TR.NEAT_PERIOD_STALE}</p>
         ${neatActsHtml(acts, errors, neatActListed(date))}
         ${sessionRowsHtml(date)}
       </fieldset>
@@ -783,7 +783,7 @@ export function neatActListed(date) {
 }
 
 /** Hinweis unter den Tätigkeiten: wozu der Zeitraum dient (wie das ⓘ am PC) */
-export const PERIOD_HINT = "Mit „von“ und „bis“ rechnet LIFESPAN die Minuten aus. Tätigkeiten mit Zeitraum stehen als Balken in den Zeitleisten (Overview → Tag im Überblick, Nutrition → Tagebuch → Mahlzeiten).";
+export const PERIOD_HINT = "Mit „von“ und „bis“ rechnet JSP OS die Minuten aus. Tätigkeiten mit Zeitraum stehen als Balken in den Zeitleisten (Overview → Tag im Überblick, Nutrition → Tagebuch → Mahlzeiten).";
 
 const STEPS_HINT = "Zählt die Minuten für die Zeit zum Verteilen. Beim Verbrauch zählt nur, was über Gehen (MET 3,4) hinausgeht – den Rest decken die Schritte ab.";
 

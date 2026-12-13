@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Health → Zyklus (1.213.0 unter Superhuman, seit 1.270.0 unter Health; wie PC 1.0.280/1.0.334 `CycleTab.tsx`): Heute (Zyklustag,
+// Jumyō Stark Prinzip Mobil – Health → Zyklus (1.213.0 unter Superhuman, seit 1.270.0 unter Health; wie PC 1.0.280/1.0.334 `CycleTab.tsx`): Heute (Zyklustag,
 // Phase, nächste Periode, fruchtbares Fenster, Verhütung), Tag erfassen (Blutung, Produkte, Schmerz,
 // Symptome, Befinden, Basaltemperatur, Schleim, Tests, Notiz), Kalender, Auffälligkeiten (FIGO), Zyklen,
 // Verknüpfungen je Phase, Labor mit Zyklustag, Medikamente im Zyklus und das Profil (Verhütung,

@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Laufendes Training, Übungsauswahl, Maschine, Abschluss und Detail einer Einheit (aus app.js, 1.74.0).
+// Jumyō Stark Prinzip Mobil – Laufendes Training, Übungsauswahl, Maschine, Abschluss und Detail einer Einheit (aus app.js, 1.74.0).
 import * as C from "./core.js";
 import { icon } from "./nav.js";
 import { focusInfo, machineNamesOf } from "./focusinfo.js";
@@ -371,6 +371,8 @@ export function exerciseCard(we, i, exs, machines) {
   const ex = exs.get(we.exerciseId);
   const { name, m } = exLabel(ex, machines);
   const cardio = ex?.category === "cardio";
+  // Mobility (1.303.0, wie PC 1.0.363): Haltezeit, Wiederholungen, Dehngefühl 1–10 und Seite
+  const mobility = ex?.category === "mobility";
   const weighted = cardio && HX.HYROX_WEIGHTED.has(we.exerciseId);
   const last = C.lastSessionFor(S.catalog, S.workouts, we.exerciseId, S.active.id);
   const best = C.bestSessionFor(S.catalog, S.workouts, we.exerciseId, S.active.id);
@@ -394,12 +396,12 @@ export function exerciseCard(we, i, exs, machines) {
     ${head}
     ${lastText(last, cardio)}
     ${bestText(we, best, last, cardio)}
-    ${cardio ? "" : suggestionHtml(we, last, ex)}
+    ${cardio || mobility ? "" : suggestionHtml(we, last, ex)}
     ${exTabsHtml(we, ex, st, cardio)}
-    <div class="set-head${cardio ? " cardio" : ""}${weighted ? " kg" : ""}"><span>#</span>${cardio ? `<span>Minuten</span><span>km</span>${weighted ? "<span>kg</span>" : ""}` : "<span>kg</span><span>Wdh.</span><span>RPE</span>"}<span>✓</span></div>
+    <div class="set-head${cardio ? " cardio" : ""}${weighted ? " kg" : ""}"><span>#</span>${cardio ? `<span>Minuten</span><span>km</span>${weighted ? "<span>kg</span>" : ""}` : mobility ? "<span>Halten</span><span>Wdh.</span><span>Dehnung</span>" : "<span>kg</span><span>Wdh.</span><span>RPE</span>"}<span>✓</span></div>
     ${cardio ? rpeInfoHtml() : ""}
     <div class="sets">
-      ${we.sets.map((s, si) => setRow(we, s, si, cardio, cardio ? [] : C.visibleProfiles(we, ex), weighted, cardio ? cardioKindOf(ex) : null)).join("")}
+      ${we.sets.map((s, si) => setRow(we, s, si, cardio, cardio || mobility ? [] : C.visibleProfiles(we, ex), weighted, cardio ? cardioKindOf(ex) : null, mobility)).join("")}
     </div>
     <div class="ex-foot">
       <button class="btn sm" data-act="add-set" data-we="${we.id}">+ Satz</button>
@@ -537,13 +539,23 @@ function cardioMoreHtml(we, s, kind) {
     .join("")}</div>`;
 }
 
-export function setRow(we, s, si, cardio, profiles = [], weighted = false, kind = null) {
+const SIDES = [
+  ["left", "links"],
+  ["right", "rechts"],
+  ["both", "beidseitig"],
+];
+
+export function setRow(we, s, si, cardio, profiles = [], weighted = false, kind = null, mobility = false) {
   const id = `${we.id}-${s.id}`;
   const T = PDOM.setTiming;
   const parts = !cardio && T ? T.parseParts(s.parts) : null;
   const warmIdx = we.sets.slice(0, si + 1).filter((x) => !x.isWarmup).length;
   const idx = s.isWarmup ? `<span class="idx w">W</span>` : `<span class="idx">${warmIdx}</span>`;
-  const inputs = cardio
+  const inputs = mobility
+    ? `<input id="h-${id}" type="text" inputmode="text" placeholder="0:45" value="${s.durationSeconds ? esc(PDOM.formatDuration(s.durationSeconds)) : ""}" data-we="${we.id}" data-set="${s.id}" data-f="holdTime" aria-label="Haltezeit (m:ss oder Minuten)">
+       <input id="r-${id}" type="text" inputmode="numeric" placeholder="Wdh." value="${s.reps ?? ""}" data-we="${we.id}" data-set="${s.id}" data-f="reps" aria-label="Wiederholungen">
+       <input id="p-${id}" class="rpe" type="text" inputmode="decimal" placeholder="1–10" value="${C.fmtNum(s.rpe, 1)}" data-we="${we.id}" data-set="${s.id}" data-f="rpe" aria-label="Dehngefühl 1 bis 10">`
+    : cardio
     ? `<input id="d-${id}" type="text" inputmode="decimal" placeholder="min" value="${s.durationSeconds ? C.fmtNum(s.durationSeconds / 60) : ""}" data-we="${we.id}" data-set="${s.id}" data-f="durationMin" aria-label="Dauer in Minuten">
        <input id="k-${id}" type="text" inputmode="decimal" placeholder="km" value="${s.distanceM !== null ? C.fmtNum(s.distanceM / 1000, 3) : ""}" data-we="${we.id}" data-set="${s.id}" data-f="distanceKm" aria-label="Strecke in km">${
          weighted
@@ -569,7 +581,8 @@ export function setRow(we, s, si, cardio, profiles = [], weighted = false, kind 
     }
     <div class="set-opts">
       <button class="chip${s.isWarmup ? " on" : ""}" data-act="flag" data-flag="isWarmup" data-we="${we.id}" data-set="${s.id}">Aufwärmen</button>
-      ${cardio ? "" : `<button class="chip${s.isFailure ? " on" : ""}" data-act="flag" data-flag="isFailure" data-we="${we.id}" data-set="${s.id}">Fail</button>
+      ${mobility ? SIDES.map(([v, l]) => `<button class="chip${s.side === v ? " on" : ""}" data-act="set-side" data-arg="${v}" data-we="${we.id}" data-set="${s.id}" aria-pressed="${s.side === v}">${l}</button>`).join("") : ""}
+      ${cardio || mobility ? "" : `<button class="chip${s.isFailure ? " on" : ""}" data-act="flag" data-flag="isFailure" data-we="${we.id}" data-set="${s.id}">Fail</button>
       <button class="chip${s.isUnilateral ? " on" : ""}" data-act="flag" data-flag="isUnilateral" data-we="${we.id}" data-set="${s.id}">Unilateral</button>${
         parts ? `<button class="chip kind kind--${parts.k}" data-act="set-kind" data-we="${we.id}" data-set="${s.id}" title="${T.SET_KIND_NAME[parts.k]} – zum Wechseln tippen">${T.SET_KIND_LABEL[parts.k]}</button>` : ""
       }${

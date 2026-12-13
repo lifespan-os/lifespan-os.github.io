@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Import/Export → „Werte von Uhr, Ring oder Waage“ (1.194.0, APP eigenständig).
+// Jumyō Stark Prinzip Mobil – Import/Export → „Werte von Uhr, Ring oder Waage“ (1.194.0, APP eigenständig).
 // Exportdateien von Apple Health, Garmin, Samsung Health, Huawei, Xiaomi, Fitbit, Withings, Oura, WHOOP oder
 // eine eigene CSV direkt am Handy lesen (dieselben Leser wie am PC, pcdomain.js) und übernehmen
 // (wearableimport.js). Die Dateien werden nur auf dem Handy gelesen, nichts verlässt das Gerät.

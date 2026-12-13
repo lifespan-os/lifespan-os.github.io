@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Texterkennung auf dem Handy (offline).
+// Jumyō Stark Prinzip Mobil – Texterkennung auf dem Handy (offline).
 // Tesseract.js liegt mit deutschen Sprachdaten im Ordner vendor/ocr/ (einmalig mit
 // scripts/48-handy-texterkennung-laden.cmd geholt) und wird erst beim ersten Scan geladen.
 // Der Service Worker speichert die Dateien, danach läuft die Erkennung ohne Internet.

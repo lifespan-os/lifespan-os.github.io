@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Health → Mikrobiom (1.270.0, wie PC 1.0.334 MicrobiomeTab.tsx, Vorschlag A „Score-Cockpit“):
+// Jumyō Stark Prinzip Mobil – Health → Mikrobiom (1.270.0, wie PC 1.0.334 MicrobiomeTab.tsx, Vorschlag A „Score-Cockpit“):
 // Darm-Score der letzten 7 Tage aus dem Ernährungstagebuch, Pflanzen der Woche nach Gruppen, „Neu ausprobieren“,
 // Monats-Heatmap, Verdauungstagebuch mit Stuhltests (Befund im Speicher dieses Handys) und die Zusammensetzung
 // des Scores; „Pflanzen heute“ (1.281.0). Rechnung aus src/domain/microbiome.ts über pcdomain.js; Einträge in healthdata.js (Tabelle gut_log,

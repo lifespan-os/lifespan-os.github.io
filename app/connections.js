@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Verbindungen (1.185.0, wie PC 1.0.254): Auswertungen, die Werte aus
+// Jumyō Stark Prinzip Mobil – Verbindungen (1.185.0, wie PC 1.0.254): Auswertungen, die Werte aus
 // mehreren Bereichen zusammenführen – Diät und Körper, Training, Schlaf, Gesundheit – als Karten
 // in Insights und Sleep, dazu „Was passt noch?“ in der Tagessumme. Gerechnet wird mit den Regeln
 // aus pcdomain.js (src/domain/conn*.ts); hier nur Daten sammeln und anzeigen.

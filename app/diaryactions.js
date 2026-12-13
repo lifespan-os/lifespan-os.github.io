@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Nutrition → Tagebuch: Aktionen, Eingaben und Auswahlfelder (aus diary.js, 1.75.0).
+// Jumyō Stark Prinzip Mobil – Nutrition → Tagebuch: Aktionen, Eingaben und Auswahlfelder (aus diary.js, 1.75.0).
 import * as P from "./pcdb.js";
 import * as D from "./pcdomain.js";
 import * as N from "./nutrition.js";

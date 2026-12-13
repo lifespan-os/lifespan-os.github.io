@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Superhuman: Reiter HRT, Wirkstoffspiegel, Rechner und Checkliste (aus super.js, 1.75.0).
+// Jumyō Stark Prinzip Mobil – Superhuman: Reiter HRT, Wirkstoffspiegel, Rechner und Checkliste (aus super.js, 1.75.0).
 import * as SD from "./superdata.js";
 import * as H from "./healthdata.js";
 import * as D from "./pcdomain.js";

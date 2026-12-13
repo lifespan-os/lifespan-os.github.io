@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Health → Heart → Trainings der Uhr: als Cardio-Einheit übernehmen
+// Jumyō Stark Prinzip Mobil – Health → Heart → Trainings der Uhr: als Cardio-Einheit übernehmen
 // (1.93.0, wie `WatchExercisesCard.tsx` + `repo/wearable_adopt.rs` am PC). Nur auf Tippen, damit
 // nichts doppelt entsteht. Die Übung wird über die Sportart gefunden (Cardio-Art wie
 // `cardio::infer_kind`, meistgenutzte zuerst) und lässt sich vor dem Speichern ändern. Die Einheit

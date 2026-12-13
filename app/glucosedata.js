@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Blutzucker am Handy (1.45.0), reine Logik.
+// Jumyō Stark Prinzip Mobil – Blutzucker am Handy (1.45.0), reine Logik.
 //
 // Daten vom PC: Tabelle `glucose_reading` aus der Exportdatei (catalog.pc). Am Handy eingelesene
 // Dateien (LibreView, Dexcom Clarity, eigene CSV – gelesen mit `parseGlucoseFile` aus

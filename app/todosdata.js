@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – To-dos am Handy (1.9.0), reine Logik ohne Oberfläche.
+// Jumyō Stark Prinzip Mobil – To-dos am Handy (1.9.0), reine Logik ohne Oberfläche.
 //
 // Daten vom PC: Tabelle `todo` aus der Exportdatei (catalog.pc). Am Handy angelegte oder
 // geänderte To-dos liegen in `local.rows` (id → { row, sent }), Löschungen als Löschvermerk.

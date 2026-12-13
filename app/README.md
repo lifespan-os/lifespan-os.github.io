@@ -4133,3 +4133,20 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   „ab heute“/„ab morgen“; Erinnerung nur an fälligen Tagen; Liste zeigt „heute fällig“ bzw. den nächsten
   Tag. Feld „Erinnern bis“ gekürzt. Startpaket auf Schema 114.
 - Mikrobiom: Abkürzungen („u.“, „ca.“, „bzw.“) beenden die Zutatenliste nicht mehr (Pflanzen aus Gewürzmischungen).
+
+## Version 1.303.0 (13.12.2026): Mobility als eigene Art, Körperkarte mit Ansicht-Auswahl, neuer Name
+
+- Maschinen haben eine Hauptart (PC 1.0.363, Schema 115, Spalte `machine.kind`): Kraft, Cardio,
+  Mobility, Functional. Five und die Dehngeräte (gym80 Mobility Qube, Technogym Flexability, Precor
+  StretchTrainer, MedX Super Stretch, DRAX GoFlex, Life Fitness Flexibility Trainer) sind Mobility;
+  Übungen an diesen Maschinen zählen als Mobility (`core.buildMachineExercise`), nicht als Kraft.
+- Neue Gruppe „Mobility-Tools“ (Faszienrolle, Faszienball, Duoball, Mobility-Band, Mobility-Stab,
+  Dehngurt, Slant Board, Yoga-Block).
+- Mobility-Sätze: Haltezeit (m:ss), Wiederholungen, Dehngefühl 1–10 und Seite (links, rechts,
+  beidseitig; Spalte `workout_set.side`); nach links folgt rechts.
+- Körperkarte (Übersicht, Auswertung, Einheit): Drop-down Kraft | Cardio | Mobility | Kraft + Cardio |
+  Gesamt (`cardiomap.bodyMapModeSelectHtml`), Standard Kraft + Cardio, zuletzt gewählte je Gerät
+  gespeichert. Startpaket Schema 115.
+- Neuer Name „Jumyō Stark Prinzip“ (kurz „JSP OS“) mit neuem Logo; technische Kennungen (Speicher-Schlüssel,
+  Dateiformate, Ordner `lifespan`) bleiben, Rückgabedateien heißen `JSP-OS-Handy-…`, alte `LIFESPAN-Handy-…` werden
+  weiter gelesen.

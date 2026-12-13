@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Globale Suche wie am PC (`GlobalSearch.tsx`, Strg+K; 1.92.0, Paket E):
+// Jumyō Stark Prinzip Mobil – Globale Suche wie am PC (`GlobalSearch.tsx`, Strg+K; 1.92.0, Paket E):
 // Bereiche und Reiter, Übungen, Lebensmittel, Laborwerte, Einheiten, Lebensstil-Notizen, Ziele und
 // Termine – dazu Tage („17.11.“, „heute“, „gestern“). Rechnung aus pcdomain.js (`globalSearch`).
 // Die Sprungziele sind die Ansichten am Handy (statt der Hash-Adressen des PCs).

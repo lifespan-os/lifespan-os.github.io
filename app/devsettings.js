@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Einstellungen je Gerät und Erinnerungen (aus app.js, 1.74.0).
+// Jumyō Stark Prinzip Mobil – Einstellungen je Gerät und Erinnerungen (aus app.js, 1.74.0).
 import * as C from "./core.js";
 import { setHiddenSections } from "./nav.js";
 import * as P from "./pcdb.js";

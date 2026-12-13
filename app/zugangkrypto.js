@@ -1,4 +1,4 @@
-// LIFESPAN OS – persönliche Zugangscodes (1.284.0, Wunsch 11.12.2026 12:59–13:07).
+// Jumyō Stark Prinzip – persönliche Zugangscodes (1.284.0, Wunsch 11.12.2026 12:59–13:07).
 // Gemeinsame Rechenregeln für die Startseite der Website, die Handy-App (zugang-laden.js), das
 // Verschlüsseln beim Hochladen (scripts/tools/zugang/app-verschluesseln.mjs) und das Verwaltungsprogramm
 // privat/Zugaenge/Zugaenge.html. Nur Web Crypto (Browser und Node ≥ 20), keine Abhängigkeiten.

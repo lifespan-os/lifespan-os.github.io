@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – „Nachtragen“ wie am PC (1.287.0, Wunsch 11.12.2026 15:50).
+// Jumyō Stark Prinzip Mobil – „Nachtragen“ wie am PC (1.287.0, Wunsch 11.12.2026 15:50).
 //
 // Vorher sprang „Nachtragen“ sofort in ein freies Training (Übungsauswahl), als wäre es ein Live-Training.
 // Jetzt kommt zuerst wie am PC (WorkoutEditor beim Nachtragen) die Frage, was an dem Tag war:

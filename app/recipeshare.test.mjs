@@ -39,7 +39,7 @@ test("Teilen → Datei im PC-Format, gleiche Zutat nur einmal", () => {
 
 test("Datei prüfen: falsches Format, neuere Version, kaputte Zutat", () => {
   assert.throws(() => RS.parseShare("kein json"), /kein lesbares JSON/);
-  assert.throws(() => RS.parseShare('{"format":"x"}'), /keine LIFESPAN-Rezepte/);
+  assert.throws(() => RS.parseShare('{"format":"x"}'), /keine JSP-OS-Rezepte/);
   assert.throws(() => RS.parseShare('{"format":"lifespan-rezepte","version":2,"foods":[],"recipes":[{}]}'), /neueren/);
   assert.throws(
     () => RS.parseShare('{"format":"lifespan-rezepte","version":1,"foods":[],"recipes":[{"name":"A","items":[{"food":0,"amount":1}]}]}'),

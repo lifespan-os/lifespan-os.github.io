@@ -1,8 +1,8 @@
-// LIFESPAN OS Mobil – Körperwerte (Body & Longevity → Verlauf), reine Logik ohne Oberfläche (1.3.0).
+// Jumyō Stark Prinzip Mobil – Körperwerte (Body & Longevity → Verlauf), reine Logik ohne Oberfläche (1.3.0).
 //
 // Daten vom PC: Tabellen body_metric (Messgrößen) und body_measurement (Messwerte) aus der
 // Exportdatei. Am Handy erfasste Werte liegen in `local.entries` (id → { row, sent }) und gehen als
-// eigene Datei „LIFESPAN Körperwerte …“ an den PC. Am PC gilt je Messgröße und Tag ein Wert
+// eigene Datei „JSP OS Körperwerte …“ an den PC. Am PC gilt je Messgröße und Tag ein Wert
 // (natürlicher Schlüssel metric_id + date); der neuere (updated_at) gewinnt.
 
 import { deletionYields, localYields, pcNewer } from "./syncrule.js";
@@ -287,7 +287,7 @@ export function removeValue(local, id, now = new Date(), catalog = null) {
 export const unsentBody = (local) =>
   Object.values(local?.entries ?? {}).filter((e) => !e.sent).length + Object.values(local?.deleted ?? {}).filter((d) => !d.sent).length;
 
-/** Tabellen der Rückgabedatei „LIFESPAN Körperwerte …“ (nur bekannte Spalten). */
+/** Tabellen der Rückgabedatei „JSP OS Körperwerte …“ (nur bekannte Spalten). */
 export function bodyTables(catalog, local, { all = false } = {}) {
   const entries = Object.values(local.entries).filter((e) => all || !e.sent);
   const del = Object.entries(local.deleted ?? {})

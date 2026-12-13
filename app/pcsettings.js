@@ -1,4 +1,4 @@
-// LIFESPAN OS Mobil – Einstellungen, die PC und Handy gemeinsam haben (1.48.0). Reine Logik ohne
+// Jumyō Stark Prinzip Mobil – Einstellungen, die PC und Handy gemeinsam haben (1.48.0). Reine Logik ohne
 // Oberfläche.
 //
 // Entscheidung des Nutzers vom 17.11.2026: Profil, Mahlzeiten, Messmethoden, Seiten anpassen,

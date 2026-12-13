@@ -1101,7 +1101,7 @@ function macroGoalRows(totals4, goals, planned = [], minimums = {}) {
     const goal = goalOf[m.key];
     if (goal === null || goal <= 0) return [];
     const actual = m.actual(totals4);
-    const remaining2 = Math.round((goal - actual) * 10) / 10;
+    const remaining = Math.round((goal - actual) * 10) / 10;
     let used = Math.min(100, actual / goal * 100);
     const segs = [];
     for (const p of planned) {
@@ -1120,13 +1120,13 @@ function macroGoalRows(totals4, goals, planned = [], minimums = {}) {
         actual,
         goal,
         percent: actual / goal * 100,
-        reached: remaining2 <= 0,
-        remaining: remaining2,
+        reached: remaining <= 0,
+        remaining,
         planned: segs,
         plannedG: segs.reduce((s, x) => s + x.value, 0),
         minimum,
         minimumPercent: minimum !== null ? minimum / goal * 100 : null,
-        minimumReached: minimum !== null ? actual >= minimum - 0.05 : remaining2 <= 0
+        minimumReached: minimum !== null ? actual >= minimum - 0.05 : remaining <= 0
       }
     ];
   });
@@ -4094,6 +4094,19 @@ function groupIntakes(intakes) {
   }
   return [...groups.values()];
 }
+var STACK_RHYTHMS = [
+  { days: 1, label: "t\xE4glich" },
+  { days: 2, label: "alle 2 Tage" },
+  { days: 3, label: "alle 3 Tage" },
+  { days: 4, label: "alle 4 Tage" },
+  { days: 5, label: "alle 5 Tage" },
+  { days: 7, label: "w\xF6chentlich" },
+  { days: 14, label: "alle 2 Wochen" }
+];
+function rhythmLabel(days3) {
+  const d = days3 ?? 1;
+  return STACK_RHYTHMS.find((r2) => r2.days === d)?.label ?? (d % 7 === 0 ? `alle ${d / 7} Wochen` : `alle ${d} Tage`);
+}
 function addNutrientValues(sets2) {
   const out = {};
   for (const set of sets2) {
@@ -4117,6 +4130,45 @@ function formatSupplementAmount(amount, unit) {
 }
 function describeSupplements(items) {
   return items.map((i) => `${i.name} (${formatSupplementAmount(i.amount, i.unit)})`).join(", ");
+}
+
+// src/domain/stackReminder.ts
+var stackReminder_exports = {};
+__export(stackReminder_exports, {
+  dueStackReminders: () => dueStackReminders,
+  hasPendingStack: () => hasPendingStack,
+  nextStackDue: () => nextStackDue,
+  stackDueOn: () => stackDueOn,
+  stackReminderKey: () => stackReminderKey
+});
+var dayNo = (iso3) => Math.round(Date.UTC(+iso3.slice(0, 4), +iso3.slice(5, 7) - 1, +iso3.slice(8, 10)) / 864e5);
+function stackDueOn(s, date) {
+  const every2 = s.everyDays ?? 1;
+  if (every2 <= 1 || !s.startDate) return true;
+  const diff = dayNo(date) - dayNo(s.startDate);
+  return diff >= 0 && diff % every2 === 0;
+}
+function nextStackDue(s, from) {
+  const every2 = s.everyDays ?? 1;
+  if (every2 <= 1 || !s.startDate) return from;
+  const diff = dayNo(from) - dayNo(s.startDate);
+  const add = diff <= 0 ? -diff : (every2 - diff % every2) % every2;
+  const d = new Date((dayNo(from) + add) * 864e5);
+  return d.toISOString().slice(0, 10);
+}
+var stackReminderKey = (id6, today) => `stack:${id6}:${today}`;
+function dueStackReminders(stacks, intakes, today, now, shown) {
+  const taken = new Set(intakes.map((i) => i.stackId).filter((id6) => !!id6));
+  return stacks.filter((s) => !s.archived && s.remindBy && /^\d\d:\d\d$/.test(s.remindBy)).filter((s) => stackDueOn(s, today)).filter((s) => now >= s.remindBy).filter((s) => !taken.has(s.id)).filter((s) => !shown.has(stackReminderKey(s.id, today))).map((s) => ({
+    key: stackReminderKey(s.id, today),
+    title: `Stack \u201E${s.name}\u201C`,
+    body: `Noch nicht eingenommen \u2013 geplant sp\xE4testens bis ${s.remindBy} Uhr.`
+  }));
+}
+function hasPendingStack(stacks, today, now, shown) {
+  return stacks.some(
+    (s) => !s.archived && !!s.remindBy && stackDueOn(s, today) && now >= s.remindBy && !shown.has(stackReminderKey(s.id, today))
+  );
 }
 
 // src/domain/profile.ts
@@ -19995,6 +20047,7 @@ __export(soreness_exports, {
   SORENESS_REGIONS: () => SORENESS_REGIONS,
   SORENESS_RULES: () => SORENESS_RULES,
   SORENESS_SIDE_LABELS: () => SORENESS_SIDE_LABELS,
+  SORE_BLOCKS_FROM: () => SORE_BLOCKS_FROM,
   currentSoreness: () => currentSoreness,
   hasAdvice: () => hasAdvice,
   loadedRegions: () => loadedRegions,
@@ -20006,6 +20059,8 @@ __export(soreness_exports, {
   regionText: () => regionText,
   regionsError: () => regionsError,
   sessionConflicts: () => sessionConflicts,
+  sessionSoreness: () => sessionSoreness,
+  soreBlockedParts: () => soreBlockedParts,
   soreOnSide: () => soreOnSide,
   sorePartText: () => sorePartText,
   soreStroke: () => soreStroke,
@@ -20162,6 +20217,38 @@ function sessionConflicts(advice, loaded) {
   const hit2 = (list3) => list3.filter((r2) => loaded.has(r2.region));
   return { avoid: hit2(advice.avoid), reduce: hit2(advice.reduce), warn: hit2(advice.warn) };
 }
+var SORE_BLOCKS_FROM = 7;
+function soreBlockedParts(regions) {
+  const out = /* @__PURE__ */ new Set();
+  for (const r2 of regions) {
+    if (r2.kind !== "doms" || r2.value < SORE_BLOCKS_FROM) continue;
+    for (const p of REGION_BY_ID.get(r2.region)?.parts ?? []) out.add(p);
+  }
+  return out;
+}
+function sessionSoreness(advice, planned) {
+  if (!planned)
+    return {
+      relevant: { avoid: advice.avoid, reduce: advice.reduce, warn: advice.warn },
+      other: { avoid: [], reduce: [], warn: [] },
+      restDay: advice.restDay,
+      planned: false
+    };
+  const split = (list3) => ({
+    in: list3.filter((r2) => planned.has(r2.region)),
+    out: list3.filter((r2) => !planned.has(r2.region))
+  });
+  const avoid = split(advice.avoid);
+  const reduce = split(advice.reduce);
+  const warn = split(advice.warn);
+  const bigInPlan = avoid.in.filter((r2) => REGION_BY_ID.get(r2.region)?.big).length;
+  return {
+    relevant: { avoid: avoid.in, reduce: reduce.in, warn: warn.in },
+    other: { avoid: avoid.out, reduce: reduce.out, warn: warn.out },
+    restDay: advice.restDay && bigInPlan >= SORENESS_RULES.bigRegions,
+    planned: true
+  };
+}
 function regionsError(regions) {
   const seen = /* @__PURE__ */ new Set();
   for (const r2 of regions) {
@@ -20233,8 +20320,9 @@ function currentSoreness(logs, today, yesterday) {
 }
 function sorenessStartText(advice, planned) {
   const c = planned ? sessionConflicts(advice, planned) : advice;
+  const restDay = sessionSoreness(advice, planned).restDay;
   const parts2 = [];
-  if (advice.restDay)
+  if (restDay)
     parts2.push(
       "Restday-Vorschlag: mehrere gro\xDFe Regionen mit starkem Muskelkater und niedrige Erholung."
     );
@@ -20243,6 +20331,11 @@ function sorenessStartText(advice, planned) {
   if (c.warn.length)
     parts2.push(
       `Schmerz (Warnhinweis): ${c.warn.map((r2) => `${regionText(r2)} ${SORENESS_KIND_LABELS[r2.kind]}`).join(", ")}.`
+    );
+  const otherPain = planned ? advice.warn.filter((r2) => !planned.has(r2.region)) : [];
+  if (otherPain.length)
+    parts2.push(
+      `Schmerz an anderer Stelle: ${otherPain.map((r2) => `${regionText(r2)} ${SORENESS_KIND_LABELS[r2.kind]}`).join(", ")}.`
     );
   return parts2.length ? parts2.join(" ") : null;
 }
@@ -33790,9 +33883,9 @@ function goalProgress2(goal, series2, today, decimals = 1) {
   if (start !== null && best) {
     share2 = target === start ? 1 : Math.min(1, Math.max(0, (best.value - start) / (target - start)));
   }
-  const remaining2 = best && !reachedOn ? round5(Math.abs(target - best.value), decimals) : reachedOn ? 0 : null;
+  const remaining = best && !reachedOn ? round5(Math.abs(target - best.value), decimals) : reachedOn ? 0 : null;
   const daysLeft = goal.targetDate ? dayNumber4(goal.targetDate) - dayNumber4(today) : null;
-  const perWeekNeeded = remaining2 !== null && remaining2 > 0 && daysLeft !== null && daysLeft > 0 ? round5(remaining2 / daysLeft * 7, 2) : null;
+  const perWeekNeeded = remaining !== null && remaining > 0 && daysLeft !== null && daysLeft > 0 ? round5(remaining / daysLeft * 7, 2) : null;
   return {
     direction,
     start,
@@ -33803,7 +33896,7 @@ function goalProgress2(goal, series2, today, decimals = 1) {
     milestones,
     reachedOn,
     points: after,
-    remaining: remaining2,
+    remaining,
     perWeekNeeded,
     daysLeft
   };
@@ -49909,17 +50002,17 @@ var TDEE_MIN_FOOD_DAYS = 10;
 var TDEE_MIN_WEIGHINS = 8;
 var KCAL_PER_KG = 7700;
 var COMPLETE_DAY_KCAL = 1e3;
-var dayNo = (iso3) => Math.round(Date.parse(`${iso3}T12:00:00Z`) / 864e5);
+var dayNo2 = (iso3) => Math.round(Date.parse(`${iso3}T12:00:00Z`) / 864e5);
 var isCompleteDay = (d) => d.energyKcal >= COMPLETE_DAY_KCAL && (d.mealCount >= 2 || d.fasttracking === true);
 function adaptiveTdee(days3, weights, today, windowDays = TDEE_WINDOW_DAYS) {
-  const from = dayNo(today) - (windowDays - 1);
-  const inWin = (iso3) => dayNo(iso3) >= from && dayNo(iso3) <= dayNo(today);
+  const from = dayNo2(today) - (windowDays - 1);
+  const inWin = (iso3) => dayNo2(iso3) >= from && dayNo2(iso3) <= dayNo2(today);
   const food = days3.filter((d) => inWin(d.date) && isCompleteDay(d));
   const byDay = /* @__PURE__ */ new Map();
   for (const w of weights) if (inWin(w.date)) byDay.set(w.date, w.value);
-  const pts = [...byDay.entries()].map(([d, v]) => ({ x: dayNo(d), y: v })).sort((a2, b) => a2.x - b.x);
+  const pts = [...byDay.entries()].map(([d, v]) => ({ x: dayNo2(d), y: v })).sort((a2, b) => a2.x - b.x);
   const allDates = [...food.map((d) => d.date), ...byDay.keys()].sort();
-  const spanDays = allDates.length ? dayNo(allDates.at(-1)) - dayNo(allDates[0]) + 1 : 0;
+  const spanDays = allDates.length ? dayNo2(allDates.at(-1)) - dayNo2(allDates[0]) + 1 : 0;
   if (spanDays < TDEE_MIN_SPAN || food.length < TDEE_MIN_FOOD_DAYS || pts.length < TDEE_MIN_WEIGHINS) {
     return { kind: "insufficient", spanDays, foodDays: food.length, weighIns: pts.length };
   }
@@ -55424,7 +55517,8 @@ var EMPTY_TRAINING_PROFILE = {
   priorities: [],
   excludedExerciseIds: [],
   limitations: [],
-  preExhaustion: true
+  preExhaustion: true,
+  recoverySetsPerDay: null
 };
 var PROFILE_LIMITS = {
   daysMin: 1,
@@ -55433,6 +55527,10 @@ var PROFILE_LIMITS = {
   minutesMax: 240,
   /** Vorgabe des Nutzers: 80–90 Minuten reichen für ein effizientes Training */
   minutesEnough: 90,
+  /** Regeneration je Muskel und Tag (Arbeitssätze) */
+  recoveryMin: 0.5,
+  recoveryMax: 5,
+  recoveryDefault: 1.5,
   textMax: 200,
   listMax: 40
 };
@@ -55485,7 +55583,8 @@ function parseTrainingProfile(raw) {
     priorities,
     excludedExerciseIds,
     limitations,
-    preExhaustion: o.preExhaustion !== false
+    preExhaustion: o.preExhaustion !== false,
+    recoverySetsPerDay: typeof o.recoverySetsPerDay === "number" && o.recoverySetsPerDay >= L2.recoveryMin && o.recoverySetsPerDay <= L2.recoveryMax ? Math.round(o.recoverySetsPerDay * 10) / 10 : null
   };
 }
 var serializeTrainingProfile = (p) => JSON.stringify(parseTrainingProfile(JSON.stringify(p)));
@@ -55534,7 +55633,8 @@ function profileToInput(p) {
       from: l.from ?? "",
       to: l.to ?? ""
     })),
-    preExhaustion: p.preExhaustion
+    preExhaustion: p.preExhaustion,
+    recoverySetsPerDay: p.recoverySetsPerDay === null ? "" : String(p.recoverySetsPerDay).replace(".", ",")
   };
 }
 function profileFromInput(i) {
@@ -55558,6 +55658,14 @@ function profileFromInput(i) {
     "minutesPerSession",
     "Zeit pro Einheit"
   );
+  let recoverySetsPerDay = null;
+  const rec = (i.recoverySetsPerDay ?? "").trim().replace(",", ".");
+  if (rec) {
+    const n3 = Number(rec);
+    if (!/^\d+(\.\d)?$/.test(rec) || n3 < L2.recoveryMin || n3 > L2.recoveryMax)
+      errors.recoverySetsPerDay = `Regeneration: Zahl von ${String(L2.recoveryMin).replace(".", ",")} bis ${L2.recoveryMax} (eine Nachkommastelle).`;
+    else recoverySetsPerDay = n3;
+  }
   const limitations = [];
   i.limitations.forEach((l, row2) => {
     const region = l.region.trim();
@@ -55588,7 +55696,8 @@ function profileFromInput(i) {
       priorities: Object.entries(i.priorities).filter(([, level]) => level === "high" || level === "low").map(([group, level]) => ({ group, level })),
       excludedExerciseIds: i.excludedExerciseIds,
       limitations,
-      preExhaustion: i.preExhaustion
+      preExhaustion: i.preExhaustion,
+      recoverySetsPerDay
     })
   );
   return { ok: true, value: value3 };
@@ -55629,16 +55738,20 @@ __export(recoveryCockpit_exports, {
   BAND_LABELS: () => BAND_LABELS,
   BASELINE_DAYS: () => BASELINE_DAYS2,
   BASELINE_MIN: () => BASELINE_MIN,
+  DEFAULT_SETS_PER_DAY: () => DEFAULT_SETS_PER_DAY,
   DEFAULT_SLEEP_TARGET: () => DEFAULT_SLEEP_TARGET,
   FACTOR_LABELS: () => FACTOR_LABELS,
   FACTOR_MIN_NIGHTS: () => FACTOR_MIN_NIGHTS,
+  FIT_REST_SETS: () => FIT_REST_SETS,
   FORECAST_FACTORS: () => FORECAST_FACTORS,
   FORECAST_LABELS: () => FORECAST_LABELS,
   MUSCLE_FULL_LOAD: () => MUSCLE_FULL_LOAD,
+  MUSCLE_LOOKBACK_DAYS: () => MUSCLE_LOOKBACK_DAYS,
   MUSCLE_READY_PCT: () => MUSCLE_READY_PCT,
   MUSCLE_RECOVERY_HOURS: () => MUSCLE_RECOVERY_HOURS,
   RECOVERY_LAB: () => RECOVERY_LAB,
   SCORE_WEIGHTS: () => SCORE_WEIGHTS,
+  SETS_PER_DAY_LIMITS: () => SETS_PER_DAY_LIMITS,
   baselineOf: () => baselineOf,
   factorEffects: () => factorEffects,
   gripMarker: () => gripMarker,
@@ -55650,10 +55763,13 @@ __export(recoveryCockpit_exports, {
   plannedGroups: () => plannedGroups,
   recoveryDays: () => recoveryDays,
   recoveryLab: () => recoveryLab,
+  rpeSetWeight: () => rpeSetWeight,
   scoreAverageBefore: () => scoreAverageBefore,
   scoreBand: () => scoreBand,
   selfPart: () => selfPart,
-  sessionTime: () => sessionTime
+  sessionMuscleSets: () => sessionMuscleSets,
+  sessionTime: () => sessionTime,
+  setsPerDayOf: () => setsPerDayOf
 });
 var SCORE_WEIGHTS = { hrv: 0.35, restingHr: 0.2, sleep: 0.25, self: 0.2 };
 var BASELINE_DAYS2 = 28;
@@ -55781,9 +55897,20 @@ function pctFromBase(value3, base) {
   if (value3 === null || !base || base.mean === 0) return null;
   return (value3 - base.mean) / base.mean * 100;
 }
-var MUSCLE_RECOVERY_HOURS = 72;
+var DEFAULT_SETS_PER_DAY = 1.5;
+var SETS_PER_DAY_LIMITS = { min: 0.5, max: 5 };
+var FIT_REST_SETS = 0.7;
+var MUSCLE_LOOKBACK_DAYS = 21;
 var MUSCLE_FULL_LOAD = 10;
 var MUSCLE_READY_PCT = 80;
+var MUSCLE_RECOVERY_HOURS = 72;
+function rpeSetWeight(rpe) {
+  if (rpe === null || rpe === void 0 || !Number.isFinite(rpe)) return 1;
+  if (rpe >= 8) return 1;
+  if (rpe >= 7) return 0.5;
+  if (rpe >= 6) return 0.25;
+  return 0;
+}
 function groupLoads(values) {
   const out = {};
   for (const g2 of MUSCLE_GROUPS) out[g2.id] = Math.max(0, ...g2.parts.map((p) => values[p] ?? 0));
@@ -55794,44 +55921,75 @@ function sessionTime(date, time2) {
   const [hh, mm] = (time2 ?? "12:00").split(":").map(Number);
   return new Date(y ?? 2e3, (m ?? 1) - 1, d ?? 1, hh ?? 12, mm ?? 0).getTime();
 }
-function remaining(load2, sinceMs) {
-  const h = sinceMs / 36e5;
-  return h < 0 ? 0 : load2 * Math.max(0, 1 - h / MUSCLE_RECOVERY_HOURS);
+var DAY_MS4 = 864e5;
+function setsPerDayOf(v) {
+  return typeof v === "number" && Number.isFinite(v) && v >= SETS_PER_DAY_LIMITS.min && v <= SETS_PER_DAY_LIMITS.max ? v : DEFAULT_SETS_PER_DAY;
 }
-function muscleRecovery(log, exercises, machines, workouts, now, focus = NO_FOCUS) {
+function sessionMuscleSets(sets2, exercises, machines, sessionRpe, focus = NO_FOCUS) {
+  const byWeight = /* @__PURE__ */ new Map();
+  for (const s of sets2) {
+    const w = rpeSetWeight(s.rpe ?? sessionRpe);
+    if (w <= 0) continue;
+    const list3 = byWeight.get(w) ?? [];
+    list3.push(s);
+    byWeight.set(w, list3);
+  }
+  const out = emptyMuscleValues();
+  for (const [w, list3] of byWeight) {
+    const v = muscleMapData(list3, exercises, machines, () => true, focus).sets;
+    for (const k of Object.keys(v)) out[k] += (v[k] ?? 0) * w;
+  }
+  return out;
+}
+function muscleRecovery(log, exercises, machines, workouts, now, focus = NO_FOCUS, opts = {}) {
+  const rate = setsPerDayOf(opts.setsPerDay);
   const nowDate = new Date(now);
   const today = `${nowDate.getFullYear()}-${String(nowDate.getMonth() + 1).padStart(2, "0")}-${String(nowDate.getDate()).padStart(2, "0")}`;
-  const from = addDaysIso(today, -Math.ceil(MUSCLE_RECOVERY_HOURS / 24) - 1);
-  const startOf = new Map(workouts.map((w) => [w.id, sessionTime(w.date, w.startTime)]));
+  const from = addDaysIso(today, -MUSCLE_LOOKBACK_DAYS);
+  const byId = new Map(workouts.map((w) => [w.id, w]));
   const sessions2 = /* @__PURE__ */ new Map();
   for (const s of log) {
     if (s.date < from || s.date > today) continue;
-    const at = startOf.get(s.workoutId) ?? sessionTime(s.date, null);
+    const w = byId.get(s.workoutId);
+    const at = w ? sessionTime(w.date, w.startTime) : sessionTime(s.date, null);
     if (at > now) continue;
-    const e = sessions2.get(s.workoutId) ?? { at, sets: [] };
+    const e = sessions2.get(s.workoutId) ?? { at, rpe: w?.perceivedExertion ?? null, sets: [] };
     e.sets.push(s);
     sessions2.set(s.workoutId, e);
   }
-  const loads = [...sessions2.values()].map((x) => ({
-    at: x.at,
-    groups: groupLoads(muscleMapData(x.sets, exercises, machines, () => true, focus).sets)
-  }));
-  return MUSCLE_GROUPS.map((g2) => {
-    const at = (t) => loads.reduce((a2, l) => a2 + remaining(l.groups[g2.id] ?? 0, t - l.at), 0);
-    const load2 = at(now);
-    const pct3 = Math.round(clamp(100 * (1 - load2 / MUSCLE_FULL_LOAD)));
-    let readyAt = null;
-    if (pct3 < MUSCLE_READY_PCT) {
-      const limit = MUSCLE_FULL_LOAD * (1 - MUSCLE_READY_PCT / 100);
-      for (let h = 1; h <= MUSCLE_RECOVERY_HOURS; h++) {
-        const t = now + h * 36e5;
-        if (at(t) <= limit) {
-          readyAt = t;
-          break;
-        }
-      }
+  const balance2 = /* @__PURE__ */ new Map();
+  const ordered2 = [...sessions2.values()].sort((a2, b) => a2.at - b.at);
+  for (const x of ordered2) {
+    const add = sessionMuscleSets(x.sets, exercises, machines, x.rpe, focus);
+    const cardio = opts.cardio ? opts.cardio(x.sets) : {};
+    const parts2 = /* @__PURE__ */ new Set([...Object.keys(add), ...Object.keys(cardio)]);
+    for (const p of parts2) {
+      const v = (add[p] ?? 0) + (cardio[p] ?? 0);
+      if (v <= 0) continue;
+      const prev = balance2.get(p);
+      const rest = prev ? Math.max(0, prev.value - rate * (x.at - prev.at) / DAY_MS4) : 0;
+      balance2.set(p, { value: rest + v, at: x.at });
     }
-    return { id: g2.id, label: g2.label, pct: pct3, load: Math.round(load2 * 10) / 10, readyAt };
+  }
+  const openAt = (part) => {
+    const b = balance2.get(part);
+    return b ? Math.max(0, b.value - rate * (now - b.at) / DAY_MS4) : 0;
+  };
+  const sore = opts.soreParts ?? /* @__PURE__ */ new Set();
+  return MUSCLE_GROUPS.map((g2) => {
+    const load2 = Math.max(0, ...g2.parts.map(openAt));
+    const fit4 = load2 <= FIT_REST_SETS;
+    const soreBlocked = g2.parts.some((p) => sore.has(p));
+    const pct3 = fit4 ? 100 : Math.round(clamp(100 * (1 - load2 / MUSCLE_FULL_LOAD), 0, 99));
+    return {
+      id: g2.id,
+      label: g2.label,
+      pct: pct3,
+      load: Math.round(load2 * 10) / 10,
+      readyAt: fit4 ? null : now + (load2 - FIT_REST_SETS) / rate * DAY_MS4,
+      ready: fit4 && !soreBlocked,
+      soreBlocked
+    };
   });
 }
 function plannedGroups(exerciseNames, exercises, machines, focus = NO_FOCUS) {
@@ -58515,17 +58673,25 @@ function byTitle(plans, done, lead, today) {
 function startMuscles(groups, muscles) {
   const byId = new Map(muscles.map((m) => [m.id, m]));
   return groups.map((g2) => {
-    const pct3 = byId.get(g2.id)?.pct ?? 100;
-    return { id: g2.id, label: g2.label, pct: pct3, ready: pct3 >= MUSCLE_READY_PCT };
-  }).sort((a2, b) => a2.pct - b.pct);
+    const m = byId.get(g2.id);
+    return {
+      id: g2.id,
+      label: g2.label,
+      pct: m?.pct ?? 100,
+      ready: m?.ready ?? true,
+      load: m?.load ?? 0,
+      soreBlocked: m?.soreBlocked ?? false
+    };
+  }).sort((a2, b) => Number(a2.ready) - Number(b.ready) || a2.pct - b.pct);
 }
 function startMuscleText(list3) {
   if (!list3.length) return null;
   const open = list3.filter((m) => !m.ready);
   if (!open.length)
-    return `Alle Muskelgruppen dieses Tags sind erholt (mindestens ${MUSCLE_READY_PCT} %).`;
+    return `Alle Muskelgruppen dieses Tags sind fit (h\xF6chstens ${formatNumber(FIT_REST_SETS, 1)} offene S\xE4tze).`;
   const ready = list3.filter((m) => m.ready).map((m) => m.label);
-  return `Noch nicht erholt: ${open.map((m) => `${m.label} ${m.pct} %`).join(", ")}${ready.length ? `. Erholt: ${ready.join(", ")}` : ""}.`;
+  const why = (m) => m.soreBlocked ? `${m.label} (Muskelkater)` : `${m.label} (${formatNumber(m.load ?? 0, 1)} S\xE4tze offen)`;
+  return `Noch nicht erholt: ${open.map(why).join(", ")}${ready.length ? `. Erholt: ${ready.join(", ")}` : ""}.`;
 }
 
 // src/domain/connections.ts
@@ -63170,7 +63336,7 @@ var DAILY_THOUGHTS = [
 
 // src/domain/dailyThought.ts
 var EPOCH_MS = Date.UTC(2026, 11, 12);
-var DAY_MS4 = 864e5;
+var DAY_MS5 = 864e5;
 var DAILY_THOUGHT_PREFIX = "Gedanke des Tages: ";
 var DAILY_THOUGHT_CATEGORY = "other";
 function mulberry32(seed) {
@@ -63201,7 +63367,7 @@ function roundOrder(round19, count2 = DAILY_THOUGHTS.length) {
 }
 function dayNumber7(isoDate) {
   const [y = 1970, m = 1, d = 1] = isoDate.split("-").map(Number);
-  return Math.floor((Date.UTC(y, (m || 1) - 1, d || 1) - EPOCH_MS) / DAY_MS4);
+  return Math.floor((Date.UTC(y, (m || 1) - 1, d || 1) - EPOCH_MS) / DAY_MS5);
 }
 function thoughtIndexForDate(isoDate, count2 = DAILY_THOUGHTS.length) {
   const n3 = dayNumber7(isoDate);
@@ -71782,7 +71948,7 @@ function matchPlants(text3) {
   dropGenerics(found);
   return [...found.values()];
 }
-var INGREDIENTS_HELP = "So legst du die Zutaten an: eine eigene Zeile, die mit \u201EZutaten:\u201C beginnt. Die Zutaten durch Komma trennen und die Liste mit einem Punkt abschlie\xDFen. Prozente und Klammern sind erlaubt, z. B. \u201EZutaten: 93 % Wei\xDFkraut, 3 % Gurken, Gew\xFCrze (Senfsaat, Dill), Salz.\u201C Die ganze Liste steht in einer Zeile \u2013 ein Zeilenumbruch oder ein Punkt mit Leerzeichen beendet sie. Deshalb in der Liste keine Abk\xFCrzungen mit Punkt (\u201Eetwa\u201C statt \u201Eca.\u201C). Alles andere (z. B. \u201EAbtropfgewicht 345 g\u201C) in eine neue Zeile. Aus der Liste erkennt LIFESPAN die Pflanzen f\xFCrs Mikrobiom (Health \u2192 Mikrobiom); bei Gew\xFCrzen z\xE4hlt nur die Liste.";
+var INGREDIENTS_HELP = "So legst du die Zutaten an: eine eigene Zeile, die mit \u201EZutaten:\u201C beginnt. Die Zutaten durch Komma trennen und die Liste mit einem Punkt abschlie\xDFen. Prozente und Klammern sind erlaubt, z. B. \u201EZutaten: 93 % Wei\xDFkraut, 3 % Gurken, Gew\xFCrze (Senfsaat, Dill), Salz.\u201C Die ganze Liste steht in einer Zeile \u2013 ein Zeilenumbruch oder ein Punkt mit Leerzeichen beendet sie. G\xE4ngige Abk\xFCrzungen (\u201Eu.\u201C, \u201Eca.\u201C, \u201Ebzw.\u201C, \u201Ez. B.\u201C) beenden sie nicht; andere Abk\xFCrzungen mit Punkt besser ausschreiben. Alles andere (z. B. \u201EAbtropfgewicht 345 g\u201C) in eine neue Zeile. Aus der Liste erkennt LIFESPAN die Pflanzen f\xFCrs Mikrobiom (Health \u2192 Mikrobiom); bei Gew\xFCrzen z\xE4hlt nur die Liste.";
 function ingredientsOf(notes) {
   const text3 = notes ?? "";
   const re = /zutaten[^:\n]{0,80}:\s*([^\n]+)/gi;
@@ -71794,10 +71960,47 @@ function ingredientsOf(notes) {
       re.lastIndex = m.index + 7;
       continue;
     }
-    const list3 = m[1]?.split(/\.\s|\.$/)[0]?.trim() ?? "";
+    const list3 = listEnd(m[1] ?? "").trim();
     return list3 === "" ? null : list3;
   }
   return null;
+}
+var LIST_ABBREVIATIONS = /* @__PURE__ */ new Set([
+  "u",
+  "bzw",
+  "ca",
+  "evtl",
+  "ggf",
+  "ggfs",
+  "inkl",
+  "mind",
+  "max",
+  "min",
+  "getr",
+  "gem",
+  "gemahl",
+  "geh",
+  "bspw",
+  "usw",
+  "vgl",
+  "nr",
+  "z",
+  "b",
+  "o",
+  "v",
+  "d",
+  "h",
+  "zb"
+]);
+function listEnd(text3) {
+  const re = /\.(\s|$)/g;
+  let m;
+  while ((m = re.exec(text3)) !== null) {
+    const word = /([A-Za-zÄÖÜäöüß]+)$/.exec(text3.slice(0, m.index))?.[1] ?? "";
+    if (m[1] !== "" && LIST_ABBREVIATIONS.has(word.toLowerCase())) continue;
+    return text3.slice(0, m.index);
+  }
+  return text3;
 }
 var hasAny2 = (text3, words2) => words2.some((w) => text3.includes(w));
 var TEA = new RegExp(`tee(?![${L}])|(^|[^${L}])(teas?|infusion|aufguss)(?![${L}])`);
@@ -73650,8 +73853,8 @@ function fingerprintOf(parts2) {
   return (h >>> 0).toString(36);
 }
 var relevantSore = (r2) => r2.kind !== "doms" || r2.value >= SORENESS_RULES.reduce;
-var DAY_MS5 = 864e5;
-var daysBetween8 = (a2, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a2}T00:00:00Z`)) / DAY_MS5);
+var DAY_MS6 = 864e5;
+var daysBetween8 = (a2, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a2}T00:00:00Z`)) / DAY_MS6);
 function soreGroupsOf(soreness, groups) {
   if (!soreness) return [];
   const entries = soreness.entries.filter((e) => e.regions.length > 0).filter((e) => {
@@ -74101,6 +74304,7 @@ export {
   SCALE_MODE_LABELS,
   SEX_OPTIONS,
   SOURCE_LABEL,
+  STACK_RHYTHMS,
   VENDOR_LABELS,
   VENDOR_METHOD,
   WATER_EVERY_HOURS,
@@ -74411,6 +74615,7 @@ export {
   reportRanges_exports as reportRanges,
   resistance_exports as resistance,
   restShift_exports as restShift,
+  rhythmLabel,
   roman,
   roundAmount,
   roundGrams,
@@ -74436,6 +74641,7 @@ export {
   sparkline,
   spiro_exports as spiro,
   sports_exports as sports,
+  stackReminder_exports as stackReminder,
   stageGuide_exports as stageGuide,
   startArranger,
   startCardCollapse,

@@ -350,6 +350,7 @@ function readTp({ dropRow = null, dropExercise = null } = {}) {
     experience: q("experience")?.value ?? "",
     daysPerWeek: q("days")?.value ?? "",
     minutesPerSession: q("minutes")?.value ?? "",
+    recoverySetsPerDay: q("recovery")?.value ?? "",
     priorities,
     excludedExerciseIds: excluded,
     limitations,
@@ -434,6 +435,7 @@ export function trainingProfileCard(db) {
       ${srowHtml({ icon: "medal", label: "Trainingserfahrung", value: esc(lab(TP.TRAINING_EXPERIENCE, f.experience) || "keine Angabe"), key: "tp-exp", open: isEdit("tp-exp"), editor: select("tp-experience", 'data-tp="experience"', "Trainingserfahrung", f.experience, TP.TRAINING_EXPERIENCE, "keine Angabe") })}
       ${srowHtml({ icon: "calendar", label: "Tage pro Woche (geplant)", value: esc(String(f.daysPerWeek).trim() ? `${String(f.daysPerWeek).trim()} Tage` : "–"), key: "tp-days", open: isEdit("tp-days") || !!e?.daysPerWeek, editor: input("days", "Tage pro Woche", f.daysPerWeek, `${L.daysMin}–${L.daysMax}`, "") })}
       ${srowHtml({ icon: "clock", label: "Zeit pro Einheit (geplant)", value: esc(String(f.minutesPerSession).trim() ? `${String(f.minutesPerSession).trim()} min` : "–"), key: "tp-min", open: isEdit("tp-min") || !!e?.minutesPerSession, editor: input("minutes", "Zeit pro Einheit", f.minutesPerSession, `${L.minutesEnough - 10}–${L.minutesEnough}`, "min") })}
+      ${srowHtml({ icon: "clock", label: "Regeneration je Muskel", value: esc(`${String(f.recoverySetsPerDay ?? "").trim() || "1,5"} Arbeitssätze pro Tag${String(f.recoverySetsPerDay ?? "").trim() ? "" : " (Voreinstellung)"}`), key: "tp-rec", open: isEdit("tp-rec") || !!e?.recoverySetsPerDay, editor: `<div class="field"><label for="tp-recovery">Regeneration je Muskel <span class="muted small">(Arbeitssätze pro Tag)</span></label><input id="tp-recovery" data-tp="recovery" inputmode="decimal" value="${esc(f.recoverySetsPerDay ?? "")}" placeholder="1,5" ${inv(e, "recoverySetsPerDay")}>${errOf(e, "recoverySetsPerDay")}<p class="muted small">So viele Arbeitssätze baut ein Muskel pro Tag ab; fit bei höchstens 0,7 offenen Sätzen (Recovery → Muskelerholung).</p></div>` })}
       ${srowHtml({ icon: "rows", label: "Vorermüdung erlaubt", inline: true, control: switchInput('data-tp="pre"', f.preExhaustion, "Vorermüdung erlaubt") })}
       ${srowHtml({ icon: "target", label: "Schwerpunkte", value: esc(prioText || "alle normal"), key: "tp-prio", open: isEdit("tp-prio"), editor: `<div class="grid2">${D.muscleMapAll.MUSCLE_GROUPS.map((g) => select(`tp-prio-${esc(g.id)}`, `data-tp-prio="${esc(g.id)}"`, g.label, f.priorities[g.id] ?? "", prio, "normal")).join("")}</div>` })}
       ${srowHtml({

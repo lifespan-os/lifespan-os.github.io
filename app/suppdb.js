@@ -252,6 +252,9 @@ export function stackModels(db, local = null) {
       notes: s.notes ?? null,
       // Spätestens einnehmen bis (1.300.0, Schema 113 am PC)
       remindBy: s.remind_by ?? null,
+      // Rhythmus (1.302.0, Schema 114 am PC)
+      everyDays: Number(s.every_days ?? 1) || 1,
+      startDate: s.start_date ?? null,
       position: s.position ?? 0,
       createdAt: s.created_at,
       used: used.get(s.id) ?? 0,
@@ -274,7 +277,7 @@ let keySeq = 0;
 const newKey = () => `s${Date.now().toString(36)}${(++keySeq).toString(36)}`;
 
 export function emptyStackDraft() {
-  return { id: null, name: "", notes: "", archived: false, items: [], remindBy: "" };
+  return { id: null, name: "", notes: "", archived: false, items: [], remindBy: "", everyDays: "1", startDate: "" };
 }
 
 export function stackDraftFromModel(m) {
@@ -283,6 +286,8 @@ export function stackDraftFromModel(m) {
     name: m.name,
     notes: m.notes ?? "",
     remindBy: m.remindBy ?? "",
+    everyDays: String(m.everyDays ?? 1),
+    startDate: m.startDate ?? "",
     archived: m.archived,
     items: m.items.map((i) => ({ key: newKey(), id: i.id, supplementId: i.supplementId, amount: numText(i.amount, 3) })),
   };
@@ -305,6 +310,10 @@ export function checkStackDraft(draft, { supplements, names = [] }) {
   const rm = /^(\d{1,2}):(\d{2})$/.exec(remindRaw);
   const remindBy = rm && Number(rm[1]) < 24 && Number(rm[2]) < 60 ? `${rm[1].padStart(2, "0")}:${rm[2]}` : null;
   if (remindRaw && !remindBy) errors.remindBy = "Bitte eine Uhrzeit wie 08:30 angeben.";
+  const everyDays = Number(draft.everyDays ?? "1");
+  const startDate = String(draft.startDate ?? "").trim();
+  if (!Number.isInteger(everyDays) || everyDays < 1 || everyDays > 60) errors.everyDays = "Bitte einen Rhythmus von 1 bis 60 Tagen wählen.";
+  else if (everyDays > 1 && !/^\d{4}-\d{2}-\d{2}$/.test(startDate)) errors.startDate = "Bitte wählen, ab wann der Rhythmus gilt.";
   if (!draft.items.length) errors.items = "Bitte mindestens ein Supplement hinzufügen.";
   else if (draft.items.length > MAX_STACK_ITEMS) errors.items = `Höchstens ${MAX_STACK_ITEMS} Supplements je Eintrag.`;
   const items = draft.items.map((it, i) => {
@@ -320,7 +329,7 @@ export function checkStackDraft(draft, { supplements, names = [] }) {
     return null;
   });
   if (Object.keys(errors).length) return { ok: false, errors };
-  return { ok: true, value: { id: draft.id ?? null, name, notes: notes || null, archived: Boolean(draft.archived), items, remindBy } };
+  return { ok: true, value: { id: draft.id ?? null, name, notes: notes || null, archived: Boolean(draft.archived), items, remindBy, everyDays: everyDays > 1 ? everyDays : 1, startDate: everyDays > 1 ? startDate : null } };
 }
 
 /**
@@ -340,6 +349,8 @@ export function saveStack(local, value, current, { uuid, now = new Date(), posit
     notes: value.notes,
     archived: value.archived ? 1 : 0,
     remind_by: value.remindBy ?? null,
+    every_days: value.everyDays ?? 1,
+    start_date: value.startDate ?? null,
     position: current ? current.position : positions.length ? Math.max(...positions) + 1 : 0,
     created_at: current?.createdAt ?? prev?.row.created_at ?? iso,
     updated_at: iso,

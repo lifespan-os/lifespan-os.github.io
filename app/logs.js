@@ -7,6 +7,7 @@
 
 import { connData, connectionsCard, influenceCard, loadRecoveryCard } from "./connections.js";
 import { cockpitCards } from "./recoverycockpit.js";
+import { focusIndex, machinesOf } from "./overview.js";
 import { arrangeCards } from "./layoutedit.js";
 import { isPrime, primeCardList } from "./primemode.js";
 import * as P from "./pcdb.js";
@@ -591,13 +592,27 @@ function sorenessAdviceCard(db, t) {
   if (!sore) return "";
   const a = SR.sorenessAdvice(sore.regions, sore.readiness);
   if (!SR.hasAdvice(a)) return "";
+  // Nach der nächsten geplanten Einheit filtern (1.302.0, wie PC 1.0.362); ohne Plan wie bisher
+  let planned = null;
+  let next = null;
+  try {
+    next = O.nextPlanDay(db, X.S.catalog?.plans ?? [], t);
+    if (next) planned = SR.plannedRegions(next.exercises, O.exercisesOf(db), machinesOf(X.S.catalog), focusIndex(X.S.catalog));
+  } catch {
+    planned = null;
+  }
+  const s = SR.sessionSoreness ? SR.sessionSoreness(a, planned) : { relevant: a, other: { avoid: [], reduce: [], warn: [] }, restDay: a.restDay, planned: false };
   const list = (label, items, withKind = false) =>
     items.length ? `<p class="rc-sore__label">${label}</p><ul class="rc-sore__list">${items.map((r) => `<li>${esc(SR.regionText(r))}${withKind ? ` · ${esc(SR.SORENESS_KIND_LABELS[r.kind])}` : ""}</li>`).join("")}</ul>` : "";
+  const otherSore = [...s.other.avoid, ...s.other.reduce];
+  const relevantAny = s.relevant.avoid.length + s.relevant.reduce.length + s.relevant.warn.length > 0;
   return `<section class="card card--recovery rc-sore" role="note">
       <h3 class="rc-sore__head">Muskelkater vom ${esc(D.formatDate(sore.date))}</h3>
-      <p class="muted small">${esc(a.basis)}</p>
-      ${a.restDay ? `<p class="rc-sore__rest"><strong>Restday-Vorschlag:</strong> mehrere große Regionen mit starkem Muskelkater und niedrige Erholung.</p>` : ""}
-      ${list("Nicht direkt belasten", a.avoid)}${list("Weniger Volumen", a.reduce)}${list("Schmerz – Warnhinweis, kein Trainingsreiz", a.warn, true)}
+      <p class="muted small">${esc(a.basis)}${s.planned && next ? ` · nächste Einheit: ${esc(next.dayName)}` : ""}</p>
+      ${s.restDay ? `<p class="rc-sore__rest"><strong>Restday-Vorschlag:</strong> mehrere große Regionen mit starkem Muskelkater und niedrige Erholung.</p>` : ""}
+      ${s.planned && !relevantAny ? `<p class="muted small">Die geplante Einheit belastet keine der eingetragenen Regionen.</p>` : ""}
+      ${list("Nicht direkt belasten", s.relevant.avoid)}${list("Weniger Volumen", s.relevant.reduce)}${list("Schmerz – Warnhinweis, kein Trainingsreiz", s.relevant.warn, true)}${list("Schmerz an anderer Stelle – Warnhinweis", s.other.warn, true)}
+      ${otherSore.length ? `<details class="rc-sore__other"><summary>Nicht betroffen von dieser Einheit (${otherSore.length})</summary><ul class="rc-sore__list">${otherSore.map((r) => `<li>${esc(SR.regionText(r))}</li>`).join("")}</ul></details>` : ""}
     </section>`;
 }
 

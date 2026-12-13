@@ -6,7 +6,10 @@
 import * as D from "./pcdomain.js";
 import * as N from "./nutrition.js";
 import * as SB from "./suppdb.js";
-import { X, buildDb, nutrientCatalog, nutritionTabs } from "./diary.js";
+import { X, buildDb, nutrientCatalog, nutritionTabs, today } from "./diary.js";
+
+/** Tag danach (JJJJ-MM-TT) */
+const addDay = (iso) => new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10) + 1)).toISOString().slice(0, 10);
 import { blsCard, blsSearchHtml } from "./blsui.js";
 import { offCard, offSearchHtml } from "./offui.js";
 import { foodActions } from "./food.js";
@@ -279,7 +282,7 @@ export function viewSuppDb() {
               .map(
                 (s) => `<button class="item" data-act="stk-edit" data-arg="${esc(s.id)}"><span class="main"><b>${esc(s.name)}</b>
               <span class="muted small">${s.items.length ? s.items.map((i) => `${esc(i.name)} (${esc(SB.amountWithUnit(i.amount, i.unit))})`).join(", ") : "leer"}</span>
-              <span class="fdb-tags">${s.used ? `<span class="tag">${s.used}× eingetragen</span>` : ""}${s.archived ? `<span class="tag">Archiviert</span>` : ""}${s.remindBy ? `<span class="tag">bis ${esc(s.remindBy)}</span>` : ""}${s.onPhone ? `<span class="tag tag--phone">noch nicht am PC</span>` : ""}</span></span><span class="chev">›</span></button>`,
+              <span class="fdb-tags">${s.used ? `<span class="tag">${s.used}× eingetragen</span>` : ""}${s.archived ? `<span class="tag">Archiviert</span>` : ""}${(s.everyDays ?? 1) > 1 && D.stackReminder ? `<span class="tag">${esc(D.rhythmLabel(s.everyDays))} · ${D.stackReminder.stackDueOn(s, today()) ? "heute fällig" : `nächste ${esc(D.formatDate(D.stackReminder.nextStackDue(s, today())))}`}</span>` : ""}${s.remindBy ? `<span class="tag">bis ${esc(s.remindBy)}</span>` : ""}${s.onPhone ? `<span class="tag tag--phone">noch nicht am PC</span>` : ""}</span></span><span class="chev">›</span></button>`,
               )
               .join("")
           : `<p class="muted small">Noch keine Stacks.</p>`
@@ -395,7 +398,13 @@ export function viewStackEdit() {
     <section class="card" id="stk-editor">
       <h3>${d.id ? "Stack bearbeiten" : "Neuer Supplement-Stack"}</h3>
       <div class="field"><label for="stk-name">Name</label><input id="stk-name" type="text" maxlength="80" data-stkf="name" value="${esc(d.name)}" placeholder="z. B. Morgens" autocomplete="off" ${e.name ? 'aria-invalid="true"' : ""}>${err("name")}</div>
-      <div class="field"><label for="stk-remind">Erinnern, falls nicht eingenommen bis (optional)</label><input id="stk-remind" type="time" data-stkf="remindBy" value="${esc(d.remindBy ?? "")}" ${e.remindBy ? 'aria-invalid="true"' : ""}>${err("remindBy")}<p class="muted small">Steht der Stack bis zu dieser Uhrzeit nicht im Tagebuch, erinnern Handy und PC daran.</p></div>
+      <div class="grid2">
+        <div class="field"><label for="stk-remind">Erinnern bis</label><input id="stk-remind" type="time" data-stkf="remindBy" value="${esc(d.remindBy ?? "")}" ${e.remindBy ? 'aria-invalid="true"' : ""}>${err("remindBy")}</div>
+        <div class="field"><label for="stk-every">Rhythmus</label><select id="stk-every" data-stkf="everyDays" ${e.everyDays ? 'aria-invalid="true"' : ""}>${(D.STACK_RHYTHMS ?? [{ days: 1, label: "täglich" }]).map((r) => `<option value="${r.days}" ${String(r.days) === String(d.everyDays ?? "1") ? "selected" : ""}>${esc(r.label)}</option>`).join("")}</select>${err("everyDays")}</div>
+      </div>
+      ${String(d.everyDays ?? "1") !== "1" ? `<div class="field"><label for="stk-start">Beginn</label><input id="stk-start" type="date" data-stkf="startDate" value="${esc(d.startDate ?? "")}" ${e.startDate ? 'aria-invalid="true"' : ""}>${err("startDate")}
+        <div class="stk-start-quick"><button type="button" class="btn sm ${d.startDate === today() ? "primary" : ""}" data-act="stk-start" data-arg="0">ab heute</button><button type="button" class="btn sm ${d.startDate === addDay(today()) ? "primary" : ""}" data-act="stk-start" data-arg="1">ab morgen</button></div></div>` : ""}
+      <p class="muted small">Erinnerung optional: Steht der Stack bis zu dieser Uhrzeit nicht im Tagebuch, erinnern Handy und PC daran – nur an Tagen, an denen er fällig ist.</p>
     </section>
     <section class="card">
       <h3>Supplements</h3>
@@ -531,6 +540,14 @@ export const nutriDbActions = {
     ed.query = "";
     X.rerender();
     requestAnimationFrame(() => document.getElementById("stk-q")?.focus());
+  },
+  // Beginn des Rhythmus (1.302.0): ab heute bzw. ab morgen
+  "stk-start": (el) => {
+    const sk = X.S.stackEdit;
+    if (!sk) return;
+    const t = today();
+    sk.draft.startDate = el.dataset.arg === "1" ? addDay(t) : t;
+    X.rerender();
   },
   "stk-remove": (el) => {
     const ed = X.S.stackEdit;
@@ -701,7 +718,7 @@ export function nutriDbInput(el) {
       if (box) box.innerHTML = stackSupHits(buildDb(), sk.query);
       return true;
     }
-    if (el.dataset?.stkf === "name" || el.dataset?.stkf === "notes" || el.dataset?.stkf === "remindBy") {
+    if (["name", "notes", "remindBy", "startDate"].includes(el.dataset?.stkf)) {
       sk.draft[el.dataset.stkf] = el.value;
       return true;
     }
@@ -764,6 +781,17 @@ export function nutriDbChange(el) {
     return true;
   }
   if (el.dataset?.sdb === "query" || el.dataset?.offdb === "q") return true;
+  if (S.stackEdit && el.dataset?.stkf === "everyDays") {
+    const dr = S.stackEdit.draft;
+    dr.everyDays = el.value;
+    if (el.value !== "1" && !dr.startDate) dr.startDate = today();
+    X.rerender();
+    return true;
+  }
+  if (S.stackEdit && el.dataset?.stkf === "startDate") {
+    S.stackEdit.draft.startDate = el.value;
+    return true;
+  }
   if (S.stackEdit && el.dataset?.stkf === "archived") {
     S.stackEdit.draft.archived = el.checked;
     return true;

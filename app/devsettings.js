@@ -120,7 +120,9 @@ export function stackRemindersDue() {
   const db = buildDb();
   const taken = new Set((db.intakesByDate?.get(t) ?? []).map((i) => i.stack_id).filter(Boolean));
   return SB.stackModels(db, S.supp)
+    // nur an fälligen Tagen (Rhythmus, 1.302.0 wie PC 1.0.362)
     .filter((st) => !st.archived && /^\d\d:\d\d$/.test(st.remindBy ?? "") && now >= st.remindBy && !taken.has(st.id))
+    .filter((st) => (D.stackReminder ? D.stackReminder.stackDueOn(st, t) : true))
     .map((st) => ({ key: `stack:${st.id}:${t}`, title: `Stack „${st.name}“`, body: `Noch nicht eingenommen – geplant spätestens bis ${st.remindBy} Uhr.` }))
     .filter((n) => !shown.has(n.key));
 }

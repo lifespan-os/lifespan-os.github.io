@@ -5289,3 +5289,9 @@ html[data-theme="dark"] .start-card .start-card__backfill { background: #02a5dd;
 .exchange-held__list { margin: 6px 0; padding-left: 18px; }
 .exchange-held__list li { margin: 2px 0; overflow-wrap: anywhere; }
 .exchange-held__list li span { display: block; }
+
+/* 1.302.0 Stack-Rhythmus: Beginn ab heute/morgen */
+.stk-start-quick { display: flex; gap: 8px; margin-top: 6px; }
+/* 1.302.0 Recovery: Muskelkater, der die nächste Einheit nicht betrifft */
+.rc-sore__other { margin-top: 6px; font-size: .85rem; }
+.rc-sore__other summary { cursor: pointer; color: var(--muted); }

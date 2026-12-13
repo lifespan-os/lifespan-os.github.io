@@ -13,12 +13,47 @@ import { X } from "./diary.js";
 import { wearableOf } from "./heart.js";
 import { focusIndex, machinesOf } from "./overview.js";
 import { verdictBlockHtml, verdictData } from "./connections.js";
+import { cardioAvailable, cardioContext } from "./cardiomap.js";
 
 const esc = (v) => X.esc(v);
 const F = (v, d = 0) => D.formatNumber(v, d);
 const pctText = (v) => `${D.formatSigned(v, 0)} %`;
 const BAND_CLASS = { high: "rc-band--high", normal: "rc-band--normal", low: "rc-band--low" };
 const RC = () => D.recoveryCockpit;
+
+/**
+ * Optionen der Muskelerholung (1.302.0, wie PC 1.0.362 `muscleRecoveryOptions.ts`): Regeneration aus
+ * dem Trainingsprofil, Cardio als Satz-Äquivalente, Muskelkater über 6 als Sperre.
+ */
+export function muscleRecoveryOptions(db, today) {
+  const TP = D.trainingProfile;
+  const SR = D.soreness;
+  let setsPerDay = null;
+  try {
+    setsPerDay = TP.parseTrainingProfile(db.settings.get(TP.TRAINING_PROFILE_KEY) ?? null).recoverySetsPerDay ?? null;
+  } catch {
+    setsPerDay = null;
+  }
+  let cardio;
+  if (cardioAvailable()) {
+    try {
+      const ctx = cardioContext(db, today);
+      cardio = (sets) => D.cardioMuscles.cardioMuscleLoad(sets, ctx, () => true).sets;
+    } catch {
+      cardio = undefined;
+    }
+  }
+  let soreParts;
+  if (SR.soreBlockedParts) {
+    const logs = (db.recovery ?? []).map((r) => ({ date: r.date, readiness: r.readiness ?? null, sorenessRegions: SR.parseRegions(r.soreness_regions) }));
+    const sore = SR.currentSoreness(logs, today, D.addDaysIso(today, -1));
+    if (sore) soreParts = SR.soreBlockedParts(sore.regions);
+  }
+  return { setsPerDay, cardio, soreParts };
+}
+
+/** „Brust (1,8 Sätze offen)“ bzw. „Brust (Muskelkater über 6)“ */
+const muscleState = (m) => (m.soreBlocked ? `${m.label} (Muskelkater über 6)` : `${m.label} (${F(m.load, 1)} Sätze offen)`);
 
 function head(id, title, meta) {
   return `<div class="card__head"><h3 class="card__title" id="${id}">${esc(title)}</h3>${meta ? `<span class="card__meta">${esc(meta)}</span>` : ""}</div>`;
@@ -69,7 +104,7 @@ export function cockpitData(db, today) {
   const focus = focusIndex(S.catalog);
   const plans = S.catalog?.plans ?? [];
   const next = O.nextPlanDay(db, plans, today);
-  const muscles = RC().muscleRecovery(O.setLog(db), exercises, machines, insights.workouts, Date.now(), focus);
+  const muscles = RC().muscleRecovery(O.setLog(db), exercises, machines, insights.workouts, Date.now(), focus, muscleRecoveryOptions(db, today));
   const groups = next ? RC().plannedGroups(next.exercises, exercises, machines, focus) : [];
   // Griffkraft wie `connections.js` (am Handy erfasste und vom PC)
   const grip = (db.grip ?? db.pc?.grip_strength_measurement ?? []).map((g) => ({ id: g.id, date: g.date, time: g.time ?? null, leftKg: g.left_kg, rightKg: g.right_kg }));
@@ -105,8 +140,8 @@ function heroCard(c, verdict) {
     if (shown.self?.soreness != null && shown.self.soreness >= 5) facts.push(`Muskelkater ${shown.self.soreness}/10`);
   }
   const plannedToday = next && (next.scheduledDate === today || next.scheduledDate === null);
-  const nextMuscles = groups.map((g) => ({ label: g.label, pct: muscles.find((m) => m.id === g.id)?.pct ?? 100 }));
-  const weak = nextMuscles.filter((m) => m.pct < RCx.MUSCLE_READY_PCT);
+  const nextMuscles = groups.flatMap((g) => muscles.filter((m) => m.id === g.id));
+  const weak = nextMuscles.filter((m) => m.ready === false);
   const verdictBand = verdict && shown?.date === today ? verdict.verdict.band : null;
   const band = verdictBand ?? RCx.scoreBand(shown?.score ?? 0);
   let headline = "Heute kein Training geplant";
@@ -119,7 +154,7 @@ function heroCard(c, verdict) {
           ${verdict && shown.date === today ? verdictBlockHtml(verdict) : ""}
           <h3 class="rc-hero__headline">${esc(headline)}</h3>
           ${facts.length ? `<p class="rc-hero__facts">${esc(facts.join(" · "))}</p>` : ""}
-          ${next && plannedToday && groups.length ? `<p class="rc-hero__facts">${esc(weak.length === 0 ? "Die beteiligten Muskelgruppen sind erholt (ab 80 %)." : `Noch nicht ganz erholt: ${weak.map((m) => `${m.label} ${m.pct} %`).join(", ")}.`)}</p>` : ""}
+          ${next && plannedToday && groups.length ? `<p class="rc-hero__facts">${esc(weak.length === 0 ? "Die beteiligten Muskelgruppen sind fit." : `Noch nicht fit: ${weak.map(muscleState).join(", ")}.`)}</p>` : ""}
         </div></div>`;
   return `<section class="card card--recovery rc-hero" aria-labelledby="rc-hero-title">${head("rc-hero-title", "Erholung heute", shown && shown.date !== today ? `letzter Wert ${D.formatDate(shown.date)}` : "")}
     ${body}
@@ -207,7 +242,7 @@ function weekCard(days, workouts, next, today) {
   return `<section class="card card--recovery" aria-labelledby="rc-week-title">${head("rc-week-title", "Diese Woche")}<div class="rc-week">${cells}</div></section>`;
 }
 
-const musclePctClass = (pct) => (pct >= RC().MUSCLE_READY_PCT ? "rc-band--high" : pct >= 60 ? "rc-band--normal" : "rc-band--low");
+const musclePctClass = (m) => (m.ready ? "rc-band--high" : m.pct >= 60 && !m.soreBlocked ? "rc-band--normal" : "rc-band--low");
 
 function readyText(t) {
   const d = new Date(t);
@@ -216,17 +251,17 @@ function readyText(t) {
 }
 
 function musclesCard(muscles) {
-  const sorted = [...muscles].sort((a, b) => a.pct - b.pct);
+  const sorted = [...muscles].sort((a, b) => Number(a.ready) - Number(b.ready) || b.load - a.load);
+  const state = (m) => (m.soreBlocked ? "Muskelkater" : m.ready ? "fit" : `${F(m.load, 1)} offen${m.readyAt ? ` · ${readyText(m.readyAt)}` : ""}`);
   return `<section class="card card--recovery" aria-labelledby="rc-muscles-title">${head("rc-muscles-title", "Muskelerholung", "jetzt")}
-    <ul class="rc-muscles">${sorted.map((m) => `<li><span>${esc(m.label)}</span><span class="rc-meter" role="img" aria-label="${esc(`${m.label} ${m.pct} % erholt`)}"><span class="${musclePctClass(m.pct)}" style="width:${m.pct}%"></span></span><b>${m.pct} %</b></li>`).join("")}</ul>
-    <p class="card__note">Belastung je Einheit = Arbeitssätze × Muskelanteil (wie in der Körperkarte, am stärksten belasteten Teil der Gruppe); sie baut sich über 72 Stunden gleichmäßig ab. 10 Sätze = 0 %. Ein vereinfachtes Modell zur Orientierung.</p>
+    <ul class="rc-muscles">${sorted.map((m) => `<li><span>${esc(m.label)}</span><span class="rc-meter" role="img" aria-label="${esc(`${m.label}: ${m.ready ? "fit" : muscleState(m)}`)}"><span class="${musclePctClass(m)}" style="width:${m.pct}%"></span></span><b class="${m.ready ? "" : "rc-warn"}">${esc(state(m))}</b></li>`).join("")}</ul>
+    <p class="card__note">Offene Sätze je Muskel: Arbeitssätze × Muskelanteil (wie in der Körperkarte, am stärksten belasteten Teil der Gruppe), ab RPE 8 voll, RPE 7 halb, RPE 6 ein Viertel, darunter nicht; Cardio mit seinen Satz-Äquivalenten. Ein Muskel baut pro Tag 1,5 Sätze ab (Voreinstellung, im Trainingsprofil änderbar) und ist fit bei höchstens 0,7 offenen Sätzen. Muskelkater über 6 überstimmt die Regel. Ein Modell zur Orientierung.</p>
   </section>`;
 }
 
 function nextCard(next, groups, muscles) {
   const byId = new Map(muscles.map((m) => [m.id, m]));
   const meta = next?.scheduledDate ? `${D.weekdayName(next.scheduledDate)}, ${D.formatDate(next.scheduledDate)}${next.scheduledTime ? ` ${next.scheduledTime}` : ""}` : "";
-  const ready = RC().MUSCLE_READY_PCT;
   const body = !next
     ? `<p class="muted">Kein Trainingsplan mit einem nächsten Tag.</p>`
     : `<h3 class="rc-next__name">${esc(next.dayName)} <span class="muted">· ${esc(next.planName)}</span></h3>
@@ -236,8 +271,9 @@ function nextCard(next, groups, muscles) {
           : `<ul class="rc-next__list">${groups
               .map((g) => {
                 const m = byId.get(g.id);
-                const pct = m?.pct ?? 100;
-                return `<li><span>${esc(g.label)}</span><b class="${pct >= ready ? "rc-up" : "rc-warn"}">${esc(pct >= ready ? `${pct} % · erholt` : m?.readyAt ? `${pct} % · ab ${readyText(m.readyAt)}` : `${pct} %`)}</b></li>`;
+                const ok = m?.ready ?? true;
+                const txt = ok ? "fit" : m.soreBlocked ? "Muskelkater über 6 · nicht fit" : `${F(m.load, 1)} Sätze offen${m.readyAt ? ` · fit ab ${readyText(m.readyAt)}` : ""}`;
+                return `<li><span>${esc(g.label)}</span><b class="${ok ? "rc-up" : "rc-warn"}">${esc(txt)}</b></li>`;
               })
               .join("")}</ul>`
       }

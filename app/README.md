@@ -4118,3 +4118,18 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   das ab PC 1.0.361 in der Handy-Datei (`exchangeHeld`). Die Übersicht am Handy zeigt dann einen
   Hinweis mit Dateiname und Grund (`homeview.exchangeHeldHtml`), bis die Datei am PC übernommen
   oder übersprungen ist. Anlass: Mahlzeit „Post-Workout“ vom 12.12.2026 fehlte am PC.
+
+## Version 1.302.0 (13.12.2026): Muskelerholung nach Satz-Regel, Muskelkater nach Plan, Stack-Rhythmus
+
+- Muskelerholung (Recovery, Training-Start) wie PC 1.0.362: Konto offener Sätze je Muskel. Arbeitssätze
+  zählen mit Muskelanteil und RPE (ab 8 voll, 7 halb, 6 ein Viertel, darunter nicht), Cardio mit seinen
+  Satz-Äquivalenten; Abbau 1,5 Sätze pro Tag (Trainingsprofil), fit bei höchstens 0,7 offenen Sätzen;
+  Muskelkater über 6 überstimmt (`recoverycockpit.muscleRecoveryOptions`).
+- Muskelkater-Karte in Recovery: nach der nächsten geplanten Einheit gefiltert (`soreness.sessionSoreness`);
+  nicht betroffene Regionen zugeklappt, Schmerz immer sichtbar; Restday nur, wenn die stark betroffenen
+  großen Regionen trainiert werden. Ohne Plan wie bisher.
+- Settings → Trainingsprofil: „Regeneration je Muskel“ (Arbeitssätze pro Tag).
+- Supplement-Stacks: Rhythmus (täglich, alle 2–5 Tage, wöchentlich, alle 2 Wochen) mit Beginn
+  „ab heute“/„ab morgen“; Erinnerung nur an fälligen Tagen; Liste zeigt „heute fällig“ bzw. den nächsten
+  Tag. Feld „Erinnern bis“ gekürzt. Startpaket auf Schema 114.
+- Mikrobiom: Abkürzungen („u.“, „ca.“, „bzw.“) beenden die Zutatenliste nicht mehr (Pflanzen aus Gewürzmischungen).

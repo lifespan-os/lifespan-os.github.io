@@ -30,6 +30,7 @@ import { shiftDialogHtml, workoutKind } from "./plancalendar.js";
 import { allSessions, bridgeFormHtml, sessionRowsHtml, sessionsOn } from "./recsessview.js";
 import { dotHtml, openTabsOf } from "./openitems.js";
 import { autoAttrs, autoSaveHtml } from "./autosave.js";
+import { muscleRecoveryOptions } from "./recoverycockpit.js";
 export { planPickerResults } from "./trainingplans.js";
 export { trainingActions, trainingChange, trainingInput } from "./trainingactions.js";
 
@@ -326,7 +327,7 @@ export function workoutsTab() {
     const machines = machinesOf(S.catalog);
     const focus = focusIndex(S.catalog);
     const exList = O.exercisesOf(db);
-    startList = TS.startMuscles(RC.plannedGroups(start.exerciseNames, exList, machines, focus), RC.muscleRecovery(O.setLog(db), exList, machines, summaries, Date.now(), focus));
+    startList = TS.startMuscles(RC.plannedGroups(start.exerciseNames, exList, machines, focus), RC.muscleRecovery(O.setLog(db), exList, machines, summaries, Date.now(), focus, muscleRecoveryOptions(db, day0)));
     startInfo = TS.startMuscleText(startList);
   }
   // Muskelkater je Region (1.197.0, wie PC 1.0.264): Hinweis zur geplanten Einheit, ggf. Restday-Vorschlag
@@ -377,7 +378,7 @@ export function workoutsTab() {
     ? `<ul class="start-card__chips" aria-label="${esc(startInfo ?? "Erholung der Zielmuskeln")}">${startList
         .map(
           (m) =>
-            `<li class="start-chip${m.ready ? " start-chip--ready" : ""}">${esc(m.ready ? `${m.label} erholt` : `${m.label} ${m.pct} %`)}</li>`,
+            `<li class="start-chip${m.ready ? " start-chip--ready" : ""}">${esc(m.ready ? `${m.label} fit` : m.soreBlocked ? `${m.label} Muskelkater` : `${m.label} ${D.formatNumber(m.load ?? 0, 1)} offen`)}</li>`,
         )
         .join("")}</ul>`
     : "";

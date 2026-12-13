@@ -24373,6 +24373,8 @@ function winAnsiByte(ch) {
   const extra = WIN_ANSI_EXTRA[ch];
   if (extra !== void 0) return extra;
   if (code >= 32 && code < 127 || code >= 160 && code <= 255) return code;
+  const base = ch.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (base.length === 1 && base !== ch) return winAnsiByte(base);
   return 63;
 }
 function pdfText(text3) {

@@ -4111,3 +4111,10 @@ Wünsche des Nutzers vom 08.12.2026 07:59, PC und Handy gleich:
   nicht im Tagebuch, meldet sich Handy bzw. PC einmal am Tag (Feld `remind_by`, Schema 113 am PC).
 - Meine Gyms → Maschinenliste als PDF: Angaben per Häkchen wählbar (Gym-Nr., Bild, Name,
   Hersteller, Notiz im Gym, Info, Einstellungen, Bestwerte).
+
+## Version 1.301.0 (13.12.2026): Hinweis auf am PC zurückgehaltene Dateien
+
+- Hält der PC eine Rückgabedatei vom Handy zurück (z. B. „1 möglicher doppelter Eintrag“), steht
+  das ab PC 1.0.361 in der Handy-Datei (`exchangeHeld`). Die Übersicht am Handy zeigt dann einen
+  Hinweis mit Dateiname und Grund (`homeview.exchangeHeldHtml`), bis die Datei am PC übernommen
+  oder übersprungen ist. Anlass: Mahlzeit „Post-Workout“ vom 12.12.2026 fehlte am PC.

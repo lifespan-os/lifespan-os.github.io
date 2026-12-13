@@ -11,7 +11,7 @@ import { appDay } from "./appday.js";
 
 export const FORMAT_NAME = "performance-os-export";
 export const FORMAT_VERSION = 2;
-export const MOBILE_VERSION = "1.300.0";
+export const MOBILE_VERSION = "1.301.0";
 
 // ------------------------------------------------------------------ IDs und Zeit
 
@@ -322,6 +322,8 @@ export function parseExport(text) {
     loadedAt: isoNow(),
     /** Konto am Handy (1.25.0): Angaben zum Startpaket, sonst null (Daten vom PC) */
     startpaket: doc.startpaket ?? null,
+    /** Am PC zurückgehaltene Dateien vom Handy (1.301.0, PC 1.0.361): [{ file, modifiedMs, text }] */
+    exchangeHeld: Array.isArray(doc.exchangeHeld) ? doc.exchangeHeld.filter((h) => h && typeof h.file === "string") : [],
     columns,
     machines,
     exercises,

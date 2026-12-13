@@ -5283,3 +5283,9 @@ html[data-theme="dark"] .start-card .start-card__backfill { background: #02a5dd;
 .energy-balance__cell.is-minus { color: #1D7048; } .energy-balance__cell.is-minus .energy-balance__bar { background: #1D7048; }
 .gym-pdf__fields { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 8px 0 0; padding: 6px 10px 8px; border: 1px solid var(--line); border-radius: 10px; }
 .gym-pdf__fields legend { padding: 0 4px; font-size: .75rem; color: var(--muted); }
+
+/* 1.301.0 Hinweis: am PC zurückgehaltene Dateien vom Handy */
+.exchange-held { border-left: 4px solid #B54708; }
+.exchange-held__list { margin: 6px 0; padding-left: 18px; }
+.exchange-held__list li { margin: 2px 0; overflow-wrap: anywhere; }
+.exchange-held__list li span { display: block; }

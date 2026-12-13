@@ -82,11 +82,26 @@ export function viewHome() {
             <button class="btn primary block" data-go="workout">Weiter trainieren</button></section>`
         : ""
     }
+    ${date === today ? exchangeHeldHtml(c) : ""}
     ${date === today ? remindersCardHtml() : ""}
     ${date === today && c.pc ? setupCardHtml() : ""}
     ${cards}
     <p class="muted small ov-source">Stand der Daten vom PC: ${fmtDateTime(c.exportedAt)} – plus alles, was du seitdem am Handy erfasst hast. Anordnung der Karten wie am PC (Overview → Übersicht anpassen).</p>
   </main>`;
+}
+
+/**
+ * Hinweis (1.301.0, wie PC 1.0.361): Der PC hat eine Datei vom Handy zurückgehalten (z. B. möglicher
+ * doppelter Eintrag). Bis sie am PC übernommen ist, fehlen die Einträge dort, obwohl sie hier als
+ * gesendet gelten. Der Hinweis verschwindet mit der nächsten Datei vom PC.
+ */
+export function exchangeHeldHtml(c) {
+  const held = c?.exchangeHeld ?? [];
+  if (!held.length) return "";
+  return `<section class="card exchange-held"><h3>⚠️ Daten vom Handy warten am PC auf Prüfung</h3>
+    <p class="small">Der PC hat ${held.length === 1 ? "eine Datei" : `${held.length} Dateien`} vom Handy zurückgehalten. Bis du sie am PC übernimmst, fehlen diese Einträge dort.</p>
+    <ul class="exchange-held__list">${held.map((h) => `<li><b>${esc(h.file)}</b>${h.text ? `<span class="muted small">${esc(h.text)}</span>` : ""}</li>`).join("")}</ul>
+    <p class="muted small">Am PC: Overview bzw. Daten → Austausch &amp; Abgleich → „Übernehmen, Doppelte überspringen“.</p></section>`;
 }
 
 /** Untere Leiste: welche zwei Bereiche zwischen „+“ und „⋮“ stehen (Settings → Darstellung; Beschriftung seit 1.209.0). */

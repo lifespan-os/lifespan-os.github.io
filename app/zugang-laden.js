@@ -56,7 +56,7 @@ function form(message = "", email = "") {
       <button class="btn primary block" type="submit">Freischalten</button>
       <p class="gate__msg" role="status" aria-live="polite">${esc(message)}</p>
     </form>
-    <p class="gate__hint">Noch keinen Code? Schreib an <a href="mailto:lifespan@phinance.family">lifespan@phinance.family</a>.</p>
+    <p class="gate__hint">Noch keinen Code? Schreib an <a href="mailto:jumyostarkprinzip@phinance.family">jumyostarkprinzip@phinance.family</a>.</p>
   </section>`;
   const f = root.querySelector("form");
   const msg = root.querySelector(".gate__msg");
